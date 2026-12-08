@@ -7,7 +7,7 @@ from pathlib import Path
 
 def outputs(root, adapt, metadata):
     result = {}
-    bots = json.loads((root / "catalog/lauren-bots.json").read_text())["bots"]
+    bots = json.loads((root / "authored/lauren-bots.json").read_text())["bots"]
     ids, names = set(), set()
     for bot in bots:
         if bot["id"] in ids:

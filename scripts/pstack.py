@@ -9,6 +9,7 @@ import shlex
 import subprocess
 import sys
 import shutil
+import build
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {"cursor": ".cursor/skills", "claude": ".claude/skills", "codex": ".agents/skills", "gemini": ".gemini/skills"}
@@ -44,7 +45,7 @@ def install(args):
 
 def inventory(args):
     if args.kind == "collections":
-        emit(json.loads((ROOT / "catalog/collections.json").read_text()))
+        emit(build.collections_catalog())
     elif args.kind == "bots":
         emit([{"id": p.parent.name, **json.loads(p.read_text())} for p in sorted((ROOT / "bots").glob("*/template.json"))])
     else:

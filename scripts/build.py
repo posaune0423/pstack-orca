@@ -10,6 +10,10 @@ import build_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "vendor" / "pstack"
+# Hand-written input: bots/ and skills/ are copied into the output; the JSON files are read by the build.
+AUTHORED = ROOT / "authored"
+UPSTREAM_LOCK = ROOT / "vendor/upstream.lock.json"
+COLLECTIONS_LOCK = ROOT / "vendor/collections.lock.json"
 UPSTREAM = ("skills", "agents", "automations")
 GENERATED = ("skills", "agents", "benny", "bots")
 # Upstream keeps Benny under automations/. In Orca an automation is a registered trigger, so the copy is named for what it holds.
@@ -80,7 +84,7 @@ def metadata(text, key, fallback):
 
 def supplemental_outputs():
     result, catalog = {}, []
-    lock = json.loads((ROOT / "collections.lock.json").read_text())
+    lock = json.loads(COLLECTIONS_LOCK.read_text())
     for collection in lock["sources"]:
         name = collection["id"]
         skills = []
@@ -111,8 +115,12 @@ def supplemental_outputs():
             result[wrapper] = adapt(text, wrapper).encode()
             skills.append({"name": alias, "originalName": original_name, "sourcePath": str(target), "originalPath": str(path)})
         catalog.append({"id": name, "repository": collection["repository"], "commit": collection["commit"], "license": collection["license"], "skills": skills})
-    result[Path("catalog/collections.json")] = (json.dumps({"collections": catalog}, indent=2, ensure_ascii=False) + "\n").encode()
-    return result
+    return result, catalog
+
+
+def collections_catalog():
+    """Wrapper name, original name and source path of every supplemental skill, per collection."""
+    return {"collections": supplemental_outputs()[1]}
 
 
 def outputs():
@@ -132,9 +140,9 @@ def outputs():
                     text = "---\n" + front + "\n---\n" + body
                 data = adapt(text, relative).encode()
             result[relative] = data
-    for source in sorted((ROOT / "overlays").rglob("*")):
+    for source in sorted(p for folder in ("bots", "skills") for p in (AUTHORED / folder).rglob("*")):
         if source.is_file():
-            relative = source.relative_to(ROOT / "overlays")
+            relative = source.relative_to(AUTHORED)
             data = source.read_bytes()
             if source.name == "SKILL.md":
                 data = adapt(data.decode(), relative).encode()
@@ -145,7 +153,7 @@ def outputs():
     for path, data in result.items():
         if b"](../../automations/benny/" in data or b"](../automations/benny/" in data:
             raise ValueError(f"A link to upstream's automations/benny/ was not rewritten: {path}")
-    for patch in json.loads((ROOT / "patches.json").read_text()):
+    for patch in json.loads((AUTHORED / "patches.json").read_text()):
         path = Path(patch["path"])
         text = result[path].decode()
         for replacement in patch["replacements"]:
@@ -153,7 +161,7 @@ def outputs():
                 raise ValueError(f"Patch no longer matches upstream exactly: {path}")
             text = text.replace(replacement["old"], replacement["new"])
         result[path] = text.encode()
-    for path, data in supplemental_outputs().items():
+    for path, data in supplemental_outputs()[0].items():
         if path in result:
             raise ValueError(f"Collection output collides with an existing workflow: {path}")
         result[path] = data
@@ -165,14 +173,14 @@ def outputs():
 
 
 def validate_vendor():
-    lock = json.loads((ROOT / "upstream.lock.json").read_text())
+    lock = json.loads(UPSTREAM_LOCK.read_text())
     for entry in lock["files"]:
         path = SOURCE / entry["path"]
         data = path.read_bytes()
         digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
         if digest != entry["sha"]:
             raise ValueError(f"Upstream content changed: {entry['path']}")
-    for collection in json.loads((ROOT / "collections.lock.json").read_text())["sources"]:
+    for collection in json.loads(COLLECTIONS_LOCK.read_text())["sources"]:
         for entry in collection["files"]:
             path = ROOT / "vendor/lauren" / collection["id"] / entry["path"]
             data = os.readlink(path).encode() if path.is_symlink() else path.read_bytes()

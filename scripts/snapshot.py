@@ -4,6 +4,7 @@
 import argparse
 import json
 from pathlib import Path
+import build
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -14,7 +15,7 @@ def snapshot(directory, output):
         raise ValueError(f"Snapshot directory is unavailable: {directory}")
     allowed = [directory.resolve(), ROOT / "skills", ROOT / "vendor/lauren", ROOT / "benny"]
     originals = {}
-    for collection in json.loads((ROOT / "catalog/collections.json").read_text())["collections"]:
+    for collection in build.collections_catalog()["collections"]:
         originals.update({entry["name"]: (ROOT / entry["sourcePath"]).parent for entry in collection["skills"]})
     originals.update({"benny-setup": ROOT / "benny/skills/setup-benny", "benny-triage-issue-reports": ROOT / "benny/skills/triage-issue-reports", "benny-reproduce-and-fix-issues": ROOT / "benny/skills/reproduce-and-fix-issues"})
     visited, files, skipped = set(), set(), []

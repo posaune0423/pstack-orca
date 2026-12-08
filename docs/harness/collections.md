@@ -1,6 +1,6 @@
 # Supplemental Lauren collections
 
-Read the shared runtime adapter first. `catalog/collections.json` maps public activation names to complete original files and their pinned sources. These are retained workflows, not shortened replacements. Wrapper names avoid replacing pstack's existing `how`, `reflect`, `review`, `plan` and other skills.
+Read the shared runtime adapter first. `python3 <pstack>/scripts/pstack.py list --kind collections` prints the map from public activation names to complete original files and their pinned sources. These are retained workflows, not shortened replacements. Wrapper names avoid replacing pstack's existing `how`, `reflect`, `review`, `plan` and other skills.
 
 | Collection | Public names | Full source | Runtime |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ Read the shared runtime adapter first. `catalog/collections.json` maps public ac
 
 Within a collection, an original `Skill(brain)` or sibling-skill instruction means the corresponding namespaced wrapper in that same collection. Select the mapping with the closest source directory when an example repeats a production skill name. File references remain relative to the complete original source, not the wrapper. Do not resolve `reflect` to pstack's different workflow merely because its name matches.
 
-Original project-root resource paths such as `.agents/skills/meditate/scripts/snapshot.sh` refer to the retained source skill directory for the current collection, not to an unprefixed skill in the installed project. Resolve that directory through `catalog/collections.json`. Project-owned `brain/`, code, configuration and current transcripts remain in the target project; they are not redirected into the package.
+Original project-root resource paths such as `.agents/skills/meditate/scripts/snapshot.sh` refer to the retained source skill directory for the current collection, not to an unprefixed skill in the installed project. Resolve that directory through the `sourcePath` in `pstack.py list --kind collections`. Project-owned `brain/`, code, configuration and current transcripts remain in the target project; they are not redirected into the package.
 
 ## Brainmaxxing
 
@@ -39,4 +39,4 @@ If a task requires Noodle's actual scheduler, resolver or generated skill API, r
 
 ## Source changes
 
-`vendor/lauren/` retains exact source bytes, including applicable MIT and bundled third-party licenses. There is no second copy. Each namespaced wrapper starts with the runtime adapter line and links to the original file in `vendor/lauren/`. An original opened directly, not through its wrapper, does not carry that line; enter through the wrapper named in `catalog/collections.json`. No hook, scheduler, global rule or connector is activated by the build or skill installation.
+`vendor/lauren/` retains exact source bytes, including applicable MIT and bundled third-party licenses. There is no second copy. Each namespaced wrapper starts with the runtime adapter line and links to the original file in `vendor/lauren/`. An original opened directly, not through its wrapper, does not carry that line; enter through the wrapper named by `pstack.py list --kind collections`. No hook, scheduler, global rule or connector is activated by the build or skill installation.

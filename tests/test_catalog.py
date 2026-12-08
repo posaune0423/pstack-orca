@@ -24,7 +24,8 @@ class CatalogTests(unittest.TestCase):
 
     def test_all_source_collections_have_complete_resolvable_workflow_wrappers(self):
         build.validate_vendor()
-        catalog = json.loads((ROOT / "catalog/collections.json").read_text())["collections"]
+        catalog = self.invoke(["list", "--kind", "collections"])["collections"]
+        self.assertFalse((ROOT / "catalog").exists())
         self.assertEqual({c["id"]: len(c["skills"]) for c in catalog}, {"how": 1, "brainmaxxing": 6, "noodle": 36})
         aliases = []
         for collection in catalog:
@@ -122,10 +123,10 @@ class CatalogTests(unittest.TestCase):
 
     def test_bot_owned_skills_are_model_invocable_and_human_entry_points_stay_flagged(self):
         flag = "disable-model-invocation: true"
-        bots = json.loads((ROOT / "catalog/lauren-bots.json").read_text())["bots"]
-        bot_owned = {p.parent.name for p in (ROOT / "overlays/skills").glob("*/SKILL.md")}
+        bots = json.loads((ROOT / "authored/lauren-bots.json").read_text())["bots"]
+        bot_owned = {p.parent.name for p in (ROOT / "authored/skills").glob("*/SKILL.md")}
         bot_owned |= {skill["name"] for bot in bots for skill in bot["skills"]}
-        bot_owned |= set(json.loads((ROOT / "overlays/bots/dr-eggbot/template.json").read_text())["skills"])
+        bot_owned |= set(json.loads((ROOT / "authored/bots/dr-eggbot/template.json").read_text())["skills"])
         automation_skills = {automation["skill"] for bot in bots for automation in bot["automations"]}
         self.assertTrue({"benny-triage-issue-reports", "benny-reproduce-and-fix-issues"} <= automation_skills)
         self.assertNotIn("benny-setup", automation_skills)
@@ -172,9 +173,9 @@ class CatalogTests(unittest.TestCase):
         # Lines that read a foreign recipe's own field names.
         allowed = {"scripts/import_recipe.py": ('"routines"', "routines[")}
         upstream = {p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md")}
-        files = [p for p in (ROOT / "overlays").rglob("*") if p.is_file()]
+        files = [p for p in (ROOT / "authored").rglob("*") if p.is_file() and p.name not in {"research.json", "patches.json"}]
         files += [p for p in (ROOT / "bots").rglob("*") if p.is_file()]
-        files += [ROOT / "catalog/lauren-bots.json", ROOT / "scripts/build_catalog.py", ROOT / "scripts/pstack.py", ROOT / "scripts/import_recipe.py"]
+        files += [ROOT / "scripts/build_catalog.py", ROOT / "scripts/pstack.py", ROOT / "scripts/import_recipe.py"]
         for template in sorted((ROOT / "bots").glob("*/template.json")):
             for name in json.loads(template.read_text())["skills"]:
                 if name not in upstream:
@@ -190,7 +191,7 @@ class CatalogTests(unittest.TestCase):
                     self.assertIsNone(forbidden.search(line.replace("-", " ").replace("_", " ")), f"{relative}:{number}: {line.strip()[:120]}")
 
     def test_conflicting_creator_and_unlicensed_example_are_not_redistributed(self):
-        research = json.loads((ROOT / "catalog/research.json").read_text())
+        research = json.loads((ROOT / "authored/research.json").read_text())
         self.assertIn("point peddler", [x["name"] for x in research["exclusions"]])
         self.assertFalse((ROOT / "bots/point-peddler").exists())
         self.assertFalse((ROOT / "vendor/lauren/verification-skill-example").exists())

@@ -161,7 +161,7 @@ These were renamed. The old names are listed so an older checkout or bot home ca
 | Slugs passed as `--name`: `routine-healthcheck`, `porshe-scan` | Titles: `"Automation healthcheck"`, `"Weekday collectibles scan"` |
 | `pstack.py schedules`; "Routine … has no reviewed cron mapping" | `pstack.py automations`; "Automation … has no trigger chosen" |
 | Skill `routine-healthcheck` | `automation-healthcheck` |
-| `"workflows"` and `"routines"` in `catalog/lauren-bots.json` | `"skills"` and `"automations"` |
+| `"workflows"` and `"routines"` in `lauren-bots.json` | `"skills"` and `"automations"` |
 | "persona" for `SOUL.md` | "Soul" |
 | Top-level `automations/benny/` | `benny/`. It holds upstream Benny's Cursor Automations sources (skills, templates and an agent guide), not Orca automations. The upstream name stays inside `vendor/`. |
 
@@ -171,7 +171,7 @@ These were renamed. The old names are listed so an older checkout or bot home ca
 
 `test_bot_facing_text_uses_orca_terms` in `tests/test_catalog.py` fails when a word Orca does not use appears in what a bot or its owner reads.
 
-- **Scanned**: `overlays/`, `catalog/lauren-bots.json`, `scripts/build_catalog.py`, `scripts/pstack.py`, `scripts/import_recipe.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
+- **Scanned**: `authored/` (except `research.json` and `patches.json`), `scripts/build_catalog.py`, `scripts/pstack.py`, `scripts/import_recipe.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
 - **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.
 - **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills, the Benny sources). Upstream text keeps its own words.
 - **Allowed by an explicit list**: the lines of `scripts/import_recipe.py` that read a foreign recipe's field names.
@@ -180,7 +180,7 @@ These were renamed. The old names are listed so an older checkout or bot home ca
 
 ## How pstack-orca templates map onto this
 
-A template is `bots/<slug>/`. Dr. EggBot is authored in `overlays/bots/dr-eggbot/` and copied to `bots/dr-eggbot/` by the build. The other templates are generated from `catalog/lauren-bots.json` by `scripts/build_catalog.py`.
+A template is `bots/<slug>/`. Dr. EggBot is authored in `authored/bots/dr-eggbot/` and copied to `bots/dr-eggbot/` by the build. The other templates are generated from `authored/lauren-bots.json` by `scripts/build_catalog.py`.
 
 | Template file | What puts it into Orca | Where it ends up | Does Orca read it? |
 | --- | --- | --- | --- |
@@ -226,13 +226,10 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 
 | Entry | Kind | Read by | Verdict |
 | --- | --- | --- | --- |
-| `vendor/pstack/` (642) | Upstream original, byte-for-byte | Build (source of `skills/`, `agents/`, `benny/` and `docs/guide/`); `upstream.lock.json` check; `install-bot` (list of upstream skill names) | Keep. It is the only untouched copy and the input for every upstream update. |
-| `vendor/lauren/` (190) | Upstream original: How, Brainmaxxing, Noodle | Build; `collections.lock.json` check; the 43 wrapper skills (relative link); `pstack.py init-brain`; `scripts/snapshot.py` | Keep. |
-| `upstream.lock.json`, `collections.lock.json` | Record: Git blob hash per vendored file | Build (`validate_vendor`), tests | Keep. Could move into `vendor/` next to what they pin. |
-| `patches.json` | Hand-written: exact-text replacements applied to generated files | Build, tests | Keep. Could move into the hand-written folder (see `overlays/`). |
-| `overlays/` (8) | Hand-written for Orca: Dr. EggBot's template and three skills | Build, which copies it over the output tree | Keep; **rename**. "Overlay" says how the build uses it, not what it holds. `orca/` or `authored/` would say it. |
-| `catalog/lauren-bots.json`, `catalog/research.json` | Hand-written: the 14 bot summaries the templates are generated from; sources and exclusions | Build (`build_catalog.py`); one test; `NOTICE.md` and `docs/INVENTORY.md` link to `research.json` | Keep; **move** next to the other hand-written input, so `catalog/` holds generated files only. |
-| `catalog/collections.json` | Generated index | `pstack.py list`, `scripts/snapshot.py`, `docs/harness/collections.md`, tests | Keep. The bot index that used to sit beside it was removed; `pstack.py list --kind bots` builds the same list from `bots/*/template.json`. |
+| `vendor/pstack/` (642) | Upstream original, byte-for-byte | Build (source of `skills/`, `agents/`, `benny/` and `docs/guide/`); `vendor/upstream.lock.json` check; `install-bot` (list of upstream skill names) | Keep. It is the only untouched copy and the input for every upstream update. |
+| `vendor/lauren/` (190) | Upstream original: How, Brainmaxxing, Noodle | Build; `vendor/collections.lock.json` check; the 43 wrapper skills (relative link); `pstack.py init-brain`; `scripts/snapshot.py` | Keep. |
+| `vendor/upstream.lock.json`, `vendor/collections.lock.json` | Record: Git blob hash per vendored file, beside what they pin | Build (`validate_vendor`), tests | Keep. |
+| `authored/` | Hand-written for Orca. `bots/` (Dr. EggBot's template) and `skills/` (three skills) are copied into the output. `lauren-bots.json` holds the 14 bot summaries the other templates are generated from. `research.json` records sources and exclusions. `patches.json` holds exact-text replacements applied to generated files. | Build (`build.py`, `build_catalog.py`), tests; `docs/NOTICE.md` and `docs/INVENTORY.md` link to `research.json` | Keep. This is the one place to edit by hand, apart from `docs/` and `scripts/`. |
 | `skills/` (675) | Generated. 543 files are identical to `vendor/pstack/`, 62 are upstream files with the adapter line or a patch, 70 are new (wrappers, bot skills, Orca skills). | The Cursor and Claude plugin manifests (`./skills/`), `pstack.py install` and `install-bot` (link targets), Gemini | Keep. This is the published payload. It has to be a real tree at this path because plugin loaders and installed links point at it. |
 | `agents/` (2) | Generated from `vendor/pstack/agents/`, minus Cursor-only frontmatter | Plugin manifests; the runtime adapter | Keep. |
 | `benny/` (12) | Generated copy of upstream Benny's Cursor Automations sources, from `vendor/pstack/automations/benny/` | The three `benny-*` skills, by relative link | Keep. |
@@ -247,9 +244,13 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 
 ### `collections/` (removed)
 
-It held a generated copy of `vendor/lauren/` whose `SKILL.md` files started with the adapter line. Each wrapper skill already starts with that line and is the documented way in, so the copy was removed. Wrappers now link to `vendor/lauren/<collection>/…`, `catalog/collections.json` records that path as `sourcePath`, and `pstack.py init-brain` and `scripts/snapshot.py` read `vendor/lauren/` directly.
+It held a generated copy of `vendor/lauren/` whose `SKILL.md` files started with the adapter line. Each wrapper skill already starts with that line and is the documented way in, so the copy was removed. Wrappers now link to `vendor/lauren/<collection>/…`, `pstack.py list --kind collections` reports that path as `sourcePath`, and `pstack.py init-brain` and `scripts/snapshot.py` read `vendor/lauren/` directly.
 
-One behavior changed: a sibling skill opened directly from the original tree, not through its wrapper, no longer shows the adapter line. `docs/harness/collections.md` tells the reader to resolve sibling names through `catalog/collections.json`, which leads to wrappers.
+One behavior changed: a sibling skill opened directly from the original tree, not through its wrapper, no longer shows the adapter line. `docs/harness/collections.md` tells the reader to resolve sibling names through `pstack.py list --kind collections`, which leads to wrappers.
+
+### `catalog/` (removed)
+
+Its two hand-written files moved to `authored/`. Its generated collection index is no longer written to disk: `pstack.py list --kind collections` and `scripts/snapshot.py` build the same map from `vendor/collections.lock.json` when asked, so nothing can go stale.
 
 The same argument does not remove `skills/`: its 543 identical files sit beside skill files that must differ from upstream, in folders the plugin loaders read whole.
 
@@ -273,7 +274,7 @@ Removal first, additions after, one pull request per row, in this order. Each ro
 | 2 (done) | Delete or move `VALIDATION.md`; trim `NOTICE.md`; drop `catalog/bot-index.json` if unused | Remove | None | One line in `build.py` for the index | None |
 | 3 (done) | Stop copying `routines/` into the home; stop writing `.cursor/skills` and `.gemini/skills` in a bot home | Remove | None | None | Existing homes keep their old files; nothing reads them |
 | 4 (done) | Rename to Orca's terms: `routines` → `automations` in templates and `pstack.py`, automation titles, `routine-healthcheck` → `automation-healthcheck`, the generated `automations/` → `benny/`; add the forbidden-word test | Rename | None for `vendor/`; the Benny links are regenerated | `build_catalog.py`, `build.py`, `pstack.py`, overlays, tests | Automations already registered keep their old names. A bot home that links `routine-healthcheck` needs `install-bot` run again. |
-| 5 | Rename `overlays/`; move the hand-written catalog files and `patches.json` beside it | Rename | None | Paths in `build.py`, `build_catalog.py`, `AGENTS.md`, `README.md` | None |
+| 5 (done) | Rename `overlays/`; move the hand-written catalog files and `patches.json` beside it | Rename | None | Paths in `build.py`, `build_catalog.py`, `AGENTS.md`, `README.md` | None |
 | 6 | Install the bot's own skills as real folders under `skills/<name>/` and let Orca link them; write skill paths into SOUL and automation prompts | Add | None | `pstack.py`, `build_catalog.py`, tests | Existing homes need `install-bot` run again |
 | 7 | Register automations that have no cron: event rules and waits, after `trigger-options` and the connector | Add | None | `pstack.py` | New automations only, created disabled |
 | 8 | Write the seed memory in Orca's format and merge it into an existing `MEMORY.md`; give template Souls `## How I work` and `## Never` | Add | None | Overlays, `build_catalog.py`, `pstack.py` | Existing homes change only when `install-bot` is run again |

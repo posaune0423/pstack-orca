@@ -27,7 +27,7 @@ class PackageTests(unittest.TestCase):
 
     def test_upstream_snapshot_matches_public_git_blobs(self):
         build.validate_vendor()
-        lock = json.loads((ROOT / "upstream.lock.json").read_text())
+        lock = json.loads(build.UPSTREAM_LOCK.read_text())
         self.assertEqual(lock["version"], "0.15.51")
         self.assertEqual(len(lock["files"]), 642)
         self.assertEqual((ROOT / "LICENSE").read_bytes(), (build.SOURCE / "LICENSE").read_bytes())
@@ -42,7 +42,7 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual((path.parent / match.group(1)).resolve(), ROOT / "docs/harness/runtime.md")
 
     def test_nonentry_resources_remain_byte_identical(self):
-        patched = {Path(item["path"]) for item in json.loads((ROOT / "patches.json").read_text())}
+        patched = {Path(item["path"]) for item in json.loads((ROOT / "authored/patches.json").read_text())}
         for path, content in build.outputs().items():
             source = build.upstream_source(path)
             if source.is_file() and path not in patched and path.parts[0] != "agents" and path.name not in {"SKILL.md", "worker.md", "FOR_AGENTS.md"}:
@@ -237,11 +237,9 @@ class PackageTests(unittest.TestCase):
     def test_top_level_holds_only_listed_entries(self):
         # What a host or GitHub reads from the top level, and the folders loaders and the installer read by path.
         fixed = {"README.md", "LICENSE", ".gitignore", ".github", "AGENTS.md", ".claude-plugin", ".cursor-plugin", "gemini-extension.json", "GEMINI.md"}
-        folders = {"skills", "agents", "bots", "benny", "catalog", "docs", "scripts", "tests", "vendor", "overlays"}
-        # Moved by the follow-up that gathers the hand-written input.
-        pending = {"patches.json", "upstream.lock.json", "collections.lock.json"}
+        folders = {"skills", "agents", "bots", "benny", "docs", "scripts", "tests", "vendor", "authored"}
         tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], check=True, capture_output=True, text=True).stdout.splitlines()
-        self.assertEqual({line.split("/", 1)[0] for line in tracked}, fixed | folders | pending)
+        self.assertEqual({line.split("/", 1)[0] for line in tracked}, fixed | folders)
         context = json.loads((ROOT / "gemini-extension.json").read_text())["contextFileName"]
         self.assertTrue((ROOT / context).is_file())
 
