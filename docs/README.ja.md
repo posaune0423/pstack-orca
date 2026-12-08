@@ -40,6 +40,9 @@ python3 scripts/pstack.py install --target claude --project /absolute/path/to/pr
 
 `--target all` で 4 つすべてに入れます。`--user` はプロジェクトではなくホームフォルダーに入れ、`--dry-run` は計画だけを表示します。同じ名前の skill がすでにある場合は置き換えません。pstack は一度に 1 つだけ読み込んでください。同じ skill 名の別の pstack があると衝突します。
 
+- 各ワークフローが使うツール（`git`、`gh`、`jq`、`rg`、Node など）は、このインストールでは入りません。コネクターへのアクセスも付きません。
+- Windows では、ディレクトリのシンボリックリンクを作れるシェルとアカウントを使うか、Claude Code か Gemini の plugin としてインストールしてください。
+
 テンプレートから bot を作る手順:
 
 ```sh

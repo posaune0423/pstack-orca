@@ -40,6 +40,9 @@ python3 scripts/pstack.py install --target claude --project /absolute/path/to/pr
 
 `--target all` installs for all four agents, `--user` installs into your home folder instead of a project, and `--dry-run` prints the plan. A skill of the same name that is already there is never replaced. Load only one pstack at a time: a second copy with the same skill names collides.
 
+- Installing does not install what a workflow itself needs, such as `git`, `gh`, `jq`, `rg` or Node, and it grants no connector access.
+- On Windows, use a shell and an account that can create directory symlinks, or the Claude Code or Gemini plugin install.
+
 To set up a bot from a template:
 
 ```sh
