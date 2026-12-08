@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 
 
+# The head Orca itself seeds a bot's MEMORY.md with. Facts follow as one list line each.
+MEMORY_HEAD = "# Memory\n\nOne line per fact, newest first. Longer notes go in memory/<topic>.md.\n\n"
 # install-bot writes the package's absolute path in place of this.
 PSTACK = "<pstack>"
 BENNY_USE = {
@@ -45,16 +47,17 @@ def outputs(root, adapt, metadata):
             result[directory / prompt_file] = prompt.encode()
         manifest = {"schemaVersion": 2, "name": bot["name"], "purpose": bot["purpose"], "source": source, "includePstack": include_pstack, "skills": skill_names, "automations": automations}
         result[directory / "template.json"] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
-        lines = [f"# {bot['name']}", "", bot["purpose"], ""] + [f"- {line}" for line in bot["instructions"]]
-        lines += ["", "Before acting, read the skill file for the job. Paths are relative to this bot's folder. "
-                  "The owner's actual language, scope, authorization and available connectors control execution.", "",
+        # Orca's shape for a Soul: the purpose as the first paragraph, then "How I work" and a "Never" section it keeps as written.
+        lines = [f"# {bot['name']}", "", bot["purpose"], "", "## How I work", ""] + [f"- {line}" for line in bot["howIWork"]]
+        lines += ["- The owner's actual language, scope, authorization and available connectors control what I do.",
+                  "- Before acting, I read the skill file for the job. Paths are relative to this bot's folder.", "",
                   "| Skill file | Use it for |", "| --- | --- |"]
         lines += [f"| `skills/{name}/SKILL.md` | {skill_use[name]} |" for name in skill_names]
         if include_pstack:
             lines += ["", f"For code work, read `{PSTACK}/skills/poteto-mode/SKILL.md` and follow it. When it sends the task at hand to another pstack skill, read that skill from `{PSTACK}/skills/<name>/SKILL.md`."]
-        lines += ["", "No automation starts on installation.", ""]
+        lines += ["", "## Never", ""] + [f"- {line}" for line in bot["never"]] + ["- Turn on a scheduled or event automation the owner has not enabled.", ""]
         result[directory / "SOUL.md"] = "\n".join(lines).encode()
-        result[directory / "MEMORY.md"] = "# Seed memory\n\n- Scope, destinations and timezone must be chosen by the owner.\n".encode()
+        result[directory / "MEMORY.md"] = (MEMORY_HEAD + "- Scope, destinations and timezone must be chosen by the owner.\n").encode()
         for skill in bot["skills"]:
             if skill["name"] in names:
                 raise ValueError(f"Duplicate bot skill: {skill['name']}")
