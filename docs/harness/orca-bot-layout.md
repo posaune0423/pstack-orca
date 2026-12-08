@@ -1,6 +1,6 @@
 # Orca bot layout
 
-What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates and this repository's folders map onto that. Read this before changing `scripts/pstack.py install-bot`, a file under `bots/` or `overlays/bots/`, or anything that writes into a bot home.
+What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates and this repository's folders map onto that. Read this before changing `scripts/pstack.py install-bot`, a file under `bots/` or `authored/bots/`, or anything that writes into a bot home.
 
 ## What this was checked against
 
@@ -227,7 +227,7 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | Entry | Kind | Read by | Verdict |
 | --- | --- | --- | --- |
 | `vendor/pstack/` (642) | Upstream original, byte-for-byte | Build (source of `skills/`, `agents/`, `benny/` and `docs/guide/`); `vendor/upstream.lock.json` check; `install-bot` (list of upstream skill names) | Keep. It is the only untouched copy and the input for every upstream update. |
-| `vendor/lauren/` (190) | Upstream original: How, Brainmaxxing, Noodle | Build; `vendor/collections.lock.json` check; the 43 wrapper skills (relative link); `pstack.py init-brain`; `scripts/snapshot.py` | Keep. |
+| `vendor/lauren/` (190) | Upstream original: How, Brainmaxxing, Noodle (189 pinned files and one stray untracked-by-the-lock file) | Build; `vendor/collections.lock.json` check; the 43 wrapper skills (relative link); `pstack.py init-brain`; `scripts/snapshot.py` | Keep. |
 | `vendor/upstream.lock.json`, `vendor/collections.lock.json` | Record: Git blob hash per vendored file, beside what they pin | Build (`validate_vendor`), tests | Keep. |
 | `authored/` | Hand-written for Orca. `bots/` (Dr. EggBot's template) and `skills/` (three skills) are copied into the output. `lauren-bots.json` holds the 14 bot summaries the other templates are generated from. `research.json` records sources and exclusions. `patches.json` holds exact-text replacements applied to generated files. | Build (`build.py`, `build_catalog.py`), tests; `docs/NOTICE.md` and `docs/INVENTORY.md` link to `research.json` | Keep. This is the one place to edit by hand, apart from `docs/` and `scripts/`. |
 | `skills/` (675) | Generated. 543 files are identical to `vendor/pstack/`, 62 are upstream files with the adapter line or a patch, 70 are new (wrappers, bot skills, Orca skills). | The Cursor and Claude plugin manifests (`./skills/`), `pstack.py install` and `install-bot` (link targets), Gemini | Keep. This is the published payload. It has to be a real tree at this path because plugin loaders and installed links point at it. |
@@ -258,7 +258,7 @@ The same argument does not remove `skills/`: its 543 identical files sit beside 
 
 `LICENSE` is the MIT text with the upstream author's copyright line. `NOTICE.md` adds what the license does not: the upstream repository, commit and version, which parts are by whom, and what was left out. `README.md` and `docs/README.ja.md` link to it. It sits in `docs/` because the repository's top level is kept to what a host or GitHub looks for there; `LICENSE` stays at the top.
 
-It should stay a separate file. Its paragraph about the build was removed, since `README.md` says the same. One thing would still make it cheaper to keep right: the upstream version and commit are also written in `README.md` and `docs/INVENTORY.md`, so all three need the same edit on every upstream update unless they are generated from `upstream.lock.json`.
+It should stay a separate file. Its paragraph about the build was removed, since `README.md` says the same. One thing would still make it cheaper to keep right: the upstream version and commit are also written in `README.md` and `docs/INVENTORY.md`, so all three need the same edit on every upstream update unless they are generated from `vendor/upstream.lock.json`.
 
 ### `VALIDATION.md` (removed)
 
@@ -277,7 +277,7 @@ Removal first, additions after, one pull request per row, in this order. Each ro
 | 5 (done) | Rename `overlays/`; move the hand-written catalog files and `patches.json` beside it | Rename | None | Paths in `build.py`, `build_catalog.py`, `AGENTS.md`, `README.md` | None |
 | 6 | Install the bot's own skills as real folders under `skills/<name>/` and let Orca link them; write skill paths into SOUL and automation prompts | Add | None | `pstack.py`, `build_catalog.py`, tests | Existing homes need `install-bot` run again |
 | 7 | Register automations that have no cron: event rules and waits, after `trigger-options` and the connector | Add | None | `pstack.py` | New automations only, created disabled |
-| 8 | Write the seed memory in Orca's format and merge it into an existing `MEMORY.md`; give template Souls `## How I work` and `## Never` | Add | None | Overlays, `build_catalog.py`, `pstack.py` | Existing homes change only when `install-bot` is run again |
+| 8 | Write the seed memory in Orca's format and merge it into an existing `MEMORY.md`; give template Souls `## How I work` and `## Never` | Add | None | `authored/`, `build_catalog.py`, `pstack.py` | Existing homes change only when `install-bot` is run again |
 
 The audit's remaining points (adapter commands, model defaults, Benny, the make-bot-ui patch, Grok originals) come after row 8 and are not reordered here.
 

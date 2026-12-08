@@ -9,9 +9,10 @@ import shlex
 import subprocess
 import sys
 import shutil
-import build
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import build
 TARGETS = {"cursor": ".cursor/skills", "claude": ".claude/skills", "codex": ".agents/skills", "gemini": ".gemini/skills"}
 ROLES = ("feature, refactoring", "bug-fix", "perf-issue", "hillclimb", "judgment and prose", "arena runners", "arena cross-judge pool", "swarm workers", "interrogate reviewers")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
