@@ -46,6 +46,8 @@ python3 scripts/pstack.py list --kind collections
 
 Bot templates are generated from `authored/lauren-bots.json` and `authored/bots/`. Each template lists its skills, automations and references.
 
+**The 13 templates from samwise to foreman are summaries, not the original bots.** Each was written for Orca from the public listing of one of Lauren Tan's Grok bots (name, description, advertised behavior). The original Souls, skills, memory and automation prompts were not obtained and are not included. The listing each one is based on is the `source.url` in its `template.json`, and [authored/research.json](../authored/research.json) records how each was found. Dr. EggBot's template is likewise written for Orca. Benny's upstream sources are included in full under [`benny/`](../benny/README.md).
+
 Automations are registered disabled. Preset schedules include Dr. EggBot's two healthchecks, Porshe's weekday 08:00 scan, and Stank's daily 20:00 reminder. Samwise, Engineering Lead, Loom and Benny keep an explicit owner-choice marker for their unspecified schedule/event configuration. No timezone is guessed.
 
 ```sh
