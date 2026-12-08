@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bot_install
 import build
 import import_recipe
+import package
 import pstack
 
 
@@ -90,7 +91,7 @@ class PackageTests(unittest.TestCase):
             first = self.invoke(["install", "--target", "all", "--project", directory])
             self.assertGreaterEqual(first["skillsPerTarget"], 63)
             names = {p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()}
-            for target in pstack.SKILL_FOLDERS.values():
+            for target in package.SKILL_FOLDERS.values():
                 installed = Path(directory) / target
                 self.assertEqual({p.name for p in installed.iterdir()}, names)
                 for name in names:

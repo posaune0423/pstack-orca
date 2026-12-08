@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Install pstack, configure models, and prepare Orca bot templates.
+"""Install pstack, configure models, and prepare Orca bot templates."""
 
-Each subcommand is a function that takes the parsed arguments and returns what to print as JSON. The three larger ones
-live in their own files: model_setup.py (setup), bot_install.py (install-bot) and bot_automations.py (automations).
-"""
+# Each subcommand is a function that takes the parsed arguments and returns what to print as JSON. The three larger ones
+# live in their own files: model_setup.py (setup), bot_install.py (install-bot) and bot_automations.py (automations).
 
 import argparse
 from pathlib import Path

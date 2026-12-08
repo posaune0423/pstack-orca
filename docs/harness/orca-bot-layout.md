@@ -204,7 +204,7 @@ A template is `bots/<slug>/`. Dr. EggBot is authored in `authored/bots/dr-eggbot
 
 ## The repository's top level
 
-The top level holds only what a host or GitHub reads from there, and the folders that plugin loaders and the installer read by path. Documents go in `docs/`. `tests/test_package.py` has the list of allowed top-level entries and fails when the tracked entries differ from it. "Build" is `scripts/build.py`. "Installer" is `scripts/pstack.py`.
+The top level holds only what a host or GitHub reads from there, and the folders that plugin loaders and the installer read by path. Documents go in `docs/`. `tests/test_package.py` has the list of allowed top-level entries and fails when the tracked entries differ from it. "Build" is `scripts/build.py`. "Installer" is `scripts/pstack.py` and the files its subcommands live in (`bot_install.py`, `bot_automations.py`, `model_setup.py`).
 
 | Entry | What it is | Read by |
 | --- | --- | --- |

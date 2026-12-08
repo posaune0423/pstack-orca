@@ -5,7 +5,7 @@ from pathlib import Path
 import build
 from package import ROOT, json_text, read_json
 
-# The roles and their defaults come from upstream; the build writes them from vendor/ into this file.
+# The roles and their defaults come from upstream; the build writes them from vendor/ into build.MODEL_DEFAULTS.
 try:
     DEFAULTS = read_json(ROOT / build.MODEL_DEFAULTS)
 except OSError:
