@@ -148,6 +148,10 @@ class PackageTests(unittest.TestCase):
             self.assertEqual((bot / ".pstack-orca/SOUL.original.md").read_text(), "owner soul")
             self.assertEqual((bot / "SOUL.md").read_bytes(), (ROOT / "bots/dr-eggbot/SOUL.md").read_bytes())
             self.invoke(base + ["--apply", "--replace-soul"])
+            self.assertTrue((bot / ".claude/skills/design-orca-bot/SKILL.md").is_file())
+            self.assertTrue((bot / ".agents/skills/design-orca-bot/SKILL.md").is_file())
+            for unread in ["routines", ".cursor", ".gemini", "template.json"]:
+                self.assertFalse((bot / unread).exists(), unread)
 
     def test_schedule_plan_has_explicit_zone_and_paused_healthchecks(self):
         with patch("pstack.subprocess.run") as run:

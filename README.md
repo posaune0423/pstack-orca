@@ -69,7 +69,7 @@ From an authorized Orca bot chat, add `--apply` to propose the Create bot card. 
 python3 scripts/pstack.py install-bot --bot-home /absolute/path/to/existing-bot
 ```
 
-Existing different SOUL content requires explicit `--replace-soul`. Apply the reviewed plan with `--apply --replace-soul`: the original SOUL is saved at `.pstack-orca/SOUL.original.md`, existing memory is retained, and Orca's `bot.json`, `AGENTS.md` and `CLAUDE.md` are never replaced. Skills are linked for all four hosts. Do this while the bot is idle.
+Existing different SOUL content requires explicit `--replace-soul`. Apply the reviewed plan with `--apply --replace-soul`: the original SOUL is saved at `.pstack-orca/SOUL.original.md`, existing memory is retained, and Orca's `bot.json`, `AGENTS.md` and `CLAUDE.md` are never replaced. The template's skills are linked under `skills/`, `.claude/skills/` and `.agents/skills/` in the bot's folder. Automation prompts are not copied there; they stay in this package and reach Orca through `schedules`. Do this while the bot is idle.
 
 Prepare the original advertised healthcheck cadences, with an explicit timezone:
 

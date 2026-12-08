@@ -135,14 +135,15 @@ def install_bot(args):
     soul = destination / "SOUL.md"
     replace_soul = soul.exists() and soul.read_bytes() != (source / "SOUL.md").read_bytes()
     preserved_memory = (destination / "MEMORY.md").exists()
-    files = [p for p in source.rglob("*") if p.is_file() and p.name not in {"template.json", "README.md"}]
+    # Only what Orca reads from a home. Automation prompts stay in the package; `schedules` passes their text to Orca.
+    files = [source / name for name in ("SOUL.md", "MEMORY.md") if (source / name).is_file()]
     for path in files:
         relative = path.relative_to(source)
         target = destination / relative
         if target.exists() and target.read_bytes() != path.read_bytes() and not (relative == Path("SOUL.md") and (args.replace_soul or not args.apply)) and relative != Path("MEMORY.md"):
             raise ValueError(f"Existing bot content differs: {target}. Review and merge it; the installer never overwrites it.")
     skill_targets = []
-    for base in ("skills", ".agents/skills", ".claude/skills", ".cursor/skills", ".gemini/skills"):
+    for base in ("skills", ".agents/skills", ".claude/skills"):
         for skill in sorted((ROOT / "skills").iterdir()):
             if skill.name not in selected_skills:
                 continue
