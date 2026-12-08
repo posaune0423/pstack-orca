@@ -17,7 +17,7 @@ In Orca, run `orca agent installed --json`, then `orca agent models --agent <ret
 
 ### 2. Load current state
 
-Read `.pstack/models.json`, then `~/.config/pstack-orca/models.json`. Treat the `budget` and the role values in the first one that exists as the current choices. With neither file, every role starts at `inherit-parent`. Drop a role that step 5 does not list.
+Read `.pstack/models.json`, then `~/.config/pstack-orca/models.json`. Treat the `budget` and the role values in the first one that exists as the current choices. With neither file, every role starts at its default in [`model-defaults.json`](model-defaults.json), which the build writes from upstream's defaults in Claude Code's model names. Drop a role that step 5 does not list.
 
 ### 3. Budget, map, and confirm
 
@@ -27,9 +27,9 @@ Read `.pstack/models.json`, then `~/.config/pstack-orca/models.json`. Treat the 
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) Apply it.** Each role has a target effort: `large` is `xhigh`, `medium` is `high`, `small` is `medium`. Panel seats (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`) and `swarm workers` sit one step lower. Set the effort of every real model in the role to the target. If the detected model does not list that effort, use its highest listed effort at or below the target, else mark the role as needing a choice. `inherit-parent` and `auto` do not change. No role runs above `xhigh`.
+**(b) Apply it.** Each role has a target effort, which is its default's effort moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. A target at the bottom of the ladder stays there. `pstack.py setup --budget` applies this to every role that is still at its default. A role the user set keeps its value, so for each of those ask whether its effort should move too, and if so set it again in step 5 with the target effort. If the detected model does not list that effort, use its highest listed effort at or below the target, else mark the role as needing a choice. `inherit-parent` and `auto` do not change. No role runs above `xhigh`.
 
-**(c) Show the roles and confirm.** Show every role with its value, marking any model not in the detected set as needing a choice. Ask whether to accept as-is or change specific roles, offering the detected models plus `inherit-parent` and `auto` (both mean: this role runs on the parent chat model). For panel roles the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. An `inherit-parent` or `auto` value never judges. A panel with more than one vendor needs Orca workers; say so when the user picks one outside Orca.
+**(c) Show the roles and confirm.** Show every role with its value, marking any model not in the detected set as needing a choice. The defaults name Claude models; on a host that cannot run them, and with no Orca worker to run them, offer a detected model or `inherit-parent` for that role. Ask whether to accept as-is or change specific roles, offering the detected models plus `inherit-parent` and `auto` (both mean: this role runs on the parent chat model). For panel roles the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. An `inherit-parent` or `auto` value never judges. A panel with more than one vendor needs Orca workers; say so when the user picks one outside Orca.
 
 ### 4. Validate
 
@@ -42,7 +42,10 @@ Initialize the file, then set each role the user chose:
 ```sh
 python3 <pstack>/scripts/pstack.py setup --budget <small|medium|large>
 python3 <pstack>/scripts/pstack.py setup --role '<role>' --agent <agent-id> --model <detected-id> --effort <effort> --catalog <catalog.json>
+python3 <pstack>/scripts/pstack.py setup --role '<role>' --inherit
 ```
+
+The first command writes the defaults at that budget. Run again with another budget, it moves every role that is still at its default. A role set with `--role` is recorded under `chosen` in the file and is never moved by a budget.
 
 `--catalog` is a JSON file that maps each agent ID to the models detected in step 1, as strings or as `{"id": "...", "efforts": ["..."]}` objects. The script refuses a model or an effort that is not in it. Add `--append` to add another entry to a panel role. Add `--output ~/.config/pstack-orca/models.json` for the user-wide file. The roles are `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `judgment and prose`, `arena runners`, `arena cross-judge pool`, `swarm workers` and `interrogate reviewers`.
 

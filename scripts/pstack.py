@@ -15,8 +15,15 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build
+# The roles and their defaults come from upstream; the build writes them from vendor/ into this file.
+try:
+    DEFAULTS = json.loads((ROOT / build.MODEL_DEFAULTS).read_text())
+except OSError:
+    # Only `setup` needs it; the other commands work before the first build.
+    DEFAULTS = None
+ROLES = tuple(DEFAULTS["roles"]) if DEFAULTS else ()
+PANELS = set(DEFAULTS["panels"]) if DEFAULTS else set()
 TARGETS = {"cursor": ".cursor/skills", "claude": ".claude/skills", "codex": ".agents/skills", "gemini": ".gemini/skills"}
-ROLES = ("feature, refactoring", "bug-fix", "perf-issue", "hillclimb", "judgment and prose", "arena runners", "arena cross-judge pool", "swarm workers", "interrogate reviewers")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 
 
@@ -74,31 +81,63 @@ def init_brain(args):
     emit({"dryRun": not args.apply, "files": [str(p) for _, p in plans], "hooksInstalled": False, "instructionsReplaced": False})
 
 
+BUDGETS = {"large": 0, "medium": 1, "small": 2}
+
+
+def default_roles(budget):
+    """Upstream's default per role as this package's selections, with each effort lowered by the budget."""
+    def selection(value):
+        if value in {"inherit-parent", "auto"}:
+            return value
+        model, effort = value.split()
+        lowered = build.EFFORTS[min(build.EFFORTS.index(effort) + BUDGETS[budget], len(build.EFFORTS) - 1)]
+        return {"agent": DEFAULTS["agent"], "model": model, "effort": lowered}
+    return {role: [selection(value) for value in values] if role in PANELS else selection(values[0]) for role, values in DEFAULTS["roles"].items()}
+
+
 def setup(args):
+    if DEFAULTS is None:
+        raise ValueError(f"{build.MODEL_DEFAULTS} is missing. Run python3 scripts/build.py first.")
     output = Path(args.output).expanduser()
-    config = json.loads(output.read_text()) if output.exists() else {"version": 1, "budget": "large", "roles": {role: "inherit-parent" for role in ROLES}}
+    config = json.loads(output.read_text()) if output.exists() else {"version": 1, "budget": "large", "roles": default_roles("large"), "chosen": []}
+    if config.get("budget", "large") not in BUDGETS:
+        raise ValueError(f"{output} has the budget {config['budget']!r}; it must be one of {', '.join(BUDGETS)}")
+    # Roles the user set. A budget never moves them.
+    chosen = set(config.get("chosen", []))
+    if args.inherit and (not args.role or args.agent or args.model or args.effort):
+        raise ValueError("--inherit goes with --role alone: it runs that role on the parent chat's model")
     if args.role:
-        if not args.agent or not args.model or not args.catalog:
-            raise ValueError("An explicit role needs --agent, --model and --catalog with detected model IDs")
-        catalog = json.loads(Path(args.catalog).read_text())
-        if not isinstance(catalog, dict) or not isinstance(catalog.get(args.agent), list):
-            raise ValueError("Catalog must map agent IDs to lists of detected model IDs")
-        models = {item if isinstance(item, str) else item["id"]: item for item in catalog[args.agent]}
-        if args.model not in models:
-            raise ValueError(f"Model {args.model!r} was not detected for {args.agent}")
-        selection = {"agent": args.agent, "model": args.model}
-        if args.effort:
-            detected = models[args.model]
-            if not isinstance(detected, dict) or args.effort not in detected.get("efforts", []):
-                raise ValueError("The catalog does not list that effort for this model")
-            selection["effort"] = args.effort
-        if args.role in {"arena runners", "arena cross-judge pool", "interrogate reviewers"}:
-            previous = config["roles"].get(args.role)
+        previous = config["roles"].get(args.role)
+        if args.inherit:
+            selection = "inherit-parent"
+        else:
+            if not args.agent or not args.model or not args.catalog:
+                raise ValueError("An explicit role needs --agent, --model and --catalog with detected model IDs")
+            catalog = json.loads(Path(args.catalog).read_text())
+            if not isinstance(catalog, dict) or not isinstance(catalog.get(args.agent), list):
+                raise ValueError("Catalog must map agent IDs to lists of detected model IDs")
+            models = {item if isinstance(item, str) else item["id"]: item for item in catalog[args.agent]}
+            if args.model not in models:
+                raise ValueError(f"Model {args.model!r} was not detected for {args.agent}")
+            selection = {"agent": args.agent, "model": args.model}
+            if args.effort:
+                detected = models[args.model]
+                if not isinstance(detected, dict) or args.effort not in detected.get("efforts", []):
+                    raise ValueError("The catalog does not list that effort for this model")
+                selection["effort"] = args.effort
+        if args.role in PANELS:
             config["roles"][args.role] = (previous if args.append and isinstance(previous, list) else []) + [selection]
         else:
             config["roles"][args.role] = selection
-    if args.budget:
+        chosen.add(args.role)
+    if args.budget and args.budget != config.get("budget", "large"):
+        before, after = default_roles(config.get("budget", "large")), default_roles(args.budget)
+        for role, value in after.items():
+            # A file from before "chosen" existed: a role that differs from the default was set by the user.
+            if role not in chosen and config["roles"].get(role, before[role]) == before[role]:
+                config["roles"][role] = value
         config["budget"] = args.budget
+    config["chosen"] = sorted(chosen)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(config, indent=2) + "\n")
     emit({"path": str(output), "config": config})
@@ -410,12 +449,13 @@ def main(argv=None):
     p = sub.add_parser("setup", help="Write portable per-role model configuration")
     p.add_argument("--output", default=".pstack/models.json")
     p.add_argument("--budget", choices=["small", "medium", "large"])
-    p.add_argument("--role", choices=ROLES)
+    p.add_argument("--role", choices=ROLES or None)
     p.add_argument("--agent")
     p.add_argument("--model")
     p.add_argument("--effort")
     p.add_argument("--catalog")
     p.add_argument("--append", action="store_true", help="Append a detected model to an existing panel")
+    p.add_argument("--inherit", action="store_true", help="Run --role on the parent chat's model")
     p.set_defaults(run=setup)
     p = sub.add_parser("offer-bot", help="Prepare an Orca Create bot card")
     p.add_argument("--template", default="dr-eggbot")

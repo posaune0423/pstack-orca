@@ -1,0 +1,46 @@
+{
+  "from": [
+    "vendor/pstack/skills/setup-pstack/SKILL.md",
+    "vendor/pstack/docs/harness/claude-code.md"
+  ],
+  "agent": "claude",
+  "panels": [
+    "arena runners",
+    "arena cross-judge pool",
+    "interrogate reviewers"
+  ],
+  "roles": {
+    "feature, refactoring": [
+      "opus xhigh"
+    ],
+    "bug-fix": [
+      "opus xhigh"
+    ],
+    "perf-issue": [
+      "opus xhigh"
+    ],
+    "hillclimb": [
+      "opus xhigh"
+    ],
+    "judgment and prose": [
+      "opus xhigh"
+    ],
+    "arena runners": [
+      "fable high",
+      "opus high",
+      "inherit-parent"
+    ],
+    "arena cross-judge pool": [
+      "opus high",
+      "inherit-parent"
+    ],
+    "swarm workers": [
+      "opus high"
+    ],
+    "interrogate reviewers": [
+      "fable high",
+      "opus high",
+      "inherit-parent"
+    ]
+  }
+}

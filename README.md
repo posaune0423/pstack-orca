@@ -45,7 +45,7 @@ Run `setup-pstack` in your host, or initialize a portable model config:
 python3 scripts/pstack.py setup --budget large
 ```
 
-The default is `inherit-parent` for each role. No provider-specific model ID is guessed. An explicit choice needs a detected model catalog; `setup --help` shows the options. Model catalog files map agent IDs to strings, or objects with `id` and detected `efforts`. Use `--append` to add another model to a panel role. The adapter reads project `.pstack/models.json` before user `~/.config/pstack-orca/models.json`.
+A new configuration starts from upstream pstack's default per role, in Claude Code's model names (`opus xhigh` for code and judgment; `fable high`, `opus high` and the parent model for the review panels). The build reads those defaults from `vendor/` into `skills/setup-pstack/model-defaults.json`, so they follow upstream. `--budget medium` or `small` lowers every role that is still at its default by one or two effort steps. An explicit choice needs a detected model catalog, and `--role '<role>' --inherit` runs a role on the parent chat's model; `setup --help` shows the options. Model catalog files map agent IDs to strings, or objects with `id` and detected `efforts`. Use `--append` to add another model to a panel role. The adapter reads project `.pstack/models.json` before user `~/.config/pstack-orca/models.json`.
 
 In Orca, discover agents with `orca agent installed --json`, and models with `orca agent models --agent <returned-id> --json`. Authorized cross-provider panels use Orca workers. Native Claude, Codex or Gemini subagents remain limited to their host's real capabilities. A missing provider is reported; it is never silently represented by another vendor.
 
