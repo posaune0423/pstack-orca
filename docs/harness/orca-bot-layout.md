@@ -169,7 +169,7 @@ Upstream pstack is written for Cursor, and its bot skill for Grok bots. `vendor/
 - `dropBlocks`: a paragraph or list item to remove, named by the file and the words it starts with. Used where Orca has no counterpart, such as Cursor's Custom Modes.
 - `orcaVersions`: upstream files that are replaced whole by a file of the same path under `authored/skills/`, with the upstream blob hash each was written against. When upstream changes one, `build.py` and `build.py --check` stop and name it, so an Orca version cannot silently fall behind.
 
-`test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording` fails when the generated `skills/`, `agents/`, `bots/` or `docs/guide/` still contain such wording. Allowed: the `watch-pr` source code, which names GitHub's review bot in identifiers, and the `url` line that credits where a bot came from. The copied guide under `docs/guide/` is checked by the same test. The Benny pack under `benny/` gets the same rewording but is not checked: it still describes its Cursor deployment, and [Benny on Orca](../benny-orca.md) maps that to Orca.
+`test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording` fails when the generated `skills/`, `agents/`, `bots/` or `docs/guide/` still contain such wording. Allowed: the `watch-pr` source code, which names GitHub's review bot in identifiers, and the `url` line that credits where a bot came from. The Benny pack under `benny/` gets the same rewording but is not checked: it still describes its Cursor deployment, and [Benny on Orca](../benny-orca.md) maps that to Orca.
 
 ## How pstack-orca templates map onto this
 
@@ -220,7 +220,7 @@ The top level holds only what a host or GitHub reads from there, and the folders
 | `docs/benny-orca.md`, `docs/INVENTORY.md`, `docs/NOTICE.md`, `docs/README.ja.md` | Hand-written. `NOTICE.md` says who wrote what and which upstream commit is vendored; it sits here, not beside `LICENSE`, because the top level is kept small. | People; the Benny skills link to `benny-orca.md` |
 | `scripts/`, `tests/`, `.github/` | Hand-written | People, CI |
 | `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Hand-written manifests, at the paths each host fixes | The Claude Code, Cursor and Gemini loaders |
-| `AGENTS.md`, `README.md`, `LICENSE` | Rules for working on this repository; the entry page; the MIT text | Coding agents, people |
+| `AGENTS.md`, `README.md`, `LICENSE`, `.gitignore` | Rules for working on this repository; the entry page; the MIT text; what Git leaves untracked | Coding agents, people, Git |
 
 ## Checking this document after an Orca update
 

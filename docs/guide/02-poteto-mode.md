@@ -112,9 +112,9 @@ A long chat accumulates context from the last task. When you change subjects, sa
 
 ## Give parallel work its own machine
 
-If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. The cleanest isolation is an Orca worker in its own worktree. Each one gets its own checkout and branch, so it can install dependencies and run your app without touching your working tree. Ask the parent chat to hand work to Orca workers.
+If you run several agents against one repository on one computer, they will fight over the working tree, the ports, and the build output. The cleanest isolation is an Orca worker started in a new worktree. Ask the parent chat to hand the work to Orca workers, each in a new worktree, so each has its own checkout and branch and can install dependencies and run your app without touching your working tree. Ports are still shared.
 
-When the work has to stay local, ask for a worktree up front:
+In the current chat, ask for a worktree up front:
 
 ```text
 /poteto-mode new task. branch off <base> in a fresh worktree, then port the parser change there.

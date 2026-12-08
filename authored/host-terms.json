@@ -2,6 +2,14 @@
   "about": "How the build turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. Applied to every Markdown file generated from vendor/pstack/. vendor/ itself is never edited.",
   "terms": [
     {
+      "find": "In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`.",
+      "replace": "With the Claude Code plugin install, each command in this guide takes a `pstack-orca:` prefix, such as `/pstack-orca:setup-pstack`."
+    },
+    {
+      "find": "When the work has to stay local, ask for a worktree up front:",
+      "replace": "In the current chat, ask for a worktree up front:"
+    },
+    {
       "find": "In a Cursor chat, run:",
       "replace": "Install this package as the [README](../../README.md) describes. To link the skills into one project:"
     },
@@ -19,7 +27,7 @@
     },
     {
       "find": "The cleanest isolation is a [cloud subagent](https://cursor.com/docs/subagents#cloud-subagents). Each one gets its own VM and branch, so it can install dependencies, run your app, and record video of the result without touching your machine. Type `/in-cloud` before the task, or ask the parent chat to hand work to cloud subagents.",
-      "replace": "The cleanest isolation is an Orca worker in its own worktree. Each one gets its own checkout and branch, so it can install dependencies and run your app without touching your working tree. Ask the parent chat to hand work to Orca workers."
+      "replace": "The cleanest isolation is an Orca worker started in a new worktree. Ask the parent chat to hand the work to Orca workers, each in a new worktree, so each has its own checkout and branch and can install dependencies and run your app without touching your working tree. Ports are still shared."
     },
     {
       "find": " A Gemini seat runs at `gemini-4-neon-xhigh` unless its line names another level.",
@@ -399,11 +407,6 @@
       "path": "docs/guide/01-setup.md",
       "startsWith": "Cursor confirms the plugin is installed.",
       "note": "Cursor's install confirmation."
-    },
-    {
-      "path": "docs/guide/01-setup.md",
-      "startsWith": "In Claude Code, run `/plugin marketplace add cursor/plugins`",
-      "note": "Upstream's marketplace install; README.md has this package's."
     }
   ],
   "orcaVersions": {

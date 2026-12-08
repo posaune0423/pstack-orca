@@ -10,6 +10,8 @@ Install this package as the [README](../../README.md) describes. To link the ski
 python3 scripts/pstack.py install --target all --project /absolute/path/to/project
 ```
 
+With the Claude Code plugin install, each command in this guide takes a `pstack-orca:` prefix, such as `/pstack-orca:setup-pstack`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
+
 ## Pick your models
 
 Run:
