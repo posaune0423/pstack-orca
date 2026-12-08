@@ -173,7 +173,7 @@ class CatalogTests(unittest.TestCase):
         # Lines that read a foreign recipe's own field names.
         allowed = {"scripts/import_recipe.py": ('"routines"', "routines[")}
         upstream = {p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md")}
-        files = [p for p in (ROOT / "authored").rglob("*") if p.is_file() and p.name not in {"research.json", "patches.json"}]
+        files = [p for p in (ROOT / "authored").rglob("*") if p.is_file() and p.name not in {"research.json", "host-terms.json"} and "watch-pr" not in p.parts]
         files += [p for p in (ROOT / "bots").rglob("*") if p.is_file()]
         files += [ROOT / "scripts/build_catalog.py", ROOT / "scripts/pstack.py", ROOT / "scripts/import_recipe.py"]
         for template in sorted((ROOT / "bots").glob("*/template.json")):
@@ -189,6 +189,31 @@ class CatalogTests(unittest.TestCase):
                     if any(marker in line for marker in allowed.get(relative, ())):
                         continue
                     self.assertIsNone(forbidden.search(line.replace("-", " ").replace("_", " ")), f"{relative}:{number}: {line.strip()[:120]}")
+
+    def test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording(self):
+        # The build rewords upstream through authored/host-terms.json. A hit here means upstream gained wording the table lacks.
+        forbidden = re.compile(r"\bCursor\b|\bGrok\b|\.cursor\b|\.mdc\b|`Task`|\bTask (tool|subagent|call|spawn)|AskQuestion|generalPurpose|cursor-team-kit|\bBugbot\b|cloud[ -]agent|Custom Mode|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|SendToUser|update_state|cursor\.(sh|com)|/add-plugin")
+        # Source code that names GitHub's review bot in identifiers, and the lines that credit where a bot came from.
+        allowed_folders = ("skills/poteto-mode/scripts/watch-pr/",)
+        allowed_lines = ('"url": "https://',)
+        checked = 0
+        for folder in ("skills", "agents", "bots"):
+            for path in sorted((ROOT / folder).rglob("*")):
+                relative = str(path.relative_to(ROOT))
+                if not path.is_file() or relative.startswith(allowed_folders):
+                    continue
+                try:
+                    lines = path.read_text().splitlines()
+                except UnicodeDecodeError:
+                    continue
+                checked += 1
+                self.assertIsNone(re.search(r"cursor|grok", relative, re.IGNORECASE), relative)
+                for number, line in enumerate(lines, 1):
+                    if any(marker in line for marker in allowed_lines):
+                        continue
+                    with self.subTest(file=relative, line=number):
+                        self.assertIsNone(forbidden.search(line), line.strip()[:160])
+        self.assertGreater(checked, 500)
 
     def test_conflicting_creator_and_unlicensed_example_are_not_redistributed(self):
         research = json.loads((ROOT / "authored/research.json").read_text())

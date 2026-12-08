@@ -69,8 +69,7 @@ elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
 fi
 [ -s "$prs" ] || echo "[]" > "$prs"
 
-# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
-slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
+# Transcripts dir: the one folder the caller names in PSTACK_TRANSCRIPTS_DIR. Unset means no chat evidence.
 transcripts="${PSTACK_TRANSCRIPTS_DIR:-}"
 now=$(date +%s)
 

@@ -40,7 +40,7 @@ python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1つの上流を
 | --- | --- | --- |
 | 0 | 取り込みと検証が完了 | なし。差分を確認してコミットする |
 | 1 | 取り込み自体の失敗。引数の誤りや取得の失敗では何も変更しない。置き換え済みの上流があれば JSON の `applied` に出る | コマンドかネットワーク。直してから再実行する |
-| 3 | `build.py` かその検証が新しい上流を受け付けなかった（`authored/patches.json` の置換が一致しなくなった場合など）。`vendor/` と lock は更新済み | JSON の `mismatches` に出た箇所。直してから再実行する |
+| 3 | `build.py` かその検証が新しい上流を受け付けなかった（`authored/skills/` に Orca 版がある上流ファイルが変わった場合など）。`vendor/` と lock は更新済み | JSON の `mismatches` に出た箇所。直してから再実行する |
 | 4 | build は通り、テストが失敗 | JSON の `checks` に出た失敗 |
 
 JSON の `staleReferences` には、置き換え前のコミットやバージョンが残っている文書の行が出ます。

@@ -66,12 +66,12 @@
           ]
         },
         {
-          "name": "publish-cursor-plugin",
+          "name": "publish-plugin",
           "description": "Prepare and publish an agent plugin through the selected host's supported route.",
           "steps": [
             "Confirm the target host, destination, owner authorization and service affiliation only where the publishing route requires it.",
             "Run the actual package checks and prepare a reviewable release with license, provenance and credential-free assets.",
-            "Use supported publication APIs only after authorization. For Orca, follow the installed plugin-authoring guide; do not submit to Cursor by default."
+            "Use supported publication APIs only after authorization. For Orca, follow the installed plugin-authoring guide; do not submit to another marketplace by default."
           ]
         }
       ],

@@ -8,6 +8,6 @@ Package a selected API as a minimal verified agent plugin for the intended host.
 
 Read the installed pstack-orca runtime/Orca adapters and the listed skills before acting. The owner's actual language, scope, authorization and available connectors control execution.
 
-Skills: wrap-api-as-plugin, prove-plugin-local, publish-cursor-plugin.
+Skills: wrap-api-as-plugin, prove-plugin-local, publish-plugin.
 
 No automation starts on installation.

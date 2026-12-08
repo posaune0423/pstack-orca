@@ -1,6 +1,6 @@
 # Cursor
 
-Use Cursor's native `Task`, `AskQuestion`, file and planning tools when exposed. Keep Cursor field names only where the current schema accepts them. The upstream role slugs may be used only if the live catalog actually lists them.
+The skills are worded for Claude Code. On Cursor, a "subagent" is the `Task` tool, the question tool is `AskQuestion`, `.claude/skills/` is `.cursor/skills/`, and a role value such as `opus xhigh` is the matching slug in the live model catalog. Use a field only where the current schema accepts it.
 
 Install through `.cursor-plugin/plugin.json` or run:
 

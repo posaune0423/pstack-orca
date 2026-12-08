@@ -1,8 +1,0 @@
-# Portable setup-pstack steps
-
-1. Detect the actual host and available native models. In Orca, run `orca agent installed --json`, then `orca agent models --agent <returned-id> --json`. Its model IDs are under `result.models[].id`. Outside Orca, use the current host's exposed model choices. Do not scrape credentials or assume example slugs exist.
-2. Read `.pstack/models.json`, falling back to `~/.config/pstack-orca/models.json`. Retain existing role selections unless the user asks to change them.
-3. Ask for the upstream small/medium/large budget and role choices. Without a detected compatible model, use `inherit-parent`; a budget never invents an effort value or silently changes a parent model. Keep panel lists when multiple distinct supported providers are available.
-4. Write the portable configuration. `python3 <pstack>/scripts/pstack.py setup` initializes inherited roles. For an explicit model, supply a catalog JSON mapping provider IDs to lists of detected model IDs or `{ "id": "...", "efforts": ["..."] }` objects, then `--role '<role>' --agent <id> --model <detected-id> --catalog <file> [--effort <accepted-effort>]`. An effort must appear in that model's detected `efforts` list. Use `--append` to retain earlier entries when adding another provider to a panel.
-5. Store portable selections as `"inherit-parent"`, `"auto"`, `{ "agent": "...", "model": "...", "effort": "..." }`, or a list of those selections for panel roles. Project config wins over user config. This adapter is read on each skill invocation, so no global rules file needs modification.
-6. Report the effective role choices and any capability limitation. Preserve the upstream optional verification-skill offers.
