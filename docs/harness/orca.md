@@ -39,4 +39,4 @@ Read the installed bot and automation guides, then `orca automations trigger-opt
 
 ## Benny
 
-Read [the Benny adapter](../benny-orca.md) before its `FOR_AGENTS.md` or setup skill. Its triage and reproduce/fix rubrics remain upstream text. Configure Orca events/schedules, source channels and repo targets through the supported CLI instead of enabling Cursor Automations or writing `.cursor/settings.json` for a different host. Do not silently convert a draft-only fix policy into an automatic merge.
+[Benny on Orca](../benny-orca.md) maps every upstream Benny setting to Orca: the event rule, where replies go, workers, and where configuration lives. Read it before the pack's `FOR_AGENTS.md` or its setup skill. The triage and reproduce/fix rubrics are upstream's and are kept, including the draft-only fix policy.
