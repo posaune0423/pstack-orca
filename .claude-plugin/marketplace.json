@@ -1,0 +1,8 @@
+{
+  "name": "pstack-orca",
+  "description": "Lauren Tan's pstack with portable agent-host and Orca adapters.",
+  "owner": {"name": "Asuma Yamada"},
+  "plugins": [
+    {"name": "pstack-orca", "source": "./", "description": "Portable pstack with Orca bot templates and adapters.", "version": "0.1.0"}
+  ]
+}

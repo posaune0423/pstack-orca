@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pstack/
+.venv/
+.DS_Store
+dist/
+*.egg-info/

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "jobs",
+  "purpose": "Edit a product's feature direction into a small set of worthwhile choices.",
+  "source": {
+    "kind": "independent-orca-implementation",
+    "inspiredBy": "https://x.ai/bot/LqFDQ8zlNLQqlFP_vvzs_",
+    "originalCreator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory",
+    "originalRecipeIncluded": false
+  },
+  "includePstack": false,
+  "skills": [
+    "jobs-feature-edit"
+  ],
+  "routines": []
+}

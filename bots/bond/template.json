@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "bond",
+  "purpose": "Complete one explicitly scoped confidential transformation with minimal retention.",
+  "source": {
+    "kind": "independent-orca-implementation",
+    "inspiredBy": "https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv",
+    "originalCreator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory",
+    "originalRecipeIncluded": false
+  },
+  "includePstack": false,
+  "skills": [
+    "bond-mission"
+  ],
+  "routines": []
+}

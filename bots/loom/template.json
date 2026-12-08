@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "loom",
+  "purpose": "Draft a reply from the relevant email context without sending or reorganizing mail.",
+  "source": {
+    "kind": "independent-orca-implementation",
+    "inspiredBy": "https://x.ai/bot/cElGnAaR55iPHK2DGdPdu",
+    "originalCreator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory",
+    "originalRecipeIncluded": false
+  },
+  "includePstack": false,
+  "skills": [
+    "loom-context-draft",
+    "loom-inbox-ui"
+  ],
+  "routines": [
+    {
+      "name": "loom-inbox",
+      "promptFile": "routines/loom-inbox.md",
+      "enabled": false,
+      "schedule": "requires-user-choice",
+      "requiredChoice": "owner-configured webhook or mail event"
+    }
+  ]
+}

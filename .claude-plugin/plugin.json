@@ -1,0 +1,9 @@
+{
+  "name": "pstack-orca",
+  "version": "0.1.0",
+  "description": "Lauren Tan's pstack workflows with portable Cursor, Claude Code, Codex, Gemini CLI and Orca adapters.",
+  "author": {"name": "Asuma Yamada"},
+  "homepage": "https://github.com/posaune0423/pstack-orca",
+  "repository": "https://github.com/posaune0423/pstack-orca",
+  "license": "MIT"
+}
