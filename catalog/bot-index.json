@@ -6,11 +6,9 @@
       "name": "benny",
       "purpose": "Triage scoped issue reports and coordinate verified reproduction or a reviewable draft fix.",
       "source": {
-        "kind": "upstream-automation-adaptation",
-        "inspiredBy": "https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": true,
       "skills": [
@@ -42,11 +40,9 @@
       "name": "bond",
       "purpose": "Complete one explicitly scoped confidential transformation with minimal retention.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": false,
       "skills": [
@@ -60,11 +56,9 @@
       "name": "den",
       "purpose": "Relay the parent's authorized requests to an explicit allowlist of family bots.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": false,
       "skills": [
@@ -78,10 +72,8 @@
       "name": "dr eggbot",
       "purpose": "Design focused Orca bots, prepare their personas and skills, and propose evidence-based fleet maintenance.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://grok.com/marketplace/bots/dr-eggbot-v2",
-        "originalCreator": "Lauren Tan",
-        "originalRecipeIncluded": false
+        "url": "https://grok.com/marketplace/bots/dr-eggbot-v2",
+        "creator": "Lauren Tan"
       },
       "skills": [
         "design-orca-bot",
@@ -110,11 +102,9 @@
       "name": "Engineering Lead",
       "purpose": "Own the authorized engineering loop from decomposition through a reviewable, verified result.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://grok.com/marketplace/bots/engineering-lead",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://grok.com/marketplace/bots/engineering-lead",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": true,
       "skills": [
@@ -140,11 +130,9 @@
       "name": "foreman",
       "purpose": "Turn one construction business's operational backlog into a few concrete next actions.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-display-name-and-secondary-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-display-name-and-secondary-directory"
       },
       "includePstack": false,
       "skills": [
@@ -158,11 +146,9 @@
       "name": "jobs",
       "purpose": "Edit a product's feature direction into a small set of worthwhile choices.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/LqFDQ8zlNLQqlFP_vvzs_",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/LqFDQ8zlNLQqlFP_vvzs_",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": false,
       "skills": [
@@ -176,11 +162,9 @@
       "name": "koala",
       "purpose": "Plan a focused developer-product launch using the owner's existing distribution.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/55VuCAFXxFDHyaGPU3Bxt",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/55VuCAFXxFDHyaGPU3Bxt",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": false,
       "skills": [
@@ -194,11 +178,9 @@
       "name": "loom",
       "purpose": "Draft a reply from the relevant email context without sending or reorganizing mail.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/cElGnAaR55iPHK2DGdPdu",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/cElGnAaR55iPHK2DGdPdu",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": false,
       "skills": [
@@ -221,11 +203,9 @@
       "name": "porshe",
       "purpose": "Find existing collectible business income and identify the next collection action.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": false,
       "skills": [
@@ -246,11 +226,9 @@
       "name": "samwise",
       "purpose": "Improve a scoped codebase and encode each verified recurring defect in a lasting check.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": true,
       "skills": [
@@ -272,11 +250,9 @@
       "name": "stank",
       "purpose": "Give a brief shower reminder at the owner's chosen local time.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": false,
       "skills": [
@@ -297,11 +273,9 @@
       "name": "tinkabot",
       "purpose": "Package a selected API as a minimal verified agent plugin for the intended host.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://grok.com/marketplace/bots/tinkabot",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://grok.com/marketplace/bots/tinkabot",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": true,
       "skills": [
@@ -317,11 +291,9 @@
       "name": "떡이",
       "purpose": "Edit an owner's social account with evidence and one focused next-post draft.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/WWh_DzFT09A2-d12tUvj1",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/WWh_DzFT09A2-d12tUvj1",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": false,
       "skills": [
@@ -335,11 +307,9 @@
       "name": "wing",
       "purpose": "Draft truthful dating-app text from the user's supplied context.",
       "source": {
-        "kind": "independent-orca-implementation",
-        "inspiredBy": "https://x.ai/bot/7tQzGIL3WcHG8_Nt7CVwv",
-        "originalCreator": "Lauren Tan (poteto)",
-        "attribution": "primary-share-and-creator-directory",
-        "originalRecipeIncluded": false
+        "url": "https://x.ai/bot/7tQzGIL3WcHG8_Nt7CVwv",
+        "creator": "Lauren Tan (poteto)",
+        "attribution": "primary-share-and-creator-directory"
       },
       "includePstack": false,
       "skills": [

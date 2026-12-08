@@ -3,11 +3,9 @@
   "name": "떡이",
   "purpose": "Edit an owner's social account with evidence and one focused next-post draft.",
   "source": {
-    "kind": "independent-orca-implementation",
-    "inspiredBy": "https://x.ai/bot/WWh_DzFT09A2-d12tUvj1",
-    "originalCreator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory",
-    "originalRecipeIncluded": false
+    "url": "https://x.ai/bot/WWh_DzFT09A2-d12tUvj1",
+    "creator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory"
   },
   "includePstack": false,
   "skills": [

@@ -1,4 +1,4 @@
-"""Generate documented Orca counterparts and full-workflow Benny entry points."""
+"""Generate Orca bot templates and Benny skill entry points."""
 
 import json
 import os
@@ -14,7 +14,7 @@ def outputs(root, adapt, metadata):
             raise ValueError(f"Duplicate bot: {bot['id']}")
         ids.add(bot["id"])
         directory = Path("bots") / bot["id"]
-        source = {"kind": bot["sourceKind"], "inspiredBy": bot["sourceUrl"], "originalCreator": "Lauren Tan (poteto)", "attribution": bot["attribution"], "originalRecipeIncluded": False}
+        source = {"url": bot["sourceUrl"], "creator": "Lauren Tan (poteto)", "attribution": bot["attribution"]}
         skill_names = [workflow["name"] for workflow in bot["workflows"]]
         if bot["id"] == "benny":
             skill_names += ["benny-setup", "benny-triage-issue-reports", "benny-reproduce-and-fix-issues"]
@@ -42,7 +42,7 @@ def outputs(root, adapt, metadata):
         result[directory / "MEMORY.md"] = "# Seed memory\n\n- Scope, destinations and timezone must be chosen by the owner.\n".encode()
         for workflow in bot["workflows"]:
             if workflow["name"] in names:
-                raise ValueError(f"Duplicate counterpart skill: {workflow['name']}")
+                raise ValueError(f"Duplicate bot skill: {workflow['name']}")
             names.add(workflow["name"])
             path = Path("skills") / workflow["name"] / "SKILL.md"
             text = (f"---\nname: {workflow['name']}\ndescription: {json.dumps(workflow['description'])}\ndisable-model-invocation: true\n---\n\n"

@@ -1,6 +1,6 @@
 # pstack-orca
 
-Lauren Tan の pstack を **Cursor・Claude Code・Codex・Gemini CLI・Orca** で使うための移植版です。共通ワークフローを維持し、ツール・モデル・配置先・Bot 操作の差分をアダプターで吸収します。
+**Orca**で使う開発ワークフローとBotテンプレートです。Bot設計、実装、レビュー、定期実行の管理を行うスキルを、**Cursor・Claude Code・Codex・Gemini CLI**から利用できます。
 
 **130スキル入口・15 Botテンプレート**を収録しています。[全件一覧](docs/INVENTORY.md)から各スキルとBotを確認できます。pstack/Benny・単独版How・Brainmaxxing・Noodleの106ワークフローに、24のOrca向けワークフローを追加しています。
 
@@ -21,7 +21,7 @@ python3 scripts/pstack.py setup --budget large
 
 モデルのデフォルトは親モデル継承です。明示的に指定する場合は、利用可能と確認できたモデル ID を使います。複数ベンダーによるレビューは、対応するプロバイダーを実際に起動できる環境で実施します。
 
-Dr. Eggbot は、Bot設計・UI作成・定期実行と会話の点検を行います。手元のGrok recipeを保持して変換するimporterと、Bennyの導入手順も収録しています。
+Dr. Eggbotは、Bot設計・UI作成・定期実行と会話の点検を行います。recipeの読み込みツールと、Bennyの導入手順も収録しています。
 
 Bot 作成は Orca の提案カード経由、定期実行は停止状態で登録します。既存メモリは維持し、SOUL の置換は明示指定とバックアップを必須にしています。clone・build・スキル導入だけで Bot や automation は起動しません。
 

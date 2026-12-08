@@ -1,6 +1,6 @@
 {
   "name": "pstack-orca",
   "version": "0.1.0",
-  "description": "Portable pstack engineering workflows and Orca bot adapters.",
+  "description": "Engineering workflows and Orca bot templates for Cursor, Claude Code, Codex and Gemini CLI.",
   "contextFileName": "GEMINI.md"
 }

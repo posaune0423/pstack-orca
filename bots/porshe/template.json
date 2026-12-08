@@ -3,11 +3,9 @@
   "name": "porshe",
   "purpose": "Find existing collectible business income and identify the next collection action.",
   "source": {
-    "kind": "independent-orca-implementation",
-    "inspiredBy": "https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6",
-    "originalCreator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory",
-    "originalRecipeIncluded": false
+    "url": "https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6",
+    "creator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory"
   },
   "includePstack": false,
   "skills": [

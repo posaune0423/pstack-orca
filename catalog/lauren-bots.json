@@ -32,9 +32,7 @@
           "skill": "samwise-garden"
         }
       ],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "tinkabot",
@@ -77,9 +75,7 @@
         }
       ],
       "routines": [],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "engineering-lead",
@@ -147,9 +143,7 @@
           "skill": "engineering-lead-chase"
         }
       ],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "loom",
@@ -189,9 +183,7 @@
           "skill": "loom-context-draft"
         }
       ],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "bond",
@@ -217,9 +209,7 @@
         }
       ],
       "routines": [],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "den",
@@ -244,9 +234,7 @@
         }
       ],
       "routines": [],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "wing",
@@ -271,9 +259,7 @@
         }
       ],
       "routines": [],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "jobs",
@@ -298,9 +284,7 @@
         }
       ],
       "routines": [],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "koala",
@@ -325,9 +309,7 @@
         }
       ],
       "routines": [],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "porshe",
@@ -358,9 +340,7 @@
           "skill": "porshe-collectibles"
         }
       ],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "stank",
@@ -391,9 +371,7 @@
           "skill": "stank-reminder"
         }
       ],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "tteoki",
@@ -418,9 +396,7 @@
         }
       ],
       "routines": [],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     },
     {
       "id": "foreman",
@@ -445,9 +421,7 @@
         }
       ],
       "routines": [],
-      "sourceKind": "independent-orca-implementation",
-      "attribution": "primary-display-name-and-secondary-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-display-name-and-secondary-directory"
     },
     {
       "id": "benny",
@@ -483,9 +457,7 @@
           "skill": "benny-reproduce-and-fix-issues"
         }
       ],
-      "sourceKind": "upstream-automation-adaptation",
-      "attribution": "primary-share-and-creator-directory",
-      "originalRecipeIncluded": false
+      "attribution": "primary-share-and-creator-directory"
     }
   ]
 }

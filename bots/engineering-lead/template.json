@@ -3,11 +3,9 @@
   "name": "Engineering Lead",
   "purpose": "Own the authorized engineering loop from decomposition through a reviewable, verified result.",
   "source": {
-    "kind": "independent-orca-implementation",
-    "inspiredBy": "https://grok.com/marketplace/bots/engineering-lead",
-    "originalCreator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory",
-    "originalRecipeIncluded": false
+    "url": "https://grok.com/marketplace/bots/engineering-lead",
+    "creator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory"
   },
   "includePstack": true,
   "skills": [

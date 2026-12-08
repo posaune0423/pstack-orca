@@ -1,6 +1,6 @@
 # pstack-orca
 
-Lauren Tan's **pstack**, adapted for **Cursor, Claude Code, Codex, Gemini CLI and Orca**. The same engineering workflows, principles, playbooks and resources are shared by every host; adapters handle tool names, model selection, discovery paths and Orca services.
+Engineering workflows and bot templates for **Orca**, with skill support for **Cursor, Claude Code, Codex and Gemini CLI**. Design bots, coordinate coding work, review changes and maintain automations through a shared set of skills.
 
 The collection includes **130 skill entry points and 15 Orca bot templates**. See the [full inventory](docs/INVENTORY.md). It includes 106 workflows from pstack/Benny, standalone How, Brainmaxxing and Noodle, plus 24 Orca bot workflows.
 
@@ -51,9 +51,9 @@ In Orca, discover agents with `orca agent installed --json`, and models with `or
 
 Read the [runtime compatibility rules](docs/harness/runtime.md) and [Orca mappings](docs/harness/orca.md). Shared workflows do not make unavailable tools or preview features appear. Existing user permissions and delegation rules always win.
 
-## Bots and automation sources
+## Bots and automations
 
-### Dr. Eggbot counterpart
+### Dr. Eggbot
 
 [`bots/dr-eggbot/`](bots/dr-eggbot/) provides a focused Orca bot designer, with design, UI and two maintenance workflows.
 
@@ -98,7 +98,7 @@ Use `how-standalone`, `brainmaxxing-<name>` and `noodle-<name>` to select the re
 
 Brainmaxxing's starter vault can be previewed with `python3 scripts/pstack.py init-brain --project /absolute/project`; add `--apply` to copy missing files. Conflicting vault files are refused, and hooks/project instructions are never enabled or replaced automatically.
 
-### Import an original Grok recipe
+### Import a recipe
 
 When you have the JSON recipe from your own installation/export:
 
@@ -127,4 +127,4 @@ python3 -m unittest discover -s tests -v
 
 The test suite covers source preservation, generated adapter paths, all four discovery paths, conflict handling, model validation, bot backups, paused scheduling plans and recipe import boundaries. Live end-to-end agent/Orca execution is separate and requires the corresponding installed runtime, access and authorization.
 
-This is an unofficial MIT-licensed adaptation. Original pstack copyright belongs to Lauren Tan. See [NOTICE.md](NOTICE.md).
+MIT licensed. See [NOTICE.md](NOTICE.md) for authors and source licenses.

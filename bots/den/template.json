@@ -3,11 +3,9 @@
   "name": "den",
   "purpose": "Relay the parent's authorized requests to an explicit allowlist of family bots.",
   "source": {
-    "kind": "independent-orca-implementation",
-    "inspiredBy": "https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx",
-    "originalCreator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory",
-    "originalRecipeIncluded": false
+    "url": "https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx",
+    "creator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory"
   },
   "includePstack": false,
   "skills": [

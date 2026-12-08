@@ -10,9 +10,9 @@ orca skills get orca-cli --reference references/automations.md
 
 Only read the relevant reference. For supervised or cross-provider workers, read `orca skills get orchestration`; use that guide's exact `worker-start`, dispatch and completion protocol. Keep the kickoff's absolute worker/skill paths. Native subagents remain suitable for authorized same-host research; use Orca workers when a different provider or managed worktree is required. Never use a terminal to bypass a denied tool, sandbox, consent or runtime connection.
 
-| Grok/Cursor operation | Orca operation |
+| Task | Orca command |
 | --- | --- |
-| `CreateAgent` | `orca bot create --offer --name ... --purpose ... --agent ... --json`; it proposes a card, and the owner accepts creation |
+| Create a bot | `orca bot create --offer --name ... --purpose ... --agent ... --json`; it proposes a card, and the owner accepts creation |
 | Read bot roster | `orca bot list --json` |
 | Read reachable bot chat inventory | `orca bot chats --bot <name> --json`; inventory is not a full transcript |
 | Routine create/update | `orca automations create` / `edit` using current `--help`; import schedules disabled with an explicit timezone |
@@ -23,13 +23,11 @@ Only read the relevant reference. For supervised or cross-provider workers, read
 
 ## Dr. Eggbot and existing bot files
 
-This package supplies an independently authored Orca counterpart to Dr. Eggbot's publicly described behavior. It is not an export of Lauren Tan's unavailable original four skill bodies. `scripts/import_recipe.py` preserves an owner-supplied original recipe separately when one is available.
-
-`bot.json`, `AGENTS.md` and `CLAUDE.md` are runtime-owned. Do not generate or replace them. Install only reviewed `SOUL.md`, portable skills, seed memory and routine prompts into an already created bot. Preserve existing memory and back up an explicitly replaced SOUL. The package's `template.json` is an installer manifest, not a claim of a native Orca marketplace format.
+`bot.json`, `AGENTS.md` and `CLAUDE.md` are runtime-owned. Do not generate or replace them. Install only reviewed `SOUL.md`, skills, seed memory and routine prompts into an already created bot. Preserve existing memory and back up an explicitly replaced SOUL. The package's `template.json` lists the files, skills and routines used by the installer.
 
 ## make-bot-ui
 
-For an Orca bot, replace the upstream Grok-specific routine and sender-key steps. Read the installed automation reference and current webhook help. Current Orca exposes `automations create --on 'webhook ...'` for supported webhook events; discover the accepted event/filter fields first. Use the owner-facing Orca URL/key handoff the installed guide documents. Never invent a `SendToUser` tool, hardcode `api2.cursor.sh`, retrieve an app credential from disk, or place a sender key in chat or browser code. If the installed Orca cannot create the webhook, stop the dependent webhook setup and report the exact missing capability. The UI, server-side secret handling and supported Tailscale steps remain applicable.
+Read the installed bot and automation guides, then `orca automations trigger-options --bot <name> --json`. Create a webhook automation with the supported `webhook.call` rule. The owner copies its URL from the automation card in Orca; commands do not print the URL or key. Keep webhook credentials on the UI server and out of chat, browser code and logs. Verify a harmless request through the webhook call and automation run records before reporting the UI ready.
 
 ## Benny
 

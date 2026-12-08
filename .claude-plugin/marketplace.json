@@ -1,8 +1,8 @@
 {
   "name": "pstack-orca",
-  "description": "Lauren Tan's pstack with portable agent-host and Orca adapters.",
+  "description": "Engineering workflows and Orca bot templates for Cursor, Claude Code, Codex and Gemini CLI.",
   "owner": {"name": "Asuma Yamada"},
   "plugins": [
-    {"name": "pstack-orca", "source": "./", "description": "Portable pstack with Orca bot templates and adapters.", "version": "0.1.0"}
+    {"name": "pstack-orca", "source": "./", "description": "Engineering workflows and Orca bot templates.", "version": "0.1.0"}
   ]
 }

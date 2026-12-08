@@ -76,7 +76,7 @@ def convert(source, destination, source_url=None):
     if "gettingStarted" in recipe:
         if not isinstance(recipe["gettingStarted"], dict) or recipe["gettingStarted"].get("skill") not in skill_names:
             raise ValueError("gettingStarted.skill must name an included skill")
-    manifest = {"schemaVersion": 1, "name": name, "purpose": persona.splitlines()[0], "source": {"kind": "owner-supplied-grok-recipe", "url": source_url, "originalRecipeIncluded": True}, "skills": skill_names, "routines": routines, "gettingStarted": recipe.get("gettingStarted"), "adaptation": "Original content retained. Read pstack-orca/docs/harness/runtime.md and orca.md before use. Review each Grok tool mapping, plugin and schedule before installation."}
+    manifest = {"schemaVersion": 1, "name": name, "purpose": persona.splitlines()[0], "source": {"kind": "owner-supplied-grok-recipe", "url": source_url, "originalRecipeIncluded": True}, "skills": skill_names, "routines": routines, "gettingStarted": recipe.get("gettingStarted"), "installation": "Read pstack-orca/docs/harness/runtime.md and orca.md before use. Configure the required tools, plugins and schedules before installation."}
     outputs["template.json"] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
     outputs["dependencies.json"] = (json.dumps(recipe["plugins"], indent=2, ensure_ascii=False) + "\n").encode()
     destination.parent.mkdir(parents=True, exist_ok=True)

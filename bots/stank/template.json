@@ -3,11 +3,9 @@
   "name": "stank",
   "purpose": "Give a brief shower reminder at the owner's chosen local time.",
   "source": {
-    "kind": "independent-orca-implementation",
-    "inspiredBy": "https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi",
-    "originalCreator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory",
-    "originalRecipeIncluded": false
+    "url": "https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi",
+    "creator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory"
   },
   "includePstack": false,
   "skills": [

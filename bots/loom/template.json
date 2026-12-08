@@ -3,11 +3,9 @@
   "name": "loom",
   "purpose": "Draft a reply from the relevant email context without sending or reorganizing mail.",
   "source": {
-    "kind": "independent-orca-implementation",
-    "inspiredBy": "https://x.ai/bot/cElGnAaR55iPHK2DGdPdu",
-    "originalCreator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory",
-    "originalRecipeIncluded": false
+    "url": "https://x.ai/bot/cElGnAaR55iPHK2DGdPdu",
+    "creator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory"
   },
   "includePstack": false,
   "skills": [

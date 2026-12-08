@@ -109,7 +109,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len(self.invoke(["list", "--kind", "skills"])), 130)
         for bot in bots:
             with self.subTest(bot=bot["id"]):
-                self.assertFalse(bot["source"]["originalRecipeIncluded"])
+                self.assertTrue(bot["source"]["url"].startswith("https://"))
                 for skill in bot["skills"]:
                     self.assertTrue((ROOT / "skills" / skill / "SKILL.md").is_file())
                 for routine in bot["routines"]:

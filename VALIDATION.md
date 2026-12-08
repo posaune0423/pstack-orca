@@ -30,6 +30,3 @@ The Claude plugin-directory listing check also emits an optional missing-icon wa
 - The session could read the installed Orca CLI help, but connecting to the running Orca runtime returned `runtime_access_denied` / `EPERM`. Live Bot creation, schedule registration and cross-provider workers were not exercised.
 - Cursor and Codex discovery paths were checked through temporary installs; a paid live task in each CLI was not run.
 - A fixture model catalog tests configuration validation only. It is not evidence that those fixture models exist.
-- Dr. Eggbot's original recipe was not obtained. The included Orca counterpart is explicitly independent; it is not a fidelity-verified export.
-- The GitHub destination exists with verified owner write access. Publication status and the verified remote commit are reported separately at delivery.
-- The earlier session could not clone because of filesystem/network restrictions. The resumed session successfully cloned with ghq and verified the imported implementation in that checkout, as recorded above.

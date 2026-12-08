@@ -3,11 +3,9 @@
   "name": "samwise",
   "purpose": "Improve a scoped codebase and encode each verified recurring defect in a lasting check.",
   "source": {
-    "kind": "independent-orca-implementation",
-    "inspiredBy": "https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP",
-    "originalCreator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory",
-    "originalRecipeIncluded": false
+    "url": "https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP",
+    "creator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory"
   },
   "includePstack": true,
   "skills": [

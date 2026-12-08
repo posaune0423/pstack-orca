@@ -3,10 +3,8 @@
   "name": "dr eggbot",
   "purpose": "Design focused Orca bots, prepare their personas and skills, and propose evidence-based fleet maintenance.",
   "source": {
-    "kind": "independent-orca-implementation",
-    "inspiredBy": "https://grok.com/marketplace/bots/dr-eggbot-v2",
-    "originalCreator": "Lauren Tan",
-    "originalRecipeIncluded": false
+    "url": "https://grok.com/marketplace/bots/dr-eggbot-v2",
+    "creator": "Lauren Tan"
   },
   "skills": ["design-orca-bot", "make-bot-ui", "routine-healthcheck", "transcript-healthcheck"],
   "routines": [

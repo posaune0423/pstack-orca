@@ -1,6 +1,6 @@
 # Runtime adapter
 
-This is the portability layer for Lauren Tan's pstack. It maps host-specific operations without changing the engineering workflows. Resolve the current file's real path before following relative resources. `<pstack>` is the real package directory containing `skills/`, `agents/` and this document.
+Use this guide to select the tools, models and paths for the current host. Resolve the current file's real path before following relative resources. `<pstack>` is the real package directory containing `skills/`, `agents/` and this document.
 
 Read the adapter for the host actually running this session, using its tool schemas or explicit launch context as evidence. The model vendor alone does not identify the host. A Claude model in Cursor still uses Cursor tools.
 
