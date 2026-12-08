@@ -50,7 +50,7 @@ def outputs(root, adapt, metadata):
                   "| Skill file | Use it for |", "| --- | --- |"]
         lines += [f"| `skills/{name}/SKILL.md` | {skill_use[name]} |" for name in skill_names]
         if include_pstack:
-            lines += ["", f"For code work, read `{PSTACK}/skills/poteto-mode/SKILL.md` and follow it. It names the other pstack skills; read each from `{PSTACK}/skills/<name>/SKILL.md`."]
+            lines += ["", f"For code work, read `{PSTACK}/skills/poteto-mode/SKILL.md` and follow it. When it sends the task at hand to another pstack skill, read that skill from `{PSTACK}/skills/<name>/SKILL.md`."]
         lines += ["", "No automation starts on installation.", ""]
         result[directory / "SOUL.md"] = "\n".join(lines).encode()
         result[directory / "MEMORY.md"] = "# Seed memory\n\n- Scope, destinations and timezone must be chosen by the owner.\n".encode()

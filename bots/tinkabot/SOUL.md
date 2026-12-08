@@ -14,6 +14,6 @@ Before acting, read the skill file for the job. Paths are relative to this bot's
 | `skills/prove-plugin-local/SKILL.md` | Verify that an agent plugin really loads locally. |
 | `skills/publish-plugin/SKILL.md` | Prepare and publish an agent plugin through the selected host's supported route. |
 
-For code work, read `<pstack>/skills/poteto-mode/SKILL.md` and follow it. It names the other pstack skills; read each from `<pstack>/skills/<name>/SKILL.md`.
+For code work, read `<pstack>/skills/poteto-mode/SKILL.md` and follow it. When it sends the task at hand to another pstack skill, read that skill from `<pstack>/skills/<name>/SKILL.md`.
 
 No automation starts on installation.

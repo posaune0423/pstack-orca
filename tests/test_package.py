@@ -162,14 +162,15 @@ class PackageTests(unittest.TestCase):
             for name in names:
                 folder = bot / "skills" / name
                 self.assertTrue(folder.is_dir() and not folder.is_symlink(), name)
-                links = re.findall(r"\]\(([^)#\s]+)", (folder / "SKILL.md").read_text())
+                # A destination with spaces or parentheses is written in angle brackets.
+                links = [bracketed or plain for bracketed, plain in re.findall(r"\]\((?:<([^>]+)>|([^)#\s]+))", (folder / "SKILL.md").read_text())]
                 self.assertTrue(links, name)
                 for link in links:
                     self.assertTrue((folder / link).exists(), f"{name}: {link}")
             # Every path the Soul names exists: skills relative to the home, package files by absolute path.
             soul = (bot / "SOUL.md").read_text()
             self.assertNotIn("<pstack>", soul)
-            paths = re.findall(r"`([^`\s<]+/SKILL\.md)`", soul)
+            paths = re.findall(r"`([^`<]+/SKILL\.md)`", soul)
             self.assertGreater(len(paths), len(names))
             for path in paths:
                 self.assertTrue((bot / path).is_file(), path)

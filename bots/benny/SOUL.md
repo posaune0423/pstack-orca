@@ -15,6 +15,6 @@ Before acting, read the skill file for the job. Paths are relative to this bot's
 | `skills/benny-triage-issue-reports/SKILL.md` | Triage incoming issue reports, including every run of the "Triage issue reports" automation. |
 | `skills/benny-reproduce-and-fix-issues/SKILL.md` | Reproduce and fix a triaged issue, including every run of the "Reproduce confirmed bugs" automation. |
 
-For code work, read `<pstack>/skills/poteto-mode/SKILL.md` and follow it. It names the other pstack skills; read each from `<pstack>/skills/<name>/SKILL.md`.
+For code work, read `<pstack>/skills/poteto-mode/SKILL.md` and follow it. When it sends the task at hand to another pstack skill, read that skill from `<pstack>/skills/<name>/SKILL.md`.
 
 No automation starts on installation.

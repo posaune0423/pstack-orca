@@ -17,6 +17,6 @@ Before acting, read the skill file for the job. Paths are relative to this bot's
 | `skills/engineering-lead-pr-attribution/SKILL.md` | Prepare PR identity and attribution using verified account information. |
 | `skills/engineering-lead-digest/SKILL.md` | Produce an evidence-based compact engineering digest. |
 
-For code work, read `<pstack>/skills/poteto-mode/SKILL.md` and follow it. It names the other pstack skills; read each from `<pstack>/skills/<name>/SKILL.md`.
+For code work, read `<pstack>/skills/poteto-mode/SKILL.md` and follow it. When it sends the task at hand to another pstack skill, read that skill from `<pstack>/skills/<name>/SKILL.md`.
 
 No automation starts on installation.

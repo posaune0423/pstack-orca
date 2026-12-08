@@ -236,12 +236,17 @@ def install_bot(args):
             link.unlink()
         for name, content in copies.items():
             target = destination / "skills" / name
+            # Write the whole copy beside its place first, so a failed write leaves the installed skill as it was.
+            fresh = target.with_name(f".{name}.pstack-new")
+            if fresh.exists():
+                shutil.rmtree(fresh)
+            for path, data in content.items():
+                (fresh / path).parent.mkdir(parents=True, exist_ok=True)
+                (fresh / path).write_bytes(data)
+                shutil.copymode(ROOT / "skills" / name / path, fresh / path)
             if target.is_dir():
                 shutil.rmtree(target)
-            for path, data in content.items():
-                (target / path).parent.mkdir(parents=True, exist_ok=True)
-                (target / path).write_bytes(data)
-                shutil.copymode(ROOT / "skills" / name / path, target / path)
+            fresh.rename(target)
         record_path.parent.mkdir(parents=True, exist_ok=True)
         # Skills of a template installed here earlier stay recorded, so a later run can still refresh them.
         record_path.write_text(json.dumps({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}}, indent=2) + "\n")

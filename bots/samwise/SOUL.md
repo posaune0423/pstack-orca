@@ -13,6 +13,6 @@ Before acting, read the skill file for the job. Paths are relative to this bot's
 | --- | --- |
 | `skills/samwise-garden/SKILL.md` | Garden a scoped codebase and prevent verified defects from recurring. |
 
-For code work, read `<pstack>/skills/poteto-mode/SKILL.md` and follow it. It names the other pstack skills; read each from `<pstack>/skills/<name>/SKILL.md`.
+For code work, read `<pstack>/skills/poteto-mode/SKILL.md` and follow it. When it sends the task at hand to another pstack skill, read that skill from `<pstack>/skills/<name>/SKILL.md`.
 
 No automation starts on installation.
