@@ -53,7 +53,7 @@ Read the [runtime compatibility rules](docs/harness/runtime.md) and [Orca mappin
 
 ## Bots and automations
 
-### Dr. Eggbot
+### Dr. EggBot
 
 [`bots/dr-eggbot/`](bots/dr-eggbot/) provides a focused Orca bot designer, with design, UI and two maintenance workflows.
 
@@ -85,7 +85,7 @@ The full upstream [Benny sources](automations/benny/README.md) are included: Sla
 
 ### Other Lauren bots and skill collections
 
-Samwise, Engineering Lead, Tinkabot, Loom, Bond, Den, Wing, Jobs, Koala, Porshe, Stank, 떡이 and Foreman templates are included alongside Dr. Eggbot and Benny. See the [inventory](docs/INVENTORY.md) for sources and attribution.
+Samwise, Engineering Lead, Tinkabot, Loom, Bond, Den, Wing, Jobs, Koala, Porshe, Stank, 떡이 and Foreman templates are included alongside Dr. EggBot and Benny. See the [inventory](docs/INVENTORY.md) for sources and attribution.
 
 ```sh
 python3 scripts/pstack.py list --kind bots

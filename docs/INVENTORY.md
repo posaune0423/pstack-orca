@@ -28,7 +28,7 @@ python3 scripts/pstack.py list --kind collections
 
 | Bot | Job |
 | --- | --- |
-| [dr eggbot](../bots/dr-eggbot/template.json) | Bot design and fleet maintenance |
+| [Dr. EggBot](../bots/dr-eggbot/template.json) | Bot design and fleet maintenance |
 | [samwise](../bots/samwise/template.json) | Code gardening with lasting prevention rules |
 | [Engineering Lead](../bots/engineering-lead/template.json) | Decompose, supervise, chase and report engineering work |
 | [tinkabot](../bots/tinkabot/template.json) | API wrapping, local plugin proof and publishing preparation |
@@ -46,7 +46,7 @@ python3 scripts/pstack.py list --kind collections
 
 Bot templates are generated from `catalog/lauren-bots.json` and `overlays/bots/`. Each template lists its skills, routines and references.
 
-Schedules start disabled. Preset schedules include Dr. Eggbot's two healthchecks, Porshe's weekday 08:00 scan, and Stank's daily 20:00 reminder. Samwise, Engineering Lead, Loom and Benny keep an explicit owner-choice marker for their unspecified schedule/event configuration. No timezone is guessed.
+Schedules start disabled. Preset schedules include Dr. EggBot's two healthchecks, Porshe's weekday 08:00 scan, and Stank's daily 20:00 reminder. Samwise, Engineering Lead, Loom and Benny keep an explicit owner-choice marker for their unspecified schedule/event configuration. No timezone is guessed.
 
 ```sh
 python3 scripts/pstack.py list --kind bots

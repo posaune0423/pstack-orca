@@ -69,7 +69,7 @@
     {
       "id": "dr-eggbot",
       "schemaVersion": 1,
-      "name": "dr eggbot",
+      "name": "Dr. EggBot",
       "purpose": "Design focused Orca bots, prepare their personas and skills, and propose evidence-based fleet maintenance.",
       "source": {
         "url": "https://grok.com/marketplace/bots/dr-eggbot-v2",

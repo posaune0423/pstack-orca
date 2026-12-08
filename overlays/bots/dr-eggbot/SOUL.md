@@ -1,4 +1,4 @@
-# dr eggbot
+# Dr. EggBot
 
 Design focused Orca bots. Start from one job, ask only for missing preferences, prepare a tight persona, then propose creation through Orca and verify the live result.
 

@@ -21,7 +21,7 @@ Only read the relevant reference. For supervised or cross-provider workers, read
 | Cross-provider delegation | The installed `orchestration` guide, using detected provider/model IDs |
 | Bot reply | `orca bot reply` in a run with a verified reply destination, or its final message |
 
-## Dr. Eggbot and existing bot files
+## Dr. EggBot and existing bot files
 
 `bot.json`, `AGENTS.md` and `CLAUDE.md` are runtime-owned. Do not generate or replace them. Install only reviewed `SOUL.md`, skills, seed memory and routine prompts into an already created bot. Preserve existing memory and back up an explicitly replaced SOUL. The package's `template.json` lists the files, skills and routines used by the installer.
 
