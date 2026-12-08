@@ -39,4 +39,4 @@ Read the installed bot and automation guides, then `orca automations trigger-opt
 
 ## Benny
 
-[Benny on Orca](../benny-orca.md) maps every upstream Benny setting to Orca: the event rule, where replies go, workers, and where configuration lives. Read it before the pack's `FOR_AGENTS.md` or its setup skill. The triage and reproduce/fix rubrics are upstream's and are kept, including the draft-only fix policy.
+[Benny on Orca](../benny-orca.md) maps upstream Benny's settings to Orca: the event rule, where replies go, workers, and where configuration lives. Read it before the pack's `FOR_AGENTS.md` or its setup skill. The triage and reproduce/fix rubrics are upstream's and are kept, including the draft-only fix policy.

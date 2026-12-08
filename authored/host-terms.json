@@ -334,15 +334,6 @@
       "replace": "the question tool"
     },
     {
-      "find": "`<target-repository>/.cursor/automations/benny/`",
-      "replace": "`<pstack>/benny/`",
-      "note": "On Orca the Benny pack is read from this package, not copied into the target repository. docs/benny-orca.md has the full mapping."
-    },
-    {
-      "find": ".cursor/automations/benny/",
-      "replace": "<pstack>/benny/"
-    },
-    {
       "find": ".cursor/benny/",
       "replace": ".pstack/benny/",
       "note": "Project-owned Benny configuration."
