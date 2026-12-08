@@ -2,7 +2,7 @@
 
 **Orca**で使う開発ワークフローとBotテンプレートです。Bot設計、実装、レビュー、定期実行の管理を行うスキルを、**Cursor・Claude Code・Codex・Gemini CLI**から利用できます。
 
-**130スキル入口・15 Botテンプレート**を収録しています。[全件一覧](docs/INVENTORY.md)から各スキルとBotを確認できます。pstack/Benny・単独版How・Brainmaxxing・Noodleの106ワークフローに、24のOrca向けワークフローを追加しています。
+**130スキル入口・15 Botテンプレート**を収録しています。[全件一覧](INVENTORY.md)から各スキルとBotを確認できます。pstack/Benny・単独版How・Brainmaxxing・Noodleの106ワークフローに、24のOrca向けワークフローを追加しています。
 
 ```sh
 python3 scripts/pstack.py install --target all --project /absolute/path/to/project
@@ -25,7 +25,7 @@ Dr. EggBotは、Bot設計・UI作成・定期実行と会話の点検を行い�
 
 Bot 作成は Orca の提案カード経由、定期実行は停止状態で登録します。既存メモリは維持し、SOUL の置換は明示指定とバックアップを必須にしています。clone・build・スキル導入だけで Bot や automation は起動しません。
 
-詳しい導入・検証方法は [README.md](README.md)、変更範囲・ライセンス・出典は [NOTICE.md](NOTICE.md) を参照してください。
+詳しい導入・検証方法と上流からの変更範囲は [README.md](../README.md)、ライセンス・出典は [NOTICE.md](NOTICE.md) を参照してください。
 
 ```sh
 python3 scripts/pstack.py list --kind bots
@@ -33,4 +33,4 @@ python3 scripts/pstack.py list --kind skills
 python3 scripts/pstack.py offer-bot --template samwise --agent codex
 ```
 
-Samwise、Engineering Lead、Tinkabot、Loom、Bond、Den、Wing、Jobs、Koala、Porshe、Stank、떡이、Foreman、Bennyを収録しています。各Botの用途と出典は[全件一覧](docs/INVENTORY.md)にまとめています。
+Samwise、Engineering Lead、Tinkabot、Loom、Bond、Den、Wing、Jobs、Koala、Porshe、Stank、떡이、Foreman、Bennyを収録しています。各Botの用途と出典は[全件一覧](INVENTORY.md)にまとめています。

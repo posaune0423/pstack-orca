@@ -55,4 +55,4 @@ python3 scripts/pstack.py offer-bot --template samwise --agent codex
 
 ## Sources
 
-Author attribution, reference URLs and collection selection are recorded in [catalog/research.json](../catalog/research.json). License notices are in [NOTICE.md](../NOTICE.md).
+Author attribution, reference URLs and collection selection are recorded in [catalog/research.json](../catalog/research.json). License notices are in [NOTICE.md](NOTICE.md).
