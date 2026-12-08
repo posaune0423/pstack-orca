@@ -188,15 +188,15 @@ A template is `bots/<slug>/`. Dr. EggBot is authored in `overlays/bots/dr-eggbot
 | Template file | What puts it into Orca | Where it ends up | Does Orca read it? |
 | --- | --- | --- | --- |
 | `template.json` → `name`, `purpose` | `pstack.py offer-bot` builds `orca bot create --offer --name … --purpose … --agent …` | The owner's Create bot card; the purpose becomes the first line of the seeded SOUL.md | Yes, through the command. The file itself is never copied. |
-| `template.json` → `skills`, `includePstack` | `pstack.py install-bot` | A link per skill at `<home>/skills/<name>`, `.agents/skills/<name>`, `.claude/skills/<name>`, `.cursor/skills/<name>` and `.gemini/skills/<name>`, each pointing into the package's `skills/<name>` | Only through the agent's own discovery of `.claude/skills` or `.agents/skills`. Orca does not count a linked `skills/<name>` as the bot's own skill. |
+| `template.json` → `skills`, `includePstack` | `pstack.py install-bot` | A link per skill at `<home>/skills/<name>`, `.agents/skills/<name>` and `.claude/skills/<name>`, each pointing into the package's `skills/<name>` | Only through the agent's own discovery of `.claude/skills` or `.agents/skills`. Orca does not count a linked `skills/<name>` as the bot's own skill. |
 | `template.json` → `routines[].cron` | `pstack.py schedules --bot <name> --timezone <zone>` builds one `orca automations create --bot … --trigger <cron> --timezone … --prompt … --disabled` per routine | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
 | `template.json` → `routines[]` without `cron` (`"schedule": "requires-user-choice"`) | Nothing. `schedules` refuses the whole template. | Nowhere | No |
-| `routines/<name>.md` | `install-bot` copies it to `<home>/routines/<name>.md`. `schedules` reads the **package's** copy and passes its text as `--prompt`. | The automation's prompt (from the package copy) and an unused file in the home | The prompt, yes. The copied file, no. |
+| `routines/<name>.md` | `schedules` reads it from the package and passes its text as `--prompt`. `install-bot` does not copy it. | The automation's prompt | Yes, as the prompt |
 | `SOUL.md` | `install-bot` copies it. A bot created through Orca already has a different SOUL.md, so this needs `--replace-soul`; the old one is saved at `<home>/.pstack-orca/SOUL.original.md`. | `<home>/SOUL.md` | Yes |
 | `MEMORY.md` | `install-bot` copies it only when the home has no `MEMORY.md` | Normally nowhere: Orca seeds `MEMORY.md` at creation, so the home already has one | Not installed for a bot created through Orca |
 | `source` and other `template.json` keys | Nothing | Stay in the package | No |
 
-**`routines/` is not an Orca folder.** Orca never reads it. A routine does something only after `pstack.py schedules --apply` (or a hand-written `orca automations create`) has turned it into an automation. Installing a template with `install-bot` alone creates no schedule and no event rule.
+**`routines/` is not an Orca folder**, and it is not copied into a home. A routine does something only after `pstack.py schedules --apply` (or a hand-written `orca automations create`) has turned it into an automation. Installing a template with `install-bot` alone creates no schedule and no event rule.
 
 `.pstack-orca/` in a home is pstack-orca's own folder: the SOUL backup and, when the owner passes it as `--receipt`, the list of created automation ids. Orca ignores it.
 
@@ -207,8 +207,8 @@ A template is `bots/<slug>/`. Dr. EggBot is authored in `overlays/bots/dr-eggbot
 A list only. Nothing here is fixed by this document. Items that the audit of 2026-12-09 already covers point to its section.
 
 1. **Skills are installed as links, and Orca's own-skill scan takes real folders only.** `install-bot` links `<home>/skills/<name>` into the package. Orca does not list those as the bot's skills, does not link them for the agents, and would not include them when the bot is shared. Discovery depends on the links `install-bot` makes itself in the agent folders. On the checked machine the Dr. EggBot home had none of those agent folders left (audit §2, items 5 and 6).
-2. **`install-bot` writes into `.claude/skills` and `.agents/skills`**, which Orca tells bots never to use for their own skills. It also writes `.cursor/skills` and `.gemini/skills`, which Orca does not manage.
-3. **The copied `routines/` folder is read by nothing.** The prompt comes from the package.
+2. **`install-bot` writes into `.claude/skills` and `.agents/skills`**, which Orca tells bots never to use for their own skills. It no longer writes `.cursor/skills` or `.gemini/skills`.
+3. **Fixed: `routines/` is no longer copied into the home.** The prompt comes from the package. A home installed earlier keeps its old `routines/`, `.cursor/skills` and `.gemini/skills`; nothing reads them and they can be deleted.
 4. **Routines without a cron are never registered.** Samwise, Engineering Lead, Loom and Benny have routines marked `requires-user-choice`. No command turns them into an event rule or a wait, and `schedules` refuses a template that has one (audit §1, row 15).
 5. **Routine prompts and SOUL text name skills without a path** ("Read the installed X skill"). With the flag from item 6, a Claude-based bot has no reliable way to find the file (audit §2).
 6. **`disable-model-invocation: true` on bot skills.** This is being changed in a separate pull request and is out of scope here (audit §2).
@@ -274,7 +274,7 @@ Removal first, additions after, one pull request per row, in this order. Each ro
 | --- | --- | --- | --- | --- | --- |
 | 1 (done) | Delete `collections/`; wrappers point at `vendor/lauren/` | Remove | Simpler | `build.py`, `snapshot.py`, `init-brain`, tests | None while `skills/` stays in place |
 | 2 (done) | Delete or move `VALIDATION.md`; trim `NOTICE.md`; drop `catalog/bot-index.json` if unused | Remove | None | One line in `build.py` for the index | None |
-| 3 | Stop copying `routines/` into the home; stop writing `.cursor/skills` and `.gemini/skills` in a bot home | Remove | None | None | Existing homes keep their old files; nothing reads them |
+| 3 (done) | Stop copying `routines/` into the home; stop writing `.cursor/skills` and `.gemini/skills` in a bot home | Remove | None | None | Existing homes keep their old files; nothing reads them |
 | 4 | Rename to Orca's terms: `routines` → `automations` in templates and `pstack.py`, automation titles, `routine-healthcheck` → `automation-healthcheck`, the generated `automations/` → `benny/`; add the forbidden-word test | Rename | None for `vendor/`; the Benny links are regenerated | `build_catalog.py`, `build.py`, `pstack.py`, overlays, tests | Automations already registered keep their old names. A bot home that links `routine-healthcheck` needs `install-bot` run again. |
 | 5 | Rename `overlays/`; move the hand-written catalog files and `patches.json` beside it | Rename | None | Paths in `build.py`, `build_catalog.py`, `AGENTS.md`, `README.md` | None |
 | 6 | Install the bot's own skills as real folders under `skills/<name>/` and let Orca link them; write skill paths into SOUL and automation prompts | Add | None | `pstack.py`, `build_catalog.py`, tests | Existing homes need `install-bot` run again |
