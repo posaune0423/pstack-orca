@@ -34,7 +34,7 @@ class PackageTests(unittest.TestCase):
 
     def test_generated_outputs_are_current_and_all_entry_links_resolve(self):
         build.build(check=True)
-        entry_points = list((ROOT / "skills").rglob("SKILL.md")) + list((ROOT / "agents").glob("*.md")) + list((ROOT / "automations").rglob("SKILL.md"))
+        entry_points = list((ROOT / "skills").rglob("SKILL.md")) + list((ROOT / "agents").glob("*.md")) + list((ROOT / "benny").rglob("SKILL.md"))
         for path in entry_points:
             with self.subTest(path=path):
                 match = re.search(r"\[the runtime adapter\]\(([^)]+)\)", path.read_text())
@@ -44,10 +44,10 @@ class PackageTests(unittest.TestCase):
     def test_nonentry_resources_remain_byte_identical(self):
         patched = {Path(item["path"]) for item in json.loads((ROOT / "patches.json").read_text())}
         for path, content in build.outputs().items():
-            source = build.SOURCE / path
+            source = build.upstream_source(path)
             if source.is_file() and path not in patched and path.parts[0] != "agents" and path.name not in {"SKILL.md", "worker.md", "FOR_AGENTS.md"}:
                 with self.subTest(path=path):
-                    self.assertEqual(content, source.read_bytes())
+                    self.assertEqual(content, build.relink(source.read_bytes()))
 
     @unittest.skipUnless(all(shutil.which(name) for name in ["bash", "git", "jq", "rg"]), "Upstream audit requires bash, git, jq and rg")
     def test_real_worktree_audit_does_not_call_missing_transcript_evidence_safe(self):
@@ -150,12 +150,12 @@ class PackageTests(unittest.TestCase):
             self.invoke(base + ["--apply", "--replace-soul"])
             self.assertTrue((bot / ".claude/skills/design-orca-bot/SKILL.md").is_file())
             self.assertTrue((bot / ".agents/skills/design-orca-bot/SKILL.md").is_file())
-            for unread in ["routines", ".cursor", ".gemini", "template.json"]:
+            for unread in ["automations", ".cursor", ".gemini", "template.json"]:
                 self.assertFalse((bot / unread).exists(), unread)
 
-    def test_schedule_plan_has_explicit_zone_and_paused_healthchecks(self):
+    def test_automation_plan_has_explicit_zone_and_paused_healthchecks(self):
         with patch("pstack.subprocess.run") as run:
-            result = self.invoke(["schedules", "--bot", "dr-eggbot", "--timezone", "Asia/Tokyo"])
+            result = self.invoke(["automations", "--bot", "dr-eggbot", "--timezone", "Asia/Tokyo"])
             run.assert_not_called()
             self.assertEqual(len(result["commands"]), 2)
             for command in result["commands"]:
@@ -171,10 +171,10 @@ class PackageTests(unittest.TestCase):
             self.assertIn("MEMORY.md", result["files"])
             self.assertEqual((bot / "MEMORY.md").read_bytes(), (ROOT / "bots/dr-eggbot/MEMORY.md").read_bytes())
 
-    def test_schedule_receipt_prevents_duplicate_creation(self):
+    def test_automation_receipt_prevents_duplicate_creation(self):
         with tempfile.TemporaryDirectory() as directory:
             receipt = Path(directory) / "receipt.jsonl"
-            args = ["schedules", "--bot", "dr-eggbot", "--timezone", "Asia/Tokyo", "--apply", "--receipt", str(receipt)]
+            args = ["automations", "--bot", "dr-eggbot", "--timezone", "Asia/Tokyo", "--apply", "--receipt", str(receipt)]
             reply = subprocess.CompletedProcess([], 0, stdout='{"id":"created-id"}')
             with patch("pstack.subprocess.run", return_value=reply) as run:
                 self.invoke(args)
@@ -185,9 +185,9 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual(run.call_count, 2)
 
     def recipe(self):
-        return {"profile": {"name": "Sample bot", "description": "Exact original persona.\nSecond line."}, "memory": [{"kind": "profile", "content": "Keep this original fact."}], "skills": [{"name": "sample-skill", "description": "An original description", "content": "# Original skill\nKeep `CreateAgent` here for adapter mapping.\n"}], "routines": [{"name": "Daily sample", "slug": "daily-sample", "description": "Original routine description", "content": "Exact original routine\n"}], "plugins": [{"pluginId": "original-plugin-id", "name": "original plugin"}], "gettingStarted": {"skill": "sample-skill"}}
+        return {"profile": {"name": "Sample bot", "description": "Exact original description.\nSecond line."}, "memory": [{"kind": "profile", "content": "Keep this original fact."}], "skills": [{"name": "sample-skill", "description": "An original description", "content": "# Original skill\nKeep `CreateAgent` here for adapter mapping.\n"}], "routines": [{"name": "Daily sample", "slug": "daily-sample", "description": "Original routine description", "content": "Exact original routine\n"}], "plugins": [{"pluginId": "original-plugin-id", "name": "original plugin"}], "gettingStarted": {"skill": "sample-skill"}}
 
-    def test_recipe_preserves_raw_bytes_persona_skills_routines_and_dependencies(self):
+    def test_recipe_preserves_raw_bytes_soul_skills_automation_prompts_and_dependencies(self):
         with tempfile.TemporaryDirectory() as directory:
             source, output = Path(directory) / "recipe.json", Path(directory) / "out"
             recipe = self.recipe()
@@ -198,7 +198,10 @@ class PackageTests(unittest.TestCase):
             self.assertEqual((output / "source/recipe.original.json").read_bytes(), raw)
             self.assertEqual((output / "SOUL.md").read_text(), recipe["profile"]["description"])
             self.assertTrue((output / "skills/sample-skill/SKILL.md").read_text().endswith(recipe["skills"][0]["content"]))
-            self.assertEqual((output / "routines/daily-sample.md").read_text(), recipe["routines"][0]["content"])
+            self.assertEqual((output / "automations/daily-sample.md").read_text(), recipe["routines"][0]["content"])
+            manifest = json.loads((output / "template.json").read_text())
+            self.assertEqual(manifest["automations"][0]["name"], "Daily sample")
+            self.assertIn("ownerChooses", manifest["automations"][0])
             self.assertEqual(json.loads((output / "dependencies.json").read_text()), recipe["plugins"])
             self.assertEqual(json.loads((output / "template.json").read_text())["gettingStarted"], recipe["gettingStarted"])
 
@@ -234,7 +237,7 @@ class PackageTests(unittest.TestCase):
     def test_top_level_holds_only_listed_entries(self):
         # What a host or GitHub reads from the top level, and the folders loaders and the installer read by path.
         fixed = {"README.md", "LICENSE", ".gitignore", ".github", "AGENTS.md", ".claude-plugin", ".cursor-plugin", "gemini-extension.json", "GEMINI.md"}
-        folders = {"skills", "agents", "bots", "automations", "catalog", "docs", "scripts", "tests", "vendor", "overlays"}
+        folders = {"skills", "agents", "bots", "benny", "catalog", "docs", "scripts", "tests", "vendor", "overlays"}
         # Moved by the follow-up that gathers the hand-written input.
         pending = {"patches.json", "upstream.lock.json", "collections.lock.json"}
         tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], check=True, capture_output=True, text=True).stdout.splitlines()

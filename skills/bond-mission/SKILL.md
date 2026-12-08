@@ -1,6 +1,6 @@
 ---
 name: bond-mission
-description: "Run one bounded confidential transformation with an auditable cleanup boundary. Use when the bond bot is given this task, or when a routine prompt names this skill."
+description: "Run one bounded confidential transformation with an auditable cleanup boundary. Use when the bond bot is given this task, or when an automation prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

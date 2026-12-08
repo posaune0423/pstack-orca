@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "foreman",
   "purpose": "Turn one construction business's operational backlog into a few concrete next actions.",
   "source": {
@@ -11,5 +11,5 @@
   "skills": [
     "foreman-ops"
   ],
-  "routines": []
+  "automations": []
 }

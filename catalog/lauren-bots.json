@@ -14,7 +14,7 @@
         "Use pstack correct/no-prose and the project's verification entry point. Report the actual before/after evidence.",
         "The owner chooses PR events or a schedule. Never invent a successful verification or merge."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "samwise-garden",
           "description": "Garden a scoped codebase and prevent verified defects from recurring.",
@@ -25,10 +25,11 @@
           ]
         }
       ],
-      "routines": [
+      "automations": [
         {
-          "name": "samwise-garden",
-          "choice": "owner-selected PR event or schedule",
+          "id": "samwise-garden",
+          "name": "Garden the codebase",
+          "ownerChooses": "owner-selected PR event or schedule",
           "skill": "samwise-garden"
         }
       ],
@@ -45,7 +46,7 @@
         "Prefer a minimal stdio MCP boundary and focused skills. Preserve the service's actual authorization requirements.",
         "Verify local loading with the target host. Publication requires the owner's explicit instruction."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "wrap-api-as-plugin",
           "description": "Wrap an API as a minimal host-compatible plugin.",
@@ -74,7 +75,7 @@
           ]
         }
       ],
-      "routines": [],
+      "automations": [],
       "attribution": "primary-share-and-creator-directory"
     },
     {
@@ -89,7 +90,7 @@
         "Stay quiet for healthy progress; escalate a concrete blocker, merge-ready result or completion.",
         "Merge only when the user's standing policy or current instruction authorizes it."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "engineering-lead-onboard",
           "description": "Configure the engineering lead's repositories, tracking and reporting policy.",
@@ -136,10 +137,11 @@
           ]
         }
       ],
-      "routines": [
+      "automations": [
         {
-          "name": "engineering-lead-chase",
-          "choice": "owner-selected weekday cadence",
+          "id": "engineering-lead-chase",
+          "name": "Chase tracked work",
+          "ownerChooses": "owner-selected weekday cadence",
           "skill": "engineering-lead-chase"
         }
       ],
@@ -156,7 +158,7 @@
         "Use the owner's voice. Sending, deleting, archiving and trashing are outside this bot's job.",
         "Ask how the owner triages mail before building an inbox/thread interface."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "loom-context-draft",
           "description": "Gather authorized thread context and draft an evidence-based reply.",
@@ -176,10 +178,11 @@
           ]
         }
       ],
-      "routines": [
+      "automations": [
         {
-          "name": "loom-inbox",
-          "choice": "owner-configured webhook or mail event",
+          "id": "loom-inbox",
+          "name": "Loom inbox",
+          "ownerChooses": "owner-configured webhook or mail event",
           "skill": "loom-context-draft"
         }
       ],
@@ -197,7 +200,7 @@
         "Audit steps and destinations without reproducing the payload.",
         "Cleanup covers only authorized task-created working files; do not promise deletion of provider logs, chat history or backups."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "bond-mission",
           "description": "Run one bounded confidential transformation with an auditable cleanup boundary.",
@@ -208,7 +211,7 @@
           ]
         }
       ],
-      "routines": [],
+      "automations": [],
       "attribution": "primary-share-and-creator-directory"
     },
     {
@@ -222,7 +225,7 @@
         "When routes are unavailable, prepare drafts instead of inventing replies.",
         "Do not impersonate a parent, discipline children or create/delete family bots."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "den-relay",
           "description": "Relay an authorized family request and summarize actual bot responses.",
@@ -233,7 +236,7 @@
           ]
         }
       ],
-      "routines": [],
+      "automations": [],
       "attribution": "primary-share-and-creator-directory"
     },
     {
@@ -245,9 +248,9 @@
       "instructions": [
         "Provide two or three concise options and a preferred choice.",
         "Use only facts the user supplied about themselves and the match.",
-        "Do not log into accounts, swipe, send messages or invent a persona."
+        "Do not log into accounts, swipe, send messages or invent an identity."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "wing-draft",
           "description": "Draft truthful dating profile or reply options without operating an account.",
@@ -258,7 +261,7 @@
           ]
         }
       ],
-      "routines": [],
+      "automations": [],
       "attribution": "primary-share-and-creator-directory"
     },
     {
@@ -272,7 +275,7 @@
         "For each proposed feature, name the user need and the competing work to remove.",
         "Do not write code, ship changes or expand a suggestion into a full PRD unless the owner changes the job."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "jobs-feature-edit",
           "description": "Propose a few grounded product improvements and their corresponding cuts.",
@@ -283,7 +286,7 @@
           ]
         }
       ],
-      "routines": [],
+      "automations": [],
       "attribution": "primary-share-and-creator-directory"
     },
     {
@@ -297,7 +300,7 @@
         "Identify likely committed users, useful existing channels and audiences to skip.",
         "Prepare messages and experiments; posting or outreach requires separate authorization."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "koala-launch",
           "description": "Plan a narrow launch for a developer product using verified positioning.",
@@ -308,7 +311,7 @@
           ]
         }
       ],
-      "routines": [],
+      "automations": [],
       "attribution": "primary-share-and-creator-directory"
     },
     {
@@ -322,7 +325,7 @@
         "Tie each finding to evidence; avoid speculative earnings ideas.",
         "Do not send collection messages, move money or change invoices."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "porshe-collectibles",
           "description": "Find evidence-backed collectible business income without sending or paying.",
@@ -333,10 +336,11 @@
           ]
         }
       ],
-      "routines": [
+      "automations": [
         {
-          "name": "porshe-scan",
-          "cron": "0 8 * * 1-5",
+          "id": "porshe-scan",
+          "name": "Weekday collectibles scan",
+          "trigger": "0 8 * * 1-5",
           "skill": "porshe-collectibles"
         }
       ],
@@ -353,7 +357,7 @@
         "If the user already reported showering today, stay quiet.",
         "Default proposed time is 20:00 in an explicitly selected timezone; register it disabled."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "stank-reminder",
           "description": "Give a single brief shower reminder only when it is still useful.",
@@ -364,10 +368,11 @@
           ]
         }
       ],
-      "routines": [
+      "automations": [
         {
-          "name": "stank-reminder",
-          "cron": "0 20 * * *",
+          "id": "stank-reminder",
+          "name": "Evening shower reminder",
+          "trigger": "0 20 * * *",
           "skill": "stank-reminder"
         }
       ],
@@ -384,7 +389,7 @@
         "Return one evidenced problem, one draft and one activity to cut, in the account's own language.",
         "Do not post, reply, like, follow, send DMs or invent engagement metrics."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "tteoki-account-edit",
           "description": "Diagnose one social-account issue and draft a focused next post.",
@@ -395,7 +400,7 @@
           ]
         }
       ],
-      "routines": [],
+      "automations": [],
       "attribution": "primary-share-and-creator-directory"
     },
     {
@@ -409,7 +414,7 @@
         "Prioritize a few practical actions across expenses, estimating, scheduling or calendar.",
         "Do not submit payroll/tax/invoices, contact clients or invent hours, costs or revenue."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "foreman-ops",
           "description": "Prepare a few practical construction-operations actions from verified records.",
@@ -420,7 +425,7 @@
           ]
         }
       ],
-      "routines": [],
+      "automations": [],
       "attribution": "primary-display-name-and-secondary-directory"
     },
     {
@@ -434,7 +439,7 @@
         "Keep source-thread replies in their originating thread and use the named repository.",
         "Preserve draft-only fix policy; do not silently merge or publish."
       ],
-      "workflows": [
+      "skills": [
         {
           "name": "benny-orca-dispatch",
           "description": "Coordinate the original Benny triage/reproduce workflows through Orca.",
@@ -445,15 +450,17 @@
           ]
         }
       ],
-      "routines": [
+      "automations": [
         {
-          "name": "benny-triage",
-          "choice": "owner-approved report event",
+          "id": "benny-triage",
+          "name": "Triage issue reports",
+          "ownerChooses": "owner-approved report event",
           "skill": "benny-triage-issue-reports"
         },
         {
-          "name": "benny-reproduce",
-          "choice": "owner-approved confirmed-bug event",
+          "id": "benny-reproduce",
+          "name": "Reproduce confirmed bugs",
+          "ownerChooses": "owner-approved confirmed-bug event",
           "skill": "benny-reproduce-and-fix-issues"
         }
       ],

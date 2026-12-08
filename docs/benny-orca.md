@@ -1,6 +1,6 @@
 # Benny on Orca
 
-The original [Benny source](../automations/benny/README.md), including its triage and reproduction rubrics, is preserved from pstack 0.15.51. Its Cursor setup steps need these Orca mappings; read the runtime and Orca adapters before running them.
+The original [Benny source](../benny/README.md), including its triage and reproduction rubrics, is preserved from pstack 0.15.51. Its Cursor setup steps need these Orca mappings; read the runtime and Orca adapters before running them.
 
 1. Select the repository, source channels, issue tracker, triage destination, agent/model and existing-fix policy. Keep credentials outside the repo. Preserve the original rule that source-channel responses stay in the triggering thread.
 2. Store project-owned setup under `.pstack/benny/`. Keep the upstream configuration's field meanings; map its deployment paths explicitly. Do not enable `.cursor/settings.json` for Claude, Codex or Gemini.

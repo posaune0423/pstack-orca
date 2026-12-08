@@ -15,15 +15,15 @@ Only read the relevant reference. For supervised or cross-provider workers, read
 | Create a bot | `orca bot create --offer --name ... --purpose ... --agent ... --json`; it proposes a card, and the owner accepts creation |
 | Read bot roster | `orca bot list --json` |
 | Read reachable bot chat inventory | `orca bot chats --bot <name> --json`; inventory is not a full transcript |
-| Routine create/update | `orca automations create` / `edit` using current `--help`; import schedules disabled with an explicit timezone |
-| Fleet routine inspection | `orca automations list --json`, then `show` / `runs` for the selected IDs |
+| Create or change an automation | `orca automations create` / `edit` using current `--help`; import schedules disabled with an explicit timezone |
+| Inspect automations across bots | `orca automations list --json`, then `show` / `runs` for the selected IDs |
 | Model detection | `orca agent installed --json` and `orca agent models --agent <id> --json` |
 | Cross-provider delegation | The installed `orchestration` guide, using detected provider/model IDs |
 | Bot reply | `orca bot reply` in a run with a verified reply destination, or its final message |
 
 ## Dr. EggBot and existing bot files
 
-[Orca bot layout](orca-bot-layout.md) lists every file Orca reads in a bot home, Orca's terms, and what it keeps outside the home. `bot.json`, `AGENTS.md` and `CLAUDE.md` are runtime-owned. Do not generate or replace them. Install only reviewed `SOUL.md`, skills, seed memory and routine prompts into an already created bot. Preserve existing memory and back up an explicitly replaced SOUL. The package's `template.json` lists the files, skills and routines used by the installer.
+[Orca bot layout](orca-bot-layout.md) lists every file Orca reads in a bot home, Orca's terms, and what it keeps outside the home. `bot.json`, `AGENTS.md` and `CLAUDE.md` are runtime-owned. Do not generate or replace them. Install only reviewed `SOUL.md`, skills, and seed memory into an already created bot. Preserve existing memory and back up an explicitly replaced SOUL. The package's `template.json` lists the skills and automations used by the installer.
 
 ## make-bot-ui
 

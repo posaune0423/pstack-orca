@@ -55,7 +55,7 @@ Read the [runtime compatibility rules](docs/harness/runtime.md) and [Orca mappin
 
 ### Dr. EggBot
 
-[`bots/dr-eggbot/`](bots/dr-eggbot/) provides a focused Orca bot designer, with design, UI and two maintenance workflows.
+[`bots/dr-eggbot/`](bots/dr-eggbot/) provides a focused Orca bot designer, with design, UI and two maintenance skills.
 
 Prepare a creation command without changing Orca:
 
@@ -69,19 +69,19 @@ From an authorized Orca bot chat, add `--apply` to propose the Create bot card. 
 python3 scripts/pstack.py install-bot --bot-home /absolute/path/to/existing-bot
 ```
 
-Existing different SOUL content requires explicit `--replace-soul`. Apply the reviewed plan with `--apply --replace-soul`: the original SOUL is saved at `.pstack-orca/SOUL.original.md`, existing memory is retained, and Orca's `bot.json`, `AGENTS.md` and `CLAUDE.md` are never replaced. The template's skills are linked under `skills/`, `.claude/skills/` and `.agents/skills/` in the bot's folder. Automation prompts are not copied there; they stay in this package and reach Orca through `schedules`. Do this while the bot is idle.
+Existing different SOUL content requires explicit `--replace-soul`. Apply the reviewed plan with `--apply --replace-soul`: the original SOUL is saved at `.pstack-orca/SOUL.original.md`, existing memory is retained, and Orca's `bot.json`, `AGENTS.md` and `CLAUDE.md` are never replaced. The template's skills are linked under `skills/`, `.claude/skills/` and `.agents/skills/` in the bot's folder. Automation prompts are not copied there; they stay in this package and reach Orca through `pstack.py automations`. Do this while the bot is idle.
 
-Prepare the original advertised healthcheck cadences, with an explicit timezone:
+Prepare the template's two healthcheck automations, with an explicit timezone:
 
 ```sh
-python3 scripts/pstack.py schedules --bot dr-eggbot --timezone Asia/Tokyo
+python3 scripts/pstack.py automations --bot dr-eggbot --timezone Asia/Tokyo
 ```
 
-Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation links only that template's declared workflows, plus pstack for coding templates, rather than exposing unrelated bots' skills.
+Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation links only that template's declared skills, plus pstack for coding templates, rather than exposing unrelated bots' skills.
 
 ### Benny
 
-The full upstream [Benny sources](automations/benny/README.md) are included: Slack issue triage, reproduction, existing-fix verification, configuration examples and automation prompts. Read [Benny on Orca](docs/benny-orca.md) for deployment changes. The engineering rubrics and draft-fix policy are retained.
+The full upstream [Benny sources](benny/README.md) are included: Slack issue triage, reproduction, existing-fix verification, configuration examples and automation prompts. Read [Benny on Orca](docs/benny-orca.md) for deployment changes. The engineering rubrics and draft-fix policy are retained.
 
 ### Other Lauren bots and skill collections
 
@@ -106,7 +106,7 @@ When you have the JSON recipe from your own installation/export:
 python3 scripts/import_recipe.py /path/to/recipe.json --output /path/to/reviewed-template
 ```
 
-The importer preserves the exact recipe bytes, persona, memory, skill bodies, routine prompts, plugin references and getting-started pointer. It adds skill frontmatter only where absent. It does not execute setup text, transfer credentials, install plugins or guess schedules. Review its host mappings and dependency references before use. Its output is a review bundle; register reviewed templates under `bots/<slug>/` before using the template installer. Unmapped routine schedules are deliberately refused.
+The importer preserves the exact recipe bytes, the bot's description (as `SOUL.md`), memory, skill bodies, automation prompts, plugin references and getting-started pointer. It adds skill frontmatter only where absent. It does not execute setup text, transfer credentials, install plugins or guess schedules. Review its host mappings and dependency references before use. Its output is a review bundle; register reviewed templates under `bots/<slug>/` before using the template installer. An automation whose trigger was not chosen is refused by `pstack.py automations`.
 
 ## Maintain and verify
 
@@ -117,7 +117,7 @@ python3 -m unittest discover -s tests -v
 ```
 
 - `vendor/pstack/`: 642 original files verified against upstream Git blob hashes. The brand image is omitted.
-- `skills/`, `agents/`, `automations/`: generated copies. Every entry point loads the runtime adapter. Agent frontmatter omits Cursor-only fixed model/background settings.
+- `skills/`, `agents/`, `benny/`: generated copies. `benny/` is upstream's `automations/benny/`; it holds Benny's sources, not Orca automations. Every entry point loads the runtime adapter. Agent frontmatter omits Cursor-only fixed model/background settings.
 - `overlays/`: new Orca skills. Original skills are not rewritten into shortened substitutes.
 - `vendor/lauren/` and `collections.lock.json`: 189 pinned source files/links from How, Brainmaxxing and Noodle, with their original notices.
 - `catalog/`: authored bot behavior, the generated collection index, discovery evidence and exclusions.
@@ -125,7 +125,7 @@ python3 -m unittest discover -s tests -v
 - `docs/harness/`: the actual host mappings.
 - `scripts/`: deterministic build, collision-safe installation, detected-model setup, Orca command planning and recipe conversion.
 
-The test suite covers source preservation, generated adapter paths, all four discovery paths, conflict handling, model validation, bot backups, paused scheduling plans and recipe import boundaries. CI is the record of what passes.
+The test suite covers source preservation, generated adapter paths, all four discovery paths, conflict handling, model validation, bot backups, disabled automation plans and recipe import boundaries. CI is the record of what passes.
 
 Not covered by these checks:
 

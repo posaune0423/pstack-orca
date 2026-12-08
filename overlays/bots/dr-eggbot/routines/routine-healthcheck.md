@@ -1,1 +1,0 @@
-Use the installed routine-healthcheck skill to inspect only the owner-approved automations and their recent run evidence. Find duplicate wakes, repeated no-ops, overlap and failures. Propose the smallest justified edit, with IDs and evidence. Do not change schedules without authorization. State any access limit. When there is no finding, use NO_REPLY if this channel supports it.

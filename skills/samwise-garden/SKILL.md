@@ -1,6 +1,6 @@
 ---
 name: samwise-garden
-description: "Garden a scoped codebase and prevent verified defects from recurring. Use when the samwise bot is given this task, or when a routine prompt names this skill."
+description: "Garden a scoped codebase and prevent verified defects from recurring. Use when the samwise bot is given this task, or when an automation prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

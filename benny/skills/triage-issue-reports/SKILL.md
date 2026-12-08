@@ -4,7 +4,7 @@ description: Triage Slack issue reports with one thread-only verdict, evidence r
 disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
+Before following this file, read [the runtime adapter](../../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
 # Triage issue reports
 

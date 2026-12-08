@@ -10,4 +10,4 @@ Read the installed pstack-orca runtime/Orca adapters and the listed skills befor
 
 Skills: foreman-ops.
 
-No schedule starts on installation.
+No automation starts on installation.

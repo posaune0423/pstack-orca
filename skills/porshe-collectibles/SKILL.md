@@ -1,6 +1,6 @@
 ---
 name: porshe-collectibles
-description: "Find evidence-backed collectible business income without sending or paying. Use when the porshe bot is given this task, or when a routine prompt names this skill."
+description: "Find evidence-backed collectible business income without sending or paying. Use when the porshe bot is given this task, or when an automation prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
