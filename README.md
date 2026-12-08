@@ -121,7 +121,7 @@ python3 -m unittest discover -s tests -v
 - `overlays/`: new Orca skills. Original skills are not rewritten into shortened substitutes.
 - `vendor/lauren/` and `collections.lock.json`: 189 pinned source files/links from How, Brainmaxxing and Noodle, with their original notices.
 - `catalog/`: authored bot behavior, the generated collection index, discovery evidence and exclusions.
-- `patches.json`: the exact-text changes applied to generated copies of upstream files (scoped transcript handling, Orca webhook instructions). Everything else from upstream is copied byte for byte.
+- `patches.json`: the exact-text changes applied to generated copies of upstream files (scoped transcript handling, Orca webhook instructions). Apart from these, the adapter line and the agent frontmatter above, upstream files are copied byte for byte.
 - `docs/harness/`: the actual host mappings.
 - `scripts/`: deterministic build, collision-safe installation, detected-model setup, Orca command planning and recipe conversion.
 

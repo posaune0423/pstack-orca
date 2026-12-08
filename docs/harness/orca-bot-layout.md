@@ -223,7 +223,7 @@ A list only. Nothing here is fixed by this document. Items that the audit of 202
 
 ## The repository's top level
 
-The top level holds only what a host or GitHub reads from there: `README.md`, `LICENSE`, `.gitignore`, `.github/`, `AGENTS.md`, the plugin manifests, and the folders that plugin loaders and the installer read by path. Documents go in `docs/`. `tests/test_package.py` has the list of allowed top-level entries and fails when a new one appears.
+The top level holds only what a host or GitHub reads from there: `README.md`, `LICENSE`, `.gitignore`, `.github/`, `AGENTS.md`, the plugin manifests, and the folders that plugin loaders and the installer read by path. Documents go in `docs/`. `tests/test_package.py` has the list of allowed top-level entries and fails when the tracked top-level entries differ from it.
 
 What each top-level entry is for, who reads it, and whether it could go. "Build" is `scripts/build.py`. "Installer" is `scripts/pstack.py`. Counts are tracked files on 2026-12-09.
 
@@ -258,7 +258,7 @@ The same argument does not remove `skills/`: its 543 identical files sit beside 
 
 ### `docs/NOTICE.md`
 
-`LICENSE` is the MIT text with the upstream author's copyright line. `NOTICE.md` adds what the license does not: the upstream repository, commit and version, which parts are by whom, and what was changed. `README.md` and `docs/README.ja.md` link to it. It sits in `docs/` because the repository's top level is kept to what a host or GitHub looks for there; `LICENSE` stays at the top.
+`LICENSE` is the MIT text with the upstream author's copyright line. `NOTICE.md` adds what the license does not: the upstream repository, commit and version, which parts are by whom, and what was left out. `README.md` and `docs/README.ja.md` link to it. It sits in `docs/` because the repository's top level is kept to what a host or GitHub looks for there; `LICENSE` stays at the top.
 
 It should stay a separate file. Its paragraph about the build was removed, since `README.md` says the same. One thing would still make it cheaper to keep right: the upstream version and commit are also written in `README.md` and `docs/INVENTORY.md`, so all three need the same edit on every upstream update unless they are generated from `upstream.lock.json`.
 

@@ -25,7 +25,7 @@ Dr. EggBotは、Bot設計・UI作成・定期実行と会話の点検を行い�
 
 Bot 作成は Orca の提案カード経由、定期実行は停止状態で登録します。既存メモリは維持し、SOUL の置換は明示指定とバックアップを必須にしています。clone・build・スキル導入だけで Bot や automation は起動しません。
 
-詳しい導入・検証方法は [README.md](../README.md)、変更範囲・ライセンス・出典は [NOTICE.md](NOTICE.md) を参照してください。
+詳しい導入・検証方法と上流からの変更範囲は [README.md](../README.md)、ライセンス・出典は [NOTICE.md](NOTICE.md) を参照してください。
 
 ```sh
 python3 scripts/pstack.py list --kind bots
