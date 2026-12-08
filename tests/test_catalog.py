@@ -192,7 +192,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording(self):
         # The build rewords upstream through authored/host-terms.json. A hit here means upstream gained wording the table lacks.
-        forbidden = re.compile(r"\bCursor\b|\bGrok\b|\.cursor\b|\.mdc\b|`Task`|\bTask (tool|subagent|call|spawn)|AskQuestion|generalPurpose|cursor-team-kit|\bBugbot\b|cloud[ -]agent|Custom Mode|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|SendToUser|update_state|cursor\.(sh|com)")
+        forbidden = re.compile(r"\bCursor\b|\bGrok\b|\.cursor\b|\.mdc\b|`Task`|\bTask (tool|subagent|call|spawn)|AskQuestion|generalPurpose|cursor-team-kit|\bBugbot\b|cloud[ -]agent|Custom Mode|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|SendToUser|update_state|cursor\.(sh|com)|/add-plugin")
         # Source code that names GitHub's review bot in identifiers, and the lines that credit where a bot came from.
         allowed_folders = ("skills/poteto-mode/scripts/watch-pr/",)
         allowed_lines = ('"url": "https://',)

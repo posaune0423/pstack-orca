@@ -2,6 +2,73 @@
   "about": "How the build turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. Applied to every Markdown file generated from vendor/pstack/. vendor/ itself is never edited.",
   "terms": [
     {
+      "find": " A Gemini seat runs at `gemini-4-neon-xhigh` unless its line names another level.",
+      "replace": "",
+      "note": "The Gemini seat is `inherit-parent` here, which has no level."
+    },
+    {
+      "find": " If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `/setup-pstack`.",
+      "replace": "",
+      "note": "Migration of Cursor's rule file; `.pstack/models.json` has no such line."
+    },
+    {
+      "find": ", because `poteto-agent` defaults to Opus 5.5",
+      "replace": "",
+      "note": "The build removes the agent file's fixed model."
+    },
+    {
+      "find": "1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.",
+      "replace": "1. Install it as the [README](../../README.md) describes."
+    },
+    {
+      "find": "Run `/deslop` from `cursor-team-kit` over the diff",
+      "replace": "Run `/deslop`, when installed, over the diff"
+    },
+    {
+      "find": "by default `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`. The judge",
+      "replace": "by default `opus high`, `inherit-parent`. With no entry from another vendor, skip the judge and say so. The judge"
+    },
+    {
+      "find": "`/deslop` ships in the `cursor-team-kit` plugin, not in pstack",
+      "replace": "`/deslop` is a separate skill this package does not ship"
+    },
+    {
+      "find": "It was started with Enter. Start it as a Custom Mode, or start each task",
+      "replace": "Start each task"
+    },
+    {
+      "find": "Assume the VM dies.",
+      "replace": "Assume the worker dies."
+    },
+    {
+      "find": "If the rule or that line is missing",
+      "replace": "If the configuration or that line is missing"
+    },
+    {
+      "find": "maps a model to each role, and writes a rule. The rule applies to new chats.",
+      "replace": "maps a model to each role, and writes the model configuration."
+    },
+    {
+      "find": "Use `environment: \"local\"` only when the worker needs access to something on the user's computer.",
+      "replace": "Leave the isolation out only when the worker has to act on this checkout itself."
+    },
+    {
+      "find": "use the nearest valid slug of the same family",
+      "replace": "use the nearest valid model of the same family"
+    },
+    {
+      "find": "use the closest valid slug of the same family",
+      "replace": "use the closest valid model of the same family"
+    },
+    {
+      "find": "then the closest valid slug of the same family",
+      "replace": "then the closest valid model of the same family"
+    },
+    {
+      "find": "use the first real slug",
+      "replace": "use the first real model"
+    },
+    {
       "find": "Families go by prefix, and the longest match wins: `claude-fable-*`, `claude-*`, and `gemini-*`, after dropping a leading `cursor-`. Any other slug's family is its text before the first hyphen.",
       "replace": "Families are `fable`, the other Claude models, and each other vendor's models."
     },
@@ -26,10 +93,6 @@
     {
       "find": "`.cursor-plugin/plugin.json`",
       "replace": "`.claude-plugin/plugin.json`"
-    },
-    {
-      "find": "Start it as a Custom Mode, or start each task",
-      "replace": "Start each task"
     },
     {
       "find": "claude-(opus|fable|sonnet|haiku)-\\d+-\\d+-(low|medium|high|xhigh|max)(?:-fast)?",
@@ -116,10 +179,6 @@
       "replace": "`isolation: \"worktree\"`"
     },
     {
-      "find": "Use `environment: \"local\"` only when",
-      "replace": "Leave the isolation out only when"
-    },
-    {
       "find": "pass `cloud_base_branch`",
       "replace": "tell the worker to check out that branch first"
     },
@@ -170,10 +229,6 @@
       "regex": true
     },
     {
-      "find": "`/deslop` ships in the `cursor-team-kit` plugin",
-      "replace": "`/deslop` is a separate skill this package does not ship"
-    },
-    {
       "find": "not Cursor's built-in babysit skill",
       "replace": "not the host's own babysit skill"
     },
@@ -183,7 +238,7 @@
     },
     {
       "find": "using Cursor's `/loop` command (a built-in, not a pstack skill)",
-      "replace": "with a one-time Orca automation (`orca automations create --bot <name> --once --by <time>`), or the host's `/loop` where it has one"
+      "replace": "with a one-time Orca automation (`orca automations create --name <name> --bot <bot> --once --by <ISO time> --prompt <text>`), or the host's `/loop` where it has one"
     },
     {
       "find": "- `/loop` and `/create-skill` are Cursor built-ins.",
@@ -191,7 +246,7 @@
     },
     {
       "find": "`/loop` is Cursor's built-in wake mechanism, not a pstack skill.",
-      "replace": "`/loop` is the host's wake mechanism, not a pstack skill. A bot uses a one-time Orca automation instead."
+      "replace": "`/loop` is the host's wake mechanism, not a pstack skill."
     },
     {
       "find": "(Cursor's built-in for authoring SKILL.md files)",
@@ -203,7 +258,7 @@
     },
     {
       "find": "Each owner is a Cursor cloud agent that",
-      "replace": "Each owner is an Orca worker in its own worktree (`orca orchestration worker-start --worktree new-child`) that"
+      "replace": "Each owner is an Orca worker in its own worktree (`orca orchestration worker-start --worktree new-child --agent <agent> --spec <task>`) that"
     },
     {
       "find": "a cloud-agent URL",
@@ -271,19 +326,11 @@
       "replace": "for Orca bot owners"
     },
     {
-      "find": "Grok Bot",
-      "replace": "Orca bot"
-    },
-    {
       "find": "over a webhook routine",
       "replace": "over a webhook automation"
     },
     {
       "find": "`AskQuestion`",
-      "replace": "the question tool"
-    },
-    {
-      "find": "AskQuestion",
       "replace": "the question tool"
     }
   ],
@@ -312,6 +359,16 @@
       "path": "docs/guide/07-overnight.md",
       "startsWith": "A [Cursor Project]",
       "note": "Cursor Projects; Orca's counterpart is the orchestration guide."
+    },
+    {
+      "path": "skills/poteto-help/SKILL.md",
+      "startsWith": "Whether `/poteto-mode` stays on depends",
+      "note": "Introduces Cursor's Enter and Option+Enter choice."
+    },
+    {
+      "path": "skills/poteto-help/SKILL.md",
+      "startsWith": "- Enter on `/poteto-mode`",
+      "note": "Cursor's Enter and Option+Enter choice."
     }
   ],
   "orcaVersions": {

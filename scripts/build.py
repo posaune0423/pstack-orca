@@ -39,13 +39,25 @@ def host_terms():
 
 
 def drop_block(text, starts_with):
-    """Remove the list item or paragraph that begins with starts_with. None when the text has no such block."""
+    """Remove the list item or paragraph that begins with starts_with. None when the text has no such block.
+
+    A list item ends before the next line that is not indented under it. A paragraph starts after a blank line and
+    ends at the next one. Lines inside a code fence are never a start.
+    """
     lines = text.split("\n")
+    fenced = False
     for start, line in enumerate(lines):
-        if not line.startswith(starts_with):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        item = line.startswith("- ")
+        if fenced or not line.startswith(starts_with) or not (item or start == 0 or not lines[start - 1].strip()):
             continue
         end = start + 1
-        if not line.startswith("- "):
+        if item:
+            while end < len(lines) and lines[end].startswith(" ") and lines[end].strip():
+                end += 1
+        else:
             while end < len(lines) and lines[end].strip():
                 end += 1
             end += end < len(lines)
@@ -66,7 +78,8 @@ def reword(text, path, table, used):
         changed = drop_block(text, block["startsWith"])
         if changed is not None:
             used.add(("dropBlocks", index))
-            text = changed
+            # Dropping the last item of a list can leave two blank lines in a row.
+            text = re.sub(r"\n{3,}", "\n\n", changed)
     return text
 
 
@@ -179,7 +192,8 @@ def outputs(used=None):
             relative = output_path(source.relative_to(SOURCE))
             data = source.read_bytes()
             is_entry = source.name in {"SKILL.md", "worker.md", "FOR_AGENTS.md"} or folder == "agents"
-            if source.suffix == ".md":
+            # A file with an Orca version is replaced whole below, so its upstream wording is not reworded.
+            if source.suffix == ".md" and str(source.relative_to(SOURCE)) not in table["orcaVersions"]:
                 data = reword(data.decode(), relative, table, used).encode()
             if is_entry:
                 text = data.decode()

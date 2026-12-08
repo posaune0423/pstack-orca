@@ -253,6 +253,14 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(build.reword(text, Path("skills/a/SKILL.md"), table, used), "Use the subagent tool on opus high.\n\n- keep\n- keep too\n")
         self.assertEqual(used, {("terms", 0), ("terms", 1), ("dropBlocks", 0), ("dropBlocks", 1)})
         self.assertIn("Only in Cursor", build.reword(text, Path("skills/b/SKILL.md"), table, set()))
+        # A list item goes with the lines indented under it; a match inside a paragraph or a code fence is not a block.
+        self.assertEqual(build.drop_block("- a\n- Cursor item\n  more of it\n  - child\n- b\n", "- Cursor item"), "- a\n- b\n")
+        self.assertIsNone(build.drop_block("First line\nOnly in Cursor here.\n", "Only in Cursor"))
+        self.assertIsNone(build.drop_block("```\nOnly in Cursor\n```\n", "Only in Cursor"))
+
+    def test_every_host_term_still_matches_upstream(self):
+        # An entry that matches nothing means upstream reworded that passage, and its old Cursor wording may be back.
+        self.assertEqual(build.unused_terms(), [], "Update or delete these entries in authored/host-terms.json")
 
     def test_top_level_holds_only_listed_entries(self):
         # What a host or GitHub reads from the top level, and the folders loaders and the installer read by path.
