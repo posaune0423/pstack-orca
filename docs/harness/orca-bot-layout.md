@@ -241,9 +241,9 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | `automations/` (12) | Generated copy of upstream Benny's Cursor Automations sources | The three `benny-*` skills, by relative link | Keep the content; **rename** the generated folder (see the names table). |
 | `bots/` (54) | Generated templates | `pstack.py offer-bot`, `install-bot`, `schedules`, `list` | Keep. |
 | `docs/guide/` (17) | Generated: upstream docs copied by the build, one of them patched. Not in the `GENERATED` list the build cleans. | People | Keep. Worth marking as upstream copies, since `docs/` also holds hand-written files. |
-| `docs/harness/`, `docs/benny-orca.md`, `docs/INVENTORY.md`, `docs/NOTICE.md`, `docs/README.ja.md`, `docs/GEMINI.md` | Hand-written | Every generated skill (the adapter line), people | Keep. |
+| `docs/harness/`, `docs/benny-orca.md`, `docs/INVENTORY.md`, `docs/NOTICE.md`, `docs/README.ja.md` | Hand-written | Every generated skill (the adapter line), people | Keep. |
 | `scripts/`, `tests/`, `.github/` | Hand-written | People, CI | Keep. |
-| `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json` | Hand-written manifests | The Claude Code, Cursor and Gemini plugin loaders | Keep. Their paths are fixed by each host. Gemini's context file is `docs/GEMINI.md`, named by `contextFileName`. |
+| `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Hand-written manifests | The Claude Code, Cursor and Gemini plugin loaders | Keep. Their paths are fixed by each host. `GEMINI.md` is the file Gemini's documentation places in the extension's top folder. |
 | `AGENTS.md` | Hand-written rules for working on this repository | Coding agents | Keep. |
 | `README.md` | Hand-written | People | Keep. The Japanese summary is `docs/README.ja.md`. |
 | `LICENSE` | MIT text | People, package tooling | Keep. |

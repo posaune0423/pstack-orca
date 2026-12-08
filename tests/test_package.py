@@ -229,7 +229,7 @@ class PackageTests(unittest.TestCase):
 
     def test_top_level_holds_only_listed_entries(self):
         # What a host or GitHub reads from the top level, and the folders loaders and the installer read by path.
-        fixed = {"README.md", "LICENSE", ".gitignore", ".github", "AGENTS.md", ".claude-plugin", ".cursor-plugin", "gemini-extension.json"}
+        fixed = {"README.md", "LICENSE", ".gitignore", ".github", "AGENTS.md", ".claude-plugin", ".cursor-plugin", "gemini-extension.json", "GEMINI.md"}
         folders = {"skills", "agents", "bots", "automations", "catalog", "docs", "scripts", "tests", "vendor", "overlays"}
         # Moved by the follow-up that gathers the hand-written input.
         pending = {"patches.json", "upstream.lock.json", "collections.lock.json"}
