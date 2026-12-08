@@ -137,11 +137,6 @@ def outputs():
         if path in result:
             raise ValueError(f"Bot output collides with an existing workflow: {path}")
         result[path] = data
-    index = []
-    for path, data in sorted(result.items()):
-        if path.parts[0] == "bots" and path.name == "template.json":
-            index.append({"id": path.parent.name, **json.loads(data)})
-    result[Path("catalog/bot-index.json")] = (json.dumps({"bots": index}, indent=2, ensure_ascii=False) + "\n").encode()
     return result
 
 

@@ -4,7 +4,7 @@ Engineering workflows and bot templates for **Orca**, with skill support for **C
 
 The collection includes **130 skill entry points and 15 Orca bot templates**. See the [full inventory](docs/INVENTORY.md). It includes 106 workflows from pstack/Benny, standalone How, Brainmaxxing and Noodle, plus 24 Orca bot workflows.
 
-Upstream **0.15.51**, commit [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb). The MIT-licensed originals are preserved in [`vendor/pstack/`](vendor/pstack/). See [attribution and exact changes](NOTICE.md).
+Upstream **0.15.51**, commit [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb). The MIT-licensed originals are preserved in [`vendor/pstack/`](vendor/pstack/). See [attribution](NOTICE.md).
 
 ## Install
 
@@ -120,10 +120,18 @@ python3 -m unittest discover -s tests -v
 - `skills/`, `agents/`, `automations/`: generated copies. Every entry point loads the runtime adapter. Agent frontmatter omits Cursor-only fixed model/background settings.
 - `overlays/`: new Orca skills. Original skills are not rewritten into shortened substitutes.
 - `vendor/lauren/` and `collections.lock.json`: 189 pinned source files/links from How, Brainmaxxing and Noodle, with their original notices.
-- `catalog/`: authored bot behavior, generated skill/bot indices, discovery evidence and exclusions.
+- `catalog/`: authored bot behavior, the generated collection index, discovery evidence and exclusions.
+- `patches.json`: the exact-text changes applied to generated copies of upstream files (scoped transcript handling, Orca webhook instructions). Everything else from upstream is copied byte for byte.
 - `docs/harness/`: the actual host mappings.
 - `scripts/`: deterministic build, collision-safe installation, detected-model setup, Orca command planning and recipe conversion.
 
-The test suite covers source preservation, generated adapter paths, all four discovery paths, conflict handling, model validation, bot backups, paused scheduling plans and recipe import boundaries. Live end-to-end agent/Orca execution is separate and requires the corresponding installed runtime, access and authorization.
+The test suite covers source preservation, generated adapter paths, all four discovery paths, conflict handling, model validation, bot backups, paused scheduling plans and recipe import boundaries. CI is the record of what passes.
+
+Not covered by these checks:
+
+- Loading the extension in a live Gemini CLI. Its format follows the Gemini documentation.
+- Bot creation, automation registration and cross-provider workers in a running Orca. The tests build the `orca` commands and run them against fixtures only.
+- A paid task in Cursor, Codex or Claude Code. Discovery paths are checked through temporary installs.
+- Whether a model in a test catalog exists. Fixture catalogs test validation only.
 
 MIT licensed. See [NOTICE.md](NOTICE.md) for authors and source licenses.

@@ -157,7 +157,7 @@ A list with a proposed name for each. Nothing is renamed by this document.
 | Today | Where | Orca's term | Proposed |
 | --- | --- | --- | --- |
 | `routines/` folder | `bots/<slug>/routines/`, `overlays/bots/dr-eggbot/routines/` | automation | `automations/<name>.md`, kept in the package only and no longer copied into the home |
-| `"routines"` key, `promptFile`, `"schedule": "requires-user-choice"`, `requiredChoice` | every `template.json`, `catalog/bot-index.json`, `catalog/lauren-bots.json` | automation; schedule, event rule or wait | `"automations"`, each with `name`, `prompt` file and one of `trigger`, `on` or `ownerChooses` |
+| `"routines"` key, `promptFile`, `"schedule": "requires-user-choice"`, `requiredChoice` | every `template.json`, `catalog/lauren-bots.json` | automation; schedule, event rule or wait | `"automations"`, each with `name`, `prompt` file and one of `trigger`, `on` or `ownerChooses` |
 | Routine names such as `routine-healthcheck`, `porshe-scan` | `template.json`, passed unchanged as `--name` | A readable title | A title per automation, for example `"Automation healthcheck"`, `"Weekday collectibles scan"` |
 | `pstack.py schedules`, its `--receipt`, and the error "Routine … has no reviewed cron mapping" | `scripts/pstack.py` | automation | `pstack.py automations` (it can then also cover event rules), "Automation … has no trigger chosen" |
 | Skill `routine-healthcheck` and its text | `overlays/skills/routine-healthcheck/` | automation | `automation-healthcheck` |
@@ -233,7 +233,7 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | `patches.json` | Hand-written: exact-text replacements applied to generated files | Build, tests | Keep. Could move into the hand-written folder (see `overlays/`). |
 | `overlays/` (8) | Hand-written for Orca: Dr. EggBot's template and three skills | Build, which copies it over the output tree | Keep; **rename**. "Overlay" says how the build uses it, not what it holds. `orca/` or `authored/` would say it. |
 | `catalog/lauren-bots.json`, `catalog/research.json` | Hand-written: the 14 bot summaries the templates are generated from; sources and exclusions | Build (`build_catalog.py`); one test; `NOTICE.md` and `docs/INVENTORY.md` link to `research.json` | Keep; **move** next to the other hand-written input, so `catalog/` holds generated files only. |
-| `catalog/bot-index.json`, `catalog/collections.json` | Generated indexes | `pstack.py list`, `scripts/snapshot.py`, `docs/harness/collections.md`, tests. `bot-index.json` has no reader in this repository. | `collections.json`: keep. `bot-index.json`: **remove** unless something outside reads it; `pstack.py list --kind bots` builds the same list from `bots/*/template.json`. |
+| `catalog/collections.json` | Generated index | `pstack.py list`, `scripts/snapshot.py`, `docs/harness/collections.md`, tests | Keep. The bot index that used to sit beside it was removed; `pstack.py list --kind bots` builds the same list from `bots/*/template.json`. |
 | `skills/` (675) | Generated. 543 files are identical to `vendor/pstack/`, 62 are upstream files with the adapter line or a patch, 70 are new (wrappers, bot skills, Orca skills). | The Cursor and Claude plugin manifests (`./skills/`), `pstack.py install` and `install-bot` (link targets), Gemini | Keep. This is the published payload. It has to be a real tree at this path because plugin loaders and installed links point at it. |
 | `agents/` (2) | Generated from `vendor/pstack/agents/`, minus Cursor-only frontmatter | Plugin manifests; the runtime adapter | Keep. |
 | `automations/` (12) | Generated copy of upstream Benny's Cursor Automations sources | The three `benny-*` skills, by relative link | Keep the content; **rename** the generated folder (see the names table). |
@@ -246,7 +246,6 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | `README.md`, `README.ja.md` | Hand-written | People | Keep. |
 | `LICENSE` | MIT text | People, package tooling | Keep. |
 | `NOTICE.md` | Record: who wrote what, upstream commit and version, what was changed | People | Keep as its own file. See below. |
-| `VALIDATION.md` | Record of one verification run on 2026-12-08 | People | **Remove or move.** See below. |
 
 ### `collections/` (removed)
 
@@ -256,17 +255,15 @@ One behavior changed: a sibling skill opened directly from the original tree, no
 
 The same argument does not remove `skills/`: its 543 identical files sit beside skill files that must differ from upstream, in folders the plugin loaders read whole.
 
-### `VALIDATION.md`
-
-A record of one run on 2026-12-08. It is out of date in two places: it says 28 tests (the count changes with every test added), and it says bot creation and schedule registration "were not exercised", while a Dr. EggBot with two registered automations exists on the owner's machine. Nothing reads the file.
-
-Options, in order of preference: delete it and let CI be the record of what passes, moving the "Not established by these checks" list into `README.md`; or move it to `docs/validation/2026-12-08.md` so the date is in the name and nobody reads it as current.
-
 ### `NOTICE.md`
 
 `LICENSE` is the MIT text with the upstream author's copyright line. `NOTICE.md` adds what the license does not: the upstream repository, commit and version, which parts are by whom, and what was changed. Keeping modification and provenance notes in a `NOTICE` file beside `LICENSE` is the usual convention, and `README.md` and `README.ja.md` link to it.
 
-It should stay a separate file. Two things would make it cheaper to keep right: its last paragraph describes the build (adapter line, `patches.json`) and repeats `README.md`, so it can go; and the upstream version and commit are also written in `README.md` and `docs/INVENTORY.md`, so all three need the same edit on every upstream update unless they are generated from `upstream.lock.json`.
+It should stay a separate file. Its paragraph about the build was removed, since `README.md` says the same. One thing would still make it cheaper to keep right: the upstream version and commit are also written in `README.md` and `docs/INVENTORY.md`, so all three need the same edit on every upstream update unless they are generated from `upstream.lock.json`.
+
+### `VALIDATION.md` (removed)
+
+It recorded one verification run on 2026-12-08 and went out of date with every test added. CI is the record of what passes. Its list of what the checks do not establish is now in `README.md` under "Maintain and verify".
 
 ## Order of the follow-up work
 
@@ -275,7 +272,7 @@ Removal first, additions after, one pull request per row, in this order. Each ro
 | # | Change | Kind | Touches upstream updates | Touches the build | Touches installed environments |
 | --- | --- | --- | --- | --- | --- |
 | 1 (done) | Delete `collections/`; wrappers point at `vendor/lauren/` | Remove | Simpler | `build.py`, `snapshot.py`, `init-brain`, tests | None while `skills/` stays in place |
-| 2 | Delete or move `VALIDATION.md`; trim `NOTICE.md`; drop `catalog/bot-index.json` if unused | Remove | None | One line in `build.py` for the index | None |
+| 2 (done) | Delete or move `VALIDATION.md`; trim `NOTICE.md`; drop `catalog/bot-index.json` if unused | Remove | None | One line in `build.py` for the index | None |
 | 3 | Stop copying `routines/` into the home; stop writing `.cursor/skills` and `.gemini/skills` in a bot home | Remove | None | None | Existing homes keep their old files; nothing reads them |
 | 4 | Rename to Orca's terms: `routines` → `automations` in templates and `pstack.py`, automation titles, `routine-healthcheck` → `automation-healthcheck`, the generated `automations/` → `benny/`; add the forbidden-word test | Rename | None for `vendor/`; the Benny links are regenerated | `build_catalog.py`, `build.py`, `pstack.py`, overlays, tests | Automations already registered keep their old names. A bot home that links `routine-healthcheck` needs `install-bot` run again. |
 | 5 | Rename `overlays/`; move the hand-written catalog files and `patches.json` beside it | Rename | None | Paths in `build.py`, `build_catalog.py`, `AGENTS.md`, `README.md` | None |
