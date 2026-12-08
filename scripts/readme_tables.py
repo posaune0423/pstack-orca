@@ -153,12 +153,11 @@ def tables(outputs, language, link):
         shown = list(group.examples) + [name for name in names if name not in group.examples]
         rows.append((group.label[language], len(members), started_by(members, text), group.source[language], code(shown[:4], text) + (" …" if len(shown) > 4 else "")))
     result["skills"] = table(text["skills"], rows + [(f"**{text['total']}**", f"**{len(all_skills)}**", "", "", "")])
-    rows = []
+    rows, summaries = [], japanese_summaries() if language == "ja" else {bot.id: bot.purpose for bot in bots}
     for bot in bots:
         url = bot.source["url"]
         based_on = f"[{text['upstream-source' if urlparse(url).netloc == 'github.com' else 'listing']}]({url})"
-        summary = bot.purpose if language == "en" else japanese_summaries()[bot.id]
-        rows.append((f"[{bot.name}]({link('bots/' + bot.id)})", summary, code(bot.skills, text) + (text["plus-pstack"] if bot.include_pstack else ""),
+        rows.append((f"[{bot.name}]({link('bots/' + bot.id)})", summaries[bot.id], code(bot.skills, text) + (text["plus-pstack"] if bot.include_pstack else ""),
                      text["join"].join(automation.name for automation in bot.automations) or text["none"], based_on))
     result["bots"] = table(text["bots"], rows)
     result["automations"] = table(text["automations"], [(automation.name, bot.name, start_of(automation, text), text["disabled"]) for bot, automation in automations])
