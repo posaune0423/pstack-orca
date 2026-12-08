@@ -23,7 +23,7 @@ Only read the relevant reference. For supervised or cross-provider workers, read
 
 ## Dr. EggBot and existing bot files
 
-`bot.json`, `AGENTS.md` and `CLAUDE.md` are runtime-owned. Do not generate or replace them. Install only reviewed `SOUL.md`, skills, seed memory and routine prompts into an already created bot. Preserve existing memory and back up an explicitly replaced SOUL. The package's `template.json` lists the files, skills and routines used by the installer.
+[Orca bot layout](orca-bot-layout.md) lists every file Orca reads in a bot home, Orca's terms, and what it keeps outside the home. `bot.json`, `AGENTS.md` and `CLAUDE.md` are runtime-owned. Do not generate or replace them. Install only reviewed `SOUL.md`, skills, seed memory and routine prompts into an already created bot. Preserve existing memory and back up an explicitly replaced SOUL. The package's `template.json` lists the files, skills and routines used by the installer.
 
 ## make-bot-ui
 
