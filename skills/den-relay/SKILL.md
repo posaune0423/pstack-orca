@@ -1,6 +1,6 @@
 ---
 name: den-relay
-description: "Relay an authorized family request and summarize actual bot responses. Use when acting as the den bot or when a routine prompt names this skill."
+description: "Relay an authorized family request and summarize actual bot responses. Use when the den bot is given this task, or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

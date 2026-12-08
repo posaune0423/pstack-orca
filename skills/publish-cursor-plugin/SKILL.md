@@ -1,6 +1,6 @@
 ---
 name: publish-cursor-plugin
-description: "Prepare and publish an agent plugin through the selected host's supported route. Use when acting as the tinkabot bot or when a routine prompt names this skill."
+description: "Prepare and publish an agent plugin through the selected host's supported route. Use when the tinkabot bot is given this task, or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

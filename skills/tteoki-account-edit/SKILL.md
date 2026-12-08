@@ -1,6 +1,6 @@
 ---
 name: tteoki-account-edit
-description: "Diagnose one social-account issue and draft a focused next post. Use when acting as the tteoki bot or when a routine prompt names this skill."
+description: "Diagnose one social-account issue and draft a focused next post. Use when the tteoki bot is given this task, or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

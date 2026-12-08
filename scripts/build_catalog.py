@@ -46,7 +46,7 @@ def outputs(root, adapt, metadata):
             names.add(workflow["name"])
             path = Path("skills") / workflow["name"] / "SKILL.md"
             # Bots and their routine prompts load these on their own, so they stay model-invocable.
-            description = f"{workflow['description']} Use when acting as the {bot['id']} bot or when a routine prompt names this skill."
+            description = f"{workflow['description']} Use when the {bot['id']} bot is given this task, or when a routine prompt names this skill."
             text = (f"---\nname: {workflow['name']}\ndescription: {json.dumps(description)}\n---\n\n"
                     f"# {workflow['name']}\n\n")
             text += "\n".join(f"{index}. {step}" for index, step in enumerate(workflow["steps"], 1))
