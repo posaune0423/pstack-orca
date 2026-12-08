@@ -13,8 +13,10 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import bot_install
 import build
 import import_recipe
+import package
 import pstack
 
 
@@ -89,7 +91,7 @@ class PackageTests(unittest.TestCase):
             first = self.invoke(["install", "--target", "all", "--project", directory])
             self.assertGreaterEqual(first["skillsPerTarget"], 63)
             names = {p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()}
-            for target in pstack.TARGETS.values():
+            for target in package.SKILL_FOLDERS.values():
                 installed = Path(directory) / target
                 self.assertEqual({p.name for p in installed.iterdir()}, names)
                 for name in names:
@@ -267,7 +269,7 @@ class PackageTests(unittest.TestCase):
             installed = skill.read_text()
             self.invoke(base)
             self.assertEqual(skill.read_text(), installed)
-            with patch.dict(pstack.skill_copy.__globals__, {"skill_copy": lambda name: {Path("SKILL.md"): f"new version of {name}".encode()}}):
+            with patch.object(bot_install, "skill_copy", lambda name: {Path("SKILL.md"): f"new version of {name}".encode()}):
                 self.invoke(base)
             self.assertEqual(skill.read_text(), "new version of design-orca-bot")
             self.invoke(base)
@@ -351,14 +353,14 @@ class PackageTests(unittest.TestCase):
         today = "2026-12-09"
         seed = "# Memory\n\nOne line per fact.\n\n- First seed\n- Second seed\n"
         windows = "# Memory\r\n\r\n- 2026-01-01 Old fact\r\n"
-        self.assertEqual(pstack.merged_memory(windows, seed, today), ("# Memory\r\n\r\n- 2026-12-09 First seed\r\n- 2026-12-09 Second seed\r\n- 2026-01-01 Old fact\r\n", 2))
+        self.assertEqual(bot_install.merged_memory(windows, seed, today), ("# Memory\r\n\r\n- 2026-12-09 First seed\r\n- 2026-12-09 Second seed\r\n- 2026-01-01 Old fact\r\n", 2))
         fenced = "# Memory\n\n```\n- First seed\n```\n<!--\n- Second seed\n-->\n\n- Real fact\n"
-        text, added = pstack.merged_memory(fenced, seed, today)
+        text, added = bot_install.merged_memory(fenced, seed, today)
         self.assertEqual(added, 2)
         self.assertTrue(text.endswith("-->\n\n- 2026-12-09 First seed\n- 2026-12-09 Second seed\n- Real fact\n"))
-        self.assertEqual(pstack.merged_memory("# Memory\n\nOne line per fact.\n\n", seed, today)[0], "# Memory\n\nOne line per fact.\n\n- 2026-12-09 First seed\n- 2026-12-09 Second seed\n")
-        self.assertEqual(pstack.merged_memory("- Old · from: chat 1", seed, today, skip={"First seed"}), ("- 2026-12-09 Second seed\n- Old · from: chat 1", 1))
-        self.assertEqual(pstack.merged_memory(None, seed, today)[0], "# Memory\n\nOne line per fact.\n\n- 2026-12-09 First seed\n- 2026-12-09 Second seed\n")
+        self.assertEqual(bot_install.merged_memory("# Memory\n\nOne line per fact.\n\n", seed, today)[0], "# Memory\n\nOne line per fact.\n\n- 2026-12-09 First seed\n- 2026-12-09 Second seed\n")
+        self.assertEqual(bot_install.merged_memory("- Old · from: chat 1", seed, today, skip={"First seed"}), ("- 2026-12-09 Second seed\n- Old · from: chat 1", 1))
+        self.assertEqual(bot_install.merged_memory(None, seed, today)[0], "# Memory\n\nOne line per fact.\n\n- 2026-12-09 First seed\n- 2026-12-09 Second seed\n")
 
     def test_template_souls_have_orcas_shape(self):
         for soul in sorted((ROOT / "bots").glob("*/SOUL.md")):
