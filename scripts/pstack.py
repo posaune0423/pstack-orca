@@ -2,7 +2,7 @@
 """Install pstack, configure models, and prepare Orca bot templates."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -173,17 +173,63 @@ def package_link(path):
     return path.is_symlink() and (ROOT / "skills").resolve() in path.resolve().parents
 
 
-def installed_skills(record_path):
-    """Hashes of the skill copies earlier installs made in this home, by skill name."""
+def install_record(record_path):
+    """What earlier installs left in this home: a hash per copied skill, and the memory facts they seeded."""
     if not record_path.is_file():
-        return {}
+        return {}, set()
     try:
-        skills = json.loads(record_path.read_text())["skills"]
+        record = json.loads(record_path.read_text())
+        skills, memory = record["skills"], record.get("memory", [])
     except (ValueError, KeyError, TypeError):
-        skills = None
-    if not isinstance(skills, dict):
+        skills, memory = None, None
+    if not isinstance(skills, dict) or not isinstance(memory, list):
         raise ValueError(f"{record_path} is not an install record. Move it aside and run again; skills it listed will then count as changed.")
-    return skills
+    return skills, set(memory)
+
+
+FACT = re.compile(r"[-*] (?:\d{4}-\d{2}-\d{2} )?(.*?)(?: · from: .*)?\Z")
+
+
+def fact_lines(lines):
+    """Index and text of each line Orca reads as a fact: a list line outside code fences and HTML comments."""
+    found, fenced, commented = [], False, False
+    for index, raw in enumerate(lines):
+        line = raw.rstrip("\r")
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        commented = commented or "<!--" in line
+        match = None if fenced or commented else FACT.match(line)
+        if match:
+            found.append((index, match.group(1).strip()))
+        commented = commented and "-->" not in line
+    return found
+
+
+def merged_memory(existing, seed, today, skip=()):
+    """Add the template's facts that the bot's MEMORY.md lacks, in Orca's format: one dated list line each, newest first.
+
+    Returns the new text and how many lines were added. Nothing the bot or Orca wrote is changed or removed, line endings
+    included. `skip` holds facts not to add again: ones Orca archived, and ones an earlier install already seeded.
+    """
+    seed_lines = seed.split("\n")
+    seeds = fact_lines(seed_lines)
+    if existing is None:
+        head = "".join(line + "\n" for line in seed_lines[:seeds[0][0]]) if seeds else seed
+        return head + "".join(f"- {today} {fact}\n" for _, fact in seeds), len(seeds)
+    lines = existing.split("\n")
+    found = fact_lines(lines)
+    known = {fact for _, fact in found} | set(skip)
+    end = "\r" if "\r\n" in existing else ""
+    new = [f"- {today} {fact}{end}" for _, fact in seeds if fact not in known]
+    if not new:
+        return existing, 0
+    if found:
+        first = found[0][0]
+        return "\n".join(lines[:first] + new + lines[first:]), len(new)
+    while lines and not lines[-1].strip():
+        lines.pop()
+    return "\n".join(lines + [end] * bool(lines) + new) + "\n", len(new)
 
 
 def install_bot(args):
@@ -198,14 +244,19 @@ def install_bot(args):
         raise ValueError("--bot-home must be an existing Orca bot folder containing bot.json; create it through Orca first")
     # Only what Orca reads from a home. Automation prompts stay in the package; `automations` passes their text to Orca.
     soul_text = (source / "SOUL.md").read_text().replace(PSTACK, str(ROOT)).encode()
-    files = {"SOUL.md": soul_text, "MEMORY.md": (source / "MEMORY.md").read_bytes()}
     soul = destination / "SOUL.md"
     replace_soul = soul.exists() and soul.read_bytes() != soul_text
-    preserved_memory = (destination / "MEMORY.md").exists()
+    record_path = destination / ".pstack-orca/install.json"
+    recorded, seeded = install_record(record_path)
+    memory, archive = destination / "MEMORY.md", destination / "memory/archive.md"
+    preserved_memory = memory.exists()
+    seed_memory = (source / "MEMORY.md").read_text()
+    # A fact Orca moved to the archive, or one the owner had the bot forget after an earlier install, is not added again.
+    archived = {fact for _, fact in fact_lines(archive.read_bytes().decode().split("\n"))} if archive.is_file() else set()
+    memory_text, added = merged_memory(memory.read_bytes().decode() if preserved_memory else None, seed_memory, date.today().isoformat(), archived | seeded)
     if replace_soul and args.apply and not args.replace_soul:
         raise ValueError(f"Existing bot content differs: {soul}. Review and merge it; the installer never overwrites it.")
-    record_path = destination / ".pstack-orca/install.json"
-    recorded = installed_skills(record_path)
+    changed_files = ([] if soul.exists() and not replace_soul else ["SOUL.md"]) + (["MEMORY.md"] if added else [])
     # The bot's own skills are real folders under skills/. Orca links them into .claude/skills and .agents/skills itself.
     copies, written = {}, {}
     for name in own_skills:
@@ -230,8 +281,8 @@ def install_bot(args):
             with backup.open("xb") as handle:
                 handle.write(soul.read_bytes())
         soul.write_bytes(soul_text)
-        if not preserved_memory:
-            (destination / "MEMORY.md").write_bytes(files["MEMORY.md"])
+        if added:
+            memory.write_bytes(memory_text.encode())
         for link in old_links:
             link.unlink()
         for name, content in copies.items():
@@ -249,9 +300,9 @@ def install_bot(args):
             fresh.rename(target)
         record_path.parent.mkdir(parents=True, exist_ok=True)
         # Skills of a template installed here earlier stay recorded, so a later run can still refresh them.
-        record_path.write_text(json.dumps({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}}, indent=2) + "\n")
-    emit({"dryRun": not args.apply, "template": args.template, "botHome": str(destination), "files": [name for name in files if name != "MEMORY.md" or not preserved_memory],
-          "preservedExistingMemory": preserved_memory, "requiredFlags": ["--replace-soul"] if replace_soul and not args.apply else [],
+        record_path.write_text(json.dumps({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}, "memory": sorted(seeded | {fact for _, fact in fact_lines(seed_memory.split("\n"))})}, indent=2) + "\n")
+    emit({"dryRun": not args.apply, "template": args.template, "botHome": str(destination), "files": changed_files,
+          "preservedExistingMemory": preserved_memory, "memoryLinesAdded": added, "requiredFlags": ["--replace-soul"] if replace_soul and not args.apply else [],
           "skills": [f"skills/{name}" for name in own_skills], "removedPackageLinks": [str(p.relative_to(destination)) for p in old_links], "runtimeOwnedFilesChanged": []})
 
 

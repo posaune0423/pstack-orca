@@ -137,15 +137,21 @@ class PackageTests(unittest.TestCase):
             base = ["install-bot", "--bot-home", directory]
             plan = self.invoke(base)
             self.assertEqual(plan["requiredFlags"], ["--replace-soul"])
-            self.assertNotIn("MEMORY.md", plan["files"])
             self.assertTrue(plan["preservedExistingMemory"])
+            self.assertEqual((bot / "MEMORY.md").read_text(), original["MEMORY.md"])
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 self.invoke(base + ["--apply"])
             self.assertEqual((bot / "SOUL.md").read_text(), original["SOUL.md"])
             self.invoke(base + ["--apply", "--replace-soul"])
-            for name in ["bot.json", "AGENTS.md", "CLAUDE.md", "MEMORY.md"]:
+            for name in ["bot.json", "AGENTS.md", "CLAUDE.md"]:
                 self.assertEqual((bot / name).read_text(), original[name])
+            self.assertTrue((bot / "MEMORY.md").read_text().startswith(original["MEMORY.md"]))
             self.assertEqual((bot / ".pstack-orca/SOUL.original.md").read_text(), "owner soul")
+            # A Soul the owner changed again is backed up beside the first one, never over it.
+            (bot / "SOUL.md").write_text("owner soul, second version")
+            self.invoke(base + ["--apply", "--replace-soul"])
+            self.assertEqual((bot / ".pstack-orca/SOUL.original.md").read_text(), "owner soul")
+            self.assertEqual([p.read_text() for p in (bot / ".pstack-orca").glob("SOUL.replaced-*.md")], ["owner soul, second version"])
             self.assertEqual((bot / "SOUL.md").read_text(), (ROOT / "bots/dr-eggbot/SOUL.md").read_text().replace("<pstack>", str(ROOT)))
             self.invoke(base + ["--apply", "--replace-soul"])
             # Orca links a home's own skills for the agents; the installer leaves those folders alone.
@@ -241,7 +247,54 @@ class PackageTests(unittest.TestCase):
             result = self.invoke(["install-bot", "--bot-home", directory, "--apply"])
             self.assertFalse(result["preservedExistingMemory"])
             self.assertIn("MEMORY.md", result["files"])
-            self.assertEqual((bot / "MEMORY.md").read_bytes(), (ROOT / "bots/dr-eggbot/MEMORY.md").read_bytes())
+            memory = (bot / "MEMORY.md").read_text()
+            self.assertTrue(memory.startswith("# Memory\n\nOne line per fact, newest first."))
+            self.assertEqual(len(re.findall(r"(?m)^- \d{4}-\d{2}-\d{2} \S", memory)), 2)
+
+    def test_seed_facts_are_merged_into_existing_memory_once_and_nothing_is_removed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bot = Path(directory)
+            (bot / "bot.json").write_text('{"id":"lived-in-bot"}')
+            existing = ("# Memory\n\nOne line per fact, newest first. Longer notes go in memory/<topic>.md.\n\n"
+                        "- 2026-11-30 The owner prefers Japanese · from: chat 12\n"
+                        "- 2026-11-02 The owner chooses the permitted audit scope and IANA timezone before healthchecks are enabled. · from: chat 3\n")
+            (bot / "MEMORY.md").write_text(existing)
+            base = ["install-bot", "--bot-home", directory, "--apply"]
+            result = self.invoke(base)
+            self.assertEqual(result["memoryLinesAdded"], 1)
+            lines = (bot / "MEMORY.md").read_text().splitlines()
+            self.assertRegex(lines[4], r"^- \d{4}-\d{2}-\d{2} One job, one voice")
+            self.assertEqual(lines[5:], existing.splitlines()[4:])
+            merged = (bot / "MEMORY.md").read_text()
+            self.assertEqual(self.invoke(base)["memoryLinesAdded"], 0)
+            self.assertEqual((bot / "MEMORY.md").read_text(), merged)
+            # A seeded fact the owner later had the bot forget, or one Orca archived, stays gone.
+            (bot / "MEMORY.md").write_text(existing)
+            self.assertEqual(self.invoke(base)["memoryLinesAdded"], 0)
+
+    def test_memory_merge_keeps_line_endings_and_inserts_among_real_facts_only(self):
+        today = "2026-12-09"
+        seed = "# Memory\n\nOne line per fact.\n\n- First seed\n- Second seed\n"
+        windows = "# Memory\r\n\r\n- 2026-01-01 Old fact\r\n"
+        self.assertEqual(pstack.merged_memory(windows, seed, today), ("# Memory\r\n\r\n- 2026-12-09 First seed\r\n- 2026-12-09 Second seed\r\n- 2026-01-01 Old fact\r\n", 2))
+        fenced = "# Memory\n\n```\n- First seed\n```\n<!--\n- Second seed\n-->\n\n- Real fact\n"
+        text, added = pstack.merged_memory(fenced, seed, today)
+        self.assertEqual(added, 2)
+        self.assertTrue(text.endswith("-->\n\n- 2026-12-09 First seed\n- 2026-12-09 Second seed\n- Real fact\n"))
+        self.assertEqual(pstack.merged_memory("# Memory\n\nOne line per fact.\n\n", seed, today)[0], "# Memory\n\nOne line per fact.\n\n- 2026-12-09 First seed\n- 2026-12-09 Second seed\n")
+        self.assertEqual(pstack.merged_memory("- Old · from: chat 1", seed, today, skip={"First seed"}), ("- 2026-12-09 Second seed\n- Old · from: chat 1", 1))
+        self.assertEqual(pstack.merged_memory(None, seed, today)[0], "# Memory\n\nOne line per fact.\n\n- 2026-12-09 First seed\n- 2026-12-09 Second seed\n")
+
+    def test_template_souls_have_orcas_shape(self):
+        for soul in sorted((ROOT / "bots").glob("*/SOUL.md")):
+            with self.subTest(bot=soul.parent.name):
+                text = soul.read_text()
+                purpose = json.loads((soul.parent / "template.json").read_text())["purpose"]
+                # Orca shows the first paragraph that is not a heading as the bot's description.
+                paragraphs = [block for block in text.split("\n\n") if not block.startswith("#")]
+                self.assertEqual(paragraphs[0], purpose)
+                self.assertLess(text.index("\n## How I work\n"), text.index("\n## Never\n"))
+                self.assertRegex(text.split("\n## Never\n", 1)[1], r"\A\n(- \S.*\n)+\Z")
 
     def test_automation_receipt_prevents_duplicate_creation(self):
         with tempfile.TemporaryDirectory() as directory:
