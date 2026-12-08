@@ -115,7 +115,7 @@ class CatalogTests(unittest.TestCase):
                     self.assertTrue((ROOT / "skills" / skill / "SKILL.md").is_file())
                 for automation in bot["automations"]:
                     self.assertTrue((ROOT / "bots" / bot["id"] / automation["prompt"]).is_file())
-                    self.assertEqual(len({"trigger", "on", "ownerChooses"} & set(automation)), 1)
+                    self.assertEqual(len({"trigger", "ownerChooses"} & set(automation)), 1)
                     # Orca shows the name on the automation's card, so it is a title a person reads, never a slug.
                     self.assertRegex(automation["name"], r"[A-Z ]")
                     self.assertNotRegex(automation["name"], r"\A[a-z0-9-]+\Z")
@@ -170,7 +170,7 @@ class CatalogTests(unittest.TestCase):
         # Orca says automation, Soul and skill. See "Orca's terms and names" in docs/harness/orca-bot-layout.md.
         forbidden = re.compile(r"\b(routines?|heartbeats?|cron jobs?|personas?)\b", re.IGNORECASE)
         # Lines that read a foreign recipe's own field names.
-        allowed = {"scripts/import_recipe.py": ('"routines"', "routines[", 'field == "skills" else text(entry.get("slug")')}
+        allowed = {"scripts/import_recipe.py": ('"routines"', "routines[")}
         upstream = {p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md")}
         files = [p for p in (ROOT / "overlays").rglob("*") if p.is_file()]
         files += [p for p in (ROOT / "bots").rglob("*") if p.is_file()]
@@ -183,7 +183,7 @@ class CatalogTests(unittest.TestCase):
         for path in sorted(set(files)):
             relative = str(path.relative_to(ROOT))
             with self.subTest(file=relative):
-                self.assertIsNone(forbidden.search(relative.replace("-", " ").replace("/", " ")), relative)
+                self.assertIsNone(forbidden.search(relative.replace("-", " ").replace("_", " ").replace("/", " ")), relative)
                 for number, line in enumerate(path.read_text().splitlines(), 1):
                     if any(marker in line for marker in allowed.get(relative, ())):
                         continue

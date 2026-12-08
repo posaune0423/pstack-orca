@@ -142,6 +142,9 @@ def outputs():
     for source in sorted((SOURCE / "docs").rglob("*")):
         if source.is_file() and "harness" not in source.relative_to(SOURCE).parts:
             result[source.relative_to(SOURCE)] = relink(source.read_bytes())
+    for path, data in result.items():
+        if b"](../../automations/benny/" in data or b"](../automations/benny/" in data:
+            raise ValueError(f"A link to upstream's automations/benny/ was not rewritten: {path}")
     for patch in json.loads((ROOT / "patches.json").read_text()):
         path = Path(patch["path"])
         text = result[path].decode()

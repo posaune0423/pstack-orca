@@ -157,7 +157,7 @@ These were renamed. The old names are listed so an older checkout or bot home ca
 | Was | Now |
 | --- | --- |
 | `bots/<slug>/routines/<name>.md` | `bots/<slug>/automations/<name>.md`, kept in the package only |
-| `"routines"` in `template.json`, with `promptFile`, `cron`, `"schedule": "requires-user-choice"`, `requiredChoice` and `enabled` | `"automations"`, each with `name`, `prompt` and one of `trigger` (a cron expression), `on` (an event rule) or `ownerChooses` (what the owner has to decide first). `schemaVersion` is 2. |
+| `"routines"` in `template.json`, with `promptFile`, `cron`, `"schedule": "requires-user-choice"`, `requiredChoice` and `enabled` | `"automations"`, each with `name`, `prompt` and one of `trigger` (a cron expression) or `ownerChooses` (what the owner has to decide first). `schemaVersion` is 2. |
 | Slugs passed as `--name`: `routine-healthcheck`, `porshe-scan` | Titles: `"Automation healthcheck"`, `"Weekday collectibles scan"` |
 | `pstack.py schedules`; "Routine … has no reviewed cron mapping" | `pstack.py automations`; "Automation … has no trigger chosen" |
 | Skill `routine-healthcheck` | `automation-healthcheck` |
@@ -172,7 +172,7 @@ These were renamed. The old names are listed so an older checkout or bot home ca
 `test_bot_facing_text_uses_orca_terms` in `tests/test_catalog.py` fails when a word Orca does not use appears in what a bot or its owner reads.
 
 - **Scanned**: `overlays/`, `catalog/lauren-bots.json`, `scripts/build_catalog.py`, `scripts/pstack.py`, `scripts/import_recipe.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
-- **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught.
+- **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.
 - **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills, the Benny sources). Upstream text keeps its own words.
 - **Allowed by an explicit list**: the lines of `scripts/import_recipe.py` that read a foreign recipe's field names.
 
@@ -226,7 +226,7 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 
 | Entry | Kind | Read by | Verdict |
 | --- | --- | --- | --- |
-| `vendor/pstack/` (642) | Upstream original, byte-for-byte | Build (source of `skills/`, `agents/`, `automations/` and `docs/guide/`); `upstream.lock.json` check; `install-bot` (list of upstream skill names) | Keep. It is the only untouched copy and the input for every upstream update. |
+| `vendor/pstack/` (642) | Upstream original, byte-for-byte | Build (source of `skills/`, `agents/`, `benny/` and `docs/guide/`); `upstream.lock.json` check; `install-bot` (list of upstream skill names) | Keep. It is the only untouched copy and the input for every upstream update. |
 | `vendor/lauren/` (190) | Upstream original: How, Brainmaxxing, Noodle | Build; `collections.lock.json` check; the 43 wrapper skills (relative link); `pstack.py init-brain`; `scripts/snapshot.py` | Keep. |
 | `upstream.lock.json`, `collections.lock.json` | Record: Git blob hash per vendored file | Build (`validate_vendor`), tests | Keep. Could move into `vendor/` next to what they pin. |
 | `patches.json` | Hand-written: exact-text replacements applied to generated files | Build, tests | Keep. Could move into the hand-written folder (see `overlays/`). |
