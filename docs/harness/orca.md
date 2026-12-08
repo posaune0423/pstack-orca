@@ -20,6 +20,14 @@ Only read the relevant reference. For supervised or cross-provider workers, read
 | Model detection | `orca agent installed --json` and `orca agent models --agent <id> --json` |
 | Cross-provider delegation | The installed `orchestration` guide, using detected provider/model IDs |
 | Bot reply | `orca bot reply` in a run with a verified reply destination, or its final message |
+| Wake up later (what the skills call `/loop` or a wake mechanism) | `orca automations create --bot <bot> --name <name> --once --by <ISO time> --prompt <text>`: a one-time wait that is deleted after it runs. Add `--on "<source>.<event> …"` to wake on an event first. |
+| Wait on a pull request's next step (CI, review, merge) | `orca automations watch-pr <owner/repo#n> --bot <bot> --prompt <text>`, run again after each fix for a fresh wait |
+| Read earlier chats and transcripts | `orca bot chats --bot <bot> --json` for a bot's chats; `orca agent read <session id>` for what one agent said; `orca search <query>` for the full text of indexed sessions. Read only what the owner authorized. |
+| Ask another bot for something | `orca orchestration send --to bot:<name> --type question --subject <text> --body <text>` (or `--type handoff`). The answer comes back as mail. |
+| Track work, a decision or a hand-over | `orca bot item add`, `set`, `comment`, `done`; `orca bot item reassign` gives an item to another bot or the owner. Work state belongs in items, not in MEMORY.md. |
+| A tool only this bot needs (an MCP server) | `orca bot tools` to list; `orca bot tools add <url or command> --name <name>`, then, for a server that signs in through a browser, `orca bot tools connect <name>` |
+| A sign-in to Slack, GitHub, Linear or Google | `orca bot connectors` to see what is connected; `orca bot connectors --offer <service>` shows the owner a Connect card. A bot never handles the credentials. |
+| Take back a remembered fact | `orca bot memory forget --fact '<its words>'`, then add the new line. A line deleted by hand is put back by Orca. |
 
 ## Dr. EggBot and existing bot files
 
