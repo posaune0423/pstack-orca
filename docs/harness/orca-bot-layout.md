@@ -154,7 +154,7 @@ How Orca names automations, from the examples in `orca automations create --help
 
 `test_bot_facing_text_uses_orca_terms` in `tests/test_catalog.py` fails when a word Orca does not use appears in what a bot or its owner reads.
 
-- **Scanned**: `authored/` (except `research.json` and `host-terms.json`), `scripts/build_catalog.py`, `scripts/pstack.py`, `scripts/import_recipe.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
+- **Scanned**: `authored/` (except `research.json` and `host-terms.json`), every `scripts/*.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
 - **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.
 - **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills, the Benny sources). Upstream text keeps its own words.
 - **Allowed by an explicit list**: the lines of `scripts/import_recipe.py` that read a foreign recipe's field names.
@@ -173,13 +173,13 @@ Upstream pstack is written for Cursor, and its bot skill for Grok bots. `vendor/
 
 ## How pstack-orca templates map onto this
 
-A template is `bots/<slug>/`. Dr. EggBot is authored in `authored/bots/dr-eggbot/` and copied to `bots/dr-eggbot/` by the build. The other templates are generated from `authored/lauren-bots.json` by `scripts/build_catalog.py`.
+A template is `bots/<slug>/`. Dr. EggBot is authored in `authored/bots/dr-eggbot/` and copied to `bots/dr-eggbot/` by the build. The other templates are generated from `authored/lauren-bots.json` by `scripts/bot_templates.py`.
 
 | Template file | What puts it into Orca | Where it ends up | Does Orca read it? |
 | --- | --- | --- | --- |
 | `template.json` → `name`, `purpose` | `pstack.py offer-bot` builds `orca bot create --offer --name … --purpose … --agent …` | The owner's Create bot card; the purpose becomes the first line of the seeded SOUL.md | Yes, through the command. The file itself is never copied. |
 | `template.json` → `skills` | `pstack.py install-bot` | A real folder per skill at `<home>/skills/<name>/`, copied from the package. A relative link that leaves the skill folder (the adapter line, the Benny originals) is written as an absolute path into the package. `<home>/.pstack-orca/install.json` records a hash of each copy. | Yes. They are the bot's own skills, and Orca links them into `.claude/skills` and `.agents/skills`. |
-| `template.json` → `includePstack` | `build_catalog.py`, when it writes the template's SOUL | A line in SOUL.md that names `<pstack>/skills/poteto-mode/SKILL.md`. `install-bot` writes the package's absolute path in place of `<pstack>`. The upstream pstack skills are not copied into the home. | Through SOUL.md |
+| `template.json` → `includePstack` | `bot_templates.py`, when it writes the template's SOUL | A line in SOUL.md that names `<pstack>/skills/poteto-mode/SKILL.md`. `install-bot` writes the package's absolute path in place of `<pstack>`. The upstream pstack skills are not copied into the home. | Through SOUL.md |
 | `template.json` → `automations[].trigger` | `pstack.py automations --bot <name> --timezone <zone>` builds one `orca automations create --bot … --name <title> --trigger <cron> --timezone … --prompt … --disabled` per automation | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
 | `template.json` → `automations[].on` | The same command with `--on "<source>.<event> …"` in place of `--trigger`. With `--apply` it first runs `orca automations trigger-options --bot <name> --json` and stops when the event is unknown or the bot has no connector for its source. | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
 | `template.json` → `automations[]` with `ownerChooses` | Nothing until the owner passes `--choose "<name>=trigger:<cron>"` or `--choose "<name>=on:<rule>"`. Until then the plan lists it under `needsChoice`. | Nowhere, then as the two rows above | No, then yes |

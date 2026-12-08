@@ -8,27 +8,26 @@ import json
 from pathlib import Path
 import re
 import shlex
-import subprocess
-import sys
 import shutil
+import subprocess
+from zoneinfo import ZoneInfo
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
 import build
+from package import JUNK, PSTACK, ROOT, BotTemplate, inside, json_text, read_json
+
 # The roles and their defaults come from upstream; the build writes them from vendor/ into this file.
 try:
-    DEFAULTS = json.loads((ROOT / build.MODEL_DEFAULTS).read_text())
+    DEFAULTS = read_json(ROOT / build.MODEL_DEFAULTS)
 except OSError:
     # Only `setup` needs it; the other commands work before the first build.
     DEFAULTS = None
 ROLES = tuple(DEFAULTS["roles"]) if DEFAULTS else ()
 PANELS = set(DEFAULTS["panels"]) if DEFAULTS else set()
 TARGETS = {"cursor": ".cursor/skills", "claude": ".claude/skills", "codex": ".agents/skills", "gemini": ".gemini/skills"}
-SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 
 
 def emit(value):
-    print(json.dumps(value, indent=2, ensure_ascii=False))
+    print(json_text(value), end="")
 
 
 def install(args):
@@ -57,7 +56,7 @@ def inventory(args):
     if args.kind == "collections":
         emit(build.collections_catalog())
     elif args.kind == "bots":
-        emit([{"id": p.parent.name, **json.loads(p.read_text())} for p in sorted((ROOT / "bots").glob("*/template.json"))])
+        emit([{"id": p.parent.name, **read_json(p)} for p in sorted((ROOT / "bots").glob("*/template.json"))])
     else:
         emit([{"name": p.parent.name, "path": str(p)} for p in sorted((ROOT / "skills").glob("*/SKILL.md"))])
 
@@ -99,7 +98,7 @@ def setup(args):
     if DEFAULTS is None:
         raise ValueError(f"{build.MODEL_DEFAULTS} is missing. Run python3 scripts/build.py first.")
     output = Path(args.output).expanduser()
-    config = json.loads(output.read_text()) if output.exists() else {"version": 1, "budget": "large", "roles": default_roles("large"), "chosen": []}
+    config = read_json(output) if output.exists() else {"version": 1, "budget": "large", "roles": default_roles("large"), "chosen": []}
     if config.get("budget", "large") not in BUDGETS:
         raise ValueError(f"{output} has the budget {config['budget']!r}; it must be one of {', '.join(BUDGETS)}")
     # Roles the user set. A budget never moves them.
@@ -113,7 +112,7 @@ def setup(args):
         else:
             if not args.agent or not args.model or not args.catalog:
                 raise ValueError("An explicit role needs --agent, --model and --catalog with detected model IDs")
-            catalog = json.loads(Path(args.catalog).read_text())
+            catalog = read_json(args.catalog)
             if not isinstance(catalog, dict) or not isinstance(catalog.get(args.agent), list):
                 raise ValueError("Catalog must map agent IDs to lists of detected model IDs")
             models = {item if isinstance(item, str) else item["id"]: item for item in catalog[args.agent]}
@@ -139,22 +138,13 @@ def setup(args):
         config["budget"] = args.budget
     config["chosen"] = sorted(chosen)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(config, indent=2) + "\n")
+    output.write_text(json_text(config), encoding="utf-8")
     emit({"path": str(output), "config": config})
 
 
-def template_path(name):
-    if not SLUG.fullmatch(name):
-        raise ValueError("Invalid template slug")
-    path = ROOT / "bots" / name
-    if not (path / "template.json").is_file():
-        raise ValueError(f"Unknown template: {name}")
-    return path
-
-
 def offer(args):
-    template = json.loads((template_path(args.template) / "template.json").read_text())
-    command = ["orca", "bot", "create", "--offer", "--name", template["name"], "--purpose", template["purpose"], "--agent", args.agent, "--json"]
+    template = BotTemplate.load(args.template)
+    command = ["orca", "bot", "create", "--offer", "--name", template.name, "--purpose", template.purpose, "--agent", args.agent, "--json"]
     if args.on:
         command.extend(["--on", args.on])
     if args.apply:
@@ -163,11 +153,7 @@ def offer(args):
         emit({"command": command, "shell": shlex.join(command), "createsImmediately": False, "next": "Run with --apply from an Orca bot chat, accept its Create bot card, then use install-bot with the created bot folder."})
 
 
-PSTACK = "<pstack>"
 LINK = re.compile(r"\]\(([^)#\s]+)(#[^)\s]*)?\)")
-AGENT_SKILL_FOLDERS = (".claude/skills", ".agents/skills", ".cursor/skills", ".gemini/skills")
-# Files the operating system or Python leaves in a folder. They are neither copied nor counted as an edit.
-JUNK = {".DS_Store", "__pycache__"}
 
 
 def skill_copy(name):
@@ -187,7 +173,7 @@ def skill_copy(name):
                 if "://" in target or target.startswith(("/", "mailto:")):
                     return match.group(0)
                 resolved = (path.parent / target).resolve()
-                if resolved == folder or folder in resolved.parents:
+                if inside(resolved, folder):
                     return match.group(0)
                 # Angle brackets keep a path with spaces or parentheses a valid link target.
                 return f"](<{resolved}{match.group(2) or ''}>)" if re.search(r"[\s()]", str(resolved)) else f"]({resolved}{match.group(2) or ''})"
@@ -217,7 +203,7 @@ def install_record(record_path):
     if not record_path.is_file():
         return {}, set()
     try:
-        record = json.loads(record_path.read_text())
+        record = read_json(record_path)
         skills, memory = record["skills"], record.get("memory", [])
     except (ValueError, KeyError, TypeError):
         skills, memory = None, None
@@ -272,9 +258,8 @@ def merged_memory(existing, seed, today, skip=()):
 
 
 def install_bot(args):
-    source = template_path(args.template)
-    manifest = json.loads((source / "template.json").read_text())
-    own_skills = sorted(manifest.get("skills", []))
+    template = BotTemplate.load(args.template)
+    source, own_skills = template.folder, sorted(template.skills)
     missing = [name for name in own_skills if not (ROOT / "skills" / name / "SKILL.md").is_file()]
     if missing:
         raise ValueError("Template refers to missing skills: " + ", ".join(missing))
@@ -309,7 +294,7 @@ def install_bot(args):
         current = digest(folder_files(target))
         if current not in {written[name], recorded.get(name)}:
             raise ValueError(f"Existing skill differs: {target}. It was changed after it was installed, or it is not from this package. Review it; the installer never overwrites it.")
-    old_links = [p for base in ("skills", *AGENT_SKILL_FOLDERS) if (destination / base).is_dir() for p in sorted((destination / base).iterdir()) if package_link(p)]
+    old_links = [p for base in ("skills", *TARGETS.values()) if (destination / base).is_dir() for p in sorted((destination / base).iterdir()) if package_link(p)]
     if args.apply:
         if replace_soul:
             # The first Soul replaced is kept as SOUL.original.md; a later one gets the time it was replaced.
@@ -339,7 +324,7 @@ def install_bot(args):
             fresh.rename(target)
         record_path.parent.mkdir(parents=True, exist_ok=True)
         # Skills of a template installed here earlier stay recorded, so a later run can still refresh them.
-        record_path.write_text(json.dumps({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}, "memory": sorted(seeded | {fact for _, fact in fact_lines(seed_memory.split("\n"))})}, indent=2) + "\n")
+        record_path.write_text(json_text({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}, "memory": sorted(seeded | {fact for _, fact in fact_lines(seed_memory.split("\n"))})}), encoding="utf-8")
     emit({"dryRun": not args.apply, "template": args.template, "botHome": str(destination), "files": changed_files,
           "preservedExistingMemory": preserved_memory, "memoryLinesAdded": added, "requiredFlags": ["--replace-soul"] if replace_soul and not args.apply else [],
           "skills": [f"skills/{name}" for name in own_skills], "removedPackageLinks": [str(p.relative_to(destination)) for p in old_links], "runtimeOwnedFilesChanged": []})
@@ -366,38 +351,37 @@ def owner_choices(pairs):
 
 
 def automations(args):
-    template = json.loads((template_path(args.template) / "template.json").read_text())
+    template = BotTemplate.load(args.template)
     choices = owner_choices(args.choose)
-    declared = template.get("automations", [])
-    unknown = sorted(set(choices) - {automation["name"] for automation in declared if "ownerChooses" in automation})
+    unknown = sorted(set(choices) - {automation.name for automation in template.automations if automation.owner_chooses is not None})
     if unknown:
         raise ValueError("--choose names an automation this template does not leave to the owner: " + ", ".join(unknown))
     plan, undecided, sources = [], [], set()
-    for automation in declared:
-        name = automation["name"]
-        kind, value = choices.get(name) or next(((key, automation[key]) for key in ("trigger", "on") if key in automation), (None, None))
-        if kind is None:
+    for automation in template.automations:
+        name = automation.name
+        start = choices.get(name) or automation.start
+        if start is None:
             # What starts it is the owner's decision; nothing is guessed and nothing is created for it.
-            undecided.append({"name": name, "ownerChooses": automation.get("ownerChooses"), "suggest": automation.get("suggest", [])})
+            undecided.append({"name": name, "ownerChooses": automation.owner_chooses, "suggest": list(automation.suggest)})
             continue
+        kind, value = start
         command = ["orca", "automations", "create", "--bot", args.bot, "--name", name]
         if kind == "trigger":
             if not args.timezone:
                 raise ValueError(f"Automation {name!r} runs on a schedule. Provide an explicit IANA timezone with --timezone")
-            from zoneinfo import ZoneInfo
             ZoneInfo(args.timezone)
             command += ["--trigger", value, "--timezone", args.timezone]
         else:
-            placeholders = [token for token in PLACEHOLDER.findall(" ".join(automation.get("suggest", []))) if token in value]
+            placeholders = [token for token in PLACEHOLDER.findall(" ".join(automation.suggest)) if token in value]
             if placeholders:
                 raise ValueError(f"Automation {name!r}: replace {placeholders[0]} in {value!r} with a real place")
             source = value.split(".", 1)[0]
             sources.add(source)
             command += ["--on", value]
             # Orca answers in the event's thread only for a Slack, GitHub or Linear event.
-            if automation.get("resultsTo") and (automation["resultsTo"] != "thread" or source in THREAD_SOURCES):
-                command += ["--results-to", automation["resultsTo"]]
-        prompt = (template_path(args.template) / automation["prompt"]).read_text()
+            if automation.results_to and (automation.results_to != "thread" or source in THREAD_SOURCES):
+                command += ["--results-to", automation.results_to]
+        prompt = (template.folder / automation.prompt).read_text()
         plan.append(command + ["--prompt", prompt, "--disabled", "--json"])
     check = ["orca", "automations", "trigger-options", "--bot", args.bot, "--json"] if sources else None
     done = []

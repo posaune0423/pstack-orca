@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import build
+import package
 import pstack
 import snapshot
 
@@ -35,9 +35,9 @@ class CatalogTests(unittest.TestCase):
                 wrapper = ROOT / "skills" / skill["name"] / "SKILL.md"
                 with self.subTest(alias=skill["name"]):
                     self.assertTrue(original.is_file())
-                    link = re.search(r"\[complete original workflow\]\(([^)]+)\)", wrapper.read_text())
+                    link = package.linked_original(wrapper.read_text())
                     self.assertIsNotNone(link)
-                    self.assertEqual((wrapper.parent / link.group(1)).resolve(), original)
+                    self.assertEqual((wrapper.parent / link).resolve(), original)
                     self.assertIn("disable-model-invocation: true", wrapper.read_text())
         # Two originals that would get one wrapper name: only one of them would be reachable.
         self.assertEqual(len(aliases), len(set(aliases)))
@@ -82,6 +82,13 @@ class CatalogTests(unittest.TestCase):
             self.assertIn("### 2. Auditor", content)
             self.assertIn("vendor/lauren/brainmaxxing/.agents/skills/meditate/SKILL.md", content)
             self.assertGreater(result["bytes"], 0)
+            # A copy install-bot made links to its original by absolute path, in angle brackets when the path has a space.
+            original = ROOT / "benny/skills/setup-benny/SKILL.md"
+            copied = project / "bot home/skills/benny-setup"
+            copied.mkdir(parents=True)
+            (copied / "SKILL.md").write_text(f"Read the {package.original_link(f'<{original}>')}.\n")
+            snapshot.snapshot(project / "bot home/skills", output)
+            self.assertIn(f"=== {original} ===", output.read_text())
 
     def test_snapshot_refuses_missing_input_and_does_not_follow_outside_links(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -134,7 +141,7 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(skill=name):
                 text = (ROOT / "skills" / name / "SKILL.md").read_text()
                 self.assertNotIn("disable-model-invocation", text.split("\n---\n", 1)[0])
-                self.assertRegex(build.metadata(text, "description", ""), r"\bUse (when|for|only from)\b")
+                self.assertRegex(package.metadata(text, "description", ""), r"\bUse (when|for|only from)\b")
         vendor = [p for p in sorted((ROOT / "vendor/pstack/skills").glob("*/SKILL.md")) if flag in p.read_text()]
         self.assertIn("make-bot-ui", {p.parent.name for p in vendor})
         for source in vendor:
@@ -221,7 +228,7 @@ class CatalogTests(unittest.TestCase):
         upstream = {p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md")}
         files = [p for p in (ROOT / "authored").rglob("*") if p.is_file() and p.name not in {"research.json", "host-terms.json"} and "watch-pr" not in p.parts]
         files += [p for p in (ROOT / "bots").rglob("*") if p.is_file()]
-        files += [ROOT / "scripts/build_catalog.py", ROOT / "scripts/pstack.py", ROOT / "scripts/import_recipe.py"]
+        files += sorted((ROOT / "scripts").glob("*.py"))
         for template in sorted((ROOT / "bots").glob("*/template.json")):
             for name in json.loads(template.read_text())["skills"]:
                 if name not in upstream:

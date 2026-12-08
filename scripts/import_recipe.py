@@ -8,6 +8,8 @@ import re
 import tempfile
 import unicodedata
 
+from package import Automation, json_text, skill_head
+
 MAX_BYTES = 25 * 1024 * 1024
 
 
@@ -63,11 +65,11 @@ def convert(source, destination, source_url=None):
             if field == "skills":
                 skill_names.append(entry_name)
                 if not content.startswith("---\n"):
-                    content = f"---\nname: {entry_slug}\ndescription: {json.dumps(description, ensure_ascii=False)}\n---\n\n" + content
+                    content = skill_head(entry_slug, description) + content
                 path = f"skills/{entry_slug}/SKILL.md"
             else:
                 path = f"automations/{entry_slug}.md"
-                automations.append({"name": entry_name, "prompt": path, "ownerChooses": "a trigger; the recipe's schedule is not mapped"})
+                automations.append(Automation(entry_name, path, owner_chooses="a trigger; the recipe's schedule is not mapped").to_json())
             outputs[path] = content.encode()
     for index, plugin in enumerate(recipe["plugins"]):
         text(plugin.get("pluginId"), f"plugins[{index}].pluginId")
@@ -75,8 +77,8 @@ def convert(source, destination, source_url=None):
         if not isinstance(recipe["gettingStarted"], dict) or recipe["gettingStarted"].get("skill") not in skill_names:
             raise ValueError("gettingStarted.skill must name an included skill")
     manifest = {"schemaVersion": 2, "name": name, "purpose": soul.splitlines()[0], "source": {"kind": "owner-supplied-grok-recipe", "url": source_url, "originalRecipeIncluded": True}, "skills": skill_names, "automations": automations, "gettingStarted": recipe.get("gettingStarted"), "installation": "Read pstack-orca/docs/harness/runtime.md and orca.md before use. Configure the required tools, connectors and automations before installation."}
-    outputs["template.json"] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
-    outputs["dependencies.json"] = (json.dumps(recipe["plugins"], indent=2, ensure_ascii=False) + "\n").encode()
+    outputs["template.json"] = json_text(manifest).encode()
+    outputs["dependencies.json"] = json_text(recipe["plugins"]).encode()
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".recipe-", dir=destination.parent) as temporary:
         stage = Path(temporary) / "content"
@@ -96,6 +98,6 @@ if __name__ == "__main__":
     parser.add_argument("--source-url")
     args = parser.parse_args()
     try:
-        print(json.dumps(convert(args.source, args.output, args.source_url), indent=2))
+        print(json_text(convert(args.source, args.output, args.source_url)), end="")
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + "\n")
