@@ -12,7 +12,7 @@ def snapshot(directory, output):
     directory, output = Path(directory), Path(output)
     if not directory.is_dir():
         raise ValueError(f"Snapshot directory is unavailable: {directory}")
-    allowed = [directory.resolve(), ROOT / "skills", ROOT / "collections", ROOT / "automations/benny"]
+    allowed = [directory.resolve(), ROOT / "skills", ROOT / "vendor/lauren", ROOT / "automations/benny"]
     originals = {}
     for collection in json.loads((ROOT / "catalog/collections.json").read_text())["collections"]:
         originals.update({entry["name"]: (ROOT / entry["sourcePath"]).parent for entry in collection["skills"]})

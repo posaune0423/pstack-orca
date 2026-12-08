@@ -8,4 +8,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # noodle-runtime-skill-creator
 
-Read [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow](../../collections/noodle/skills/skill-creator/SKILL.md). Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. Within this collection, original skill name `skill-creator` means this entry point.
+Read [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow](../../vendor/lauren/noodle/skills/skill-creator/SKILL.md). Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. Within this collection, original skill name `skill-creator` means this entry point.

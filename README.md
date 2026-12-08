@@ -120,7 +120,6 @@ python3 -m unittest discover -s tests -v
 - `skills/`, `agents/`, `automations/`: generated copies. Every entry point loads the runtime adapter. Agent frontmatter omits Cursor-only fixed model/background settings.
 - `overlays/`: new Orca skills. Original skills are not rewritten into shortened substitutes.
 - `vendor/lauren/` and `collections.lock.json`: 189 pinned source files/links from How, Brainmaxxing and Noodle, with their original notices.
-- `collections/`: retained source trees with runtime bootstraps; namespaced skill wrappers load these complete originals.
 - `catalog/`: authored bot behavior, generated skill/bot indices, discovery evidence and exclusions.
 - `docs/harness/`: the actual host mappings.
 - `scripts/`: deterministic build, collision-safe installation, detected-model setup, Orca command planning and recipe conversion.

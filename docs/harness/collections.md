@@ -4,11 +4,11 @@ Read the shared runtime adapter first. `catalog/collections.json` maps public ac
 
 | Collection | Public names | Full source | Runtime |
 | --- | --- | --- | --- |
-| Standalone How | `how-standalone` | `collections/how/skills/how/` | Native exploration; multiple providers need authorized Orca workers |
-| Brainmaxxing | `brainmaxxing-<name>` | `collections/brainmaxxing/.agents/skills/` | A project-local `brain/` vault; hooks are retained sources, never auto-enabled |
-| Noodle | `noodle-<name>` | `collections/noodle/.agents/skills/` | Some workflows require Noodle's runtime/config; see below |
-| Noodle runtime authoring | `noodle-runtime-skill-creator` | `collections/noodle/skills/skill-creator/` | Authoring resources for Noodle's runtime |
-| Noodle examples | `noodle-example-<example>-<name>` | `collections/noodle/examples/` | Example-project scope only; do not deploy their sample orders/config automatically |
+| Standalone How | `how-standalone` | `vendor/lauren/how/skills/how/` | Native exploration; multiple providers need authorized Orca workers |
+| Brainmaxxing | `brainmaxxing-<name>` | `vendor/lauren/brainmaxxing/.agents/skills/` | A project-local `brain/` vault; hooks are retained sources, never auto-enabled |
+| Noodle | `noodle-<name>` | `vendor/lauren/noodle/.agents/skills/` | Some workflows require Noodle's runtime/config; see below |
+| Noodle runtime authoring | `noodle-runtime-skill-creator` | `vendor/lauren/noodle/skills/skill-creator/` | Authoring resources for Noodle's runtime |
+| Noodle examples | `noodle-example-<example>-<name>` | `vendor/lauren/noodle/examples/` | Example-project scope only; do not deploy their sample orders/config automatically |
 
 Within a collection, an original `Skill(brain)` or sibling-skill instruction means the corresponding namespaced wrapper in that same collection. Select the mapping with the closest source directory when an example repeats a production skill name. File references remain relative to the complete original source, not the wrapper. Do not resolve `reflect` to pstack's different workflow merely because its name matches.
 
@@ -39,4 +39,4 @@ If a task requires Noodle's actual scheduler, resolver or generated skill API, r
 
 ## Source changes
 
-`vendor/lauren/` retains exact source bytes, including applicable MIT and bundled third-party licenses. `collections/` adds only the runtime bootstrap to SKILL.md entry points. Namespaced wrappers load the full originals. No hook, scheduler, global rule or connector is activated by the build or skill installation.
+`vendor/lauren/` retains exact source bytes, including applicable MIT and bundled third-party licenses. There is no second copy. Each namespaced wrapper starts with the runtime adapter line and links to the original file in `vendor/lauren/`. An original opened directly, not through its wrapper, does not carry that line; enter through the wrapper named in `catalog/collections.json`. No hook, scheduler, global rule or connector is activated by the build or skill installation.

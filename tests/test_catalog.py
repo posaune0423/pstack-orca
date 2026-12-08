@@ -36,17 +36,18 @@ class CatalogTests(unittest.TestCase):
                 with self.subTest(alias=skill["name"]):
                     link = re.search(r"\[complete original workflow\]\(([^)]+)\)", wrapper.read_text())
                     self.assertIsNotNone(link)
-                    self.assertEqual((wrapper.parent / link.group(1)).resolve(), canonical)
-                    self.assertEqual(canonical.read_bytes(), build.adapt(original.read_text(), canonical.relative_to(ROOT)).encode())
-                    self.assertEqual(canonical.stat().st_mode & 0o111, original.stat().st_mode & 0o111)
+                    self.assertEqual(canonical, original)
+                    self.assertEqual((wrapper.parent / link.group(1)).resolve(), original)
+                    self.assertIn("[the runtime adapter](../../docs/harness/runtime.md)", wrapper.read_text())
                     self.assertIn("disable-model-invocation: true", wrapper.read_text())
         self.assertEqual(len(aliases), len(set(aliases)))
         for alias in ["reflect", "brainmaxxing-reflect", "noodle-reflect", "how", "how-standalone"]:
             self.assertTrue((ROOT / "skills" / alias / "SKILL.md").is_file())
 
-    def test_bundled_third_party_notices_are_retained(self):
+    def test_originals_are_read_from_vendor_and_not_copied(self):
+        self.assertFalse((ROOT / "collections").exists())
         for path in [".agents/skills/frontend-design/LICENSE.txt", ".agents/skills/skill-creator/LICENSE.txt", "skills/skill-creator/LICENSE.txt"]:
-            self.assertEqual((ROOT / "collections/noodle" / path).read_bytes(), (ROOT / "vendor/lauren/noodle" / path).read_bytes())
+            self.assertTrue((ROOT / "vendor/lauren/noodle" / path).is_file())
 
     def test_brain_initialization_is_explicit_and_never_enables_hooks(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -65,8 +66,8 @@ class CatalogTests(unittest.TestCase):
     def test_conflicting_brain_content_is_never_replaced(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)
-            original = next((ROOT / "collections/brainmaxxing/brain").rglob("*.md"))
-            destination = project / "brain" / original.relative_to(ROOT / "collections/brainmaxxing/brain")
+            original = next((ROOT / "vendor/lauren/brainmaxxing/brain").rglob("*.md"))
+            destination = project / "brain" / original.relative_to(ROOT / "vendor/lauren/brainmaxxing/brain")
             destination.parent.mkdir(parents=True)
             destination.write_text("owner notes")
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
@@ -83,7 +84,7 @@ class CatalogTests(unittest.TestCase):
             self.assertGreater(result["files"], 130)
             content = output.read_text()
             self.assertIn("### 2. Auditor", content)
-            self.assertIn("collections/brainmaxxing/.agents/skills/meditate/SKILL.md", content)
+            self.assertIn("vendor/lauren/brainmaxxing/.agents/skills/meditate/SKILL.md", content)
             self.assertGreater(result["bytes"], 0)
 
     def test_snapshot_refuses_missing_input_and_does_not_follow_outside_links(self):
