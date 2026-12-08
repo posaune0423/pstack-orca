@@ -332,6 +332,11 @@
     {
       "find": "`AskQuestion`",
       "replace": "the question tool"
+    },
+    {
+      "find": ".cursor/benny/",
+      "replace": ".pstack/benny/",
+      "note": "Project-owned Benny configuration."
     }
   ],
   "dropBlocks": [

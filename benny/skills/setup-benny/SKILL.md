@@ -78,9 +78,9 @@ Open these copied examples:
 
 Create user-owned copies outside `.cursor/automations/benny/`. These are configuration files, not pack files. Example locations:
 
-- Project config, such as `.cursor/benny/configuration.yaml`
-- Project feature map, such as `.cursor/benny/feature-map.md`
-- Project routing map, such as `.cursor/benny/routing.md`
+- Project config, such as `.pstack/benny/configuration.yaml`
+- Project feature map, such as `.pstack/benny/feature-map.md`
+- Project routing map, such as `.pstack/benny/routing.md`
 - User config, such as `~/.config/benny/configuration.yaml`
 - User feature map, such as `~/.config/benny/feature-map.md`
 
