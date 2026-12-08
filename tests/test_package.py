@@ -190,6 +190,12 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(skill.read_text(), "new version of design-orca-bot")
             self.invoke(base)
             self.assertEqual(skill.read_text(), installed)
+            # A file the operating system drops into the folder is not an edit.
+            (skill.parent / ".DS_Store").write_bytes(b"finder")
+            self.invoke(base)
+            # Another template installed into the same home keeps the first one's skills refreshable.
+            self.invoke(base + ["--template", "wing", "--replace-soul"])
+            self.invoke(base + ["--replace-soul"])
             skill.write_text("the owner's own edit")
             other = bot / "skills/make-bot-ui/SKILL.md"
             other.unlink()

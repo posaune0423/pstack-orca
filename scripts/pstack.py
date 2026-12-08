@@ -2,6 +2,7 @@
 """Install pstack, configure models, and prepare Orca bot templates."""
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -126,6 +127,8 @@ def offer(args):
 PSTACK = "<pstack>"
 LINK = re.compile(r"\]\(([^)#\s]+)(#[^)\s]*)?\)")
 AGENT_SKILL_FOLDERS = (".claude/skills", ".agents/skills", ".cursor/skills", ".gemini/skills")
+# Files the operating system or Python leaves in a folder. They are neither copied nor counted as an edit.
+JUNK = {".DS_Store", "__pycache__"}
 
 
 def skill_copy(name):
@@ -136,7 +139,7 @@ def skill_copy(name):
     folder = (ROOT / "skills" / name).resolve()
     files = {}
     for path in sorted(folder.rglob("*")):
-        if not path.is_file():
+        if not path.is_file() or JUNK & set(path.relative_to(folder).parts):
             continue
         data = path.read_bytes()
         if path.suffix == ".md":
@@ -147,7 +150,8 @@ def skill_copy(name):
                 resolved = (path.parent / target).resolve()
                 if resolved == folder or folder in resolved.parents:
                     return match.group(0)
-                return f"]({resolved}{match.group(2) or ''})"
+                # Angle brackets keep a path with spaces or parentheses a valid link target.
+                return f"](<{resolved}{match.group(2) or ''}>)" if re.search(r"[\s()]", str(resolved)) else f"]({resolved}{match.group(2) or ''})"
             data = LINK.sub(absolute, data.decode()).encode()
         files[path.relative_to(folder)] = data
     return files
@@ -161,12 +165,25 @@ def digest(files):
 
 
 def folder_files(folder):
-    return {p.relative_to(folder): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file()}
+    return {p.relative_to(folder): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file() and not JUNK & set(p.relative_to(folder).parts)}
 
 
 def package_link(path):
     """True for a link that an earlier install-bot made into this package's skills/."""
     return path.is_symlink() and (ROOT / "skills").resolve() in path.resolve().parents
+
+
+def installed_skills(record_path):
+    """Hashes of the skill copies earlier installs made in this home, by skill name."""
+    if not record_path.is_file():
+        return {}
+    try:
+        skills = json.loads(record_path.read_text())["skills"]
+    except (ValueError, KeyError, TypeError):
+        skills = None
+    if not isinstance(skills, dict):
+        raise ValueError(f"{record_path} is not an install record. Move it aside and run again; skills it listed will then count as changed.")
+    return skills
 
 
 def install_bot(args):
@@ -188,7 +205,7 @@ def install_bot(args):
     if replace_soul and args.apply and not args.replace_soul:
         raise ValueError(f"Existing bot content differs: {soul}. Review and merge it; the installer never overwrites it.")
     record_path = destination / ".pstack-orca/install.json"
-    recorded = json.loads(record_path.read_text())["skills"] if record_path.is_file() else {}
+    recorded = installed_skills(record_path)
     # The bot's own skills are real folders under skills/. Orca links them into .claude/skills and .agents/skills itself.
     copies, written = {}, {}
     for name in own_skills:
@@ -205,7 +222,10 @@ def install_bot(args):
     old_links = [p for base in ("skills", *AGENT_SKILL_FOLDERS) if (destination / base).is_dir() for p in sorted((destination / base).iterdir()) if package_link(p)]
     if args.apply:
         if replace_soul:
+            # The first Soul replaced is kept as SOUL.original.md; a later one gets the time it was replaced.
             backup = destination / ".pstack-orca/SOUL.original.md"
+            if backup.exists():
+                backup = backup.with_name(f"SOUL.replaced-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}.md")
             backup.parent.mkdir(parents=True, exist_ok=True)
             with backup.open("xb") as handle:
                 handle.write(soul.read_bytes())
@@ -223,7 +243,8 @@ def install_bot(args):
                 (target / path).write_bytes(data)
                 shutil.copymode(ROOT / "skills" / name / path, target / path)
         record_path.parent.mkdir(parents=True, exist_ok=True)
-        record_path.write_text(json.dumps({"template": args.template, "package": str(ROOT), "skills": written}, indent=2) + "\n")
+        # Skills of a template installed here earlier stay recorded, so a later run can still refresh them.
+        record_path.write_text(json.dumps({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}}, indent=2) + "\n")
     emit({"dryRun": not args.apply, "template": args.template, "botHome": str(destination), "files": [name for name in files if name != "MEMORY.md" or not preserved_memory],
           "preservedExistingMemory": preserved_memory, "requiredFlags": ["--replace-soul"] if replace_soul and not args.apply else [],
           "skills": [f"skills/{name}" for name in own_skills], "removedPackageLinks": [str(p.relative_to(destination)) for p in old_links], "runtimeOwnedFilesChanged": []})
