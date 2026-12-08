@@ -69,7 +69,7 @@ From an authorized Orca bot chat, add `--apply` to propose the Create bot card. 
 python3 scripts/pstack.py install-bot --bot-home /absolute/path/to/existing-bot
 ```
 
-Existing different SOUL content requires explicit `--replace-soul`. Apply the reviewed plan with `--apply --replace-soul`: the original SOUL is saved at `.pstack-orca/SOUL.original.md`, existing memory is retained, and Orca's `bot.json`, `AGENTS.md` and `CLAUDE.md` are never replaced. The template's skills are linked under `skills/`, `.claude/skills/` and `.agents/skills/` in the bot's folder. Automation prompts are not copied there; they stay in this package and reach Orca through `pstack.py automations`. Do this while the bot is idle.
+Existing different SOUL content requires explicit `--replace-soul`. Apply the reviewed plan with `--apply --replace-soul`: the original SOUL is saved at `.pstack-orca/SOUL.original.md`, existing memory is retained, and Orca's `bot.json`, `AGENTS.md` and `CLAUDE.md` are never replaced. The template's own skills are copied into the bot's folder as real folders, `skills/<name>/`, which is where Orca looks for a bot's skills; Orca then links them for the agents. The Soul and every automation prompt name each skill by its file path, so a run that nobody types into still finds it. A coding template's Soul also names this package's `poteto-mode` by absolute path, so keep the checkout where it is. Run `install-bot` again after updating the checkout: it refreshes the skills it installed and refuses one that was edited in the bot's folder. Links made by an earlier version of the installer are removed. Automation prompts are not copied; they stay in this package and reach Orca through `pstack.py automations`. Do this while the bot is idle.
 
 Prepare the template's two healthcheck automations, with an explicit timezone:
 
@@ -77,7 +77,7 @@ Prepare the template's two healthcheck automations, with an explicit timezone:
 python3 scripts/pstack.py automations --bot dr-eggbot --timezone Asia/Tokyo
 ```
 
-Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation links only that template's declared skills, plus pstack for coding templates, rather than exposing unrelated bots' skills.
+Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation copies only that template's declared skills, rather than exposing unrelated bots' skills.
 
 ### Benny
 

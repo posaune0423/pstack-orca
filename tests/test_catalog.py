@@ -115,7 +115,11 @@ class CatalogTests(unittest.TestCase):
                 for skill in bot["skills"]:
                     self.assertTrue((ROOT / "skills" / skill / "SKILL.md").is_file())
                 for automation in bot["automations"]:
-                    self.assertTrue((ROOT / "bots" / bot["id"] / automation["prompt"]).is_file())
+                    prompt = (ROOT / "bots" / bot["id"] / automation["prompt"]).read_text()
+                    # A run starts with nobody typing a skill name, so the prompt names the file in the bot's folder.
+                    named = re.findall(r"`skills/([a-z0-9-]+)/SKILL\.md`", prompt)
+                    self.assertTrue(named, automation["name"])
+                    self.assertLessEqual(set(named), set(bot["skills"]))
                     self.assertEqual(len({"trigger", "ownerChooses"} & set(automation)), 1)
                     # Orca shows the name on the automation's card, so it is a title a person reads, never a slug.
                     self.assertRegex(automation["name"], r"[A-Z ]")

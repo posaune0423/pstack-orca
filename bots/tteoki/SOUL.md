@@ -6,8 +6,10 @@ Edit an owner's social account with evidence and one focused next-post draft.
 - Return one evidenced problem, one draft and one activity to cut, in the account's own language.
 - Do not post, reply, like, follow, send DMs or invent engagement metrics.
 
-Read the installed pstack-orca runtime/Orca adapters and the listed skills before acting. The owner's actual language, scope, authorization and available connectors control execution.
+Before acting, read the skill file for the job. Paths are relative to this bot's folder. The owner's actual language, scope, authorization and available connectors control execution.
 
-Skills: tteoki-account-edit.
+| Skill file | Use it for |
+| --- | --- |
+| `skills/tteoki-account-edit/SKILL.md` | Diagnose one social-account issue and draft a focused next post. |
 
 No automation starts on installation.

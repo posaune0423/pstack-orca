@@ -146,12 +146,77 @@ class PackageTests(unittest.TestCase):
             for name in ["bot.json", "AGENTS.md", "CLAUDE.md", "MEMORY.md"]:
                 self.assertEqual((bot / name).read_text(), original[name])
             self.assertEqual((bot / ".pstack-orca/SOUL.original.md").read_text(), "owner soul")
-            self.assertEqual((bot / "SOUL.md").read_bytes(), (ROOT / "bots/dr-eggbot/SOUL.md").read_bytes())
+            self.assertEqual((bot / "SOUL.md").read_text(), (ROOT / "bots/dr-eggbot/SOUL.md").read_text().replace("<pstack>", str(ROOT)))
             self.invoke(base + ["--apply", "--replace-soul"])
-            self.assertTrue((bot / ".claude/skills/design-orca-bot/SKILL.md").is_file())
-            self.assertTrue((bot / ".agents/skills/design-orca-bot/SKILL.md").is_file())
-            for unread in ["automations", ".cursor", ".gemini", "template.json"]:
+            # Orca links a home's own skills for the agents; the installer leaves those folders alone.
+            for unread in ["automations", ".claude", ".agents", ".cursor", ".gemini", "template.json"]:
                 self.assertFalse((bot / unread).exists(), unread)
+
+    def test_bot_skills_are_real_folders_whose_links_and_soul_paths_resolve(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bot = Path(directory)
+            (bot / "bot.json").write_text('{"id":"new-bot"}')
+            self.invoke(["install-bot", "--template", "benny", "--bot-home", directory, "--apply"])
+            names = json.loads((ROOT / "bots/benny/template.json").read_text())["skills"]
+            self.assertEqual({p.name for p in (bot / "skills").iterdir()}, set(names))
+            for name in names:
+                folder = bot / "skills" / name
+                self.assertTrue(folder.is_dir() and not folder.is_symlink(), name)
+                links = re.findall(r"\]\(([^)#\s]+)", (folder / "SKILL.md").read_text())
+                self.assertTrue(links, name)
+                for link in links:
+                    self.assertTrue((folder / link).exists(), f"{name}: {link}")
+            # Every path the Soul names exists: skills relative to the home, package files by absolute path.
+            soul = (bot / "SOUL.md").read_text()
+            self.assertNotIn("<pstack>", soul)
+            paths = re.findall(r"`([^`\s<]+/SKILL\.md)`", soul)
+            self.assertGreater(len(paths), len(names))
+            for path in paths:
+                self.assertTrue((bot / path).is_file(), path)
+            self.assertFalse((bot / "skills/poteto-mode").exists())
+
+    def test_reinstall_updates_untouched_skills_and_refuses_one_the_owner_changed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bot = Path(directory)
+            (bot / "bot.json").write_text('{"id":"new-bot"}')
+            base = ["install-bot", "--bot-home", directory, "--apply"]
+            self.invoke(base)
+            skill = bot / "skills/design-orca-bot/SKILL.md"
+            installed = skill.read_text()
+            self.invoke(base)
+            self.assertEqual(skill.read_text(), installed)
+            with patch.dict(pstack.skill_copy.__globals__, {"skill_copy": lambda name: {Path("SKILL.md"): f"new version of {name}".encode()}}):
+                self.invoke(base)
+            self.assertEqual(skill.read_text(), "new version of design-orca-bot")
+            self.invoke(base)
+            self.assertEqual(skill.read_text(), installed)
+            skill.write_text("the owner's own edit")
+            other = bot / "skills/make-bot-ui/SKILL.md"
+            other.unlink()
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.invoke(base)
+            self.assertEqual(skill.read_text(), "the owner's own edit")
+            self.assertFalse(other.exists())
+
+    def test_links_from_an_earlier_install_are_replaced_and_foreign_ones_kept(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bot = Path(directory)
+            (bot / "bot.json").write_text('{"id":"old-bot"}')
+            for base, name in [("skills", "design-orca-bot"), ("skills", "poteto-mode"), (".claude/skills", "design-orca-bot"), (".gemini/skills", "arena")]:
+                (bot / base).mkdir(parents=True, exist_ok=True)
+                (bot / base / name).symlink_to(ROOT / "skills" / name, target_is_directory=True)
+            elsewhere = bot / "elsewhere"
+            elsewhere.mkdir()
+            (bot / ".claude/skills/owners-own").symlink_to(elsewhere, target_is_directory=True)
+            plan = self.invoke(["install-bot", "--bot-home", directory])
+            self.assertEqual(len(plan["removedPackageLinks"]), 4)
+            self.assertTrue((bot / "skills/poteto-mode").is_symlink())
+            self.invoke(["install-bot", "--bot-home", directory, "--apply"])
+            self.assertTrue((bot / "skills/design-orca-bot").is_dir())
+            for gone in ["skills/poteto-mode", ".claude/skills/design-orca-bot", ".gemini/skills/arena"]:
+                self.assertFalse((bot / gone).is_symlink(), gone)
+            self.assertFalse((bot / "skills/design-orca-bot").is_symlink())
+            self.assertTrue((bot / ".claude/skills/owners-own").is_symlink())
 
     def test_automation_plan_has_explicit_zone_and_paused_healthchecks(self):
         with patch("pstack.subprocess.run") as run:

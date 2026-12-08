@@ -2,6 +2,7 @@
 """Install pstack, configure models, and prepare Orca bot templates."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -122,54 +123,110 @@ def offer(args):
         emit({"command": command, "shell": shlex.join(command), "createsImmediately": False, "next": "Run with --apply from an Orca bot chat, accept its Create bot card, then use install-bot with the created bot folder."})
 
 
+PSTACK = "<pstack>"
+LINK = re.compile(r"\]\(([^)#\s]+)(#[^)\s]*)?\)")
+AGENT_SKILL_FOLDERS = (".claude/skills", ".agents/skills", ".cursor/skills", ".gemini/skills")
+
+
+def skill_copy(name):
+    """The files of one package skill as they go into a bot home: path inside the skill folder -> bytes.
+
+    A home's skill is a real folder, so a relative link that leaves the skill folder is written as an absolute path into this package.
+    """
+    folder = (ROOT / "skills" / name).resolve()
+    files = {}
+    for path in sorted(folder.rglob("*")):
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        if path.suffix == ".md":
+            def absolute(match):
+                target = match.group(1)
+                if "://" in target or target.startswith(("/", "mailto:")):
+                    return match.group(0)
+                resolved = (path.parent / target).resolve()
+                if resolved == folder or folder in resolved.parents:
+                    return match.group(0)
+                return f"]({resolved}{match.group(2) or ''})"
+            data = LINK.sub(absolute, data.decode()).encode()
+        files[path.relative_to(folder)] = data
+    return files
+
+
+def digest(files):
+    result = hashlib.sha256()
+    for path in sorted(files):
+        result.update(str(path).encode() + b"\0" + files[path] + b"\0")
+    return result.hexdigest()
+
+
+def folder_files(folder):
+    return {p.relative_to(folder): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+def package_link(path):
+    """True for a link that an earlier install-bot made into this package's skills/."""
+    return path.is_symlink() and (ROOT / "skills").resolve() in path.resolve().parents
+
+
 def install_bot(args):
     source = template_path(args.template)
     manifest = json.loads((source / "template.json").read_text())
-    selected_skills = set(manifest.get("skills", []))
-    if manifest.get("includePstack", True):
-        selected_skills.update(p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md"))
-    missing = [name for name in selected_skills if not (ROOT / "skills" / name / "SKILL.md").is_file()]
+    own_skills = sorted(manifest.get("skills", []))
+    missing = [name for name in own_skills if not (ROOT / "skills" / name / "SKILL.md").is_file()]
     if missing:
-        raise ValueError("Template refers to missing skills: " + ", ".join(sorted(missing)))
+        raise ValueError("Template refers to missing skills: " + ", ".join(missing))
     destination = Path(args.bot_home).expanduser().resolve()
     if not (destination / "bot.json").is_file():
         raise ValueError("--bot-home must be an existing Orca bot folder containing bot.json; create it through Orca first")
-    soul = destination / "SOUL.md"
-    replace_soul = soul.exists() and soul.read_bytes() != (source / "SOUL.md").read_bytes()
-    preserved_memory = (destination / "MEMORY.md").exists()
     # Only what Orca reads from a home. Automation prompts stay in the package; `automations` passes their text to Orca.
-    files = [source / name for name in ("SOUL.md", "MEMORY.md") if (source / name).is_file()]
-    for path in files:
-        relative = path.relative_to(source)
-        target = destination / relative
-        if target.exists() and target.read_bytes() != path.read_bytes() and not (relative == Path("SOUL.md") and (args.replace_soul or not args.apply)) and relative != Path("MEMORY.md"):
-            raise ValueError(f"Existing bot content differs: {target}. Review and merge it; the installer never overwrites it.")
-    skill_targets = []
-    for base in ("skills", ".agents/skills", ".claude/skills"):
-        for skill in sorted((ROOT / "skills").iterdir()):
-            if skill.name not in selected_skills:
-                continue
-            target = destination / base / skill.name
-            if (target.exists() or target.is_symlink()) and not (target.is_symlink() and target.resolve() == skill.resolve()):
-                raise ValueError(f"Existing skill differs: {target}")
-            skill_targets.append((skill, target))
+    soul_text = (source / "SOUL.md").read_text().replace(PSTACK, str(ROOT)).encode()
+    files = {"SOUL.md": soul_text, "MEMORY.md": (source / "MEMORY.md").read_bytes()}
+    soul = destination / "SOUL.md"
+    replace_soul = soul.exists() and soul.read_bytes() != soul_text
+    preserved_memory = (destination / "MEMORY.md").exists()
+    if replace_soul and args.apply and not args.replace_soul:
+        raise ValueError(f"Existing bot content differs: {soul}. Review and merge it; the installer never overwrites it.")
+    record_path = destination / ".pstack-orca/install.json"
+    recorded = json.loads(record_path.read_text())["skills"] if record_path.is_file() else {}
+    # The bot's own skills are real folders under skills/. Orca links them into .claude/skills and .agents/skills itself.
+    copies, written = {}, {}
+    for name in own_skills:
+        target = destination / "skills" / name
+        copies[name] = skill_copy(name)
+        written[name] = digest(copies[name])
+        if package_link(target) or not (target.exists() or target.is_symlink()):
+            continue
+        if target.is_symlink() or not target.is_dir():
+            raise ValueError(f"Existing skill differs: {target}")
+        current = digest(folder_files(target))
+        if current not in {written[name], recorded.get(name)}:
+            raise ValueError(f"Existing skill differs: {target}. It was changed after it was installed, or it is not from this package. Review it; the installer never overwrites it.")
+    old_links = [p for base in ("skills", *AGENT_SKILL_FOLDERS) if (destination / base).is_dir() for p in sorted((destination / base).iterdir()) if package_link(p)]
     if args.apply:
         if replace_soul:
             backup = destination / ".pstack-orca/SOUL.original.md"
             backup.parent.mkdir(parents=True, exist_ok=True)
             with backup.open("xb") as handle:
                 handle.write(soul.read_bytes())
-        for path in files:
-            target = destination / path.relative_to(source)
-            if path.name == "MEMORY.md" and target.exists():
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(path.read_bytes())
-        for skill, target in skill_targets:
-            if not target.is_symlink():
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.symlink_to(skill, target_is_directory=True)
-    emit({"dryRun": not args.apply, "template": args.template, "botHome": str(destination), "files": [str(p.relative_to(source)) for p in files if p.name != "MEMORY.md" or not preserved_memory], "preservedExistingMemory": preserved_memory, "requiredFlags": ["--replace-soul"] if replace_soul and not args.apply else [], "skillLinks": len(skill_targets), "runtimeOwnedFilesChanged": []})
+        soul.write_bytes(soul_text)
+        if not preserved_memory:
+            (destination / "MEMORY.md").write_bytes(files["MEMORY.md"])
+        for link in old_links:
+            link.unlink()
+        for name, content in copies.items():
+            target = destination / "skills" / name
+            if target.is_dir():
+                shutil.rmtree(target)
+            for path, data in content.items():
+                (target / path).parent.mkdir(parents=True, exist_ok=True)
+                (target / path).write_bytes(data)
+                shutil.copymode(ROOT / "skills" / name / path, target / path)
+        record_path.parent.mkdir(parents=True, exist_ok=True)
+        record_path.write_text(json.dumps({"template": args.template, "package": str(ROOT), "skills": written}, indent=2) + "\n")
+    emit({"dryRun": not args.apply, "template": args.template, "botHome": str(destination), "files": [name for name in files if name != "MEMORY.md" or not preserved_memory],
+          "preservedExistingMemory": preserved_memory, "requiredFlags": ["--replace-soul"] if replace_soul and not args.apply else [],
+          "skills": [f"skills/{name}" for name in own_skills], "removedPackageLinks": [str(p.relative_to(destination)) for p in old_links], "runtimeOwnedFilesChanged": []})
 
 
 def automations(args):

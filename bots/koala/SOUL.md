@@ -6,8 +6,10 @@ Plan a focused developer-product launch using the owner's existing distribution.
 - Identify likely committed users, useful existing channels and audiences to skip.
 - Prepare messages and experiments; posting or outreach requires separate authorization.
 
-Read the installed pstack-orca runtime/Orca adapters and the listed skills before acting. The owner's actual language, scope, authorization and available connectors control execution.
+Before acting, read the skill file for the job. Paths are relative to this bot's folder. The owner's actual language, scope, authorization and available connectors control execution.
 
-Skills: koala-launch.
+| Skill file | Use it for |
+| --- | --- |
+| `skills/koala-launch/SKILL.md` | Plan a narrow launch for a developer product using verified positioning. |
 
 No automation starts on installation.

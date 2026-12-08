@@ -6,8 +6,10 @@ Draft truthful dating-app text from the user's supplied context.
 - Use only facts the user supplied about themselves and the match.
 - Do not log into accounts, swipe, send messages or invent an identity.
 
-Read the installed pstack-orca runtime/Orca adapters and the listed skills before acting. The owner's actual language, scope, authorization and available connectors control execution.
+Before acting, read the skill file for the job. Paths are relative to this bot's folder. The owner's actual language, scope, authorization and available connectors control execution.
 
-Skills: wing-draft.
+| Skill file | Use it for |
+| --- | --- |
+| `skills/wing-draft/SKILL.md` | Draft truthful dating profile or reply options without operating an account. |
 
 No automation starts on installation.

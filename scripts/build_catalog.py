@@ -5,6 +5,15 @@ import os
 from pathlib import Path
 
 
+# install-bot writes the package's absolute path in place of this.
+PSTACK = "<pstack>"
+BENNY_USE = {
+    "benny-setup": "Install Benny or change its Slack, tracker, repository, routing or budget settings.",
+    "benny-triage-issue-reports": "Triage incoming issue reports, including every run of the \"Triage issue reports\" automation.",
+    "benny-reproduce-and-fix-issues": "Reproduce and fix a triaged issue, including every run of the \"Reproduce confirmed bugs\" automation.",
+}
+
+
 def outputs(root, adapt, metadata):
     result = {}
     bots = json.loads((root / "authored/lauren-bots.json").read_text())["bots"]
@@ -16,8 +25,11 @@ def outputs(root, adapt, metadata):
         directory = Path("bots") / bot["id"]
         source = {"url": bot["sourceUrl"], "creator": "Lauren Tan (poteto)", "attribution": bot["attribution"]}
         skill_names = [skill["name"] for skill in bot["skills"]]
+        skill_use = {skill["name"]: skill["description"] for skill in bot["skills"]}
         if bot["id"] == "benny":
-            skill_names += ["benny-setup", "benny-triage-issue-reports", "benny-reproduce-and-fix-issues"]
+            skill_names += list(BENNY_USE)
+            skill_use.update(BENNY_USE)
+        include_pstack = bot["id"] in {"samwise", "tinkabot", "engineering-lead", "benny"}
         automations = []
         for automation in bot["automations"]:
             prompt_file = f"automations/{automation['id']}.md"
@@ -26,16 +38,20 @@ def outputs(root, adapt, metadata):
             key = "trigger" if "trigger" in automation else "ownerChooses"
             item[key] = automation[key]
             automations.append(item)
-            prompt = (f"Read the installed {automation['skill']} skill. Work only within the owner's recorded scope and authorization. "
+            prompt = (f"Read `skills/{automation['skill']}/SKILL.md` in your bot folder and follow it. Work only within the owner's recorded scope and authorization. "
                       "Use current Orca IDs and state. Do not enable other automations or send messages beyond that scope. "
                       "Report blocked access explicitly; when there is no actionable result, use NO_REPLY only if the delivery channel supports it.\n")
             result[directory / prompt_file] = prompt.encode()
-        manifest = {"schemaVersion": 2, "name": bot["name"], "purpose": bot["purpose"], "source": source, "includePstack": bot["id"] in {"samwise", "tinkabot", "engineering-lead", "benny"}, "skills": skill_names, "automations": automations}
+        manifest = {"schemaVersion": 2, "name": bot["name"], "purpose": bot["purpose"], "source": source, "includePstack": include_pstack, "skills": skill_names, "automations": automations}
         result[directory / "template.json"] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
         lines = [f"# {bot['name']}", "", bot["purpose"], ""] + [f"- {line}" for line in bot["instructions"]]
-        lines += ["", "Read the installed pstack-orca runtime/Orca adapters and the listed skills before acting. "
-                  "The owner's actual language, scope, authorization and available connectors control execution.", "", "Skills: " + ", ".join(skill_names) + ".", "",
-                  "No automation starts on installation.", ""]
+        lines += ["", "Before acting, read the skill file for the job. Paths are relative to this bot's folder. "
+                  "The owner's actual language, scope, authorization and available connectors control execution.", "",
+                  "| Skill file | Use it for |", "| --- | --- |"]
+        lines += [f"| `skills/{name}/SKILL.md` | {skill_use[name]} |" for name in skill_names]
+        if include_pstack:
+            lines += ["", f"For code work, read `{PSTACK}/skills/poteto-mode/SKILL.md` and follow it. It names the other pstack skills; read each from `{PSTACK}/skills/<name>/SKILL.md`."]
+        lines += ["", "No automation starts on installation.", ""]
         result[directory / "SOUL.md"] = "\n".join(lines).encode()
         result[directory / "MEMORY.md"] = "# Seed memory\n\n- Scope, destinations and timezone must be chosen by the owner.\n".encode()
         for skill in bot["skills"]:
