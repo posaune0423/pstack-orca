@@ -2,6 +2,8 @@
 
 Lauren Tan の pstack を **Cursor・Claude Code・Codex・Gemini CLI・Orca** で使うための移植版です。共通ワークフローを維持し、ツール・モデル・配置先・Bot 操作の差分をアダプターで吸収します。
 
+**130スキル入口・15 Botテンプレート**を収録しています。[全件一覧と出典・再現度](docs/INVENTORY.md)から、原文を保持したものと独立実装を区別できます。pstack/Benny・単独版How・Brainmaxxing・Noodleの106ワークフローは原文を収録し、24のOrca向けワークフローを追加しています。
+
 ```sh
 python3 scripts/pstack.py install --target all --project /absolute/path/to/project
 python3 scripts/pstack.py setup --budget large
@@ -24,3 +26,11 @@ Dr. Eggbot は、元の recipe 全文を取得できていないため、公開�
 Bot 作成は Orca の提案カード経由、定期実行は停止状態で登録します。既存メモリは維持し、SOUL の置換は明示指定とバックアップを必須にしています。clone・build・スキル導入だけで Bot や automation は起動しません。
 
 詳しい導入・検証方法は [README.md](README.md)、変更範囲・ライセンス・出典は [NOTICE.md](NOTICE.md) を参照してください。
+
+```sh
+python3 scripts/pstack.py list --kind bots
+python3 scripts/pstack.py list --kind skills
+python3 scripts/pstack.py offer-bot --template samwise --agent codex
+```
+
+Samwise、Engineering Lead、Tinkabot、Loom、Bond、Den、Wing、Jobs、Koala、Porshe、Stank、떡이、Foreman（作者帰属は暫定）、Benny を追加しています。元のGrok recipeを取得できないBotは、公開仕様に基づく独立実装として扱います。非公開の全作品まで網羅したとは主張しません。

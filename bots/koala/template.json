@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "koala",
+  "purpose": "Plan a focused developer-product launch using the owner's existing distribution.",
+  "source": {
+    "kind": "independent-orca-implementation",
+    "inspiredBy": "https://x.ai/bot/55VuCAFXxFDHyaGPU3Bxt",
+    "originalCreator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory",
+    "originalRecipeIncluded": false
+  },
+  "includePstack": false,
+  "skills": [
+    "koala-launch"
+  ],
+  "routines": []
+}

@@ -6,10 +6,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import build_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "vendor" / "pstack"
-GENERATED = ("skills", "agents", "automations")
+GENERATED = ("skills", "agents", "automations", "collections", "bots")
 
 
 def bootstrap(path):
@@ -28,6 +29,70 @@ def adapt(text, path):
         offset = end + 5
         return text[:offset] + "\n" + bootstrap(path) + text[offset:].lstrip("\n")
     return bootstrap(path) + text
+
+
+def metadata(text, key, fallback):
+    if not text.startswith("---\n"):
+        return fallback
+    front = text[4:].split("\n---\n", 1)[0]
+    lines = front.splitlines()
+    for index, line in enumerate(lines):
+        if not line.startswith(key + ":"):
+            continue
+        value = line.split(":", 1)[1].strip()
+        if value in {">", ">-", "|", "|-"}:
+            continuation = []
+            for following in lines[index + 1:]:
+                if following and not following[0].isspace():
+                    break
+                continuation.append(following.strip())
+            return " ".join(continuation)
+        if value.startswith('"'):
+            try:
+                return json.loads(value)
+            except ValueError:
+                pass
+        return value.strip("'\"") or fallback
+    return fallback
+
+
+def supplemental_outputs():
+    result, catalog = {}, []
+    lock = json.loads((ROOT / "collections.lock.json").read_text())
+    for collection in lock["sources"]:
+        name = collection["id"]
+        skills = []
+        for entry in collection["files"]:
+            path = Path(entry["path"])
+            if entry["mode"] == "120000":
+                continue
+            original = (ROOT / "vendor/lauren" / name / path).read_bytes()
+            target = Path("collections") / name / path
+            data = adapt(original.decode(), target).encode() if path.name == "SKILL.md" else original
+            result[target] = data
+            if path.name != "SKILL.md":
+                continue
+            if name == "how":
+                alias = "how-standalone"
+            elif path.parts[0] == "examples":
+                alias = f"{name}-example-{path.parts[1]}-{path.parent.name}"
+            elif path.parts[0] == "skills":
+                alias = f"{name}-runtime-{path.parent.name}"
+            else:
+                alias = f"{name}-{path.parent.name}"
+            wrapper = Path("skills") / alias / "SKILL.md"
+            relative = os.path.relpath(target, wrapper.parent)
+            original_name = metadata(original.decode(), "name", path.parent.name)
+            description = metadata(original.decode(), "description", f"Run {original_name}")
+            text = (f"---\nname: {alias}\ndescription: {json.dumps(description, ensure_ascii=False)}\ndisable-model-invocation: true\n---\n\n"
+                    f"# {alias}\n\nRead [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow]({relative}). "
+                    "Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. "
+                    f"Within this collection, original skill name `{original_name}` means this entry point.\n")
+            result[wrapper] = adapt(text, wrapper).encode()
+            skills.append({"name": alias, "originalName": original_name, "sourcePath": str(target), "originalPath": str(path)})
+        catalog.append({"id": name, "repository": collection["repository"], "commit": collection["commit"], "license": collection["license"], "skills": skills})
+    result[Path("catalog/collections.json")] = (json.dumps({"collections": catalog}, indent=2, ensure_ascii=False) + "\n").encode()
+    return result
 
 
 def outputs():
@@ -65,6 +130,19 @@ def outputs():
                 raise ValueError(f"Patch no longer matches upstream exactly: {path}")
             text = text.replace(replacement["old"], replacement["new"])
         result[path] = text.encode()
+    for path, data in supplemental_outputs().items():
+        if path in result:
+            raise ValueError(f"Collection output collides with an existing workflow: {path}")
+        result[path] = data
+    for path, data in build_catalog.outputs(ROOT, adapt, metadata).items():
+        if path in result:
+            raise ValueError(f"Bot output collides with an existing workflow: {path}")
+        result[path] = data
+    index = []
+    for path, data in sorted(result.items()):
+        if path.parts[0] == "bots" and path.name == "template.json":
+            index.append({"id": path.parent.name, **json.loads(data)})
+    result[Path("catalog/bot-index.json")] = (json.dumps({"bots": index}, indent=2, ensure_ascii=False) + "\n").encode()
     return result
 
 
@@ -76,6 +154,13 @@ def validate_vendor():
         digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
         if digest != entry["sha"]:
             raise ValueError(f"Upstream content changed: {entry['path']}")
+    for collection in json.loads((ROOT / "collections.lock.json").read_text())["sources"]:
+        for entry in collection["files"]:
+            path = ROOT / "vendor/lauren" / collection["id"] / entry["path"]
+            data = os.readlink(path).encode() if path.is_symlink() else path.read_bytes()
+            digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+            if digest != entry["sha"]:
+                raise ValueError(f"Supplemental source changed: {collection['id']}/{entry['path']}")
 
 
 def build(check=False):
@@ -94,6 +179,8 @@ def build(check=False):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
             source = SOURCE / path
+            if path.parts[0] == "collections":
+                source = ROOT / "vendor/lauren" / Path(*path.parts[1:])
             if source.exists():
                 target.chmod(source.stat().st_mode & 0o777)
     return len(expected)

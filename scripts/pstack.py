@@ -8,6 +8,7 @@ import re
 import shlex
 import subprocess
 import sys
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {"cursor": ".cursor/skills", "claude": ".claude/skills", "codex": ".agents/skills", "gemini": ".gemini/skills"}
@@ -39,6 +40,34 @@ def install(args):
                 destination.symlink_to(source, target_is_directory=True)
     planned = sum(not owned for _, _, owned in plans)
     emit({"dryRun": args.dry_run, "targets": targets, "skillsPerTarget": len(plans) // len(targets), "planned": planned, "created": 0 if args.dry_run else planned, "package": str(ROOT)})
+
+
+def inventory(args):
+    if args.kind == "collections":
+        emit(json.loads((ROOT / "catalog/collections.json").read_text()))
+    elif args.kind == "bots":
+        emit([{"id": p.parent.name, **json.loads(p.read_text())} for p in sorted((ROOT / "bots").glob("*/template.json"))])
+    else:
+        emit([{"name": p.parent.name, "path": str(p)} for p in sorted((ROOT / "skills").glob("*/SKILL.md"))])
+
+
+def init_brain(args):
+    source = ROOT / "collections/brainmaxxing/brain"
+    project = Path(args.project).resolve()
+    plans = []
+    for path in sorted(source.rglob("*")):
+        if not path.is_file():
+            continue
+        destination = project / "brain" / path.relative_to(source)
+        if destination.exists() and destination.read_bytes() != path.read_bytes():
+            raise ValueError(f"Existing brain content differs: {destination}")
+        if not destination.exists():
+            plans.append((path, destination))
+    if args.apply:
+        for path, destination in plans:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, destination)
+    emit({"dryRun": not args.apply, "files": [str(p) for _, p in plans], "hooksInstalled": False, "instructionsReplaced": False})
 
 
 def setup(args):
@@ -93,6 +122,13 @@ def offer(args):
 
 def install_bot(args):
     source = template_path(args.template)
+    manifest = json.loads((source / "template.json").read_text())
+    selected_skills = set(manifest.get("skills", []))
+    if manifest.get("includePstack", True):
+        selected_skills.update(p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md"))
+    missing = [name for name in selected_skills if not (ROOT / "skills" / name / "SKILL.md").is_file()]
+    if missing:
+        raise ValueError("Template refers to missing skills: " + ", ".join(sorted(missing)))
     destination = Path(args.bot_home).expanduser().resolve()
     if not (destination / "bot.json").is_file():
         raise ValueError("--bot-home must be an existing Orca bot folder containing bot.json; create it through Orca first")
@@ -108,7 +144,7 @@ def install_bot(args):
     skill_targets = []
     for base in ("skills", ".agents/skills", ".claude/skills", ".cursor/skills", ".gemini/skills"):
         for skill in sorted((ROOT / "skills").iterdir()):
-            if not (skill / "SKILL.md").exists():
+            if skill.name not in selected_skills:
                 continue
             target = destination / base / skill.name
             if (target.exists() or target.is_symlink()) and not (target.is_symlink() and target.resolve() == skill.resolve()):
@@ -164,6 +200,13 @@ def schedules(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("list", help="List included bots, skills or supplemental collections")
+    p.add_argument("--kind", choices=["bots", "skills", "collections"], default="bots")
+    p.set_defaults(run=inventory)
+    p = sub.add_parser("init-brain", help="Preview or copy the Brainmaxxing starter vault without hooks")
+    p.add_argument("--project", default=".")
+    p.add_argument("--apply", action="store_true")
+    p.set_defaults(run=init_brain)
     p = sub.add_parser("install", help="Link the same skills into native discovery paths")
     p.add_argument("--target", choices=[*TARGETS, "all"], required=True)
     p.add_argument("--project", default=".")

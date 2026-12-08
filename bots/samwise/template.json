@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "name": "samwise",
+  "purpose": "Improve a scoped codebase and encode each verified recurring defect in a lasting check.",
+  "source": {
+    "kind": "independent-orca-implementation",
+    "inspiredBy": "https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP",
+    "originalCreator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory",
+    "originalRecipeIncluded": false
+  },
+  "includePstack": true,
+  "skills": [
+    "samwise-garden"
+  ],
+  "routines": [
+    {
+      "name": "samwise-garden",
+      "promptFile": "routines/samwise-garden.md",
+      "enabled": false,
+      "schedule": "requires-user-choice",
+      "requiredChoice": "owner-selected PR event or schedule"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "wing",
+  "purpose": "Draft truthful dating-app text from the user's supplied context.",
+  "source": {
+    "kind": "independent-orca-implementation",
+    "inspiredBy": "https://x.ai/bot/7tQzGIL3WcHG8_Nt7CVwv",
+    "originalCreator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory",
+    "originalRecipeIncluded": false
+  },
+  "includePstack": false,
+  "skills": [
+    "wing-draft"
+  ],
+  "routines": []
+}

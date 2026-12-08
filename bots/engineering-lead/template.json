@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "name": "Engineering Lead",
+  "purpose": "Own the authorized engineering loop from decomposition through a reviewable, verified result.",
+  "source": {
+    "kind": "independent-orca-implementation",
+    "inspiredBy": "https://grok.com/marketplace/bots/engineering-lead",
+    "originalCreator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory",
+    "originalRecipeIncluded": false
+  },
+  "includePstack": true,
+  "skills": [
+    "engineering-lead-onboard",
+    "engineering-lead-decompose",
+    "engineering-lead-chase",
+    "engineering-lead-pr-attribution",
+    "engineering-lead-digest"
+  ],
+  "routines": [
+    {
+      "name": "engineering-lead-chase",
+      "promptFile": "routines/engineering-lead-chase.md",
+      "enabled": false,
+      "schedule": "requires-user-choice",
+      "requiredChoice": "owner-selected weekday cadence"
+    }
+  ]
+}

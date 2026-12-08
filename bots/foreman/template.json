@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "name": "foreman",
+  "purpose": "Turn one construction business's operational backlog into a few concrete next actions.",
+  "source": {
+    "kind": "independent-orca-implementation",
+    "inspiredBy": "https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS",
+    "originalCreator": "Lauren Tan (poteto)",
+    "attribution": "primary-display-name-and-secondary-directory",
+    "originalRecipeIncluded": false
+  },
+  "includePstack": false,
+  "skills": [
+    "foreman-ops"
+  ],
+  "routines": []
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "tinkabot",
+  "purpose": "Package a selected API as a minimal verified agent plugin for the intended host.",
+  "source": {
+    "kind": "independent-orca-implementation",
+    "inspiredBy": "https://grok.com/marketplace/bots/tinkabot",
+    "originalCreator": "Lauren Tan (poteto)",
+    "attribution": "primary-share-and-creator-directory",
+    "originalRecipeIncluded": false
+  },
+  "includePstack": true,
+  "skills": [
+    "wrap-api-as-plugin",
+    "prove-plugin-local",
+    "publish-cursor-plugin"
+  ],
+  "routines": []
+}

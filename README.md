@@ -2,6 +2,8 @@
 
 Lauren Tan's **pstack**, adapted for **Cursor, Claude Code, Codex, Gemini CLI and Orca**. The same engineering workflows, principles, playbooks and resources are shared by every host; adapters handle tool names, model selection, discovery paths and Orca services.
 
+The expanded collection includes **130 skill entry points and 15 Orca bot templates**. See the [full inventory, source fidelity and exclusions](docs/INVENTORY.md). It retains 106 source workflows from pstack/Benny, standalone How, Brainmaxxing and Noodle; 24 bot counterpart workflows are independently authored.
+
 Upstream **0.15.51**, commit [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb). The MIT-licensed originals are preserved in [`vendor/pstack/`](vendor/pstack/). See [attribution and exact changes](NOTICE.md).
 
 ## Install
@@ -16,7 +18,7 @@ cd pstack-orca
 python3 scripts/pstack.py install --target all --project /absolute/path/to/project
 ```
 
-The remote URL above is the intended publication destination. A local checkout also works before publication. Use `--target cursor|claude|codex|gemini` for one host, `--user` for user-wide discovery, or `--dry-run` to inspect a plan. Existing different skills are never overwritten. This is a local CLI/project install, not a ChatGPT personal-skill-directory installation.
+Use `--target cursor|claude|codex|gemini` for one host, `--user` for user-wide discovery, or `--dry-run` to inspect a plan. Existing different skills are never overwritten. This is a local CLI/project install, not a ChatGPT personal-skill-directory installation.
 
 | Host | Native packaging / discovery | Start |
 | --- | --- | --- |
@@ -75,11 +77,26 @@ Prepare the original advertised healthcheck cadences, with an explicit timezone:
 python3 scripts/pstack.py schedules --bot dr-eggbot --timezone Asia/Tokyo
 ```
 
-Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills.
+Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation links only that template's declared workflows, plus pstack for coding templates, rather than exposing unrelated bots' skills.
 
 ### Benny
 
 The full upstream [Benny sources](automations/benny/README.md) are included: Slack issue triage, reproduction, existing-fix verification, configuration examples and automation prompts. Read [Benny on Orca](docs/benny-orca.md) for deployment changes. The engineering rubrics and draft-fix policy are retained.
+
+### Other Lauren bots and skill collections
+
+Samwise, Engineering Lead, Tinkabot, Loom, Bond, Den, Wing, Jobs, Koala, Porshe, Stank, 떡이 and a provisionally attributed Foreman template are included alongside Dr. Eggbot and Benny. Every manifest identifies whether it is an original-source adaptation or an independently authored Orca counterpart. **Their unavailable original Grok recipes are not fabricated.**
+
+```sh
+python3 scripts/pstack.py list --kind bots
+python3 scripts/pstack.py list --kind skills
+python3 scripts/pstack.py list --kind collections
+python3 scripts/pstack.py offer-bot --template engineering-lead --agent codex
+```
+
+Use `how-standalone`, `brainmaxxing-<name>` and `noodle-<name>` to select the retained full workflows without replacing pstack's same-name skills. Noodle examples use `noodle-example-<example>-<name>`. See the [collection adapter](docs/harness/collections.md) for original sibling-name resolution and runtime requirements. Noodle's compiled runtime is not bundled; runtime-dependent steps report that dependency rather than pretending to execute it through a skill link.
+
+Brainmaxxing's starter vault can be previewed with `python3 scripts/pstack.py init-brain --project /absolute/project`; add `--apply` to copy missing files. Conflicting vault files are refused, and hooks/project instructions are never enabled or replaced automatically.
 
 ### Import an original Grok recipe
 
@@ -102,6 +119,9 @@ python3 -m unittest discover -s tests -v
 - `vendor/pstack/`: 642 original files verified against upstream Git blob hashes. The brand image is omitted.
 - `skills/`, `agents/`, `automations/`: generated copies. Every entry point loads the runtime adapter. Agent frontmatter omits Cursor-only fixed model/background settings.
 - `overlays/`: new Orca skills. Original skills are not rewritten into shortened substitutes.
+- `vendor/lauren/` and `collections.lock.json`: 189 pinned source files/links from How, Brainmaxxing and Noodle, with their original notices.
+- `collections/`: retained source trees with runtime bootstraps; namespaced skill wrappers load these complete originals.
+- `catalog/`: authored bot behavior, generated skill/bot indices, discovery evidence and exclusions.
 - `docs/harness/`: the actual host mappings.
 - `scripts/`: deterministic build, collision-safe installation, detected-model setup, Orca command planning and recipe conversion.
 

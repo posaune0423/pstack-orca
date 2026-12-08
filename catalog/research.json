@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-08",
+  "scope": "Public bot/skill sources discovered during this task; excludes private, deleted, inaccessible and unknown shares. Not a claim to every work ever created.",
+  "primarySources": [
+    "https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack",
+    "https://github.com/poteto/how",
+    "https://github.com/poteto/brainmaxxing",
+    "https://github.com/poteto/noodle",
+    "https://grok.com/marketplace/engineering",
+    "https://grok.com/marketplace/bots/dr-eggbot-v2",
+    "https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP",
+    "https://grok.com/marketplace/bots/tinkabot",
+    "https://grok.com/marketplace/bots/engineering-lead",
+    "https://x.ai/bot/cElGnAaR55iPHK2DGdPdu",
+    "https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv",
+    "https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx",
+    "https://x.ai/bot/7tQzGIL3WcHG8_Nt7CVwv",
+    "https://x.ai/bot/LqFDQ8zlNLQqlFP_vvzs_",
+    "https://x.ai/bot/55VuCAFXxFDHyaGPU3Bxt",
+    "https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6",
+    "https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi",
+    "https://x.ai/bot/WWh_DzFT09A2-d12tUvj1",
+    "https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS",
+    "https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny"
+  ],
+  "secondaryDiscoverySources": [
+    "https://swarm.school/bots/creators/poteto/",
+    "https://builder.grokbot.rocks/maker/poteto/",
+    "https://www.grokdir.com/authors/lauren-tan",
+    "https://github.com/Shixuuu/grokbot-pi-templates/blob/456ff7673e99982e7d5f95e356ef3e6eebc8e2c9/catalog.json"
+  ],
+  "secondarySnapshotGeneratedAt": "2026-10-09T13:24:34.187Z",
+  "aliases": [
+    {
+      "name": "dr eggbot",
+      "shareId": "_jOdbfkB16zxu7MRcmReE",
+      "url": "https://x.ai/bot/_jOdbfkB16zxu7MRcmReE",
+      "creatorDisplayName": "Lauren Tan",
+      "reportedHandle": "poteto",
+      "canonical": true
+    },
+    {
+      "name": "tinkabot",
+      "shareId": "-hmCmHB0ynJGvSKxeINfS",
+      "url": "https://x.ai/bot/-hmCmHB0ynJGvSKxeINfS",
+      "creatorDisplayName": "Lauren Tan",
+      "reportedHandle": "poteto",
+      "canonical": true
+    },
+    {
+      "name": "dr eggbot",
+      "shareId": "93gOz3op1UQdBdbekQFLK",
+      "url": "https://x.ai/bot/93gOz3op1UQdBdbekQFLK",
+      "creatorDisplayName": "lauren 🎀",
+      "reportedHandle": null,
+      "canonical": false
+    },
+    {
+      "name": "tinkabot",
+      "shareId": "br5f3C4mc75QCMEHaszXd",
+      "url": "https://x.ai/bot/br5f3C4mc75QCMEHaszXd",
+      "creatorDisplayName": "lauren 🎀",
+      "reportedHandle": "DenisLabelle",
+      "canonical": false
+    }
+  ],
+  "exclusions": [
+    {
+      "name": "point peddler",
+      "shareId": "PFD95widaEeqjkYLLUZmD",
+      "reason": "Conflicting directory handle: creator display name Daniel Xu, not Lauren Tan; not treated as Lauren-authored."
+    },
+    {
+      "name": "poteto/verification-skill-example",
+      "commit": "d5abe70d0d8c671672b6cef4069363f26c488feb",
+      "reason": "No license found at the pinned repository snapshot; linked as a reference, original body not redistributed."
+    },
+    {
+      "name": "Other packs in poteto/plugins",
+      "reason": "Manifests name Cursor. A fork is not evidence that Lauren authored every pack. Its pstack 0.9.0 is superseded by the retained current 0.15.51."
+    }
+  ],
+  "unavailable": [
+    "Original private/full Grok recipe blobs for the independently implemented bots",
+    "Unlisted or deleted bots not discoverable from these sources"
+  ],
+  "attributionNotes": [
+    "Foreman: matching primary display name and secondary directory only; account-ID attribution remains provisional.",
+    "Noodle includes third-party bundled skills; retain their per-file notices and do not reattribute them to Lauren."
+  ]
+}

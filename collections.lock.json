@@ -1,0 +1,1168 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "how",
+      "repository": "https://github.com/poteto/how",
+      "commit": "b1ef42969ea7a2bb50aa26c2480274828a0385e7",
+      "license": "MIT",
+      "files": [
+        {
+          "path": ".agents/skills",
+          "sha": "42c5394a18a882778ebf50eb940fb5a96bc4a6d9",
+          "mode": "120000",
+          "size": 9
+        },
+        {
+          "path": ".cursor-plugin/plugin.json",
+          "sha": "09929ac5f4c8df136d34d8a7103ec0aa5fbdba8e",
+          "mode": "100644",
+          "size": 497
+        },
+        {
+          "path": "LICENSE",
+          "sha": "6b5400237fdf6545be0b8fae370d6f2fcff8fb25",
+          "mode": "100644",
+          "size": 1067
+        },
+        {
+          "path": "README.md",
+          "sha": "21d7642745bb599942be7f61be85cbcbbd01c3cb",
+          "mode": "100644",
+          "size": 1834
+        },
+        {
+          "path": "skills/how/SKILL.md",
+          "sha": "a8d8e26306a80bd4203cb6d57b23753a6d6df50d",
+          "mode": "100644",
+          "size": 7543
+        },
+        {
+          "path": "skills/how/references/critic-prompt.md",
+          "sha": "a9dfb601c85447d7051a96d61f254e9dda3be7c3",
+          "mode": "100644",
+          "size": 2413
+        },
+        {
+          "path": "skills/how/references/critique-rubric.md",
+          "sha": "ca8c8463a1662be84e5c425543768bac7c7c6aff",
+          "mode": "100644",
+          "size": 3036
+        },
+        {
+          "path": "skills/how/references/explainer-prompt.md",
+          "sha": "bb5889628387cf54792aa29709da368be1c5adab",
+          "mode": "100644",
+          "size": 3286
+        },
+        {
+          "path": "skills/how/references/explorer-prompt.md",
+          "sha": "f65a51b9bb51c0b452904fdeac19606c71362ce1",
+          "mode": "100644",
+          "size": 2774
+        }
+      ],
+      "omitted": []
+    },
+    {
+      "id": "brainmaxxing",
+      "repository": "https://github.com/poteto/brainmaxxing",
+      "commit": "ec4d8e43dee639d6f5d94aed3ca16af7b298ecfc",
+      "license": "MIT",
+      "files": [
+        {
+          "path": ".agents/skills/brain/SKILL.md",
+          "sha": "e448a33bbe80fd37cca0aed9e088daff6eee6810",
+          "mode": "100644",
+          "size": 2574
+        },
+        {
+          "path": ".agents/skills/meditate/SKILL.md",
+          "sha": "cf5117b6acb9d8614ad38e7c312ef6e0d22f3828",
+          "mode": "100644",
+          "size": 3438
+        },
+        {
+          "path": ".agents/skills/meditate/references/agents.md",
+          "sha": "97b7a190349178ec6022bd1f91ebbccb7a93aa16",
+          "mode": "100644",
+          "size": 4727
+        },
+        {
+          "path": ".agents/skills/meditate/scripts/snapshot.sh",
+          "sha": "8039d5509f0dd121ae3f5bc3f8384d1cbc782b42",
+          "mode": "100755",
+          "size": 510
+        },
+        {
+          "path": ".agents/skills/plan/SKILL.md",
+          "sha": "2cf6f6c25351d92b1dd51c01e7b2f5e3294870ae",
+          "mode": "100644",
+          "size": 6856
+        },
+        {
+          "path": ".agents/skills/reflect/SKILL.md",
+          "sha": "a7a90924370b6282cbe44373384e289b47bf418b",
+          "mode": "100644",
+          "size": 2283
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha": "86fe05d64cdf5a9440ff08d06cba7da9afb12786",
+          "mode": "100644",
+          "size": 5410
+        },
+        {
+          "path": ".agents/skills/ruminate/SKILL.md",
+          "sha": "327b694c71a952893d9784fa216a5dca63129953",
+          "mode": "100644",
+          "size": 4479
+        },
+        {
+          "path": ".agents/skills/ruminate/scripts/extract-conversations.py",
+          "sha": "563a63b6cb05c0813a943dea2b18838337ee674f",
+          "mode": "100755",
+          "size": 5513
+        },
+        {
+          "path": ".claude/hooks/auto-index-brain.sh",
+          "sha": "2a8926f72ca6c2d846ef3dd78e499fb1e874703a",
+          "mode": "100755",
+          "size": 1611
+        },
+        {
+          "path": ".claude/hooks/inject-brain.sh",
+          "sha": "f96120657f152b353909faa52e6ff88973e62784",
+          "mode": "100755",
+          "size": 284
+        },
+        {
+          "path": ".claude/settings.json",
+          "sha": "274e49324c47b50d6a73f40af25fe71bd8ba0cd8",
+          "mode": "100644",
+          "size": 497
+        },
+        {
+          "path": ".gitignore",
+          "sha": "8615deee0b2caa94d9b6d037321a90e096e16ded",
+          "mode": "100644",
+          "size": 67
+        },
+        {
+          "path": "CLAUDE.md",
+          "sha": "067f8914cb981970017c5d6fe1ef4a8553a7dff1",
+          "mode": "100644",
+          "size": 397
+        },
+        {
+          "path": "LICENSE",
+          "sha": "6b5400237fdf6545be0b8fae370d6f2fcff8fb25",
+          "mode": "100644",
+          "size": 1067
+        },
+        {
+          "path": "README.md",
+          "sha": "5365ceccdf1b3e41811f050475debafe5ec36d58",
+          "mode": "100644",
+          "size": 2982
+        },
+        {
+          "path": "brain/index.md",
+          "sha": "15ae4cbede16c4b3f2e832afd929fe99c3e856f5",
+          "mode": "100644",
+          "size": 737
+        },
+        {
+          "path": "brain/plans/index.md",
+          "sha": "ec6dad90b7df867914b20f0c3f99b34e580e93f0",
+          "mode": "100644",
+          "size": 8
+        },
+        {
+          "path": "brain/principles.md",
+          "sha": "818fcf2900922e0ed3e453ad657e095fd8d6baf7",
+          "mode": "100644",
+          "size": 749
+        },
+        {
+          "path": "brain/principles/boundary-discipline.md",
+          "sha": "e8a98541a6ec4a0a217a17872dbc75ad52fb2f27",
+          "mode": "100644",
+          "size": 1410
+        },
+        {
+          "path": "brain/principles/cost-aware-delegation.md",
+          "sha": "284255a269d8c15b70acbac17cdb41bc46d72cb8",
+          "mode": "100644",
+          "size": 1020
+        },
+        {
+          "path": "brain/principles/encode-lessons-in-structure.md",
+          "sha": "c8fdc170b7990419ed0eef299df28a836e70c875",
+          "mode": "100644",
+          "size": 1602
+        },
+        {
+          "path": "brain/principles/exhaust-the-design-space.md",
+          "sha": "99ebc1db626f3141c6b0ee87887870a2d0ca15c7",
+          "mode": "100644",
+          "size": 834
+        },
+        {
+          "path": "brain/principles/experience-first.md",
+          "sha": "9eba908b5440aff246e3bc23b16c2688b5695bd5",
+          "mode": "100644",
+          "size": 810
+        },
+        {
+          "path": "brain/principles/fix-root-causes.md",
+          "sha": "44ad579bb914b648c5eef8265c4d6f41e2d0bdc7",
+          "mode": "100644",
+          "size": 984
+        },
+        {
+          "path": "brain/principles/foundational-thinking.md",
+          "sha": "f78f8769931bc78a3507c1a3b4777681585bfd7c",
+          "mode": "100644",
+          "size": 1338
+        },
+        {
+          "path": "brain/principles/guard-the-context-window.md",
+          "sha": "9df16964e9f70d4d88230a151426259df14ca061",
+          "mode": "100644",
+          "size": 881
+        },
+        {
+          "path": "brain/principles/make-operations-idempotent.md",
+          "sha": "6cbf35cdbdc69a684b3bc459b5aa6efbed5d0606",
+          "mode": "100644",
+          "size": 1166
+        },
+        {
+          "path": "brain/principles/migrate-callers-then-delete-legacy-apis.md",
+          "sha": "af1349de7f625354eba7b6d7695a9123cec56676",
+          "mode": "100644",
+          "size": 865
+        },
+        {
+          "path": "brain/principles/never-block-on-the-human.md",
+          "sha": "6ffe43e781024252ded4a2ca61420f1351684715",
+          "mode": "100644",
+          "size": 1376
+        },
+        {
+          "path": "brain/principles/outcome-oriented-execution.md",
+          "sha": "5b21ab28864dd3f40d50887b03133d9b4682e58a",
+          "mode": "100644",
+          "size": 868
+        },
+        {
+          "path": "brain/principles/prove-it-works.md",
+          "sha": "ce4d69f103eef50f585922ccb5d0db2f7708dffa",
+          "mode": "100644",
+          "size": 1243
+        },
+        {
+          "path": "brain/principles/redesign-from-first-principles.md",
+          "sha": "5b4d22312461b66d929baf99096d4cb96ae5c2e2",
+          "mode": "100644",
+          "size": 734
+        },
+        {
+          "path": "brain/principles/serialize-shared-state-mutations.md",
+          "sha": "e859a9d595751054e9868994c4f4e180ba9adea0",
+          "mode": "100644",
+          "size": 817
+        },
+        {
+          "path": "brain/principles/subtract-before-you-add.md",
+          "sha": "4458b0aa2924f557e7b3339b3174f679e0e0f57b",
+          "mode": "100644",
+          "size": 861
+        }
+      ],
+      "omitted": [
+        "brainmaxxing.png"
+      ]
+    },
+    {
+      "id": "noodle",
+      "repository": "https://github.com/poteto/noodle",
+      "commit": "82d2921c52370f23f29086de81ccfb600939c037",
+      "license": "MIT",
+      "files": [
+        {
+          "path": ".agents/skills/adversarial-review/SKILL.md",
+          "sha": "e1198b1b8ab559354e1974f182757cb4e96fa43c",
+          "mode": "100644",
+          "size": 3644
+        },
+        {
+          "path": ".agents/skills/adversarial-review/references/reviewer-lenses.md",
+          "sha": "53cc6cf1d72fb5ca7ebcc7dc8e041271ea879dae",
+          "mode": "100644",
+          "size": 1509
+        },
+        {
+          "path": ".agents/skills/adversarial-review/references/reviewer-prompt.md",
+          "sha": "75386d18f410c8741eb62508847a386f7649707e",
+          "mode": "100644",
+          "size": 647
+        },
+        {
+          "path": ".agents/skills/adversarial-review/references/verdict-format.md",
+          "sha": "1cfc8f46d98228b4a5cf545caa94d66a97cb55f7",
+          "mode": "100644",
+          "size": 782
+        },
+        {
+          "path": ".agents/skills/ast-grep/SKILL.md",
+          "sha": "f9bfb90800e0e596254da9238e8bef721bc86194",
+          "mode": "100644",
+          "size": 2127
+        },
+        {
+          "path": ".agents/skills/ast-grep/references/rule_reference.md",
+          "sha": "05c94f2bbdad03c00804baf00243d914503ee0e5",
+          "mode": "100644",
+          "size": 13004
+        },
+        {
+          "path": ".agents/skills/brain/SKILL.md",
+          "sha": "e79648e763412dcd38d166bc4bbbcb8855df8bfa",
+          "mode": "100644",
+          "size": 3526
+        },
+        {
+          "path": ".agents/skills/codex/SKILL.md",
+          "sha": "db16cf021abe129c5c624d2a0696101af385cf40",
+          "mode": "100644",
+          "size": 3590
+        },
+        {
+          "path": ".agents/skills/commit/SKILL.md",
+          "sha": "17a05b5fade67af1ccd53a8cdaf52de110d25487",
+          "mode": "100644",
+          "size": 1450
+        },
+        {
+          "path": ".agents/skills/debugging/SKILL.md",
+          "sha": "dc2d964c6f07f262f36934e17838cc59d1ed0084",
+          "mode": "100644",
+          "size": 3949
+        },
+        {
+          "path": ".agents/skills/execute/SKILL.md",
+          "sha": "caa0ba38c81cefaeed16ef673cbe2bfe83af5247",
+          "mode": "100644",
+          "size": 3968
+        },
+        {
+          "path": ".agents/skills/execute/references/team-execution.md",
+          "sha": "39abafe4625d006ab424590b1539b24b64e2ff0a",
+          "mode": "100644",
+          "size": 1164
+        },
+        {
+          "path": ".agents/skills/execute/references/verification.md",
+          "sha": "040461ce76a8664bb7e7193daf12df100170cb0c",
+          "mode": "100644",
+          "size": 1242
+        },
+        {
+          "path": ".agents/skills/find-skills/SKILL.md",
+          "sha": "30941ccf2a26aea0084cab897081169fc729a859",
+          "mode": "100644",
+          "size": 1255
+        },
+        {
+          "path": ".agents/skills/frontend-design/LICENSE.txt",
+          "sha": "d0381d6d04c77c78c42ae875f97d38483ba0c636",
+          "mode": "100644",
+          "size": 10140
+        },
+        {
+          "path": ".agents/skills/frontend-design/SKILL.md",
+          "sha": "5be498e2585843c7137bf9a74e262f57415de5ce",
+          "mode": "100644",
+          "size": 4440
+        },
+        {
+          "path": ".agents/skills/go-best-practices/SKILL.md",
+          "sha": "7a5857bb750b5e5fe6958074d9b19ab6b50bad14",
+          "mode": "100644",
+          "size": 2455
+        },
+        {
+          "path": ".agents/skills/go-best-practices/references/patterns.md",
+          "sha": "f5d5fa6f5f4258399aa61edc5173fb1074607e33",
+          "mode": "100644",
+          "size": 9377
+        },
+        {
+          "path": ".agents/skills/interaction-design/SKILL.md",
+          "sha": "a18125360a0bc8eb4e75188a8a99478dbf5e6703",
+          "mode": "100644",
+          "size": 1961
+        },
+        {
+          "path": ".agents/skills/interaction-design/references/animation-libraries.md",
+          "sha": "e33eda5a6dd39285c740cf8f4f9d464810cdaacf",
+          "mode": "100644",
+          "size": 10919
+        },
+        {
+          "path": ".agents/skills/interaction-design/references/microinteraction-patterns.md",
+          "sha": "3cecea6548871352c4670cf5c983235b5e123b74",
+          "mode": "100644",
+          "size": 13510
+        },
+        {
+          "path": ".agents/skills/interaction-design/references/scroll-animations.md",
+          "sha": "75b23544d1afe189927e96d607c9abbcad2d6f7f",
+          "mode": "100644",
+          "size": 9345
+        },
+        {
+          "path": ".agents/skills/make-interfaces-feel-better/SKILL.md",
+          "sha": "d5376b43c77e2128f2e5286c6a87f84936914c73",
+          "mode": "100644",
+          "size": 5780
+        },
+        {
+          "path": ".agents/skills/make-interfaces-feel-better/references/animations.md",
+          "sha": "e0515e02dcfe7e3f99f1e1a4dd14dfe6e8e05108",
+          "mode": "100644",
+          "size": 11092
+        },
+        {
+          "path": ".agents/skills/make-interfaces-feel-better/references/performance.md",
+          "sha": "155954988e9b7a518ad09d37e94f3b34e8ea8ffd",
+          "mode": "100644",
+          "size": 2884
+        },
+        {
+          "path": ".agents/skills/make-interfaces-feel-better/references/surfaces.md",
+          "sha": "eb8ab67dcb5f74e292769d7419be36569dbce6bb",
+          "mode": "100644",
+          "size": 6586
+        },
+        {
+          "path": ".agents/skills/make-interfaces-feel-better/references/typography.md",
+          "sha": "12b8db307dabebaac3ebe3d082260cd64f7408b7",
+          "mode": "100644",
+          "size": 3180
+        },
+        {
+          "path": ".agents/skills/meditate/SKILL.md",
+          "sha": "a21f69fd30ca368bb36ffe75baf085ce45c7072f",
+          "mode": "100644",
+          "size": 4343
+        },
+        {
+          "path": ".agents/skills/meditate/references/agents.md",
+          "sha": "5ae55a3b9742048a2817759792762e28c8b4f923",
+          "mode": "100644",
+          "size": 4824
+        },
+        {
+          "path": ".agents/skills/meditate/scripts/snapshot.sh",
+          "sha": "b2610ea605994657e754926e94765d1cc8599d9c",
+          "mode": "100755",
+          "size": 555
+        },
+        {
+          "path": ".agents/skills/noodle/SKILL.md",
+          "sha": "114faa094e00bf2c7197204b99a8737a0228ace4",
+          "mode": "100644",
+          "size": 5245
+        },
+        {
+          "path": ".agents/skills/noodle/references/configuration.md",
+          "sha": "5009801833acd1e9e51346accab6c83328b8229e",
+          "mode": "100644",
+          "size": 3633
+        },
+        {
+          "path": ".agents/skills/noodle/references/skill-authoring.md",
+          "sha": "3d7186dfee92103144b81a1d58e4bca187690bc3",
+          "mode": "100644",
+          "size": 12281
+        },
+        {
+          "path": ".agents/skills/oops/SKILL.md",
+          "sha": "4a8d49ed55050de2730c8cb75c01733f15a1640c",
+          "mode": "100644",
+          "size": 1936
+        },
+        {
+          "path": ".agents/skills/plan/SKILL.md",
+          "sha": "e6b0347fff185d84f1b2606455a7f1afe3e28a4f",
+          "mode": "100644",
+          "size": 6420
+        },
+        {
+          "path": ".agents/skills/plan/references/domain-skills.md",
+          "sha": "a92e1293eded15fe888fe51fafbe68016894d65a",
+          "mode": "100644",
+          "size": 757
+        },
+        {
+          "path": ".agents/skills/plan/references/templates.md",
+          "sha": "04de6886ac14ebd5ad786d2af9671f4c7726abdc",
+          "mode": "100644",
+          "size": 3999
+        },
+        {
+          "path": ".agents/skills/quality/SKILL.md",
+          "sha": "169fd312fca45e2d21bf8f1c2cbab641ff599d5f",
+          "mode": "100644",
+          "size": 3096
+        },
+        {
+          "path": ".agents/skills/quality/references/stage-message-schema.md",
+          "sha": "27e0ad306463869c3d5d3107df7885fa1b5a1bcc",
+          "mode": "100644",
+          "size": 1209
+        },
+        {
+          "path": ".agents/skills/react-best-practices/SKILL.md",
+          "sha": "4f22eee0dac7e79901a5becef3274664398a03cb",
+          "mode": "100644",
+          "size": 5662
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/_sections.md",
+          "sha": "7a3461f8db502ba1af479587a9f9ef4a0512cdfa",
+          "mode": "100644",
+          "size": 1702
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/advanced-event-handler-refs.md",
+          "sha": "8ab4b0c4705eb1eae75d1889adcbd649d6a8b428",
+          "mode": "100644",
+          "size": 1115
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/advanced-init-once.md",
+          "sha": "0d789137a0f971e59d089e71c68f1aac7af0f142",
+          "mode": "100644",
+          "size": 1039
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/advanced-use-latest.md",
+          "sha": "6891b391f8db7aea0915cb9d8337917336644887",
+          "mode": "100644",
+          "size": 1081
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/async-api-routes.md",
+          "sha": "533c25f58370f97b00050000951bdab52385f36c",
+          "mode": "100644",
+          "size": 1126
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/async-defer-await.md",
+          "sha": "4f811c9249732804211af6ba2e64667deae92bed",
+          "mode": "100644",
+          "size": 2055
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/async-dependencies.md",
+          "sha": "0ea532e6b3ebd119343c84816cb9acb701b9ea2c",
+          "mode": "100644",
+          "size": 1301
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/async-parallel.md",
+          "sha": "37257fa15cf44e0c20e506272fcce97b95b84fb9",
+          "mode": "100644",
+          "size": 666
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/bundle-barrel-imports.md",
+          "sha": "b4fb91530bf35a821641a7273f83825a58276254",
+          "mode": "100644",
+          "size": 2339
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/bundle-conditional.md",
+          "sha": "8ab95aaf67668ea8cd92ee0d51341c6dc4b0034b",
+          "mode": "100644",
+          "size": 979
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/bundle-defer-third-party.md",
+          "sha": "f749149fc87bd2a59e7bf359efed631269d628de",
+          "mode": "100644",
+          "size": 930
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/bundle-preload.md",
+          "sha": "4daf16994e188f33ff2331ee2ce1d0eafb6bdef0",
+          "mode": "100644",
+          "size": 1177
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/client-event-listeners.md",
+          "sha": "62fa8c94c38b2666def8ae25d751ff5a738be8c3",
+          "mode": "100644",
+          "size": 1994
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/client-localstorage-schema.md",
+          "sha": "847d31cac9c0ade393ca44a6946e4aa66bde4139",
+          "mode": "100644",
+          "size": 1979
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/client-passive-event-listeners.md",
+          "sha": "97f5f8cc76d584aa07464b0724d2fcb6b48c1903",
+          "mode": "100644",
+          "size": 1674
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/client-swr-dedup.md",
+          "sha": "ee76ec539ede87045854e4800d8b077d193aaa2f",
+          "mode": "100644",
+          "size": 1184
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-batch-dom-css.md",
+          "sha": "996831b43326bfe8168e55cc71021efa0c72f3c6",
+          "mode": "100644",
+          "size": 2811
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-cache-function-results.md",
+          "sha": "6e9b8f2389d6dbf8a684c3edba48997ae746c4dd",
+          "mode": "100644",
+          "size": 1999
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-cache-property-access.md",
+          "sha": "cded9e2e579120bb846e352ae02a4dc9d78f8227",
+          "mode": "100644",
+          "size": 553
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-cache-storage.md",
+          "sha": "4ccaea7d30e4d2dcaa538792b765b9037fb325bc",
+          "mode": "100644",
+          "size": 1661
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-combine-iterations.md",
+          "sha": "342cc789c244cf2bde02a9410878c7a341dbbf2d",
+          "mode": "100644",
+          "size": 779
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-early-exit.md",
+          "sha": "5b2127f198e2552ba2a232a04b623705c3ba05f6",
+          "mode": "100644",
+          "size": 1160
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-hoist-regexp.md",
+          "sha": "7813a3aca83f539174589ea8ea2141d59b4454f1",
+          "mode": "100644",
+          "size": 1044
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-index-maps.md",
+          "sha": "f0938207dad8db6f1b2adec8895d06894639d3c7",
+          "mode": "100644",
+          "size": 852
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-length-check-first.md",
+          "sha": "78a26bf88c788be12fd8a7e37af56aa7039afab2",
+          "mode": "100644",
+          "size": 1790
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-min-max-loop.md",
+          "sha": "eb4c1838fa0aaca130b2691f69e49e3e53de23cb",
+          "mode": "100644",
+          "size": 2305
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-set-map-lookups.md",
+          "sha": "0a560c5f493b11c1334abc157a5b7e715e895ab2",
+          "mode": "100644",
+          "size": 544
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/js-tosorted-immutable.md",
+          "sha": "31ea3d219f69a0ef5246adaa9b6d6e9c0c2ecce8",
+          "mode": "100644",
+          "size": 1812
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rendering-animate-svg-wrapper.md",
+          "sha": "0bb886de6ccb3441f0f08d32db71b549bd04a6df",
+          "mode": "100644",
+          "size": 1209
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rendering-conditional-render.md",
+          "sha": "27d30f9523d0f1ece4fce3e2c427a5be4144fd21",
+          "mode": "100644",
+          "size": 1004
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rendering-content-visibility.md",
+          "sha": "51de498fa3c3c50a8434f6820f0782a36394ffc7",
+          "mode": "100644",
+          "size": 833
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rendering-hoist-jsx.md",
+          "sha": "93fde9ff174a8369e0502145e5edd205a898b78c",
+          "mode": "100644",
+          "size": 1059
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rendering-svg-precision.md",
+          "sha": "f36b6f69387bd1123d8101a5e0516f76b9555629",
+          "mode": "100644",
+          "size": 610
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rendering-usetransition-loading.md",
+          "sha": "04c78110365c99f2a0baae8e51517e28cda0153a",
+          "mode": "100644",
+          "size": 2140
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-defer-reads.md",
+          "sha": "9c1cdcab67a04dbc58b1b29b1c7b66055861eb10",
+          "mode": "100644",
+          "size": 995
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-dependencies.md",
+          "sha": "06e3daae1a4151d40668a6ddd4a5faadfa1c9896",
+          "mode": "100644",
+          "size": 838
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-derived-state-no-effect.md",
+          "sha": "88c62ba45f6bae6a6724c585e6c6f405fb32498b",
+          "mode": "100644",
+          "size": 1263
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-derived-state.md",
+          "sha": "341d6544f93fce0ca59178d9b44aa3ab6377a4a5",
+          "mode": "100644",
+          "size": 745
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-functional-setstate.md",
+          "sha": "b4ea31f1564cf5983b302745754f3ecb2eba890a",
+          "mode": "100644",
+          "size": 3020
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-lazy-state-init.md",
+          "sha": "9a0eca306ebf4ba4085d78c734cb628aad62bd93",
+          "mode": "100644",
+          "size": 2039
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-memo-with-default-value.md",
+          "sha": "fd4637ee559deaae5939aa67b4c0c889d75423f7",
+          "mode": "100644",
+          "size": 1241
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-memo.md",
+          "sha": "30c5e084cad5658ff16550cc62ae18c5002ded72",
+          "mode": "100644",
+          "size": 1172
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-move-effect-to-event.md",
+          "sha": "a8a4142b44751e4dd80d340faa6ca88d0f5649a8",
+          "mode": "100644",
+          "size": 1353
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-simple-expression-in-memo.md",
+          "sha": "e11b808fc9ffe215fce12c5935ecae0797e0bac5",
+          "mode": "100644",
+          "size": 1070
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-transitions.md",
+          "sha": "bc04c9713548f693c2d03dcb52dd54bf13a21444",
+          "mode": "100644",
+          "size": 1071
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/rerender-use-ref-transient-values.md",
+          "sha": "434878777e304268650f8108bb9c4fbe0bca5d87",
+          "mode": "100644",
+          "size": 1795
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/useeffect-alternatives.md",
+          "sha": "fcd5434c42a627af1d6f4afabd246737be637643",
+          "mode": "100644",
+          "size": 7821
+        },
+        {
+          "path": ".agents/skills/react-best-practices/references/useeffect-anti-patterns.md",
+          "sha": "4253ea4c56bafc57eb20b6cee8fe0bd45785fdfc",
+          "mode": "100644",
+          "size": 7178
+        },
+        {
+          "path": ".agents/skills/refine/SKILL.md",
+          "sha": "dec00edcc9f12ddf706aa9cd58d98888ec3ac48f",
+          "mode": "100644",
+          "size": 1545
+        },
+        {
+          "path": ".agents/skills/reflect/SKILL.md",
+          "sha": "0d623faecee69a84fbd1b9aa70d9aff983be5f09",
+          "mode": "100644",
+          "size": 2953
+        },
+        {
+          "path": ".agents/skills/review/SKILL.md",
+          "sha": "b5f8192ceec7a38d9e7020ffaea40007aefcea65",
+          "mode": "100644",
+          "size": 4922
+        },
+        {
+          "path": ".agents/skills/ruminate/SKILL.md",
+          "sha": "8d1e00ab7089354c2a00bd9125ccc043940e1b38",
+          "mode": "100644",
+          "size": 5733
+        },
+        {
+          "path": ".agents/skills/ruminate/scripts/extract-conversations.py",
+          "sha": "f3215568e500551a3488163307e80ef9371793ee",
+          "mode": "100755",
+          "size": 9745
+        },
+        {
+          "path": ".agents/skills/schedule/SKILL.md",
+          "sha": "fd692fbee9243fe4fb930d4cf26e25f6deaf07e7",
+          "mode": "100644",
+          "size": 7705
+        },
+        {
+          "path": ".agents/skills/schedule/references/events.md",
+          "sha": "e83ba9ccb47981805ee4b025a4ab010ad78252fa",
+          "mode": "100644",
+          "size": 1013
+        },
+        {
+          "path": ".agents/skills/schedule/references/examples.md",
+          "sha": "83f363df12b344c9cd5a64685d1e25266ab64c34",
+          "mode": "100644",
+          "size": 4894
+        },
+        {
+          "path": ".agents/skills/schedule/references/model-routing.md",
+          "sha": "9cec2c1ea950efa32cb3005875446b8291d924cc",
+          "mode": "100644",
+          "size": 619
+        },
+        {
+          "path": ".agents/skills/skill-creator/LICENSE.txt",
+          "sha": "7a4a3ea2424c09fbe48d455aed1eaa94d9124835",
+          "mode": "100644",
+          "size": 11357
+        },
+        {
+          "path": ".agents/skills/skill-creator/SKILL.md",
+          "sha": "69deedec54abf509c34eb4272947c07956dda943",
+          "mode": "100644",
+          "size": 19241
+        },
+        {
+          "path": ".agents/skills/skill-creator/references/output-patterns.md",
+          "sha": "073ddda5f03989b1731ad29b9df7248279e9eef0",
+          "mode": "100644",
+          "size": 1813
+        },
+        {
+          "path": ".agents/skills/skill-creator/references/workflows.md",
+          "sha": "a350c3cc81367fda7acfea9084aaa13a5d83c054",
+          "mode": "100644",
+          "size": 818
+        },
+        {
+          "path": ".agents/skills/skill-creator/scripts/init_skill.py",
+          "sha": "c544fc725d7224febb8fe4a15e4e66d66d6a1ffd",
+          "mode": "100755",
+          "size": 10865
+        },
+        {
+          "path": ".agents/skills/skill-creator/scripts/package_skill.py",
+          "sha": "5cd36cb16e1314f2ab87d50aaedbc9f26925dac1",
+          "mode": "100755",
+          "size": 3288
+        },
+        {
+          "path": ".agents/skills/skill-creator/scripts/quick_validate.py",
+          "sha": "ed8e1dddce77b16af13c6f36b3fe86c4ac7c590c",
+          "mode": "100755",
+          "size": 3972
+        },
+        {
+          "path": ".agents/skills/testing/SKILL.md",
+          "sha": "d3389a619d3b6b101f9467aa55aa9e6cd73d7878",
+          "mode": "100644",
+          "size": 2608
+        },
+        {
+          "path": ".agents/skills/testing/references/fixtures.md",
+          "sha": "3eb5cdf3486aec90e7883aa0e7557f7338ac324d",
+          "mode": "100644",
+          "size": 3371
+        },
+        {
+          "path": ".agents/skills/todo/SKILL.md",
+          "sha": "7cf0baa7e5b5d81fe388d1da9b83621c906861e8",
+          "mode": "100644",
+          "size": 1531
+        },
+        {
+          "path": ".agents/skills/ts-best-practices/SKILL.md",
+          "sha": "7d7ba974e8f99eaa1b548c9550b60aeebe633e27",
+          "mode": "100644",
+          "size": 1807
+        },
+        {
+          "path": ".agents/skills/ts-best-practices/references/patterns.md",
+          "sha": "73e602ed260666b455de57bf524f64167fa1afa0",
+          "mode": "100644",
+          "size": 4183
+        },
+        {
+          "path": ".agents/skills/unslop/SKILL.md",
+          "sha": "31dc63dbafda4800b1009d83e9b23e6dd598ccde",
+          "mode": "100644",
+          "size": 4290
+        },
+        {
+          "path": ".agents/skills/worktree/SKILL.md",
+          "sha": "b6c012abee9eb14be98f2e3edefe31bd349a93f2",
+          "mode": "100644",
+          "size": 5703
+        },
+        {
+          "path": "INSTALL.md",
+          "sha": "704e90d288b5d55363671b8e883369315bc527fe",
+          "mode": "100644",
+          "size": 7389
+        },
+        {
+          "path": "LICENSE",
+          "sha": "6b5400237fdf6545be0b8fae370d6f2fcff8fb25",
+          "mode": "100644",
+          "size": 1067
+        },
+        {
+          "path": "README.md",
+          "sha": "cd99f8eef306f206c95230972c50fe939d687020",
+          "mode": "100644",
+          "size": 539
+        },
+        {
+          "path": "skills/skill-creator/LICENSE.txt",
+          "sha": "7a4a3ea2424c09fbe48d455aed1eaa94d9124835",
+          "mode": "100644",
+          "size": 11357
+        },
+        {
+          "path": "skills/skill-creator/SKILL.md",
+          "sha": "942bfe89600f6a041d3458619e61f1d7841ebb4f",
+          "mode": "100644",
+          "size": 32370
+        },
+        {
+          "path": "skills/skill-creator/agents/analyzer.md",
+          "sha": "14e41d6068635f4dd3fb878fd1626312395dda63",
+          "mode": "100644",
+          "size": 10376
+        },
+        {
+          "path": "skills/skill-creator/agents/comparator.md",
+          "sha": "80e00eb45db3ee53a132fc2ba97fd59a7339e563",
+          "mode": "100644",
+          "size": 7287
+        },
+        {
+          "path": "skills/skill-creator/agents/grader.md",
+          "sha": "558ab05c0a9a8bb062ef4c51823d4d76c3acf7c4",
+          "mode": "100644",
+          "size": 9049
+        },
+        {
+          "path": "skills/skill-creator/assets/eval_review.html",
+          "sha": "938ff32aed9bffabf723bd5492d720f4736c8e4d",
+          "mode": "100644",
+          "size": 7058
+        },
+        {
+          "path": "skills/skill-creator/eval-viewer/generate_review.py",
+          "sha": "7fa5978631fed1ed545591dbb2b0eb21ce3f3d08",
+          "mode": "100644",
+          "size": 16365
+        },
+        {
+          "path": "skills/skill-creator/eval-viewer/viewer.html",
+          "sha": "6d8e96348a02e66c3363d2ff3b3ae58ac11e6382",
+          "mode": "100644",
+          "size": 44998
+        },
+        {
+          "path": "skills/skill-creator/references/schemas.md",
+          "sha": "b6eeaa2d4a34c1653069585c6c5603da39a5bdbe",
+          "mode": "100644",
+          "size": 12061
+        },
+        {
+          "path": "skills/skill-creator/scripts/__init__.py",
+          "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "mode": "100644",
+          "size": 0
+        },
+        {
+          "path": "skills/skill-creator/scripts/aggregate_benchmark.py",
+          "sha": "3e66e8c105be9bab9f0e9c61f0d1482619401580",
+          "mode": "100644",
+          "size": 14386
+        },
+        {
+          "path": "skills/skill-creator/scripts/generate_report.py",
+          "sha": "959e30a0014ec165c41a2bb7420b7dfe1416bbac",
+          "mode": "100644",
+          "size": 12847
+        },
+        {
+          "path": "skills/skill-creator/scripts/improve_description.py",
+          "sha": "a270777b9a18bbe23162ae4c0dcfd399a67b44a1",
+          "mode": "100644",
+          "size": 10723
+        },
+        {
+          "path": "skills/skill-creator/scripts/package_skill.py",
+          "sha": "f48eac444656ddc41204aac1760a217951ce609e",
+          "mode": "100644",
+          "size": 4234
+        },
+        {
+          "path": "skills/skill-creator/scripts/quick_validate.py",
+          "sha": "ed8e1dddce77b16af13c6f36b3fe86c4ac7c590c",
+          "mode": "100644",
+          "size": 3972
+        },
+        {
+          "path": "skills/skill-creator/scripts/run_eval.py",
+          "sha": "e58c70bea39d5b252a1e819f242bbdcdf20e8b87",
+          "mode": "100644",
+          "size": 11464
+        },
+        {
+          "path": "skills/skill-creator/scripts/run_loop.py",
+          "sha": "36f9b4e0545909696b7275634c92c7885b2c765b",
+          "mode": "100644",
+          "size": 13685
+        },
+        {
+          "path": "skills/skill-creator/scripts/utils.py",
+          "sha": "51b6a07dd57174197a937034b7eecebd5768ff8a",
+          "mode": "100644",
+          "size": 1661
+        },
+        {
+          "path": "examples/minimal/.agents/skills/execute/SKILL.md",
+          "sha": "6d0baef1e24f1fec7de01a98a2845e77122505a1",
+          "mode": "100644",
+          "size": 547
+        },
+        {
+          "path": "examples/minimal/.agents/skills/schedule/SKILL.md",
+          "sha": "3d241922fc13869f9f704dcce96fdc850d45bc67",
+          "mode": "100644",
+          "size": 803
+        },
+        {
+          "path": "examples/minimal/.noodle.toml",
+          "sha": "b7261c4089489bed59a54907ee7177ec3701d285",
+          "mode": "100644",
+          "size": 119
+        },
+        {
+          "path": "examples/minimal/README.md",
+          "sha": "83059c46417674ebc2b9a881d64d1507d0325e9a",
+          "mode": "100644",
+          "size": 854
+        },
+        {
+          "path": "examples/minimal/brain/todos.md",
+          "sha": "0de56f0c9dafab16e13edf04961b69d5f694fb39",
+          "mode": "100644",
+          "size": 167
+        },
+        {
+          "path": "examples/multi-skill/.agents/skills/deploy/SKILL.md",
+          "sha": "646f2eff50b58295960b18159ef2c7c7def0c998",
+          "mode": "100644",
+          "size": 386
+        },
+        {
+          "path": "examples/multi-skill/.agents/skills/execute/SKILL.md",
+          "sha": "8009d5e366994a8eb2d923bbcfaad2c657cd1987",
+          "mode": "100644",
+          "size": 548
+        },
+        {
+          "path": "examples/multi-skill/.agents/skills/schedule/SKILL.md",
+          "sha": "088fb34626a17ee7eae35a2c37393304527e74ff",
+          "mode": "100644",
+          "size": 1155
+        },
+        {
+          "path": "examples/multi-skill/.agents/skills/test/SKILL.md",
+          "sha": "5cac528e1923836df2a0fd4bc29f6c64d86c7bc3",
+          "mode": "100644",
+          "size": 449
+        },
+        {
+          "path": "examples/multi-skill/.noodle.toml",
+          "sha": "dd7470263db13754011196b74b914000c083e922",
+          "mode": "100644",
+          "size": 154
+        },
+        {
+          "path": "examples/multi-skill/README.md",
+          "sha": "b2c01565ca45a0782f89832c4c342687cfb6e64f",
+          "mode": "100644",
+          "size": 1379
+        },
+        {
+          "path": "examples/multi-skill/brain/principles.md",
+          "sha": "bb35e269fa3c10ea53ebf26a40124ba9cb05f292",
+          "mode": "100644",
+          "size": 269
+        },
+        {
+          "path": "examples/multi-skill/brain/todos.md",
+          "sha": "620a6c4f5c26641b7fe9616974139d2a574ca9eb",
+          "mode": "100644",
+          "size": 202
+        }
+      ],
+      "omitted": []
+    }
+  ]
+}
