@@ -1,6 +1,6 @@
 # Orca bot layout
 
-What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates and this repository's folders map onto that. Read this before changing `scripts/pstack.py install-bot`, a file under `bots/` or `authored/bots/`, or anything that writes into a bot home.
+What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates and this repository's folders map onto that. Read this before changing `install-bot` (`scripts/bot_install.py`), a file under `bots/` or `authored/bots/`, or anything that writes into a bot home.
 
 ## What this was checked against
 
@@ -232,7 +232,7 @@ Run these and compare with the sections above. When something differs, update th
 | `orca skills get orca-cli --reference references/bots.md` | The command table and "What Orca keeps outside the home" |
 | `orca skills get orca-cli --reference references/bot-import.md`, step 4 | SOUL shape, memory format, `skills/<name>/` and "Orca links it for every agent" |
 | `orca skills get orca-cli --reference references/automations.md` | The automations row and the `pstack.py automations` mapping |
-| `orca bot --help`, `orca bot create --help`, `orca automations create --help` | Flags used by `offer-bot` and `automations` in `scripts/pstack.py` |
+| `orca bot --help`, `orca bot create --help`, `orca automations create --help` | Flags used by `offer-bot` in `scripts/pstack.py` and by `automations` in `scripts/bot_automations.py` |
 | `AGENTS.md` in any bot home | "Files Orca owns and rewrites" and the memory rule |
 | In the Orca source: `src/main/bots/bot-home.ts`, `bot-own-skills.ts`, `bot-skill-projects.ts`, `bot-preamble.ts`, `src/shared/bot-soul.ts`, `src/shared/bot-memory-lines.ts`, `src/shared/bots/bot-package.ts` | The file lists, the link rules and the formats |
 | A bot home with real `skills/<name>/` folders: `ls -la skills .claude/skills .agents/skills` | "Links Orca makes for the bot's own skills" |
