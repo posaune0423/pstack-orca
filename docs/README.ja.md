@@ -25,6 +25,26 @@ Dr. EggBotは、Bot設計・UI作成・定期実行と会話の点検を行い�
 
 Bot 作成は Orca の提案カード経由、定期実行は停止状態で登録します。既存メモリは維持し、SOUL の置換は明示指定とバックアップを必須にしています。clone・build・スキル導入だけで Bot や automation は起動しません。
 
+## 上流の取り込み
+
+上流の変更は `vendor/` や lock を手で編集せず、スクリプトで取り込みます。
+
+```sh
+python3 scripts/sync_upstream.py --source all                # すべての上流を最新にする
+python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1つの上流を指定コミットに固定する
+```
+
+`--source` には `pstack`・`how`・`brainmaxxing`・`noodle`・`all` を指定します。`--ref` を省くと上流の最新コミットを使います（`pstack` は `cursor/plugins` で `pstack/` を変更した最新コミット）。スクリプトは `vendor/` と2つの lock を取得したツリーから書き直し、`build.py`、`build.py --check`、テストを順に実行して、結果を JSON で出力します。同じコミットで再実行しても差分は出ません。
+
+| 終了コード | 意味 | 直すもの |
+| --- | --- | --- |
+| 0 | 取り込みと検証が完了 | なし。差分を確認してコミットする |
+| 1 | 取り込み自体の失敗。引数の誤りや取得の失敗では何も変更しない。置き換え済みの上流があれば JSON の `applied` に出る | コマンドかネットワーク。直してから再実行する |
+| 3 | `build.py` かその検証が新しい上流を受け付けなかった（`authored/patches.json` の置換が一致しなくなった場合など）。`vendor/` と lock は更新済み | JSON の `mismatches` に出た箇所。直してから再実行する |
+| 4 | build は通り、テストが失敗 | JSON の `checks` に出た失敗 |
+
+JSON の `staleReferences` には、置き換え前のコミットやバージョンが残っている文書の行が出ます。
+
 詳しい導入・検証方法と上流からの変更範囲は [README.md](../README.md)、ライセンス・出典は [NOTICE.md](NOTICE.md) を参照してください。
 
 ```sh

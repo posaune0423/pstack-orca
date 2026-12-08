@@ -116,12 +116,30 @@ python3 scripts/build.py --check
 python3 -m unittest discover -s tests -v
 ```
 
+Take in upstream changes with the sync script instead of editing `vendor/` or the lock files by hand:
+
+```sh
+python3 scripts/sync_upstream.py --source all                # latest of every upstream
+python3 scripts/sync_upstream.py --source pstack --ref <sha>  # pin one upstream to a commit
+```
+
+`--source` takes `pstack`, `how`, `brainmaxxing`, `noodle` or `all`. Without `--ref` it pins the latest upstream commit; for `pstack` that is the latest commit touching `pstack/` in `cursor/plugins`. The script fetches that commit with `git`, replaces `vendor/pstack/` or `vendor/lauren/<id>/`, rewrites `vendor/upstream.lock.json` and `vendor/collections.lock.json` from the fetched tree, then runs the three commands above. Paths under `omitted` stay out, and a source with an `include` list keeps only those paths. Running it again with the same commit changes nothing.
+
+It prints one JSON report: the old and new commit, the upstream commits in between, added, removed and modified files, `staleReferences` (tracked text that still names the replaced commit or version), `mismatches` and the check results. The exit code says what is left to do:
+
+| Exit | Meaning | What to fix |
+| --- | --- | --- |
+| 0 | Synced, rebuilt and verified | Nothing; review and commit the diff |
+| 1 | The sync itself failed. Bad arguments or a failed fetch change nothing; `applied` in the report lists any source that was already replaced | The command or network access, then run the script again |
+| 3 | `build.py` or its check rejected the new upstream, for example an `authored/patches.json` replacement that no longer matches; `vendor/` and the locks are updated | The adaptation named under `mismatches`, then run the script again |
+| 4 | The build passed and the tests failed | The failure shown under `checks` |
+
 - `vendor/pstack/`: 642 original files verified against the upstream Git blob hashes in `vendor/upstream.lock.json`. The brand image is omitted.
 - `skills/`, `agents/`, `benny/`: generated copies. `benny/` is upstream's `automations/benny/`; it holds Benny's sources, not Orca automations. Every entry point loads the runtime adapter. Agent frontmatter omits Cursor-only fixed model/background settings.
 - `authored/`: everything written by hand for Orca. `bots/` and `skills/` in it are copied into the output; `lauren-bots.json` is what the other bot templates are generated from; `research.json` records sources and exclusions; `patches.json` holds the exact-text changes applied to generated copies of upstream files (scoped transcript handling, Orca webhook instructions). Apart from these, the adapter line and the agent frontmatter above, upstream files are copied byte for byte.
 - `vendor/lauren/` and `vendor/collections.lock.json`: 189 pinned source files/links from How, Brainmaxxing and Noodle, with their original notices.
 - `docs/harness/`: the actual host mappings.
-- `scripts/`: deterministic build, collision-safe installation, detected-model setup, Orca command planning and recipe conversion.
+- `scripts/`: deterministic build, upstream sync, collision-safe installation, detected-model setup, Orca command planning and recipe conversion.
 
 The test suite covers source preservation, generated adapter paths, all four discovery paths, conflict handling, model validation, bot backups, disabled automation plans and recipe import boundaries. CI is the record of what passes.
 
