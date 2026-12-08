@@ -30,6 +30,10 @@
           "id": "samwise-garden",
           "name": "Garden the codebase",
           "ownerChooses": "owner-selected PR event or schedule",
+          "suggest": [
+            "on:github.pr_merged in=<owner/repo>",
+            "trigger:0 9 * * 1"
+          ],
           "skill": "samwise-garden"
         }
       ],
@@ -142,6 +146,9 @@
           "id": "engineering-lead-chase",
           "name": "Chase tracked work",
           "ownerChooses": "owner-selected weekday cadence",
+          "suggest": [
+            "trigger:0 10 * * 1-5"
+          ],
           "skill": "engineering-lead-chase"
         }
       ],
@@ -183,6 +190,9 @@
           "id": "loom-inbox",
           "name": "Loom inbox",
           "ownerChooses": "owner-configured webhook or mail event",
+          "suggest": [
+            "on:gmail.new_email"
+          ],
           "skill": "loom-context-draft"
         }
       ],
@@ -455,13 +465,21 @@
           "id": "benny-triage",
           "name": "Triage issue reports",
           "ownerChooses": "owner-approved report event",
-          "skill": "benny-triage-issue-reports"
+          "suggest": [
+            "on:slack.message in=<#channel>"
+          ],
+          "skill": "benny-triage-issue-reports",
+          "resultsTo": "thread"
         },
         {
           "id": "benny-reproduce",
           "name": "Reproduce confirmed bugs",
           "ownerChooses": "owner-approved confirmed-bug event",
-          "skill": "benny-reproduce-and-fix-issues"
+          "suggest": [
+            "on:slack.message in=<#channel>"
+          ],
+          "skill": "benny-reproduce-and-fix-issues",
+          "resultsTo": "thread"
         }
       ],
       "attribution": "primary-share-and-creator-directory"

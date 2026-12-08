@@ -35,8 +35,9 @@ def outputs(root, adapt, metadata):
             prompt_file = f"automations/{automation['id']}.md"
             item = {"name": automation["name"], "prompt": prompt_file}
             # A cron expression Orca takes as --trigger, or what the owner has to choose before it can be registered.
-            key = "trigger" if "trigger" in automation else "ownerChooses"
-            item[key] = automation[key]
+            for key in ("trigger", "on", "ownerChooses", "suggest", "resultsTo"):
+                if key in automation:
+                    item[key] = automation[key]
             automations.append(item)
             prompt = (f"Read `skills/{automation['skill']}/SKILL.md` in your bot folder and follow it. Work only within the owner's recorded scope and authorization. "
                       "Use current Orca IDs and state. Do not enable other automations or send messages beyond that scope. "

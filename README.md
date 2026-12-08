@@ -77,7 +77,16 @@ Prepare the template's two healthcheck automations, with an explicit timezone:
 python3 scripts/pstack.py automations --bot dr-eggbot --timezone Asia/Tokyo
 ```
 
-Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation copies only that template's declared skills, rather than exposing unrelated bots' skills.
+Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **disabled** and records the returned IDs. A name already in the receipt is not created again; inspect/edit those IDs for later changes.
+
+Some templates leave what starts an automation to the owner (Samwise, Engineering Lead, Loom, Benny). The plan lists them under `needsChoice` with suggestions and creates nothing for them. Choose a schedule or an event rule per automation:
+
+```sh
+python3 scripts/pstack.py automations --template benny --bot benny \
+  --choose "Triage issue reports=on:slack.message in=#bugs"
+```
+
+For an event rule, `--apply` first asks Orca (`orca automations trigger-options --bot <name>`) whether the event exists and the bot has that connector. Without the connector it stops and names the command that offers it, `orca bot connectors --offer <source>`. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation copies only that template's declared skills, rather than exposing unrelated bots' skills.
 
 ### Benny
 
@@ -106,7 +115,7 @@ When you have the JSON recipe from your own installation/export:
 python3 scripts/import_recipe.py /path/to/recipe.json --output /path/to/reviewed-template
 ```
 
-The importer preserves the exact recipe bytes, the bot's description (as `SOUL.md`), memory, skill bodies, automation prompts, plugin references and getting-started pointer. It adds skill frontmatter only where absent. It does not execute setup text, transfer credentials, install plugins or guess schedules. Review its host mappings and dependency references before use. Its output is a review bundle; register reviewed templates under `bots/<slug>/` before using the template installer. An automation whose trigger was not chosen is refused by `pstack.py automations`.
+The importer preserves the exact recipe bytes, the bot's description (as `SOUL.md`), memory, skill bodies, automation prompts, plugin references and getting-started pointer. It adds skill frontmatter only where absent. It does not execute setup text, transfer credentials, install plugins or guess schedules. Review its host mappings and dependency references before use. Its output is a review bundle; register reviewed templates under `bots/<slug>/` before using the template installer. An automation whose trigger was not chosen is listed under `needsChoice` by `pstack.py automations` and not created.
 
 ## Maintain and verify
 

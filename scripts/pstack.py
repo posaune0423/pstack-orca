@@ -255,32 +255,75 @@ def install_bot(args):
           "skills": [f"skills/{name}" for name in own_skills], "removedPackageLinks": [str(p.relative_to(destination)) for p in old_links], "runtimeOwnedFilesChanged": []})
 
 
+def owner_choices(pairs):
+    """--choose "<automation name>=trigger:<cron>" or "...=on:<source>.<event> [filters]" -> {name: (kind, value)}."""
+    choices = {}
+    for pair in pairs or []:
+        name, separator, rule = pair.partition("=")
+        kind, colon, value = rule.partition(":")
+        if not separator or not colon or kind not in {"trigger", "on"} or not value.strip():
+            raise ValueError(f"--choose takes '<automation name>=trigger:<cron>' or '<automation name>=on:<source>.<event> ...', not {pair!r}")
+        choices[name.strip()] = (kind, value.strip())
+    return choices
+
+
 def automations(args):
     template = json.loads((template_path(args.template) / "template.json").read_text())
-    if not args.timezone:
-        raise ValueError("Provide an explicit IANA timezone with --timezone")
-    from zoneinfo import ZoneInfo
-    ZoneInfo(args.timezone)
-    plan = []
-    for automation in template.get("automations", []):
-        if not automation.get("trigger"):
-            raise ValueError(f"Automation {automation['name']!r} has no trigger chosen: {automation.get('ownerChooses', 'the owner chooses it')}")
+    choices = owner_choices(args.choose)
+    declared = template.get("automations", [])
+    unknown = sorted(set(choices) - {automation["name"] for automation in declared})
+    if unknown:
+        raise ValueError("--choose names an automation this template does not have: " + ", ".join(unknown))
+    plan, undecided, sources = [], [], set()
+    for automation in declared:
+        name = automation["name"]
+        kind, value = choices.get(name) or next(((key, automation[key]) for key in ("trigger", "on") if key in automation), (None, None))
+        if kind is None:
+            # What starts it is the owner's decision; nothing is guessed and nothing is created for it.
+            undecided.append({"name": name, "ownerChooses": automation.get("ownerChooses"), "suggest": automation.get("suggest", [])})
+            continue
+        command = ["orca", "automations", "create", "--bot", args.bot, "--name", name]
+        if kind == "trigger":
+            if not args.timezone:
+                raise ValueError(f"Automation {name!r} runs on a schedule. Provide an explicit IANA timezone with --timezone")
+            from zoneinfo import ZoneInfo
+            ZoneInfo(args.timezone)
+            command += ["--trigger", value, "--timezone", args.timezone]
+        else:
+            if "<" in value:
+                raise ValueError(f"Automation {name!r}: replace the placeholder in {value!r} with a real place")
+            sources.add(value.split(".", 1)[0])
+            command += ["--on", value]
+        if automation.get("resultsTo"):
+            command += ["--results-to", automation["resultsTo"]]
         prompt = (template_path(args.template) / automation["prompt"]).read_text()
-        command = ["orca", "automations", "create", "--bot", args.bot, "--name", automation["name"], "--trigger", automation["trigger"], "--timezone", args.timezone, "--prompt", prompt, "--disabled", "--json"]
-        plan.append(command)
+        plan.append(command + ["--prompt", prompt, "--disabled", "--json"])
+    check = ["orca", "automations", "trigger-options", "--bot", args.bot, "--json"] if sources else None
+    done = []
     if args.apply:
         if not args.receipt:
             raise ValueError("--apply needs --receipt to record automation IDs and prevent duplicates")
         receipt = Path(args.receipt)
-        if receipt.exists():
-            raise ValueError(f"Receipt already exists: {receipt}. Inspect it and edit existing automations instead of recreating them.")
+        done = [json.loads(line)["name"] for line in receipt.read_text().splitlines() if line.strip()] if receipt.exists() else []
+        todo = [command for command in plan if command[command.index("--name") + 1] not in done]
+        if check and any("--on" in command for command in todo):
+            # An event reaches a bot only through a connector its owner set up, so ask Orca before creating the rule.
+            options = json.loads(subprocess.run(check, check=True, capture_output=True, text=True).stdout)["result"]
+            for command in todo:
+                if "--on" not in command:
+                    continue
+                source, _, event = command[command.index("--on") + 1].split()[0].partition(".")
+                if event not in options.get("events", {}).get(source, []):
+                    raise ValueError(f"Orca has no event {source}.{event}. Run: {shlex.join(check[:-1])}")
+                if source not in options.get("connected", []):
+                    raise ValueError(f"The bot has no {source} connector yet. From the bot's chat run `orca bot connectors --offer {source}`, let the owner connect it, then run this again.")
         receipt.parent.mkdir(parents=True, exist_ok=True)
-        with receipt.open("x") as handle:
-            for command in plan:
+        with receipt.open("a") as handle:
+            for command in todo:
                 reply = subprocess.run(command, check=True, capture_output=True, text=True)
                 handle.write(json.dumps({"name": command[command.index("--name") + 1], "response": json.loads(reply.stdout)}) + "\n")
                 handle.flush()
-    emit({"disabled": True, "dryRun": not args.apply, "commands": plan})
+    emit({"disabled": True, "dryRun": not args.apply, "commands": plan, "needsChoice": undecided, "connectorCheck": check, "alreadyRegistered": done})
 
 
 def main(argv=None):
@@ -324,7 +367,8 @@ def main(argv=None):
     p = sub.add_parser("automations", help="Prepare a template's automations, disabled, with a duplicate-prevention receipt")
     p.add_argument("--template", default="dr-eggbot")
     p.add_argument("--bot", required=True)
-    p.add_argument("--timezone", required=True)
+    p.add_argument("--timezone", help="IANA timezone; needed when an automation runs on a schedule")
+    p.add_argument("--choose", action="append", metavar="NAME=RULE", help="What starts an automation the template leaves to the owner: 'trigger:<cron>' or 'on:<source>.<event> [filters]'")
     p.add_argument("--receipt")
     p.add_argument("--apply", action="store_true")
     p.set_defaults(run=automations)
