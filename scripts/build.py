@@ -101,7 +101,7 @@ def upstream_copies(used=None):
     result, table, used = {}, host_terms(), set() if used is None else used
     for folder, generated in COPIED.items():
         for source in sorted((SOURCE / folder).rglob("*")):
-            if not source.is_file():
+            if not source.is_file() or JUNK & set(source.parts):
                 continue
             relative = Path(generated) / source.relative_to(SOURCE / folder)
             # An upstream guide links to Benny where upstream keeps it.
