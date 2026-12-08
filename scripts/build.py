@@ -285,6 +285,9 @@ def validate_vendor():
         digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
         if digest != entry["sha"]:
             raise ValueError(f"Upstream content changed: {entry['path']}")
+    unlisted = sorted({str(path.relative_to(SOURCE)) for path in SOURCE.rglob("*") if path.is_file()} - {entry["path"] for entry in lock["files"]})
+    if unlisted:
+        raise ValueError("vendor/pstack/ holds files that vendor/upstream.lock.json does not list: " + ", ".join(unlisted))
     for collection in json.loads(COLLECTIONS_LOCK.read_text())["sources"]:
         for entry in collection["files"]:
             path = ROOT / "vendor/lauren" / collection["id"] / entry["path"]
@@ -292,6 +295,10 @@ def validate_vendor():
             digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
             if digest != entry["sha"]:
                 raise ValueError(f"Supplemental source changed: {collection['id']}/{entry['path']}")
+        folder = ROOT / "vendor/lauren" / collection["id"]
+        unlisted = sorted({str(path.relative_to(folder)) for path in folder.rglob("*") if path.is_symlink() or path.is_file()} - {entry["path"] for entry in collection["files"]})
+        if unlisted:
+            raise ValueError(f"vendor/lauren/{collection['id']}/ holds files that vendor/collections.lock.json does not list: " + ", ".join(unlisted))
 
 
 def build(check=False):

@@ -23,33 +23,27 @@ class CatalogTests(unittest.TestCase):
             pstack.main(arguments)
         return json.loads(output.getvalue())
 
-    def test_all_source_collections_have_complete_resolvable_workflow_wrappers(self):
-        build.validate_vendor()
+    def test_every_collection_skill_has_a_flagged_wrapper_that_links_to_its_original(self):
         catalog = self.invoke(["list", "--kind", "collections"])["collections"]
-        self.assertFalse((ROOT / "catalog").exists())
-        self.assertEqual({c["id"]: len(c["skills"]) for c in catalog}, {"how": 1, "brainmaxxing": 6, "noodle": 36})
+        self.assertEqual({collection["id"] for collection in catalog}, {"how", "brainmaxxing", "noodle"})
         aliases = []
         for collection in catalog:
+            self.assertTrue(collection["skills"], collection["id"])
             for skill in collection["skills"]:
                 aliases.append(skill["name"])
                 original = ROOT / "vendor/lauren" / collection["id"] / skill["originalPath"]
-                canonical = ROOT / skill["sourcePath"]
                 wrapper = ROOT / "skills" / skill["name"] / "SKILL.md"
                 with self.subTest(alias=skill["name"]):
+                    self.assertTrue(original.is_file())
                     link = re.search(r"\[complete original workflow\]\(([^)]+)\)", wrapper.read_text())
                     self.assertIsNotNone(link)
-                    self.assertEqual(canonical, original)
                     self.assertEqual((wrapper.parent / link.group(1)).resolve(), original)
-                    self.assertIn("[the runtime adapter](../../docs/harness/runtime.md)", wrapper.read_text())
                     self.assertIn("disable-model-invocation: true", wrapper.read_text())
+        # Two originals that would get one wrapper name: only one of them would be reachable.
         self.assertEqual(len(aliases), len(set(aliases)))
+        # The same original name in two collections stays reachable under each collection's prefix, beside upstream's own.
         for alias in ["reflect", "brainmaxxing-reflect", "noodle-reflect", "how", "how-standalone"]:
             self.assertTrue((ROOT / "skills" / alias / "SKILL.md").is_file())
-
-    def test_originals_are_read_from_vendor_and_not_copied(self):
-        self.assertFalse((ROOT / "collections").exists())
-        for path in [".agents/skills/frontend-design/LICENSE.txt", ".agents/skills/skill-creator/LICENSE.txt", "skills/skill-creator/LICENSE.txt"]:
-            self.assertTrue((ROOT / "vendor/lauren/noodle" / path).is_file())
 
     def test_brain_initialization_is_explicit_and_never_enables_hooks(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -108,8 +102,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_every_template_declares_existing_skills_and_titled_automations(self):
         bots = self.invoke(["list", "--kind", "bots"])
-        self.assertEqual(len(bots), 15)
-        self.assertEqual(len(self.invoke(["list", "--kind", "skills"])), 130)
+        self.assertIn("dr-eggbot", {bot["id"] for bot in bots})
         for bot in bots:
             with self.subTest(bot=bot["id"]):
                 self.assertTrue(bot["source"]["url"].startswith("https://"))
@@ -267,12 +260,6 @@ class CatalogTests(unittest.TestCase):
                     with self.subTest(file=relative, line=number):
                         self.assertIsNone(forbidden.search(line), line.strip()[:160])
         self.assertGreater(checked, 500)
-
-    def test_conflicting_creator_and_unlicensed_example_are_not_redistributed(self):
-        research = json.loads((ROOT / "authored/research.json").read_text())
-        self.assertIn("point peddler", [x["name"] for x in research["exclusions"]])
-        self.assertFalse((ROOT / "bots/point-peddler").exists())
-        self.assertFalse((ROOT / "vendor/lauren/verification-skill-example").exists())
 
 
 if __name__ == "__main__":

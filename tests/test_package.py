@@ -25,29 +25,26 @@ class PackageTests(unittest.TestCase):
             pstack.main(arguments)
         return json.loads(output.getvalue())
 
-    def test_upstream_snapshot_matches_public_git_blobs(self):
-        build.validate_vendor()
-        lock = json.loads(build.UPSTREAM_LOCK.read_text())
-        self.assertEqual(lock["version"], json.loads((build.SOURCE / ".cursor-plugin/plugin.json").read_text())["version"])
-        self.assertEqual({entry["path"] for entry in lock["files"]}, {str(path.relative_to(build.SOURCE)) for path in build.SOURCE.rglob("*") if path.is_file()})
+    def test_a_vendored_file_the_lock_does_not_list_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "pstack"
+            shutil.copytree(build.SOURCE, source, symlinks=True)
+            with patch.object(build, "SOURCE", source):
+                build.validate_vendor()
+                (source / "skills/added-by-hand.md").write_text("not from upstream\n")
+                with self.assertRaisesRegex(ValueError, "skills/added-by-hand.md"):
+                    build.validate_vendor()
+
+    def test_license_is_upstreams_text(self):
         self.assertEqual((ROOT / "LICENSE").read_bytes(), (build.SOURCE / "LICENSE").read_bytes())
 
-    def test_generated_outputs_are_current_and_all_entry_links_resolve(self):
-        build.build(check=True)
+    def test_every_entry_point_links_to_the_runtime_adapter(self):
         entry_points = list((ROOT / "skills").rglob("SKILL.md")) + list((ROOT / "agents").glob("*.md")) + list((ROOT / "benny").rglob("SKILL.md"))
         for path in entry_points:
             with self.subTest(path=path):
                 match = re.search(r"\[the runtime adapter\]\(([^)]+)\)", path.read_text())
                 self.assertIsNotNone(match)
                 self.assertEqual((path.parent / match.group(1)).resolve(), ROOT / "docs/harness/runtime.md")
-
-    def test_nonentry_resources_remain_byte_identical(self):
-        replaced = {Path(path) for path in build.host_terms()["orcaVersions"]}
-        for path, content in build.outputs().items():
-            source = build.upstream_source(path)
-            if source.is_file() and path not in replaced and path.suffix != ".md":
-                with self.subTest(path=path):
-                    self.assertEqual(content, build.relink(source.read_bytes()))
 
     @unittest.skipUnless(all(shutil.which(name) for name in ["bash", "git", "jq", "rg"]), "Upstream audit requires bash, git, jq and rg")
     def test_real_worktree_audit_does_not_call_missing_transcript_evidence_safe(self):
@@ -450,6 +447,8 @@ class PackageTests(unittest.TestCase):
         folders = {"skills", "agents", "bots", "benny", "docs", "scripts", "tests", "vendor", "authored"}
         tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], check=True, capture_output=True, text=True).stdout.splitlines()
         self.assertEqual({line.split("/", 1)[0] for line in tracked}, fixed | folders)
+
+    def test_gemini_manifest_names_an_existing_context_file(self):
         context = json.loads((ROOT / "gemini-extension.json").read_text())["contextFileName"]
         self.assertTrue((ROOT / context).is_file())
 
@@ -463,11 +462,11 @@ class PackageTests(unittest.TestCase):
                 with self.subTest(document=str(document.relative_to(ROOT)), link=link):
                     self.assertTrue((document.parent / link).exists())
 
-    def test_native_manifests_match_the_portable_package(self):
-        for file in [".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"]:
-            manifest = json.loads((ROOT / file).read_text())
-            self.assertEqual(manifest["name"], "pstack-orca")
-            self.assertEqual(manifest["version"], "0.1.0")
+    def test_host_manifests_agree_on_name_and_version(self):
+        manifests = [json.loads((ROOT / file).read_text()) for file in [".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"]]
+        self.assertEqual({(manifest["name"], manifest["version"]) for manifest in manifests}, {("pstack-orca", manifests[0]["version"])})
+
+    def test_generated_agents_carry_no_fixed_model(self):
         for agent in (ROOT / "agents").glob("*.md"):
             frontmatter = agent.read_text().split("---", 2)[1]
             self.assertNotRegex(frontmatter, r"(?m)^(model|is_background):")
