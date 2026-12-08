@@ -96,6 +96,8 @@ The full upstream [Benny sources](benny/README.md) are included: Slack issue tri
 
 Samwise, Engineering Lead, Tinkabot, Loom, Bond, Den, Wing, Jobs, Koala, Porshe, Stank, 떡이 and Foreman templates are included alongside Dr. EggBot and Benny. See the [inventory](docs/INVENTORY.md) for sources and attribution.
 
+These 13 templates are summaries, not the original bots. Each was written for Orca from the public listing of one of Lauren Tan's Grok bots: its name, its description and the behavior it advertises (Foreman's attribution to her is provisional). The original Souls, skills, memory and automation prompts were not obtained and are not included, so a template's skills and Soul are this package's own wording of that job. The listing each one is based on is the `source.url` in its `template.json`. Dr. EggBot's template is likewise written for Orca. Benny is different: its upstream sources are kept unchanged in `vendor/pstack/automations/benny/`, and [`benny/`](benny/README.md) is the copy the build makes from them.
+
 ```sh
 python3 scripts/pstack.py list --kind bots
 python3 scripts/pstack.py list --kind skills
