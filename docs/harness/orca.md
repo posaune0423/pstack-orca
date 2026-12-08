@@ -25,7 +25,7 @@ Only read the relevant reference. For supervised or cross-provider workers, read
 | Read earlier chats and transcripts | `orca bot chats --bot <bot> --json` for a bot's chats; `orca agent read <session id>` for what one agent said; `orca search <query>` for the full text of indexed sessions. Read only what the owner authorized. |
 | Ask another bot for something | `orca orchestration send --to bot:<name> --type question --subject <text> --body <text>` (or `--type handoff`). The answer comes back as mail. |
 | Track work, a decision or a hand-over | `orca bot item add`, `set`, `comment`, `done`; `orca bot item reassign` gives an item to another bot or the owner. Work state belongs in items, not in MEMORY.md. |
-| A tool only this bot needs (an MCP server) | `orca bot tools` to list; `orca bot tools add <url or command> --name <name>`, then `orca bot tools connect <name>` |
+| A tool only this bot needs (an MCP server) | `orca bot tools` to list; `orca bot tools add <url or command> --name <name>`, then, for a server that signs in through a browser, `orca bot tools connect <name>` |
 | A sign-in to Slack, GitHub, Linear or Google | `orca bot connectors` to see what is connected; `orca bot connectors --offer <service>` shows the owner a Connect card. A bot never handles the credentials. |
 | Take back a remembered fact | `orca bot memory forget --fact '<its words>'`, then add the new line. A line deleted by hand is put back by Orca. |
 
