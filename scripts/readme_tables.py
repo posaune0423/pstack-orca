@@ -9,6 +9,7 @@ updates them.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path
 import re
@@ -102,12 +103,7 @@ def skills(outputs):
 
 
 def templates(outputs):
-    return [BotTemplate.from_json(path.parts[1], read_json_bytes(data)) for path, data in sorted(outputs.items()) if path.parts[0] == "bots" and path.name == "template.json"]
-
-
-def read_json_bytes(data):
-    import json
-    return json.loads(data)
+    return [BotTemplate.from_json(path.parts[1], json.loads(data)) for path, data in sorted(outputs.items()) if path.parts[0] == "bots" and path.name == "template.json"]
 
 
 def table(header, rows):
