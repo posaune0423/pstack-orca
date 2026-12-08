@@ -159,7 +159,7 @@ These were renamed. The old names are listed so an older checkout or bot home ca
 | `bots/<slug>/routines/<name>.md` | `bots/<slug>/automations/<name>.md`, kept in the package only |
 | `"routines"` in `template.json`, with `promptFile`, `cron`, `"schedule": "requires-user-choice"`, `requiredChoice` and `enabled` | `"automations"`, each with `name`, `prompt` and one of `trigger` (a cron expression), `on` (an event rule) or `ownerChooses` (what the owner has to decide first, with `suggest` listing rules to start from). `resultsTo` is passed as `--results-to`. `schemaVersion` is 2. |
 | Slugs passed as `--name`: `routine-healthcheck`, `porshe-scan` | Titles: `"Automation healthcheck"`, `"Weekday collectibles scan"` |
-| `pstack.py schedules`; "Routine … has no reviewed cron mapping" | `pstack.py automations`; "Automation … has no trigger chosen" |
+| `pstack.py schedules`, which refused a template with "Routine … has no reviewed cron mapping" | `pstack.py automations`, which lists such an automation under `needsChoice` |
 | Skill `routine-healthcheck` | `automation-healthcheck` |
 | `"workflows"` and `"routines"` in `lauren-bots.json` | `"skills"` and `"automations"` |
 | "persona" for `SOUL.md` | "Soul" |
@@ -288,7 +288,7 @@ Removal first, additions after, one pull request per row, in this order. Each ro
 | 4 (done) | Rename to Orca's terms: `routines` → `automations` in templates and `pstack.py`, automation titles, `routine-healthcheck` → `automation-healthcheck`, the generated `automations/` → `benny/`; add the forbidden-word test | Rename | None for `vendor/`; the Benny links are regenerated | `build_catalog.py`, `build.py`, `pstack.py`, overlays, tests | Automations already registered keep their old names. A bot home that links `routine-healthcheck` needs `install-bot` run again. |
 | 5 (done) | Rename `overlays/`; move the hand-written catalog files and `patches.json` beside it | Rename | None | Paths in `build.py`, `build_catalog.py`, `AGENTS.md`, `README.md` | None |
 | 6 (done) | Install the bot's own skills as real folders under `skills/<name>/` and let Orca link them; write skill paths into SOUL and automation prompts | Add | None | `pstack.py`, `build_catalog.py`, tests | Existing homes need `install-bot` run again |
-| 7 (done) | Register automations that have no cron: event rules and waits, after `trigger-options` and the connector | Add | None | `pstack.py` | New automations only, created disabled |
+| 7 (done) | Register automations that have no cron: event rules, after `trigger-options` and the connector. Waits stay with the bot. | Add | None | `pstack.py` | New automations only, created disabled |
 | 8 | Write the seed memory in Orca's format and merge it into an existing `MEMORY.md`; give template Souls `## How I work` and `## Never` | Add | None | `authored/`, `build_catalog.py`, `pstack.py` | Existing homes change only when `install-bot` is run again |
 
 The audit's remaining points (adapter commands, model defaults, Benny, the make-bot-ui patch, Grok originals) come after row 8 and are not reordered here.

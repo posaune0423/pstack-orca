@@ -255,6 +255,12 @@ def install_bot(args):
           "skills": [f"skills/{name}" for name in own_skills], "removedPackageLinks": [str(p.relative_to(destination)) for p in old_links], "runtimeOwnedFilesChanged": []})
 
 
+PLACEHOLDER = re.compile(r"<[^<>\s]+>")
+THREAD_SOURCES = {"slack", "github", "linear"}
+# The service `orca bot connectors --offer` takes for a source of events.
+OFFER = {"gmail": "google", "calendar": "google"}
+
+
 def owner_choices(pairs):
     """--choose "<automation name>=trigger:<cron>" or "...=on:<source>.<event> [filters]" -> {name: (kind, value)}."""
     choices = {}
@@ -263,6 +269,8 @@ def owner_choices(pairs):
         kind, colon, value = rule.partition(":")
         if not separator or not colon or kind not in {"trigger", "on"} or not value.strip():
             raise ValueError(f"--choose takes '<automation name>=trigger:<cron>' or '<automation name>=on:<source>.<event> ...', not {pair!r}")
+        if name.strip() in choices:
+            raise ValueError(f"--choose names {name.strip()!r} twice")
         choices[name.strip()] = (kind, value.strip())
     return choices
 
@@ -271,9 +279,9 @@ def automations(args):
     template = json.loads((template_path(args.template) / "template.json").read_text())
     choices = owner_choices(args.choose)
     declared = template.get("automations", [])
-    unknown = sorted(set(choices) - {automation["name"] for automation in declared})
+    unknown = sorted(set(choices) - {automation["name"] for automation in declared if "ownerChooses" in automation})
     if unknown:
-        raise ValueError("--choose names an automation this template does not have: " + ", ".join(unknown))
+        raise ValueError("--choose names an automation this template does not leave to the owner: " + ", ".join(unknown))
     plan, undecided, sources = [], [], set()
     for automation in declared:
         name = automation["name"]
@@ -290,12 +298,15 @@ def automations(args):
             ZoneInfo(args.timezone)
             command += ["--trigger", value, "--timezone", args.timezone]
         else:
-            if "<" in value:
-                raise ValueError(f"Automation {name!r}: replace the placeholder in {value!r} with a real place")
-            sources.add(value.split(".", 1)[0])
+            placeholders = [token for token in PLACEHOLDER.findall(" ".join(automation.get("suggest", []))) if token in value]
+            if placeholders:
+                raise ValueError(f"Automation {name!r}: replace {placeholders[0]} in {value!r} with a real place")
+            source = value.split(".", 1)[0]
+            sources.add(source)
             command += ["--on", value]
-        if automation.get("resultsTo"):
-            command += ["--results-to", automation["resultsTo"]]
+            # Orca answers in the event's thread only for a Slack, GitHub or Linear event.
+            if automation.get("resultsTo") and (automation["resultsTo"] != "thread" or source in THREAD_SOURCES):
+                command += ["--results-to", automation["resultsTo"]]
         prompt = (template_path(args.template) / automation["prompt"]).read_text()
         plan.append(command + ["--prompt", prompt, "--disabled", "--json"])
     check = ["orca", "automations", "trigger-options", "--bot", args.bot, "--json"] if sources else None
@@ -304,7 +315,10 @@ def automations(args):
         if not args.receipt:
             raise ValueError("--apply needs --receipt to record automation IDs and prevent duplicates")
         receipt = Path(args.receipt)
-        done = [json.loads(line)["name"] for line in receipt.read_text().splitlines() if line.strip()] if receipt.exists() else []
+        try:
+            done = [json.loads(line)["name"] for line in receipt.read_text().splitlines() if line.strip()] if receipt.exists() else []
+        except (ValueError, KeyError, TypeError):
+            raise ValueError(f"Receipt {receipt} has a line that is not an automation record. Fix or move the file; nothing was created.")
         todo = [command for command in plan if command[command.index("--name") + 1] not in done]
         if check and any("--on" in command for command in todo):
             # An event reaches a bot only through a connector its owner set up, so ask Orca before creating the rule.
@@ -316,7 +330,7 @@ def automations(args):
                 if event not in options.get("events", {}).get(source, []):
                     raise ValueError(f"Orca has no event {source}.{event}. Run: {shlex.join(check[:-1])}")
                 if source not in options.get("connected", []):
-                    raise ValueError(f"The bot has no {source} connector yet. From the bot's chat run `orca bot connectors --offer {source}`, let the owner connect it, then run this again.")
+                    raise ValueError(f"The bot has no {source} connector yet. From the bot's chat run `orca bot connectors --offer {OFFER.get(source, source)}`, let the owner connect it, then run this again.")
         receipt.parent.mkdir(parents=True, exist_ok=True)
         with receipt.open("a") as handle:
             for command in todo:

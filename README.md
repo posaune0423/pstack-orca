@@ -79,14 +79,14 @@ python3 scripts/pstack.py automations --bot dr-eggbot --timezone Asia/Tokyo
 
 Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **disabled** and records the returned IDs. A name already in the receipt is not created again; inspect/edit those IDs for later changes.
 
-Some templates leave what starts an automation to the owner (Samwise, Engineering Lead, Loom, Benny). The plan lists them under `needsChoice` with suggestions and creates nothing for them. Choose a schedule or an event rule per automation:
+Some templates leave what starts an automation to the owner (Samwise, Engineering Lead, Loom, Benny). The plan lists them under `needsChoice` with suggestions and creates nothing for them. Choose a schedule or an event rule for each of those automations:
 
 ```sh
 python3 scripts/pstack.py automations --template benny --bot benny \
   --choose "Triage issue reports=on:slack.message in=#bugs"
 ```
 
-For an event rule, `--apply` first asks Orca (`orca automations trigger-options --bot <name>`) whether the event exists and the bot has that connector. Without the connector it stops and names the command that offers it, `orca bot connectors --offer <source>`. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation copies only that template's declared skills, rather than exposing unrelated bots' skills.
+For an event rule, `--apply` first asks Orca (`orca automations trigger-options --bot <name>`) whether the event exists and the bot has that connector. Without the connector it stops and names the command that offers it, `orca bot connectors --offer <service>` (`google` for Gmail and Calendar events). Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation copies only that template's declared skills, rather than exposing unrelated bots' skills.
 
 ### Benny
 

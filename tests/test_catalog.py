@@ -180,8 +180,15 @@ class CatalogTests(unittest.TestCase):
             receipt = Path(directory) / "receipt.jsonl"
             base = ["automations", "--template", "benny", "--bot", "benny", "--choose", "Triage issue reports=on:slack.message in=#bugs"]
             calls = []
-            with patch("pstack.subprocess.run", side_effect=orca(["github"])), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            refused = io.StringIO()
+            with patch("pstack.subprocess.run", side_effect=orca(["github"])), contextlib.redirect_stderr(refused), self.assertRaises(SystemExit):
                 self.invoke(base + ["--apply", "--receipt", str(receipt)])
+            self.assertIn("orca bot connectors --offer slack", refused.getvalue())
+            self.assertFalse(any("create" in command for command in calls))
+            unknown = io.StringIO()
+            with patch("pstack.subprocess.run", side_effect=orca(["slack"])), contextlib.redirect_stderr(unknown), self.assertRaises(SystemExit):
+                self.invoke(base[:-1] + ["Triage issue reports=on:slack.no_such_event", "--apply", "--receipt", str(receipt)])
+            self.assertIn("no event slack.no_such_event", unknown.getvalue())
             self.assertFalse(any("create" in command for command in calls))
             calls = []
             with patch("pstack.subprocess.run", side_effect=orca(["github", "slack"])):
@@ -203,6 +210,9 @@ class CatalogTests(unittest.TestCase):
                 run.assert_not_called()
         plan = self.invoke(base + ["--timezone", "Asia/Tokyo", "--choose", "Garden the codebase=trigger:0 9 * * 1"])
         self.assertEqual(plan["commands"][0][plan["commands"][0].index("--trigger") + 1], "0 9 * * 1")
+        # Orca refuses an answer "in the thread" for a schedule, so a schedule chosen for Benny drops that.
+        scheduled = self.invoke(["automations", "--template", "benny", "--bot", "benny", "--timezone", "Asia/Tokyo", "--choose", "Triage issue reports=trigger:0 9 * * 1"])
+        self.assertNotIn("--results-to", scheduled["commands"][0])
         for bot, expected, title in [("porshe", "0 8 * * 1-5", "Weekday collectibles scan"), ("stank", "0 20 * * *", "Evening shower reminder")]:
             plan = self.invoke(["automations", "--template", bot, "--bot", bot, "--timezone", "Asia/Tokyo"])
             command = plan["commands"][0]
