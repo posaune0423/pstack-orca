@@ -53,13 +53,16 @@ def outputs(root, adapt, metadata):
             text += "\n\nUse supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.\n"
             result[path] = adapt(text, path).encode()
     aliases = {"setup-benny": "benny-setup", "triage-issue-reports": "benny-triage-issue-reports", "reproduce-and-fix-issues": "benny-reproduce-and-fix-issues"}
+    # A routine prompt loads its skill without a human, so only aliases no routine names stay slash-command only.
+    routine_skills = {routine["skill"] for bot in bots for routine in bot["routines"]}
     for original, alias in aliases.items():
         target = Path("automations/benny/skills") / original / "SKILL.md"
         original_text = (root / "vendor/pstack" / target).read_text()
         path = Path("skills") / alias / "SKILL.md"
         relative = os.path.relpath(target, path.parent)
         description = metadata(original_text, "description", f"Run Benny {original}")
-        text = (f"---\nname: {alias}\ndescription: {json.dumps(description)}\ndisable-model-invocation: true\n---\n\n"
+        flag = "" if alias in routine_skills else "disable-model-invocation: true\n"
+        text = (f"---\nname: {alias}\ndescription: {json.dumps(description)}\n{flag}---\n\n"
                 f"Read [Benny on Orca](../../docs/benny-orca.md), then the [complete original workflow]({relative}). "
                 "Keep the original reproduction, thread-routing and draft-fix policy.\n")
         result[path] = adapt(text, path).encode()
