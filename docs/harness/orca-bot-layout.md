@@ -175,7 +175,7 @@ Proposed for the follow-up work, not implemented here: a unittest that fails whe
 
 - **Scanned**: `overlays/`, `catalog/lauren-bots.json`, the strings in `scripts/build_catalog.py`, and the generated `bots/` and bot skills under `skills/` (the names listed in each `template.json`).
 - **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text.
-- **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills, `collections/`, the Benny sources). Upstream text keeps its own words.
+- **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills, the Benny sources). Upstream text keeps its own words.
 - **Allowed by an explicit list**: a line that quotes Orca's rule about the word, and the field names of a foreign recipe in `scripts/import_recipe.py`.
 - A second assertion: every automation name in a template contains a space or an uppercase letter, so a slug cannot be passed as `--name`.
 
@@ -228,7 +228,7 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | Entry | Kind | Read by | Verdict |
 | --- | --- | --- | --- |
 | `vendor/pstack/` (642) | Upstream original, byte-for-byte | Build (source of `skills/`, `agents/`, `automations/` and `docs/guide/`); `upstream.lock.json` check; `install-bot` (list of upstream skill names) | Keep. It is the only untouched copy and the input for every upstream update. |
-| `vendor/lauren/` (190) | Upstream original: How, Brainmaxxing, Noodle | Build; `collections.lock.json` check | Keep. |
+| `vendor/lauren/` (190) | Upstream original: How, Brainmaxxing, Noodle | Build; `collections.lock.json` check; the 43 wrapper skills (relative link); `pstack.py init-brain`; `scripts/snapshot.py` | Keep. |
 | `upstream.lock.json`, `collections.lock.json` | Record: Git blob hash per vendored file | Build (`validate_vendor`), tests | Keep. Could move into `vendor/` next to what they pin. |
 | `patches.json` | Hand-written: exact-text replacements applied to generated files | Build, tests | Keep. Could move into the hand-written folder (see `overlays/`). |
 | `overlays/` (8) | Hand-written for Orca: Dr. EggBot's template and three skills | Build, which copies it over the output tree | Keep; **rename**. "Overlay" says how the build uses it, not what it holds. `orca/` or `authored/` would say it. |
@@ -237,7 +237,6 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | `skills/` (675) | Generated. 543 files are identical to `vendor/pstack/`, 62 are upstream files with the adapter line or a patch, 70 are new (wrappers, bot skills, Orca skills). | The Cursor and Claude plugin manifests (`./skills/`), `pstack.py install` and `install-bot` (link targets), Gemini | Keep. This is the published payload. It has to be a real tree at this path because plugin loaders and installed links point at it. |
 | `agents/` (2) | Generated from `vendor/pstack/agents/`, minus Cursor-only frontmatter | Plugin manifests; the runtime adapter | Keep. |
 | `automations/` (12) | Generated copy of upstream Benny's Cursor Automations sources | The three `benny-*` skills, by relative link | Keep the content; **rename** the generated folder (see the names table). |
-| `collections/` (188) | Generated copy of `vendor/lauren/`: 145 files identical, 43 `SKILL.md` files with the adapter line added | The 43 wrapper skills (relative link), `pstack.py init-brain`, `scripts/snapshot.py`, `docs/harness/collections.md`, tests | **Removable**, with work. See below. |
 | `bots/` (54) | Generated templates | `pstack.py offer-bot`, `install-bot`, `schedules`, `list` | Keep. |
 | `docs/guide/` (17) | Generated: upstream docs copied by the build, one of them patched. Not in the `GENERATED` list the build cleans. | People | Keep. Worth marking as upstream copies, since `docs/` also holds hand-written files. |
 | `docs/harness/`, `docs/benny-orca.md`, `docs/INVENTORY.md` | Hand-written | Every generated skill (the adapter line), people | Keep. |
@@ -249,18 +248,11 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | `NOTICE.md` | Record: who wrote what, upstream commit and version, what was changed | People | Keep as its own file. See below. |
 | `VALIDATION.md` | Record of one verification run on 2026-12-08 | People | **Remove or move.** See below. |
 
-### `collections/`
+### `collections/` (removed)
 
-It exists so each wrapper skill can point at a copy of the original whose `SKILL.md` starts with the adapter line. The wrapper already starts with that line, and the wrapper is the documented way in, so the line in the copy is a repeat for anyone who enters through a wrapper.
+It held a generated copy of `vendor/lauren/` whose `SKILL.md` files started with the adapter line. Each wrapper skill already starts with that line and is the documented way in, so the copy was removed. Wrappers now link to `vendor/lauren/<collection>/…`, `catalog/collections.json` records that path as `sourcePath`, and `pstack.py init-brain` and `scripts/snapshot.py` read `vendor/lauren/` directly.
 
-Pointing the wrappers at `vendor/lauren/` and deleting `collections/` would need:
-
-- `scripts/build.py`: wrappers link to `vendor/lauren/<id>/…`; `catalog/collections.json` records that path as `sourcePath`.
-- `scripts/pstack.py init-brain`: copy from `vendor/lauren/brainmaxxing/brain`.
-- `scripts/snapshot.py`, `docs/harness/collections.md` and the tests that compare `collections/` with `vendor/lauren/`.
-- One behavior change to accept: a sibling skill opened directly from the original tree, not through its wrapper, no longer shows the adapter line. `docs/harness/collections.md` already tells the reader to resolve sibling names through `catalog/collections.json`, which leads to wrappers.
-
-Effect: 188 fewer generated files and one tree fewer to explain. Upstream updates get simpler, since a Lauren update then changes `vendor/lauren/` and the wrappers only. Installed environments are unaffected as long as `skills/` stays in place, because installed links point at `skills/<name>` and each wrapper resolves its target relative to its real path. A checkout that is updated in place picks the change up on the next read.
+One behavior changed: a sibling skill opened directly from the original tree, not through its wrapper, no longer shows the adapter line. `docs/harness/collections.md` tells the reader to resolve sibling names through `catalog/collections.json`, which leads to wrappers.
 
 The same argument does not remove `skills/`: its 543 identical files sit beside skill files that must differ from upstream, in folders the plugin loaders read whole.
 
@@ -282,7 +274,7 @@ Removal first, additions after, one pull request per row, in this order. Each ro
 
 | # | Change | Kind | Touches upstream updates | Touches the build | Touches installed environments |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Delete `collections/`; wrappers point at `vendor/lauren/` | Remove | Simpler | `build.py`, `snapshot.py`, `init-brain`, tests | None while `skills/` stays in place |
+| 1 (done) | Delete `collections/`; wrappers point at `vendor/lauren/` | Remove | Simpler | `build.py`, `snapshot.py`, `init-brain`, tests | None while `skills/` stays in place |
 | 2 | Delete or move `VALIDATION.md`; trim `NOTICE.md`; drop `catalog/bot-index.json` if unused | Remove | None | One line in `build.py` for the index | None |
 | 3 | Stop copying `routines/` into the home; stop writing `.cursor/skills` and `.gemini/skills` in a bot home | Remove | None | None | Existing homes keep their old files; nothing reads them |
 | 4 | Rename to Orca's terms: `routines` → `automations` in templates and `pstack.py`, automation titles, `routine-healthcheck` → `automation-healthcheck`, the generated `automations/` → `benny/`; add the forbidden-word test | Rename | None for `vendor/`; the Benny links are regenerated | `build_catalog.py`, `build.py`, `pstack.py`, overlays, tests | Automations already registered keep their old names. A bot home that links `routine-healthcheck` needs `install-bot` run again. |

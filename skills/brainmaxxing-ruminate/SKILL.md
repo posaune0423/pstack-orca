@@ -8,4 +8,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # brainmaxxing-ruminate
 
-Read [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow](../../collections/brainmaxxing/.agents/skills/ruminate/SKILL.md). Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. Within this collection, original skill name `ruminate` means this entry point.
+Read [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow](../../vendor/lauren/brainmaxxing/.agents/skills/ruminate/SKILL.md). Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. Within this collection, original skill name `ruminate` means this entry point.

@@ -52,7 +52,7 @@ def inventory(args):
 
 
 def init_brain(args):
-    source = ROOT / "collections/brainmaxxing/brain"
+    source = ROOT / "vendor/lauren/brainmaxxing/brain"
     project = Path(args.project).resolve()
     plans = []
     for path in sorted(source.rglob("*")):

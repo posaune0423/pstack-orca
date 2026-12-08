@@ -8,4 +8,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # noodle-example-multi-skill-test
 
-Read [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow](../../collections/noodle/examples/multi-skill/.agents/skills/test/SKILL.md). Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. Within this collection, original skill name `test` means this entry point.
+Read [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow](../../vendor/lauren/noodle/examples/multi-skill/.agents/skills/test/SKILL.md). Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. Within this collection, original skill name `test` means this entry point.

@@ -10,7 +10,8 @@ import build_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "vendor" / "pstack"
-GENERATED = ("skills", "agents", "automations", "collections", "bots")
+UPSTREAM = ("skills", "agents", "automations")
+GENERATED = (*UPSTREAM, "bots")
 
 
 def bootstrap(path):
@@ -67,9 +68,7 @@ def supplemental_outputs():
             if entry["mode"] == "120000":
                 continue
             original = (ROOT / "vendor/lauren" / name / path).read_bytes()
-            target = Path("collections") / name / path
-            data = adapt(original.decode(), target).encode() if path.name == "SKILL.md" else original
-            result[target] = data
+            target = Path("vendor/lauren") / name / path
             if path.name != "SKILL.md":
                 continue
             if name == "how":
@@ -97,7 +96,7 @@ def supplemental_outputs():
 
 def outputs():
     result = {}
-    for folder in GENERATED:
+    for folder in UPSTREAM:
         for source in sorted((SOURCE / folder).rglob("*")):
             if not source.is_file():
                 continue
@@ -179,8 +178,6 @@ def build(check=False):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
             source = SOURCE / path
-            if path.parts[0] == "collections":
-                source = ROOT / "vendor/lauren" / Path(*path.parts[1:])
             if source.exists():
                 target.chmod(source.stat().st_mode & 0o777)
     return len(expected)
