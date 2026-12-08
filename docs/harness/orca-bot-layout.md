@@ -217,7 +217,7 @@ The top level holds only what a host or GitHub reads from there, and the folders
 | `bots/` | Generated bot templates | `pstack.py offer-bot`, `install-bot`, `automations`, `list` |
 | `docs/guide/` | Generated: upstream's user guide, reworded like the skills | People; `skills/poteto-help` links to its pages |
 | `docs/harness/` | Hand-written adapters | Every generated skill, through its first line |
-| `docs/benny-orca.md`, `docs/INVENTORY.md`, `docs/NOTICE.md`, `docs/README.ja.md` | Hand-written. `NOTICE.md` says who wrote what and which upstream commit is vendored; it sits here, not beside `LICENSE`, because the top level is kept small. | People; the Benny skills link to `benny-orca.md` |
+| `docs/bots.md`, `docs/models.md`, `docs/maintaining.md`, `docs/benny-orca.md`, `docs/INVENTORY.md`, `docs/NOTICE.md`, `docs/README.ja.md` | Hand-written, except the tables between `<!-- generated:… -->` markers in `INVENTORY.md`, `README.ja.md` and the top-level `README.md`, which the build writes. `NOTICE.md` says who wrote what and which upstream commit is vendored; it sits here, not beside `LICENSE`, because the top level is kept small. | People; the Benny skills link to `benny-orca.md` |
 | `scripts/`, `tests/`, `.github/` | Hand-written | People, CI |
 | `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Hand-written manifests, at the paths each host fixes | The Claude Code, Cursor and Gemini loaders |
 | `AGENTS.md`, `README.md`, `LICENSE`, `.gitignore` | Rules for working on this repository; the entry page; the MIT text; what Git leaves untracked | Coding agents, people, Git |

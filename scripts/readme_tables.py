@@ -193,5 +193,5 @@ def documents(outputs):
         marked = [match.group(2) for match in MARKED.finditer(current)]
         if sorted(marked) != sorted(required):
             raise ValueError(f"{document} must hold one marked table each for {', '.join(required)}; it holds {', '.join(marked) or 'none'}. A table is marked <!-- generated:<name> --> … <!-- /generated:<name> -->")
-        result[path] = MARKED.sub(lambda match: match.group(1) + made[match.group(2)] + match.group(3), current).encode()
+        result[path] = MARKED.sub(lambda match: match.group(1) + "\n" + made[match.group(2)] + "\n" + match.group(3), current).encode()
     return result
