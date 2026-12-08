@@ -63,4 +63,12 @@ When you have the JSON recipe from your own installation or export:
 python3 scripts/import_recipe.py /path/to/recipe.json --output /path/to/reviewed-template
 ```
 
-The importer keeps the exact recipe bytes, the bot's description (as `SOUL.md`), memory, skill bodies, automation prompts, plugin references and the getting-started pointer. It adds skill frontmatter only where there is none. It does not run setup text, move credentials, install plugins or guess schedules. Its output is a bundle to review: check its host mappings and dependencies, then register the reviewed template under `bots/<slug>/` before using the installer. An automation whose trigger was not chosen is listed under `needsChoice` by `pstack.py automations` and not created.
+The importer keeps the exact recipe bytes, the bot's description (as `SOUL.md`), memory, skill bodies, automation prompts, plugin references and the getting-started pointer. It adds skill frontmatter only where there is none. It does not run setup text, move credentials, install plugins or guess schedules. Its output is a bundle to review: check its host mappings and dependencies first.
+
+To use the reviewed bundle with the installer, add it to the hand-written input and build, because `bots/` and `skills/` are generated:
+
+1. Copy the bundle's `template.json`, `SOUL.md`, `MEMORY.md` and `automations/` to `authored/bots/<slug>/`.
+2. Copy each folder under the bundle's `skills/` to `authored/skills/<folder>/`.
+3. In `template.json`, set `skills` to those folder names. The importer lists the recipe's skill names there, and `install-bot` looks for `skills/<name>/SKILL.md` in this package.
+4. Run `python3 scripts/build.py`.
+ An automation whose trigger was not chosen is listed under `needsChoice` by `pstack.py automations` and not created.

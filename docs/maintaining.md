@@ -38,9 +38,9 @@ When the build stops after a sync:
 
 | It says | Do this |
 | --- | --- |
-| Upstream changed under an Orca version | Review the file in `authored/skills/` against the new upstream file, then record the new hash under `orcaVersions` in `authored/host-terms.json`. |
+| Upstream changed under an Orca version | Review the file in `authored/skills/` against the new upstream file, then record the new hash under `orcaVersions` in `authored/host-terms.json`. When upstream removed the file, delete its `orcaVersions` entry instead; the file in `authored/skills/` then stands on its own. |
 | Upstream's default for a role has no Claude Code mapping, or the model defaults changed shape | Update `model_defaults()` or `PANEL_ROLES` in `scripts/build.py`. |
-| A test finds Cursor or Grok wording in a generated file | Add a term to `authored/host-terms.json`. Never edit the generated file. |
+| A test finds Cursor or Grok wording in a generated file | Add a term to `authored/host-terms.json`. Never edit the generated file. The table rewords the files copied from `vendor/pstack/`. A wrapper skill's `description` is taken from the original as it is, so a hit there is fixed where the wrapper is made: `collection_wrappers` in `scripts/build.py`, or `upstream_skill` in `scripts/bot_templates.py`. |
 | `Unused entry in authored/host-terms.json` | Upstream reworded that passage. Update or delete the entry. |
 
 ## What the checks cover
