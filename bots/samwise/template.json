@@ -15,7 +15,11 @@
     {
       "name": "Garden the codebase",
       "prompt": "automations/samwise-garden.md",
-      "ownerChooses": "owner-selected PR event or schedule"
+      "ownerChooses": "owner-selected PR event or schedule",
+      "suggest": [
+        "on:github.pr_merged in=<owner/repo>",
+        "trigger:0 9 * * 1"
+      ]
     }
   ]
 }

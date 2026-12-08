@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -120,7 +121,7 @@ class CatalogTests(unittest.TestCase):
                     named = re.findall(r"`skills/([a-z0-9-]+)/SKILL\.md`", prompt)
                     self.assertTrue(named, automation["name"])
                     self.assertLessEqual(set(named), set(bot["skills"]))
-                    self.assertEqual(len({"trigger", "ownerChooses"} & set(automation)), 1)
+                    self.assertEqual(len({"trigger", "on", "ownerChooses"} & set(automation)), 1)
                     # Orca shows the name on the automation's card, so it is a title a person reads, never a slug.
                     self.assertRegex(automation["name"], r"[A-Z ]")
                     self.assertNotRegex(automation["name"], r"\A[a-z0-9-]+\Z")
@@ -159,11 +160,59 @@ class CatalogTests(unittest.TestCase):
             self.assertFalse((bot / "skills/poteto-mode").exists())
             self.assertFalse((bot / "skills/engineering-lead-chase").exists())
 
-    def test_unspecified_cadence_is_refused_instead_of_guessed(self):
-        with patch("pstack.subprocess.run") as run:
-            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                self.invoke(["automations", "--template", "samwise", "--bot", "samwise", "--timezone", "Asia/Tokyo"])
+    def test_unspecified_cadence_is_left_to_the_owner_instead_of_guessed(self):
+        with tempfile.TemporaryDirectory() as directory, patch("pstack.subprocess.run") as run:
+            base = ["automations", "--template", "samwise", "--bot", "samwise", "--timezone", "Asia/Tokyo"]
+            for arguments in (base, base + ["--apply", "--receipt", str(Path(directory) / "receipt.jsonl")]):
+                plan = self.invoke(arguments)
+                self.assertEqual(plan["commands"], [])
+                self.assertEqual([choice["name"] for choice in plan["needsChoice"]], ["Garden the codebase"])
             run.assert_not_called()
+
+    def test_owner_chosen_event_rule_is_created_only_when_the_bot_has_that_connector(self):
+        def orca(connected):
+            def run(command, **_):
+                calls.append(command)
+                reply = {"result": {"events": {"slack": ["message"], "github": ["pr_merged"]}, "connected": connected}} if "trigger-options" in command else {"id": "created"}
+                return subprocess.CompletedProcess(command, 0, stdout=json.dumps(reply))
+            return run
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = Path(directory) / "receipt.jsonl"
+            base = ["automations", "--template", "benny", "--bot", "benny", "--choose", "Triage issue reports=on:slack.message in=#bugs"]
+            calls = []
+            refused = io.StringIO()
+            with patch("pstack.subprocess.run", side_effect=orca(["github"])), contextlib.redirect_stderr(refused), self.assertRaises(SystemExit):
+                self.invoke(base + ["--apply", "--receipt", str(receipt)])
+            self.assertIn("orca bot connectors --offer slack", refused.getvalue())
+            self.assertFalse(any("create" in command for command in calls))
+            unknown = io.StringIO()
+            with patch("pstack.subprocess.run", side_effect=orca(["slack"])), contextlib.redirect_stderr(unknown), self.assertRaises(SystemExit):
+                self.invoke(base[:-1] + ["Triage issue reports=on:slack.no_such_event", "--apply", "--receipt", str(receipt)])
+            self.assertIn("no event slack.no_such_event", unknown.getvalue())
+            self.assertFalse(any("create" in command for command in calls))
+            calls = []
+            with patch("pstack.subprocess.run", side_effect=orca(["github", "slack"])):
+                plan = self.invoke(base + ["--apply", "--receipt", str(receipt)])
+            created = [command for command in calls if "create" in command]
+            self.assertEqual(len(created), 1)
+            self.assertEqual(created[0][created[0].index("--on") + 1], "slack.message in=#bugs")
+            self.assertEqual(created[0][created[0].index("--results-to") + 1], "thread")
+            self.assertIn("--disabled", created[0])
+            self.assertNotIn("--trigger", created[0])
+            self.assertEqual([choice["name"] for choice in plan["needsChoice"]], ["Reproduce confirmed bugs"])
+
+    def test_a_choice_with_a_placeholder_an_unknown_name_or_a_schedule_without_zone_is_refused(self):
+        base = ["automations", "--template", "samwise", "--bot", "samwise"]
+        for choice in ["Garden the codebase=on:github.pr_merged in=<owner/repo>", "No such automation=trigger:0 9 * * 1", "Garden the codebase=trigger:0 9 * * 1", "Garden the codebase=daily"]:
+            with self.subTest(choice=choice), patch("pstack.subprocess.run") as run:
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    self.invoke(base + ["--choose", choice])
+                run.assert_not_called()
+        plan = self.invoke(base + ["--timezone", "Asia/Tokyo", "--choose", "Garden the codebase=trigger:0 9 * * 1"])
+        self.assertEqual(plan["commands"][0][plan["commands"][0].index("--trigger") + 1], "0 9 * * 1")
+        # Orca refuses an answer "in the thread" for a schedule, so a schedule chosen for Benny drops that.
+        scheduled = self.invoke(["automations", "--template", "benny", "--bot", "benny", "--timezone", "Asia/Tokyo", "--choose", "Triage issue reports=trigger:0 9 * * 1"])
+        self.assertNotIn("--results-to", scheduled["commands"][0])
         for bot, expected, title in [("porshe", "0 8 * * 1-5", "Weekday collectibles scan"), ("stank", "0 20 * * *", "Evening shower reminder")]:
             plan = self.invoke(["automations", "--template", bot, "--bot", bot, "--timezone", "Asia/Tokyo"])
             command = plan["commands"][0]

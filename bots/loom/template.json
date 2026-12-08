@@ -16,7 +16,10 @@
     {
       "name": "Loom inbox",
       "prompt": "automations/loom-inbox.md",
-      "ownerChooses": "owner-configured webhook or mail event"
+      "ownerChooses": "owner-configured webhook or mail event",
+      "suggest": [
+        "on:gmail.new_email"
+      ]
     }
   ]
 }

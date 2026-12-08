@@ -252,9 +252,9 @@ class PackageTests(unittest.TestCase):
                 self.invoke(args)
                 self.assertEqual(run.call_count, 2)
                 self.assertEqual(len(receipt.read_text().splitlines()), 2)
-                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                    self.invoke(args)
+                again = self.invoke(args)
                 self.assertEqual(run.call_count, 2)
+                self.assertEqual(again["alreadyRegistered"], ["Transcript healthcheck", "Automation healthcheck"])
 
     def recipe(self):
         return {"profile": {"name": "Sample bot", "description": "Exact original description.\nSecond line."}, "memory": [{"kind": "profile", "content": "Keep this original fact."}], "skills": [{"name": "sample-skill", "description": "An original description", "content": "# Original skill\nKeep `CreateAgent` here for adapter mapping.\n"}], "routines": [{"name": "Daily sample", "slug": "daily-sample", "description": "Original routine description", "content": "Exact original routine\n"}], "plugins": [{"pluginId": "original-plugin-id", "name": "original plugin"}], "gettingStarted": {"skill": "sample-skill"}}

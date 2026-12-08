@@ -18,12 +18,20 @@
     {
       "name": "Triage issue reports",
       "prompt": "automations/benny-triage.md",
-      "ownerChooses": "owner-approved report event"
+      "ownerChooses": "owner-approved report event",
+      "suggest": [
+        "on:slack.message in=<#channel>"
+      ],
+      "resultsTo": "thread"
     },
     {
       "name": "Reproduce confirmed bugs",
       "prompt": "automations/benny-reproduce.md",
-      "ownerChooses": "owner-approved confirmed-bug event"
+      "ownerChooses": "owner-approved confirmed-bug event",
+      "suggest": [
+        "on:slack.message in=<#channel>"
+      ],
+      "resultsTo": "thread"
     }
   ]
 }
