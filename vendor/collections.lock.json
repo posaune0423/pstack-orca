@@ -290,6 +290,15 @@
       "repository": "https://github.com/poteto/noodle",
       "commit": "82d2921c52370f23f29086de81ccfb600939c037",
       "license": "MIT",
+      "include": [
+        ".agents/skills/",
+        "INSTALL.md",
+        "LICENSE",
+        "README.md",
+        "skills/",
+        "examples/minimal/",
+        "examples/multi-skill/"
+      ],
       "files": [
         {
           "path": ".agents/skills/adversarial-review/SKILL.md",

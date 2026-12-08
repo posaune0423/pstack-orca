@@ -28,8 +28,8 @@ class PackageTests(unittest.TestCase):
     def test_upstream_snapshot_matches_public_git_blobs(self):
         build.validate_vendor()
         lock = json.loads(build.UPSTREAM_LOCK.read_text())
-        self.assertEqual(lock["version"], "0.15.51")
-        self.assertEqual(len(lock["files"]), 642)
+        self.assertEqual(lock["version"], json.loads((build.SOURCE / ".cursor-plugin/plugin.json").read_text())["version"])
+        self.assertEqual({entry["path"] for entry in lock["files"]}, {str(path.relative_to(build.SOURCE)) for path in build.SOURCE.rglob("*") if path.is_file()})
         self.assertEqual((ROOT / "LICENSE").read_bytes(), (build.SOURCE / "LICENSE").read_bytes())
 
     def test_generated_outputs_are_current_and_all_entry_links_resolve(self):
