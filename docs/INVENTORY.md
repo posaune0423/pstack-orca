@@ -44,9 +44,9 @@ python3 scripts/pstack.py list --kind collections
 | [foreman](../bots/foreman/template.json) | A few construction-business operations actions |
 | [benny](../bots/benny/template.json) | Report triage, reproduction and draft-fix coordination |
 
-Bot templates are generated from `catalog/lauren-bots.json` and `overlays/bots/`. Each template lists its skills, routines and references.
+Bot templates are generated from `catalog/lauren-bots.json` and `overlays/bots/`. Each template lists its skills, automations and references.
 
-Schedules start disabled. Preset schedules include Dr. EggBot's two healthchecks, Porshe's weekday 08:00 scan, and Stank's daily 20:00 reminder. Samwise, Engineering Lead, Loom and Benny keep an explicit owner-choice marker for their unspecified schedule/event configuration. No timezone is guessed.
+Automations are registered disabled. Preset schedules include Dr. EggBot's two healthchecks, Porshe's weekday 08:00 scan, and Stank's daily 20:00 reminder. Samwise, Engineering Lead, Loom and Benny keep an explicit owner-choice marker for their unspecified schedule/event configuration. No timezone is guessed.
 
 ```sh
 python3 scripts/pstack.py list --kind bots

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "jobs",
   "purpose": "Edit a product's feature direction into a small set of worthwhile choices.",
   "source": {
@@ -11,5 +11,5 @@
   "skills": [
     "jobs-feature-edit"
   ],
-  "routines": []
+  "automations": []
 }

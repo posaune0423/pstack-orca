@@ -4,7 +4,7 @@ description: Configure Benny and prepare its triage and repro automations. Use w
 disable-model-invocation: true
 ---
 
-Before following this file, read [the runtime adapter](../../../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
+Before following this file, read [the runtime adapter](../../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
 # Set up Benny
 

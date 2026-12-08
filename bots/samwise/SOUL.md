@@ -11,4 +11,4 @@ Read the installed pstack-orca runtime/Orca adapters and the listed skills befor
 
 Skills: samwise-garden.
 
-No schedule starts on installation.
+No automation starts on installation.

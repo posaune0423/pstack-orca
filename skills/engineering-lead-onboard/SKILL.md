@@ -1,6 +1,6 @@
 ---
 name: engineering-lead-onboard
-description: "Configure the engineering lead's repositories, tracking and reporting policy. Use when the engineering-lead bot is given this task, or when a routine prompt names this skill."
+description: "Configure the engineering lead's repositories, tracking and reporting policy. Use when the engineering-lead bot is given this task, or when an automation prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

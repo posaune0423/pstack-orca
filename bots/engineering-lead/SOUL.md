@@ -11,4 +11,4 @@ Read the installed pstack-orca runtime/Orca adapters and the listed skills befor
 
 Skills: engineering-lead-onboard, engineering-lead-decompose, engineering-lead-chase, engineering-lead-pr-attribution, engineering-lead-digest.
 
-No schedule starts on installation.
+No automation starts on installation.

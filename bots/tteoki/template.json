@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "떡이",
   "purpose": "Edit an owner's social account with evidence and one focused next-post draft.",
   "source": {
@@ -11,5 +11,5 @@
   "skills": [
     "tteoki-account-edit"
   ],
-  "routines": []
+  "automations": []
 }

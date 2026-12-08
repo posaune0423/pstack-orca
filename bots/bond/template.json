@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "bond",
   "purpose": "Complete one explicitly scoped confidential transformation with minimal retention.",
   "source": {
@@ -11,5 +11,5 @@
   "skills": [
     "bond-mission"
   ],
-  "routines": []
+  "automations": []
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "porshe",
   "purpose": "Find existing collectible business income and identify the next collection action.",
   "source": {
@@ -11,12 +11,11 @@
   "skills": [
     "porshe-collectibles"
   ],
-  "routines": [
+  "automations": [
     {
-      "name": "porshe-scan",
-      "promptFile": "routines/porshe-scan.md",
-      "enabled": false,
-      "cron": "0 8 * * 1-5"
+      "name": "Weekday collectibles scan",
+      "prompt": "automations/porshe-scan.md",
+      "trigger": "0 8 * * 1-5"
     }
   ]
 }

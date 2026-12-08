@@ -104,7 +104,7 @@ class CatalogTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 snapshot.snapshot(root / "missing", root / "missing.md")
 
-    def test_every_template_declares_existing_skills_and_paused_routines(self):
+    def test_every_template_declares_existing_skills_and_titled_automations(self):
         bots = self.invoke(["list", "--kind", "bots"])
         self.assertEqual(len(bots), 15)
         self.assertEqual(len(self.invoke(["list", "--kind", "skills"])), 130)
@@ -113,22 +113,24 @@ class CatalogTests(unittest.TestCase):
                 self.assertTrue(bot["source"]["url"].startswith("https://"))
                 for skill in bot["skills"]:
                     self.assertTrue((ROOT / "skills" / skill / "SKILL.md").is_file())
-                for routine in bot["routines"]:
-                    self.assertFalse(routine["enabled"])
-                    self.assertTrue((ROOT / "bots" / bot["id"] / routine["promptFile"]).is_file())
-                    self.assertTrue("cron" in routine or routine.get("schedule") == "requires-user-choice")
+                for automation in bot["automations"]:
+                    self.assertTrue((ROOT / "bots" / bot["id"] / automation["prompt"]).is_file())
+                    self.assertEqual(len({"trigger", "on", "ownerChooses"} & set(automation)), 1)
+                    # Orca shows the name on the automation's card, so it is a title a person reads, never a slug.
+                    self.assertRegex(automation["name"], r"[A-Z ]")
+                    self.assertNotRegex(automation["name"], r"\A[a-z0-9-]+\Z")
 
     def test_bot_owned_skills_are_model_invocable_and_human_entry_points_stay_flagged(self):
         flag = "disable-model-invocation: true"
         bots = json.loads((ROOT / "catalog/lauren-bots.json").read_text())["bots"]
         bot_owned = {p.parent.name for p in (ROOT / "overlays/skills").glob("*/SKILL.md")}
-        bot_owned |= {workflow["name"] for bot in bots for workflow in bot["workflows"]}
+        bot_owned |= {skill["name"] for bot in bots for skill in bot["skills"]}
         bot_owned |= set(json.loads((ROOT / "overlays/bots/dr-eggbot/template.json").read_text())["skills"])
-        routine_skills = {routine["skill"] for bot in bots for routine in bot["routines"]}
-        self.assertTrue({"benny-triage-issue-reports", "benny-reproduce-and-fix-issues"} <= routine_skills)
-        self.assertNotIn("benny-setup", routine_skills)
-        bot_owned |= routine_skills
-        self.assertTrue({"design-orca-bot", "make-bot-ui", "routine-healthcheck", "transcript-healthcheck", "samwise-garden"} <= bot_owned)
+        automation_skills = {automation["skill"] for bot in bots for automation in bot["automations"]}
+        self.assertTrue({"benny-triage-issue-reports", "benny-reproduce-and-fix-issues"} <= automation_skills)
+        self.assertNotIn("benny-setup", automation_skills)
+        bot_owned |= automation_skills
+        self.assertTrue({"design-orca-bot", "make-bot-ui", "automation-healthcheck", "transcript-healthcheck", "samwise-garden"} <= bot_owned)
         for name in sorted(bot_owned):
             with self.subTest(skill=name):
                 text = (ROOT / "skills" / name / "SKILL.md").read_text()
@@ -143,7 +145,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertIn(flag, (ROOT / "skills" / source.parent.name / "SKILL.md").read_text())
         self.assertIn(flag, (ROOT / "skills/benny-setup/SKILL.md").read_text())
 
-    def test_persona_install_does_not_load_unrelated_bot_or_code_skills(self):
+    def test_bot_install_does_not_load_unrelated_bot_or_code_skills(self):
         with tempfile.TemporaryDirectory() as directory:
             bot = Path(directory)
             (bot / "bot.json").write_text('{"id":"draft-only"}')
@@ -155,13 +157,37 @@ class CatalogTests(unittest.TestCase):
     def test_unspecified_cadence_is_refused_instead_of_guessed(self):
         with patch("pstack.subprocess.run") as run:
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                self.invoke(["schedules", "--template", "samwise", "--bot", "samwise", "--timezone", "Asia/Tokyo"])
+                self.invoke(["automations", "--template", "samwise", "--bot", "samwise", "--timezone", "Asia/Tokyo"])
             run.assert_not_called()
-        for bot, expected in [("porshe", "0 8 * * 1-5"), ("stank", "0 20 * * *")]:
-            plan = self.invoke(["schedules", "--template", bot, "--bot", bot, "--timezone", "Asia/Tokyo"])
+        for bot, expected, title in [("porshe", "0 8 * * 1-5", "Weekday collectibles scan"), ("stank", "0 20 * * *", "Evening shower reminder")]:
+            plan = self.invoke(["automations", "--template", bot, "--bot", bot, "--timezone", "Asia/Tokyo"])
             command = plan["commands"][0]
             self.assertEqual(command[command.index("--trigger") + 1], expected)
+            self.assertEqual(command[command.index("--name") + 1], title)
             self.assertIn("--disabled", command)
+
+    def test_bot_facing_text_uses_orca_terms(self):
+        # Orca says automation, Soul and skill. See "Orca's terms and names" in docs/harness/orca-bot-layout.md.
+        forbidden = re.compile(r"\b(routines?|heartbeats?|cron jobs?|personas?)\b", re.IGNORECASE)
+        # Lines that read a foreign recipe's own field names.
+        allowed = {"scripts/import_recipe.py": ('"routines"', "routines[", 'field == "skills" else text(entry.get("slug")')}
+        upstream = {p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md")}
+        files = [p for p in (ROOT / "overlays").rglob("*") if p.is_file()]
+        files += [p for p in (ROOT / "bots").rglob("*") if p.is_file()]
+        files += [ROOT / "catalog/lauren-bots.json", ROOT / "scripts/build_catalog.py", ROOT / "scripts/pstack.py", ROOT / "scripts/import_recipe.py"]
+        for template in sorted((ROOT / "bots").glob("*/template.json")):
+            for name in json.loads(template.read_text())["skills"]:
+                if name not in upstream:
+                    files += [p for p in (ROOT / "skills" / name).rglob("*") if p.is_file()]
+        self.assertGreater(len(files), 80)
+        for path in sorted(set(files)):
+            relative = str(path.relative_to(ROOT))
+            with self.subTest(file=relative):
+                self.assertIsNone(forbidden.search(relative.replace("-", " ").replace("/", " ")), relative)
+                for number, line in enumerate(path.read_text().splitlines(), 1):
+                    if any(marker in line for marker in allowed.get(relative, ())):
+                        continue
+                    self.assertIsNone(forbidden.search(line.replace("-", " ").replace("_", " ")), f"{relative}:{number}: {line.strip()[:120]}")
 
     def test_conflicting_creator_and_unlicensed_example_are_not_redistributed(self):
         research = json.loads((ROOT / "catalog/research.json").read_text())

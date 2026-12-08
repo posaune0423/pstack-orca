@@ -10,4 +10,4 @@ Read the installed pstack-orca runtime/Orca adapters and the listed skills befor
 
 Skills: benny-orca-dispatch, benny-setup, benny-triage-issue-reports, benny-reproduce-and-fix-issues.
 
-No schedule starts on installation.
+No automation starts on installation.

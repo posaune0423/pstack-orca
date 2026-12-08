@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "koala",
   "purpose": "Plan a focused developer-product launch using the owner's existing distribution.",
   "source": {
@@ -11,5 +11,5 @@
   "skills": [
     "koala-launch"
   ],
-  "routines": []
+  "automations": []
 }

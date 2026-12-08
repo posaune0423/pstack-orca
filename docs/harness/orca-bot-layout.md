@@ -150,36 +150,33 @@ How Orca names automations, from the examples in `orca automations create --help
 - A name is the duplicate check: "Never create one whose name you already have."
 - A bot and a skill folder are named differently. A skill folder uses lowercase letters, digits and dashes. A bot's name is free text (`Dr. EggBot`); its folder under `~/.orca/bots/` is a slug Orca derives.
 
-### Names in pstack-orca that differ
+### Names pstack-orca changed to match
 
-A list with a proposed name for each. Nothing is renamed by this document.
+These were renamed. The old names are listed so an older checkout or bot home can be read.
 
-| Today | Where | Orca's term | Proposed |
-| --- | --- | --- | --- |
-| `routines/` folder | `bots/<slug>/routines/`, `overlays/bots/dr-eggbot/routines/` | automation | `automations/<name>.md`, kept in the package only and no longer copied into the home |
-| `"routines"` key, `promptFile`, `"schedule": "requires-user-choice"`, `requiredChoice` | every `template.json`, `catalog/lauren-bots.json` | automation; schedule, event rule or wait | `"automations"`, each with `name`, `prompt` file and one of `trigger`, `on` or `ownerChooses` |
-| Routine names such as `routine-healthcheck`, `porshe-scan` | `template.json`, passed unchanged as `--name` | A readable title | A title per automation, for example `"Automation healthcheck"`, `"Weekday collectibles scan"` |
-| `pstack.py schedules`, its `--receipt`, and the error "Routine … has no reviewed cron mapping" | `scripts/pstack.py` | automation | `pstack.py automations` (it can then also cover event rules), "Automation … has no trigger chosen" |
-| Skill `routine-healthcheck` and its text | `overlays/skills/routine-healthcheck/` | automation | `automation-healthcheck` |
-| "routine prompt" in generated skill descriptions and SOUL text | `scripts/build_catalog.py`, `overlays/bots/dr-eggbot/SOUL.md` | automation prompt | "automation prompt" |
-| `routines` in a converted recipe | `scripts/import_recipe.py` output | automation | Keep the word only where it quotes the recipe's own field; write `automations` in what the bundle hands to Orca |
-| "persona" | `README.md`, `scripts/import_recipe.py`, test names | Soul | "Soul" where it means `SOUL.md` |
-| "workflow" for a bot's skill | `catalog/lauren-bots.json` (`workflows`), `README.md`, `docs/INVENTORY.md` | skill (ability to the owner) | `skills` in the catalog; "abilities" in owner-facing bot text |
-| Top-level `automations/` | `automations/benny/`, generated from `vendor/pstack/automations/` | Not an Orca automation. It holds upstream Benny's Cursor Automations sources: skills, templates and an agent guide. | Leave the upstream name inside `vendor/`. Generate the copy to a name that does not read as Orca automations, for example `benny/`, and update the three `benny-*` skills that link to it. |
+| Was | Now |
+| --- | --- |
+| `bots/<slug>/routines/<name>.md` | `bots/<slug>/automations/<name>.md`, kept in the package only |
+| `"routines"` in `template.json`, with `promptFile`, `cron`, `"schedule": "requires-user-choice"`, `requiredChoice` and `enabled` | `"automations"`, each with `name`, `prompt` and one of `trigger` (a cron expression), `on` (an event rule) or `ownerChooses` (what the owner has to decide first). `schemaVersion` is 2. |
+| Slugs passed as `--name`: `routine-healthcheck`, `porshe-scan` | Titles: `"Automation healthcheck"`, `"Weekday collectibles scan"` |
+| `pstack.py schedules`; "Routine … has no reviewed cron mapping" | `pstack.py automations`; "Automation … has no trigger chosen" |
+| Skill `routine-healthcheck` | `automation-healthcheck` |
+| `"workflows"` and `"routines"` in `catalog/lauren-bots.json` | `"skills"` and `"automations"` |
+| "persona" for `SOUL.md` | "Soul" |
+| Top-level `automations/benny/` | `benny/`. It holds upstream Benny's Cursor Automations sources (skills, templates and an agent guide), not Orca automations. The upstream name stays inside `vendor/`. |
 
-The last row matters once bot templates get an `automations/` folder: the same word would then mean two unrelated things in one repository.
+`scripts/import_recipe.py` still reads a recipe's own `routines` field, because that is the recipe's name for it. What it writes uses `automations`.
 
 ### Catching the wrong word with a test, not with a reminder
 
-Proposed for the follow-up work, not implemented here: a unittest that fails when a word Orca does not use appears in what a bot reads.
+`test_bot_facing_text_uses_orca_terms` in `tests/test_catalog.py` fails when a word Orca does not use appears in what a bot or its owner reads.
 
-- **Scanned**: `overlays/`, `catalog/lauren-bots.json`, the strings in `scripts/build_catalog.py`, and the generated `bots/` and bot skills under `skills/` (the names listed in each `template.json`).
-- **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text.
+- **Scanned**: `overlays/`, `catalog/lauren-bots.json`, `scripts/build_catalog.py`, `scripts/pstack.py`, `scripts/import_recipe.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
+- **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught.
 - **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills, the Benny sources). Upstream text keeps its own words.
-- **Allowed by an explicit list**: a line that quotes Orca's rule about the word, and the field names of a foreign recipe in `scripts/import_recipe.py`.
-- A second assertion: every automation name in a template contains a space or an uppercase letter, so a slug cannot be passed as `--name`.
+- **Allowed by an explicit list**: the lines of `scripts/import_recipe.py` that read a foreign recipe's field names.
 
-The test goes in with the rename, so it starts green.
+`test_every_template_declares_existing_skills_and_titled_automations` checks that every automation name in a template is a title with a space or an uppercase letter, so a slug cannot be passed as `--name`.
 
 ## How pstack-orca templates map onto this
 
@@ -189,14 +186,14 @@ A template is `bots/<slug>/`. Dr. EggBot is authored in `overlays/bots/dr-eggbot
 | --- | --- | --- | --- |
 | `template.json` → `name`, `purpose` | `pstack.py offer-bot` builds `orca bot create --offer --name … --purpose … --agent …` | The owner's Create bot card; the purpose becomes the first line of the seeded SOUL.md | Yes, through the command. The file itself is never copied. |
 | `template.json` → `skills`, `includePstack` | `pstack.py install-bot` | A link per skill at `<home>/skills/<name>`, `.agents/skills/<name>` and `.claude/skills/<name>`, each pointing into the package's `skills/<name>` | Only through the agent's own discovery of `.claude/skills` or `.agents/skills`. Orca does not count a linked `skills/<name>` as the bot's own skill. |
-| `template.json` → `routines[].cron` | `pstack.py schedules --bot <name> --timezone <zone>` builds one `orca automations create --bot … --trigger <cron> --timezone … --prompt … --disabled` per routine | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
-| `template.json` → `routines[]` without `cron` (`"schedule": "requires-user-choice"`) | Nothing. `schedules` refuses the whole template. | Nowhere | No |
-| `routines/<name>.md` | `schedules` reads it from the package and passes its text as `--prompt`. `install-bot` does not copy it. | The automation's prompt | Yes, as the prompt |
+| `template.json` → `automations[].trigger` | `pstack.py automations --bot <name> --timezone <zone>` builds one `orca automations create --bot … --name <title> --trigger <cron> --timezone … --prompt … --disabled` per automation | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
+| `template.json` → `automations[]` with `ownerChooses` | Nothing. `pstack.py automations` refuses the whole template. | Nowhere | No |
+| `automations/<name>.md` | `pstack.py automations` reads it from the package and passes its text as `--prompt`. `install-bot` does not copy it. | The automation's prompt | Yes, as the prompt |
 | `SOUL.md` | `install-bot` copies it. A bot created through Orca already has a different SOUL.md, so this needs `--replace-soul`; the old one is saved at `<home>/.pstack-orca/SOUL.original.md`. | `<home>/SOUL.md` | Yes |
 | `MEMORY.md` | `install-bot` copies it only when the home has no `MEMORY.md` | Normally nowhere: Orca seeds `MEMORY.md` at creation, so the home already has one | Not installed for a bot created through Orca |
 | `source` and other `template.json` keys | Nothing | Stay in the package | No |
 
-**`routines/` is not an Orca folder**, and it is not copied into a home. A routine does something only after `pstack.py schedules --apply` (or a hand-written `orca automations create`) has turned it into an automation. Installing a template with `install-bot` alone creates no schedule and no event rule.
+**A template's `automations/` folder is not an Orca folder**, and it is not copied into a home. A prompt in it does something only after `pstack.py automations --apply` (or a hand-written `orca automations create`) has registered it as an automation. Installing a template with `install-bot` alone creates no schedule and no event rule.
 
 `.pstack-orca/` in a home is pstack-orca's own folder: the SOUL backup and, when the owner passes it as `--receipt`, the list of created automation ids. Orca ignores it.
 
@@ -208,9 +205,9 @@ A list only. Nothing here is fixed by this document. Items that the audit of 202
 
 1. **Skills are installed as links, and Orca's own-skill scan takes real folders only.** `install-bot` links `<home>/skills/<name>` into the package. Orca does not list those as the bot's skills, does not link them for the agents, and would not include them when the bot is shared. Discovery depends on the links `install-bot` makes itself in the agent folders. On the checked machine the Dr. EggBot home had none of those agent folders left (audit §2, items 5 and 6).
 2. **`install-bot` writes into `.claude/skills` and `.agents/skills`**, which Orca tells bots never to use for their own skills. It no longer writes `.cursor/skills` or `.gemini/skills`.
-3. **Fixed: `routines/` is no longer copied into the home.** The prompt comes from the package. A home installed earlier keeps its old `routines/`, `.cursor/skills` and `.gemini/skills`; nothing reads them and they can be deleted.
-4. **Routines without a cron are never registered.** Samwise, Engineering Lead, Loom and Benny have routines marked `requires-user-choice`. No command turns them into an event rule or a wait, and `schedules` refuses a template that has one (audit §1, row 15).
-5. **Routine prompts and SOUL text name skills without a path** ("Read the installed X skill"). With the flag from item 6, a Claude-based bot has no reliable way to find the file (audit §2).
+3. **Fixed: automation prompts are no longer copied into the home.** The prompt comes from the package. A home installed earlier keeps its old `routines/`, `.cursor/skills` and `.gemini/skills`; nothing reads them and they can be deleted.
+4. **Automations without a trigger are never registered.** Samwise, Engineering Lead, Loom and Benny have automations marked `ownerChooses`. No command turns them into an event rule or a wait, and `pstack.py automations` refuses a template that has one (audit §1, row 15).
+5. **Automation prompts and SOUL text name skills without a path** ("Read the installed X skill"). With the flag from item 6, a Claude-based bot has no reliable way to find the file (audit §2).
 6. **`disable-model-invocation: true` on bot skills.** This is being changed in a separate pull request and is out of scope here (audit §2).
 7. **The seed `MEMORY.md` is never installed** for a bot created through Orca, because Orca has already written one. Its format also differs: `# Seed memory` and undated lines, where Orca uses `# Memory` and dated one-line facts (audit §3, P3).
 8. **Template SOULs do not use Orca's shape.** They have no `## How I work` and no `## Never`; the anti-jobs are a paragraph or bullets. The first paragraph is the purpose, so the description Orca shows is correct.
@@ -238,8 +235,8 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | `catalog/collections.json` | Generated index | `pstack.py list`, `scripts/snapshot.py`, `docs/harness/collections.md`, tests | Keep. The bot index that used to sit beside it was removed; `pstack.py list --kind bots` builds the same list from `bots/*/template.json`. |
 | `skills/` (675) | Generated. 543 files are identical to `vendor/pstack/`, 62 are upstream files with the adapter line or a patch, 70 are new (wrappers, bot skills, Orca skills). | The Cursor and Claude plugin manifests (`./skills/`), `pstack.py install` and `install-bot` (link targets), Gemini | Keep. This is the published payload. It has to be a real tree at this path because plugin loaders and installed links point at it. |
 | `agents/` (2) | Generated from `vendor/pstack/agents/`, minus Cursor-only frontmatter | Plugin manifests; the runtime adapter | Keep. |
-| `automations/` (12) | Generated copy of upstream Benny's Cursor Automations sources | The three `benny-*` skills, by relative link | Keep the content; **rename** the generated folder (see the names table). |
-| `bots/` (54) | Generated templates | `pstack.py offer-bot`, `install-bot`, `schedules`, `list` | Keep. |
+| `benny/` (12) | Generated copy of upstream Benny's Cursor Automations sources, from `vendor/pstack/automations/benny/` | The three `benny-*` skills, by relative link | Keep. |
+| `bots/` (54) | Generated templates | `pstack.py offer-bot`, `install-bot`, `automations`, `list` | Keep. |
 | `docs/guide/` (17) | Generated: upstream docs copied by the build, one of them patched. Not in the `GENERATED` list the build cleans. | People | Keep. Worth marking as upstream copies, since `docs/` also holds hand-written files. |
 | `docs/harness/`, `docs/benny-orca.md`, `docs/INVENTORY.md`, `docs/NOTICE.md`, `docs/README.ja.md` | Hand-written | Every generated skill (the adapter line), people | Keep. |
 | `scripts/`, `tests/`, `.github/` | Hand-written | People, CI | Keep. |
@@ -275,7 +272,7 @@ Removal first, additions after, one pull request per row, in this order. Each ro
 | 1 (done) | Delete `collections/`; wrappers point at `vendor/lauren/` | Remove | Simpler | `build.py`, `snapshot.py`, `init-brain`, tests | None while `skills/` stays in place |
 | 2 (done) | Delete or move `VALIDATION.md`; trim `NOTICE.md`; drop `catalog/bot-index.json` if unused | Remove | None | One line in `build.py` for the index | None |
 | 3 (done) | Stop copying `routines/` into the home; stop writing `.cursor/skills` and `.gemini/skills` in a bot home | Remove | None | None | Existing homes keep their old files; nothing reads them |
-| 4 | Rename to Orca's terms: `routines` → `automations` in templates and `pstack.py`, automation titles, `routine-healthcheck` → `automation-healthcheck`, the generated `automations/` → `benny/`; add the forbidden-word test | Rename | None for `vendor/`; the Benny links are regenerated | `build_catalog.py`, `build.py`, `pstack.py`, overlays, tests | Automations already registered keep their old names. A bot home that links `routine-healthcheck` needs `install-bot` run again. |
+| 4 (done) | Rename to Orca's terms: `routines` → `automations` in templates and `pstack.py`, automation titles, `routine-healthcheck` → `automation-healthcheck`, the generated `automations/` → `benny/`; add the forbidden-word test | Rename | None for `vendor/`; the Benny links are regenerated | `build_catalog.py`, `build.py`, `pstack.py`, overlays, tests | Automations already registered keep their old names. A bot home that links `routine-healthcheck` needs `install-bot` run again. |
 | 5 | Rename `overlays/`; move the hand-written catalog files and `patches.json` beside it | Rename | None | Paths in `build.py`, `build_catalog.py`, `AGENTS.md`, `README.md` | None |
 | 6 | Install the bot's own skills as real folders under `skills/<name>/` and let Orca link them; write skill paths into SOUL and automation prompts | Add | None | `pstack.py`, `build_catalog.py`, tests | Existing homes need `install-bot` run again |
 | 7 | Register automations that have no cron: event rules and waits, after `trigger-options` and the connector | Add | None | `pstack.py` | New automations only, created disabled |
@@ -292,8 +289,8 @@ Run these and compare with the sections above. When something differs, update th
 | `orca --version` | The version at the top |
 | `orca skills get orca-cli --reference references/bots.md` | The command table and "What Orca keeps outside the home" |
 | `orca skills get orca-cli --reference references/bot-import.md`, step 4 | SOUL shape, memory format, `skills/<name>/` and "Orca links it for every agent" |
-| `orca skills get orca-cli --reference references/automations.md` | The automations row and the `schedules` mapping |
-| `orca bot --help`, `orca bot create --help`, `orca automations create --help` | Flags used by `offer-bot` and `schedules` in `scripts/pstack.py` |
+| `orca skills get orca-cli --reference references/automations.md` | The automations row and the `pstack.py automations` mapping |
+| `orca bot --help`, `orca bot create --help`, `orca automations create --help` | Flags used by `offer-bot` and `automations` in `scripts/pstack.py` |
 | `AGENTS.md` in any bot home | "Files Orca owns and rewrites" and the memory rule |
 | In the Orca source: `src/main/bots/bot-home.ts`, `bot-own-skills.ts`, `bot-skill-projects.ts`, `bot-preamble.ts`, `src/shared/bot-soul.ts`, `src/shared/bot-memory-lines.ts`, `src/shared/bots/bot-package.ts` | The file lists, the link rules and the formats |
 | A bot home with real `skills/<name>/` folders: `ls -la skills .claude/skills .agents/skills` | "Links Orca makes for the bot's own skills" |
