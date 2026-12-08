@@ -228,7 +228,7 @@ A list only. Nothing here is fixed by this document. Items that the audit of 202
 11. **The linked-project route cannot be used.** Orca looks for `<project>/.agents/skills` or `<project>/.claude/skills`; this package keeps its skills in `skills/` at the root.
 12. **Fixed: a copied skill's links resolve.** In the package, generated skills point at `../../docs/harness/runtime.md` by relative path. `install-bot` rewrites such a link to an absolute path when it copies the skill, so the package checkout has to stay where it is.
 13. **Templates are not in Orca's shared-bot format**, and neither is the output of `import_recipe.py` (audit §1, row 23).
-14. **The adapter does not mention** `orca bot memory forget`, `orca bot item`, `orca bot tools`, `orca bot connectors --offer`, `orca automations watch-pr` or bot-to-bot mail (audit §1, rows 7, 18 and 19).
+14. **Fixed: the adapter names them.** [orca.md](orca.md) maps waking later, waiting on a pull request, reading earlier chats, asking another bot, items, a bot's own tools, connectors and taking back a fact to their `orca` commands.
 
 ## The repository's top level
 
