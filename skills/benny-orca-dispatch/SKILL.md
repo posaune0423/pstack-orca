@@ -7,7 +7,7 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # benny-orca-dispatch
 
-1. Read docs/benny-orca.md and the complete upstream setup, triage and reproduction skills.
+1. Read `skills/benny-setup/SKILL.md`, `skills/benny-triage-issue-reports/SKILL.md` and `skills/benny-reproduce-and-fix-issues/SKILL.md` in the bot folder. Each leads to Benny on Orca and to the complete upstream skill.
 2. Use only the authorized source channels, repo and verification entry point.
 3. Track actual event/worker/PR IDs and keep new automations disabled until activated by the owner.
 
