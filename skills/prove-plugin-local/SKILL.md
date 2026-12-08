@@ -1,7 +1,6 @@
 ---
 name: prove-plugin-local
-description: "Verify that an agent plugin really loads locally."
-disable-model-invocation: true
+description: "Verify that an agent plugin really loads locally. Use when the tinkabot bot is given this task, or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

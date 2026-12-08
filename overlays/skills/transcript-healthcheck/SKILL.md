@@ -1,7 +1,6 @@
 ---
 name: transcript-healthcheck
 description: Review an explicitly authorized set of Orca bot conversations for repeated corrections, failed handoffs and avoidable user effort; propose focused skills, bots or routine changes. Use for a requested transcript audit or transcript-healthcheck automation.
-disable-model-invocation: true
 ---
 
 # Transcript healthcheck

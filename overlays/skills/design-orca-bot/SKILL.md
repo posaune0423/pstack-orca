@@ -1,7 +1,6 @@
 ---
 name: design-orca-bot
 description: Design one focused Orca bot with a clear job, voice, anti-jobs, reviewed persona, minimal tools, and explicit wake conditions. Use when the user asks to create or configure an Orca bot.
-disable-model-invocation: true
 ---
 
 # Design an Orca bot

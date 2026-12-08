@@ -1,7 +1,6 @@
 ---
 name: routine-healthcheck
 description: Audit explicitly selected Orca bot automations for unnecessary wakes, repeated no-ops, errors, overlapping schedules and token waste. Use for a requested routine audit or the routine-healthcheck automation.
-disable-model-invocation: true
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

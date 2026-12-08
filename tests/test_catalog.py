@@ -117,6 +117,31 @@ class CatalogTests(unittest.TestCase):
                     self.assertTrue((ROOT / "bots" / bot["id"] / routine["promptFile"]).is_file())
                     self.assertTrue("cron" in routine or routine.get("schedule") == "requires-user-choice")
 
+    def test_bot_owned_skills_are_model_invocable_and_human_entry_points_stay_flagged(self):
+        flag = "disable-model-invocation: true"
+        bots = json.loads((ROOT / "catalog/lauren-bots.json").read_text())["bots"]
+        bot_owned = {p.parent.name for p in (ROOT / "overlays/skills").glob("*/SKILL.md")}
+        bot_owned |= {workflow["name"] for bot in bots for workflow in bot["workflows"]}
+        bot_owned |= set(json.loads((ROOT / "overlays/bots/dr-eggbot/template.json").read_text())["skills"])
+        routine_skills = {routine["skill"] for bot in bots for routine in bot["routines"]}
+        self.assertTrue({"benny-triage-issue-reports", "benny-reproduce-and-fix-issues"} <= routine_skills)
+        self.assertNotIn("benny-setup", routine_skills)
+        bot_owned |= routine_skills
+        self.assertTrue({"design-orca-bot", "make-bot-ui", "routine-healthcheck", "transcript-healthcheck", "samwise-garden"} <= bot_owned)
+        for name in sorted(bot_owned):
+            with self.subTest(skill=name):
+                text = (ROOT / "skills" / name / "SKILL.md").read_text()
+                self.assertNotIn("disable-model-invocation", text.split("\n---\n", 1)[0])
+                self.assertRegex(build.metadata(text, "description", ""), r"\bUse (when|for|only from)\b")
+        vendor = [p for p in sorted((ROOT / "vendor/pstack/skills").glob("*/SKILL.md")) if flag in p.read_text()]
+        self.assertIn("make-bot-ui", {p.parent.name for p in vendor})
+        for source in vendor:
+            if source.parent.name in bot_owned:
+                continue
+            with self.subTest(vendor=source.parent.name):
+                self.assertIn(flag, (ROOT / "skills" / source.parent.name / "SKILL.md").read_text())
+        self.assertIn(flag, (ROOT / "skills/benny-setup/SKILL.md").read_text())
+
     def test_persona_install_does_not_load_unrelated_bot_or_code_skills(self):
         with tempfile.TemporaryDirectory() as directory:
             bot = Path(directory)
