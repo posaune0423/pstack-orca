@@ -13,7 +13,7 @@ import subprocess
 from zoneinfo import ZoneInfo
 
 import build
-from package import PSTACK, ROOT, BotTemplate, inside, json_text, read_json
+from package import JUNK, PSTACK, ROOT, BotTemplate, inside, json_text, read_json
 
 # The roles and their defaults come from upstream; the build writes them from vendor/ into this file.
 try:
@@ -138,7 +138,7 @@ def setup(args):
         config["budget"] = args.budget
     config["chosen"] = sorted(chosen)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json_text(config))
+    output.write_text(json_text(config), encoding="utf-8")
     emit({"path": str(output), "config": config})
 
 
@@ -154,8 +154,6 @@ def offer(args):
 
 
 LINK = re.compile(r"\]\(([^)#\s]+)(#[^)\s]*)?\)")
-# Files the operating system or Python leaves in a folder. They are neither copied nor counted as an edit.
-JUNK = {".DS_Store", "__pycache__"}
 
 
 def skill_copy(name):
@@ -262,6 +260,9 @@ def merged_memory(existing, seed, today, skip=()):
 def install_bot(args):
     template = BotTemplate.load(args.template)
     source, own_skills = template.folder, sorted(template.skills)
+    missing = [name for name in own_skills if not (ROOT / "skills" / name / "SKILL.md").is_file()]
+    if missing:
+        raise ValueError("Template refers to missing skills: " + ", ".join(missing))
     destination = Path(args.bot_home).expanduser().resolve()
     if not (destination / "bot.json").is_file():
         raise ValueError("--bot-home must be an existing Orca bot folder containing bot.json; create it through Orca first")
@@ -323,7 +324,7 @@ def install_bot(args):
             fresh.rename(target)
         record_path.parent.mkdir(parents=True, exist_ok=True)
         # Skills of a template installed here earlier stay recorded, so a later run can still refresh them.
-        record_path.write_text(json_text({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}, "memory": sorted(seeded | {fact for _, fact in fact_lines(seed_memory.split("\n"))})}))
+        record_path.write_text(json_text({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}, "memory": sorted(seeded | {fact for _, fact in fact_lines(seed_memory.split("\n"))})}), encoding="utf-8")
     emit({"dryRun": not args.apply, "template": args.template, "botHome": str(destination), "files": changed_files,
           "preservedExistingMemory": preserved_memory, "memoryLinesAdded": added, "requiredFlags": ["--replace-soul"] if replace_soul and not args.apply else [],
           "skills": [f"skills/{name}" for name in own_skills], "removedPackageLinks": [str(p.relative_to(destination)) for p in old_links], "runtimeOwnedFilesChanged": []})

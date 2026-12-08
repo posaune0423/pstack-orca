@@ -35,9 +35,9 @@ class CatalogTests(unittest.TestCase):
                 wrapper = ROOT / "skills" / skill["name"] / "SKILL.md"
                 with self.subTest(alias=skill["name"]):
                     self.assertTrue(original.is_file())
-                    link = re.search(r"\[complete original workflow\]\(([^)]+)\)", wrapper.read_text())
+                    link = package.linked_original(wrapper.read_text())
                     self.assertIsNotNone(link)
-                    self.assertEqual((wrapper.parent / link.group(1)).resolve(), original)
+                    self.assertEqual((wrapper.parent / link).resolve(), original)
                     self.assertIn("disable-model-invocation: true", wrapper.read_text())
         # Two originals that would get one wrapper name: only one of them would be reachable.
         self.assertEqual(len(aliases), len(set(aliases)))
@@ -82,6 +82,13 @@ class CatalogTests(unittest.TestCase):
             self.assertIn("### 2. Auditor", content)
             self.assertIn("vendor/lauren/brainmaxxing/.agents/skills/meditate/SKILL.md", content)
             self.assertGreater(result["bytes"], 0)
+            # A copy install-bot made links to its original by absolute path, in angle brackets when the path has a space.
+            original = ROOT / "benny/skills/setup-benny/SKILL.md"
+            copied = project / "bot home/skills/benny-setup"
+            copied.mkdir(parents=True)
+            (copied / "SKILL.md").write_text(f"Read the {package.original_link(f'<{original}>')}.\n")
+            snapshot.snapshot(project / "bot home/skills", output)
+            self.assertIn(f"=== {original} ===", output.read_text())
 
     def test_snapshot_refuses_missing_input_and_does_not_follow_outside_links(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -7,7 +7,7 @@ skills it uses under another name (`upstreamSkills`), and its automations.
 import os
 from pathlib import Path
 
-from package import AUTHORED, PSTACK, ROOT, Automation, BotTemplate, json_text, metadata, read_json, skill_head
+from package import AUTHORED, PSTACK, ROOT, Automation, BotTemplate, json_text, metadata, original_link, read_json, skill_head
 
 # The head Orca itself seeds a bot's MEMORY.md with. Facts follow as one list line each.
 MEMORY_HEAD = "# Memory\n\nOne line per fact, newest first. Longer notes go in memory/<topic>.md.\n\n"
@@ -46,7 +46,7 @@ def upstream_skill(wrapped, flagged):
     original = Path(wrapped["original"])
     description = metadata((ROOT / "vendor/pstack/automations" / original).read_text(), "description", f"Run Benny {original.parent.name}")
     text = (skill_head(wrapped["name"], description, flagged) +
-            f"Read [Benny on Orca](../../docs/benny-orca.md), then the [complete original workflow]({os.path.relpath(original, path.parent)}). "
+            f"Read [Benny on Orca](../../docs/benny-orca.md), then the {original_link(os.path.relpath(original, path.parent))}. "
             "Keep the original reproduction, thread-routing and draft-fix policy.\n")
     return path, text.encode()
 

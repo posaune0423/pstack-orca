@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 
 import bot_templates
-from package import AUTHORED, ROOT, SOURCE, blob_sha, join_frontmatter, json_text, load_sources, metadata, read_json, skill_head, split_frontmatter, tracked_bytes
+from package import AUTHORED, JUNK, ROOT, SOURCE, blob_sha, join_frontmatter, json_text, load_sources, metadata, original_link, read_json, skill_head, split_frontmatter, tracked_bytes
 
 # Upstream folder -> generated folder. Upstream keeps Benny under automations/; in Orca an automation is a registered
 # trigger, so the copy is named for what it holds.
@@ -23,8 +23,6 @@ MODEL_DEFAULTS = Path("skills/setup-pstack/model-defaults.json")
 # Roles whose value is a list: one subagent runs per entry, or one judge is picked from the list.
 PANEL_ROLES = ("arena runners", "arena cross-judge pool", "interrogate reviewers")
 EFFORTS = ("xhigh", "high", "medium", "low")
-# What the operating system or Python leaves in a folder. Never a vendored file.
-JUNK = {".DS_Store", "__pycache__"}
 
 
 def upstream_source(path):
@@ -105,7 +103,7 @@ def upstream_copies(used=None):
         for source in sorted((SOURCE / folder).rglob("*")):
             if not source.is_file():
                 continue
-            relative = generated / source.relative_to(SOURCE / folder)
+            relative = Path(generated) / source.relative_to(SOURCE / folder)
             # An upstream guide links to Benny where upstream keeps it.
             data = source.read_bytes().replace(b"](../../automations/benny/", b"](../../benny/")
             if b"](../automations/benny/" in data:
@@ -216,7 +214,7 @@ def collection_wrappers():
             wrapper = Path("skills") / name / "SKILL.md"
             description = metadata((ROOT / skill["sourcePath"]).read_text(), "description", f"Run {original}")
             result[wrapper] = (skill_head(name, description, flagged=True) +
-                               f"# {name}\n\nRead [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow]({os.path.relpath(skill['sourcePath'], wrapper.parent)}). "
+                               f"# {name}\n\nRead [the collection adapter](../../docs/harness/collections.md), then the {original_link(os.path.relpath(skill['sourcePath'], wrapper.parent))}. "
                                "Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. "
                                f"Within this collection, original skill name `{original}` means this entry point.\n").encode()
     return result
@@ -269,7 +267,7 @@ def outputs():
 def validate_vendor(root=ROOT):
     """Stop unless vendor/ holds exactly the files the two locks list, with the bytes they record."""
     sources = load_sources(root)
-    strays = sorted({path.name for path in (root / "vendor/lauren").iterdir()} - {source.name for source in sources} - JUNK)
+    strays = sorted({path.name for path in (root / "vendor/lauren").iterdir()} - {source.folder.name for source in sources if source.folder.parent.name == "lauren"} - JUNK)
     if strays:
         raise ValueError("vendor/lauren/ holds entries that vendor/collections.lock.json does not list: " + ", ".join(strays))
     for source in sources:

@@ -4,7 +4,7 @@
 import argparse
 from pathlib import Path
 
-from package import ORIGINAL_LINK, ROOT, inside, json_text
+from package import ROOT, inside, json_text, linked_original
 
 
 def snapshot(directory, output):
@@ -29,9 +29,9 @@ def snapshot(directory, output):
         if not real.is_dir():
             return
         # A wrapper skill of this package links to the whole workflow it stands for. That original belongs in the snapshot.
-        original = ORIGINAL_LINK.search((real / "SKILL.md").read_text()) if (real / "SKILL.md").is_file() else None
+        original = linked_original((real / "SKILL.md").read_text()) if (real / "SKILL.md").is_file() else None
         if original:
-            walk((real / original.group(1)).resolve().parent)
+            walk((real / original).resolve().parent)
         for child in sorted(real.iterdir()):
             if child.name not in {"node_modules", ".git"}:
                 walk(child)

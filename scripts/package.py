@@ -22,8 +22,8 @@ LOCKS = ("vendor/upstream.lock.json", "vendor/collections.lock.json")
 PSTACK = "<pstack>"
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 FLAG = "disable-model-invocation: true"
-# How a wrapper skill names the workflow it stands for. snapshot.py follows this link.
-ORIGINAL_LINK = re.compile(r"\[complete original workflow\]\(([^)]+)\)")
+# What the operating system or Python leaves in a folder. Never part of a skill or of a vendored source.
+JUNK = {".DS_Store", "__pycache__"}
 
 
 def read_json(path):
@@ -67,9 +67,8 @@ def join_frontmatter(front, body):
 
 
 def metadata(text, key, fallback):
-    """One frontmatter value as text: plain, quoted, or a folded or literal block."""
-    front, _ = split_frontmatter(text)
-    lines = (front or "").splitlines()
+    """One frontmatter value as text: plain, quoted, or a folded or literal block. Text without frontmatter gives the fallback."""
+    lines = text[4:].split("\n---\n", 1)[0].splitlines() if text.startswith("---\n") else []
     for index, line in enumerate(lines):
         if not line.startswith(key + ":"):
             continue
@@ -94,6 +93,17 @@ def skill_head(name, description, flagged=False):
     """The frontmatter of a skill this package writes. A flagged skill is one only a person starts, by typing /name."""
     front = f"name: {name}\ndescription: {json.dumps(description, ensure_ascii=False)}" + (f"\n{FLAG}" if flagged else "")
     return join_frontmatter(front, "\n")
+
+
+def original_link(target):
+    """How a wrapper skill names the workflow it stands for. snapshot.py follows this link to include the original."""
+    return f"[complete original workflow]({target})"
+
+
+def linked_original(text):
+    """The target of original_link() in a wrapper skill's text, or None. install-bot may have put it in angle brackets."""
+    match = re.search(r"\[complete original workflow\]\((?:<([^>]+)>|([^)]+))\)", text)
+    return (match.group(1) or match.group(2)) if match else None
 
 
 # --- Vendored sources ---------------------------------------------------------------------------------------------
@@ -132,29 +142,20 @@ class Automation:
     suggest: tuple = ()  # examples for that decision, in --choose form
     results_to: str | None = None
 
-    KEYS = {"trigger": "trigger", "on": "on", "ownerChooses": "owner_chooses", "resultsTo": "results_to"}
-
     @classmethod
     def from_json(cls, document, where):
         try:
-            automation = cls(document["name"], document["prompt"], suggest=tuple(document.get("suggest", ())),
-                             **{field: document[key] for key, field in cls.KEYS.items() if key in document})
-        except (KeyError, TypeError) as error:
-            raise ValueError(f"{where}: an automation needs a name and a prompt ({error})")
+            automation = cls(document["name"], document["prompt"], document.get("trigger"), document.get("on"), document.get("ownerChooses"),
+                             tuple(document.get("suggest", ())), document.get("resultsTo"))
+        except (KeyError, TypeError, AttributeError) as error:
+            raise ValueError(f"{where}: not an automation with a name and a prompt ({error!r})")
         if sum(value is not None for value in (automation.trigger, automation.on, automation.owner_chooses)) != 1:
             raise ValueError(f"{where}: automation {automation.name!r} needs exactly one of trigger, on and ownerChooses")
         return automation
 
     def to_json(self):
-        document = {"name": self.name, "prompt": self.prompt}
-        for key in ("trigger", "on", "ownerChooses"):
-            if getattr(self, self.KEYS[key]) is not None:
-                document[key] = getattr(self, self.KEYS[key])
-        if self.suggest:
-            document["suggest"] = list(self.suggest)
-        if self.results_to is not None:
-            document["resultsTo"] = self.results_to
-        return document
+        optional = {"trigger": self.trigger, "on": self.on, "ownerChooses": self.owner_chooses, "suggest": list(self.suggest) or None, "resultsTo": self.results_to}
+        return {"name": self.name, "prompt": self.prompt, **{key: value for key, value in optional.items() if value is not None}}
 
     @property
     def start(self):
@@ -196,11 +197,7 @@ class BotTemplate:
         path = ROOT / "bots" / id / "template.json"
         if not path.is_file():
             raise ValueError(f"Unknown template: {id}")
-        template = cls.from_json(id, read_json(path))
-        missing = [name for name in template.skills if not (ROOT / "skills" / name / "SKILL.md").is_file()]
-        if missing:
-            raise ValueError("Template refers to missing skills: " + ", ".join(missing))
-        return template
+        return cls.from_json(id, read_json(path))
 
     def to_json(self):
         return {"schemaVersion": 2, "name": self.name, "purpose": self.purpose, "source": self.source, "includePstack": self.include_pstack,
