@@ -6,7 +6,6 @@ nothing; the report's "applied" lists any source already replaced), 3 build.py o
 """
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,7 +14,8 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
+from package import ROOT, blob_sha, json_text, load_sources, tracked_bytes
+
 EXIT_OK, EXIT_ERROR, EXIT_MISMATCH, EXIT_TESTS_FAILED = 0, 1, 3, 4
 STATUS = {EXIT_MISMATCH: "upstream-mismatch", EXIT_TESTS_FAILED: "tests-failed"}
 OUTPUT_TAIL = 4000
@@ -37,26 +37,6 @@ def git(*arguments, cwd=None, data=None):
     return done.stdout
 
 
-def lock_path(root, name):
-    return root / "vendor" / name
-
-
-def load_locks(root):
-    """Return the two lock documents and every source entry keyed by its --source name."""
-    upstream = json.loads(lock_path(root, "upstream.lock.json").read_text(encoding="utf-8"))
-    collections = json.loads(lock_path(root, "collections.lock.json").read_text(encoding="utf-8"))
-    entries = {"pstack": (upstream, Path("vendor/pstack"))}
-    for collection in collections["sources"]:
-        entries[collection["id"]] = (collection, Path("vendor/lauren") / collection["id"])
-    return upstream, collections, entries
-
-
-def write_json(path, document):
-    text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
-    if not path.is_file() or path.read_text(encoding="utf-8") != text:
-        path.write_text(text, encoding="utf-8")
-
-
 def omitted_rules(entry):
     return [item["path"] if isinstance(item, dict) else item for item in entry.get("omitted", [])]
 
@@ -67,10 +47,6 @@ def rule_rank(path, rules):
         if path == rule or (rule.endswith("/") and path.startswith(rule)):
             return index
     return None
-
-
-def blob_sha(data):
-    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 
 
 def resolve_commit(entry, ref, history):
@@ -160,10 +136,9 @@ def vendored_state(directory):
     """{path: (blob sha, git mode)} for what is on disk now, so the report shows what the swap really changes."""
     state = {}
     for path in directory.rglob("*") if directory.is_dir() else []:
-        if path.is_symlink():
-            state[str(path.relative_to(directory))] = (blob_sha(os.readlink(path).encode()), "120000")
-        elif path.is_file():
-            state[str(path.relative_to(directory))] = (blob_sha(path.read_bytes()), "100755" if os.access(path, os.X_OK) else "100644")
+        if path.is_symlink() or path.is_file():
+            mode = "120000" if path.is_symlink() else "100755" if os.access(path, os.X_OK) else "100644"
+            state[str(path.relative_to(directory))] = (blob_sha(tracked_bytes(path)), mode)
     return state
 
 
@@ -270,22 +245,23 @@ def run_checks(root, checks):
 
 def sync(root, sources, ref=None, checks=None):
     """Run the whole sync and return (report, exit code)."""
-    upstream, collections, entries = load_locks(root)
-    names = list(entries) if "all" in sources else list(dict.fromkeys(sources))
-    unknown = [name for name in names if name not in entries]
+    known = {source.name: source for source in load_sources(root)}
+    names = list(known) if "all" in sources else list(dict.fromkeys(sources))
+    unknown = [name for name in names if name not in known]
     if unknown:
-        raise SyncError(f"Unknown source: {', '.join(unknown)}. Known: {', '.join(entries)}, all")
+        raise SyncError(f"Unknown source: {', '.join(unknown)}. Known: {', '.join(known)}, all")
     if ref and len(names) != 1:
         raise SyncError("--ref pins one repository; pass a single --source with it")
     with tempfile.TemporaryDirectory(prefix=".sync-upstream-", dir=root) as directory:
-        prepared = [prepare(name, entries[name][0], root / entries[name][1], ref, Path(directory)) for name in names]
+        prepared = [prepare(name, known[name].entry, root / known[name].folder, ref, Path(directory)) for name in names]
         applied = []
         try:
             for item in prepared:
                 applied.append(item["report"]["source"])
                 apply(item)
-                write_json(lock_path(root, "upstream.lock.json"), upstream)
-                write_json(lock_path(root, "collections.lock.json"), collections)
+                # Each lock is written right after its source is swapped in, so a later failure leaves lock and vendor/ in step.
+                source = known[item["report"]["source"]]
+                (root / source.lock).write_text(json_text(source.document), encoding="utf-8")
             return verify(root, [item["report"] for item in prepared], checks)
         except Exception as error:
             raise SyncError(f"Failed after replacing vendored sources: {error!r}", applied) from error

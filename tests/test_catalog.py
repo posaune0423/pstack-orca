@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import build
+import package
 import pstack
 import snapshot
 
@@ -134,7 +134,7 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(skill=name):
                 text = (ROOT / "skills" / name / "SKILL.md").read_text()
                 self.assertNotIn("disable-model-invocation", text.split("\n---\n", 1)[0])
-                self.assertRegex(build.metadata(text, "description", ""), r"\bUse (when|for|only from)\b")
+                self.assertRegex(package.metadata(text, "description", ""), r"\bUse (when|for|only from)\b")
         vendor = [p for p in sorted((ROOT / "vendor/pstack/skills").glob("*/SKILL.md")) if flag in p.read_text()]
         self.assertIn("make-bot-ui", {p.parent.name for p in vendor})
         for source in vendor:
@@ -221,7 +221,7 @@ class CatalogTests(unittest.TestCase):
         upstream = {p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md")}
         files = [p for p in (ROOT / "authored").rglob("*") if p.is_file() and p.name not in {"research.json", "host-terms.json"} and "watch-pr" not in p.parts]
         files += [p for p in (ROOT / "bots").rglob("*") if p.is_file()]
-        files += [ROOT / "scripts/build_catalog.py", ROOT / "scripts/pstack.py", ROOT / "scripts/import_recipe.py"]
+        files += sorted((ROOT / "scripts").glob("*.py"))
         for template in sorted((ROOT / "bots").glob("*/template.json")):
             for name in json.loads(template.read_text())["skills"]:
                 if name not in upstream:

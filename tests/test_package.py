@@ -29,20 +29,19 @@ class PackageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             shutil.copytree(ROOT / "vendor", root / "vendor", symlinks=True)
-            with patch.multiple(build, ROOT=root, SOURCE=root / "vendor/pstack"):
-                # What Finder or Python leaves in a folder is not a vendored file.
-                (root / "vendor/pstack/.DS_Store").write_bytes(b"finder")
-                build.validate_vendor()
-                for added in ["vendor/pstack/skills/added-by-hand.md", "vendor/lauren/how/added-by-hand.md", "vendor/lauren/unlisted-collection/SKILL.md"]:
-                    with self.subTest(added=added):
-                        (root / added).parent.mkdir(exist_ok=True)
-                        (root / added).write_text("not from upstream\n")
-                        with self.assertRaisesRegex(ValueError, "added-by-hand.md|unlisted-collection"):
-                            build.validate_vendor()
-                        (root / added).unlink()
-                        if added.endswith("SKILL.md"):
-                            (root / added).parent.rmdir()
-                build.validate_vendor()
+            # What Finder or Python leaves in a folder is not a vendored file.
+            (root / "vendor/pstack/.DS_Store").write_bytes(b"finder")
+            build.validate_vendor(root)
+            for added in ["vendor/pstack/skills/added-by-hand.md", "vendor/lauren/how/added-by-hand.md", "vendor/lauren/unlisted-collection/SKILL.md"]:
+                with self.subTest(added=added):
+                    (root / added).parent.mkdir(exist_ok=True)
+                    (root / added).write_text("not from upstream\n")
+                    with self.assertRaisesRegex(ValueError, "added-by-hand.md|unlisted-collection"):
+                        build.validate_vendor(root)
+                    (root / added).unlink()
+                    if added.endswith("SKILL.md"):
+                        (root / added).parent.rmdir()
+            build.validate_vendor(root)
 
     def test_generated_files_that_are_not_markdown_keep_upstreams_bytes(self):
         # The wording table is for prose. A script or an image with one byte changed is a different program or picture.
@@ -185,8 +184,8 @@ class PackageTests(unittest.TestCase):
                 (source / path).write_text((build.SOURCE / path).read_text())
             skill = source / "skills/setup-pstack/SKILL.md"
             skill.write_text(re.sub(r"(?m)^bug-fix: .*$", "bug-fix: brand-new-model-high", skill.read_text()))
-            with patch.object(build, "SOURCE", source), self.assertRaisesRegex(ValueError, "bug-fix.*brand-new-model-high"):
-                build.model_defaults()
+            with self.assertRaisesRegex(ValueError, "bug-fix.*brand-new-model-high"):
+                build.model_defaults(source)
 
     def test_panel_configuration_preserves_distinct_provider_choices(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -436,15 +435,11 @@ class PackageTests(unittest.TestCase):
                 import_recipe.convert(source, output)
 
     def test_upstream_change_under_an_orca_version_stops_the_build(self):
-        lock = json.loads(build.UPSTREAM_LOCK.read_text())
-        for entry in lock["files"]:
-            if entry["path"] == "skills/make-bot-ui/SKILL.md":
-                entry["sha"] = "0" * 40
-        with tempfile.TemporaryDirectory() as directory:
-            changed = Path(directory) / "upstream.lock.json"
-            changed.write_text(json.dumps(lock))
-            with patch.object(build, "UPSTREAM_LOCK", changed), self.assertRaisesRegex(ValueError, "skills/make-bot-ui/SKILL.md .*upstream is now 0000"):
-                build.outputs()
+        # The table records the upstream blob each Orca version was written against. Here upstream has moved on from it.
+        table = build.host_terms()
+        table["orcaVersions"]["skills/make-bot-ui/SKILL.md"] = "0" * 40
+        with patch.object(build, "host_terms", return_value=table), self.assertRaisesRegex(ValueError, "skills/make-bot-ui/SKILL.md .written against 0000"):
+            build.outputs()
 
     def test_reword_replaces_terms_and_drops_named_blocks(self):
         table = {"terms": [{"find": "`Task` tool", "replace": "subagent tool"}, {"find": r"claude-(opus)-\d+-\d+-(high)", "replace": r"\1 \2", "regex": True}, {"find": "never matches", "replace": "x"}],

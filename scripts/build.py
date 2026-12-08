@@ -1,41 +1,46 @@
 #!/usr/bin/env python3
-"""Generate portable entry points while retaining the upstream bytes in vendor/."""
+"""Generate skills/, agents/, benny/, bots/ and docs/guide/ from vendor/ and authored/. vendor/ keeps the upstream bytes.
+
+STEPS, further down, lists what is read and what is written from it.
+"""
 
 import argparse
-import hashlib
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
 import re
-import build_catalog
 
-ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "vendor" / "pstack"
-# Hand-written input: bots/ and skills/ are copied into the output; the JSON files are read by the build.
-AUTHORED = ROOT / "authored"
-UPSTREAM_LOCK = ROOT / "vendor/upstream.lock.json"
-COLLECTIONS_LOCK = ROOT / "vendor/collections.lock.json"
-UPSTREAM = ("skills", "agents", "automations")
-GENERATED = ("skills", "agents", "benny", "bots")
-# Upstream keeps Benny under automations/. In Orca an automation is a registered trigger, so the copy is named for what it holds.
-BENNY = (Path("automations/benny"), Path("benny"))
+import bot_templates
+from package import AUTHORED, ROOT, SOURCE, blob_sha, join_frontmatter, json_text, load_sources, metadata, read_json, skill_head, split_frontmatter, tracked_bytes
 
-
-def output_path(relative):
-    """Where the copy of an upstream file goes."""
-    if relative.parts[:2] == BENNY[0].parts:
-        return BENNY[1] / relative.relative_to(BENNY[0])
-    return relative
+# Upstream folder -> generated folder. Upstream keeps Benny under automations/; in Orca an automation is a registered
+# trigger, so the copy is named for what it holds.
+COPIED = {"skills": "skills", "agents": "agents", "automations/benny": "benny", "docs/guide": "docs/guide"}
+# Folders the build owns: a file in one of them that the build does not write is removed.
+GENERATED = ("skills", "agents", "benny", "bots", "docs/guide")
+MODEL_DEFAULTS = Path("skills/setup-pstack/model-defaults.json")
+# Roles whose value is a list: one subagent runs per entry, or one judge is picked from the list.
+PANEL_ROLES = ("arena runners", "arena cross-judge pool", "interrogate reviewers")
+EFFORTS = ("xhigh", "high", "medium", "low")
+# What the operating system or Python leaves in a folder. Never a vendored file.
+JUNK = {".DS_Store", "__pycache__"}
 
 
-def relink(data):
-    """Point an upstream guide's links at the renamed Benny folder."""
-    return data.replace(b"](../../automations/benny/", b"](../../benny/")
+def upstream_source(path):
+    """The upstream file a generated path is a copy of. It need not exist: bot and wrapper files have none."""
+    for folder, generated in COPIED.items():
+        if path.parts[:len(Path(generated).parts)] == Path(generated).parts:
+            return SOURCE / folder / path.relative_to(generated)
+    return SOURCE / path
+
+
+# --- Upstream's wording -------------------------------------------------------------------------------------------
 
 
 def host_terms():
     """The table that turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording."""
-    return json.loads((AUTHORED / "host-terms.json").read_text())
+    return read_json(AUTHORED / "host-terms.json")
 
 
 def drop_block(text, starts_with):
@@ -86,23 +91,64 @@ def reword(text, path, table, used):
 def unused_terms():
     """Table entries that no longer match upstream. They are harmless; delete them when upstream dropped the wording."""
     table, used = host_terms(), set()
-    outputs(used)
+    upstream_copies(used)
     return [entry for kind in ("terms", "dropBlocks") for index, entry in enumerate(table[kind]) if (kind, index) not in used]
 
 
-MODEL_DEFAULTS = Path("skills/setup-pstack/model-defaults.json")
-# Roles whose value is a list: one subagent runs per entry, or one judge is picked from the list.
-PANEL_ROLES = ("arena runners", "arena cross-judge pool", "interrogate reviewers")
-EFFORTS = ("xhigh", "high", "medium", "low")
+# --- The steps ----------------------------------------------------------------------------------------------------
 
 
-def model_defaults():
+def upstream_copies(used=None):
+    """Every file of the COPIED folders. Markdown is reworded, except a file that has an Orca version: that one is replaced whole."""
+    result, table, used = {}, host_terms(), set() if used is None else used
+    for folder, generated in COPIED.items():
+        for source in sorted((SOURCE / folder).rglob("*")):
+            if not source.is_file():
+                continue
+            relative = generated / source.relative_to(SOURCE / folder)
+            # An upstream guide links to Benny where upstream keeps it.
+            data = source.read_bytes().replace(b"](../../automations/benny/", b"](../../benny/")
+            if b"](../automations/benny/" in data:
+                raise ValueError(f"A link to upstream's automations/benny/ was not rewritten: {relative}")
+            if source.suffix == ".md" and source.relative_to(SOURCE).as_posix() not in table["orcaVersions"]:
+                data = reword(data.decode(), relative, table, used).encode()
+            if generated == "agents":
+                # Cursor-only settings: a fixed model and a background flag.
+                front, body = split_frontmatter(data.decode(), relative)
+                if front is not None:
+                    front = "\n".join(line for line in front.splitlines() if not line.startswith(("model:", "is_background:")))
+                    data = join_frontmatter(front, body).encode()
+            result[relative] = data
+    return result
+
+
+def authored_files():
+    """authored/bots/ and authored/skills/, as they are. A file with an upstream file's path is the Orca version of it."""
+    pstack, *_ = load_sources()
+    locked = {entry["path"]: entry["sha"] for entry in pstack.entry["files"]}
+    result, versions, stale = {}, dict(host_terms()["orcaVersions"]), []
+    for source in sorted(path for folder in ("bots", "skills") for path in (AUTHORED / folder).rglob("*") if path.is_file()):
+        relative = source.relative_to(AUTHORED)
+        if upstream_source(relative).is_file():
+            # Written against one upstream blob. When upstream changes that blob, a person reviews the Orca version.
+            upstream = upstream_source(relative).relative_to(SOURCE).as_posix()
+            recorded = versions.pop(upstream, None)
+            if recorded != locked[upstream]:
+                stale.append(f"{upstream} (written against {recorded}, upstream is now {locked[upstream]})")
+        result[relative] = source.read_bytes()
+    stale += [f"{upstream} (listed in orcaVersions, but authored/ has no file for it)" for upstream in versions]
+    if stale:
+        raise ValueError("Upstream changed under an Orca version. Review the file in authored/ against the new upstream, then record the new hash in authored/host-terms.json: " + "; ".join(stale))
+    return result
+
+
+def model_defaults(source=SOURCE):
     """Upstream's default model per role, in the form its Claude Code adapter gives each Cursor slug.
 
     Read from vendor/ on every build, so an upstream change to a default or to the mapping shows up here, or stops the build.
     """
-    skill = (SOURCE / "skills/setup-pstack/SKILL.md").read_text()
-    adapter = (SOURCE / "docs/harness/claude-code.md").read_text()
+    skill = (source / "skills/setup-pstack/SKILL.md").read_text()
+    adapter = (source / "docs/harness/claude-code.md").read_text()
     # The adapter's setup-pstack section: "`claude-opus-5-5-xhigh-fast` is `opus xhigh`, ...".
     mapped = dict(re.findall(r"`([a-z0-9-]+)` is `([a-z -]+)`", adapter))
     # The rule file's shape in the skill: one "role: slug[, slug]" line per role after the "# budget" comment.
@@ -127,187 +173,114 @@ def model_defaults():
     return {"from": ["vendor/pstack/skills/setup-pstack/SKILL.md", "vendor/pstack/docs/harness/claude-code.md"], "agent": "claude", "panels": list(PANEL_ROLES), "roles": roles}
 
 
-def upstream_source(path):
-    """The upstream file a generated path was copied from."""
-    if path.parts[:1] == BENNY[1].parts:
-        return SOURCE / BENNY[0] / path.relative_to(BENNY[1])
-    return SOURCE / path
+def model_defaults_file():
+    return {MODEL_DEFAULTS: json_text(model_defaults()).encode()}
 
 
-def bootstrap(path):
-    adapter = os.path.relpath(ROOT / "docs/harness/runtime.md", ROOT / path.parent)
-    return (
-        f"Before following this file, read [the runtime adapter]({adapter}). "
-        "Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.\n\n"
-    )
-
-
-def adapt(text, path):
-    if text.startswith("---\n"):
-        end = text.find("\n---\n", 4)
-        if end == -1:
-            raise ValueError(f"Invalid frontmatter: {path}")
-        offset = end + 5
-        return text[:offset] + "\n" + bootstrap(path) + text[offset:].lstrip("\n")
-    return bootstrap(path) + text
-
-
-def metadata(text, key, fallback):
-    if not text.startswith("---\n"):
-        return fallback
-    front = text[4:].split("\n---\n", 1)[0]
-    lines = front.splitlines()
-    for index, line in enumerate(lines):
-        if not line.startswith(key + ":"):
-            continue
-        value = line.split(":", 1)[1].strip()
-        if value in {">", ">-", "|", "|-"}:
-            continuation = []
-            for following in lines[index + 1:]:
-                if following and not following[0].isspace():
-                    break
-                continuation.append(following.strip())
-            return " ".join(continuation)
-        if value.startswith('"'):
-            try:
-                return json.loads(value)
-            except ValueError:
-                pass
-        return value.strip("'\"") or fallback
-    return fallback
-
-
-def supplemental_outputs():
-    result, catalog = {}, []
-    lock = json.loads(COLLECTIONS_LOCK.read_text())
-    for collection in lock["sources"]:
-        name = collection["id"]
-        skills = []
-        for entry in collection["files"]:
-            path = Path(entry["path"])
-            if entry["mode"] == "120000":
-                continue
-            if path.name != "SKILL.md":
-                continue
-            original = (ROOT / "vendor/lauren" / name / path).read_bytes()
-            target = Path("vendor/lauren") / name / path
-            if name == "how":
-                alias = "how-standalone"
-            elif path.parts[0] == "examples":
-                alias = f"{name}-example-{path.parts[1]}-{path.parent.name}"
-            elif path.parts[0] == "skills":
-                alias = f"{name}-runtime-{path.parent.name}"
-            else:
-                alias = f"{name}-{path.parent.name}"
-            wrapper = Path("skills") / alias / "SKILL.md"
-            relative = os.path.relpath(target, wrapper.parent)
-            original_name = metadata(original.decode(), "name", path.parent.name)
-            description = metadata(original.decode(), "description", f"Run {original_name}")
-            text = (f"---\nname: {alias}\ndescription: {json.dumps(description, ensure_ascii=False)}\ndisable-model-invocation: true\n---\n\n"
-                    f"# {alias}\n\nRead [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow]({relative}). "
-                    "Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. "
-                    f"Within this collection, original skill name `{original_name}` means this entry point.\n")
-            result[wrapper] = adapt(text, wrapper).encode()
-            skills.append({"name": alias, "originalName": original_name, "sourcePath": str(target), "originalPath": str(path)})
-        catalog.append({"id": name, "repository": collection["repository"], "commit": collection["commit"], "license": collection["license"], "skills": skills})
-    return result, catalog
+def wrapper_name(collection, path):
+    """The public name of a collection's skill. pstack's own skills keep the plain names, so these carry the collection's."""
+    if collection == "how":
+        return "how-standalone"
+    if path.parts[0] == "examples":
+        return f"{collection}-example-{path.parts[1]}-{path.parent.name}"
+    if path.parts[0] == "skills":
+        return f"{collection}-runtime-{path.parent.name}"
+    return f"{collection}-{path.parent.name}"
 
 
 def collections_catalog():
-    """Wrapper name, original name and source path of every supplemental skill, per collection."""
-    return {"collections": supplemental_outputs()[1]}
+    """Wrapper name, original name and source path of every skill in How, Brainmaxxing and Noodle, per collection.
 
-
-def outputs(used=None):
-    result = {}
-    table, used = host_terms(), set() if used is None else used
-    locked = {entry["path"]: entry["sha"] for entry in json.loads(UPSTREAM_LOCK.read_text())["files"]}
-    for folder in UPSTREAM:
-        for source in sorted((SOURCE / folder).rglob("*")):
-            if not source.is_file():
+    `pstack.py list --kind collections` prints this.
+    """
+    _, *collections = load_sources()
+    catalog = []
+    for source in collections:
+        skills = []
+        for entry in source.entry["files"]:
+            path = Path(entry["path"])
+            if path.name != "SKILL.md" or entry["mode"] == "120000":
                 continue
-            relative = output_path(source.relative_to(SOURCE))
-            data = source.read_bytes()
-            is_entry = source.name in {"SKILL.md", "worker.md", "FOR_AGENTS.md"} or folder == "agents"
-            # A file with an Orca version is replaced whole below, so its upstream wording is not reworded.
-            if source.suffix == ".md" and str(source.relative_to(SOURCE)) not in table["orcaVersions"]:
-                data = reword(data.decode(), relative, table, used).encode()
-            if is_entry:
-                text = data.decode()
-                if folder == "agents" and text.startswith("---\n"):
-                    front, body = text[4:].split("\n---\n", 1)
-                    front = "\n".join(line for line in front.splitlines() if not line.startswith(("model:", "is_background:")))
-                    text = "---\n" + front + "\n---\n" + body
-                data = adapt(text, relative).encode()
-            result[relative] = data
-    for source in sorted((SOURCE / "docs").rglob("*")):
-        if source.is_file() and "harness" not in source.relative_to(SOURCE).parts:
-            relative = source.relative_to(SOURCE)
-            data = relink(source.read_bytes())
-            result[relative] = reword(data.decode(), relative, table, used).encode() if source.suffix == ".md" else data
-    # An authored file with an upstream file's path is the Orca version of it, written against one upstream blob.
-    versions, stale = dict(table["orcaVersions"]), []
-    for source in sorted(p for folder in ("bots", "skills") for p in (AUTHORED / folder).rglob("*")):
-        if source.is_file():
-            relative = source.relative_to(AUTHORED)
-            if relative in result:
-                upstream = str(upstream_source(relative).relative_to(SOURCE))
-                recorded = versions.pop(upstream, None)
-                if recorded != locked[upstream]:
-                    stale.append(f"{upstream} (written against {recorded}, upstream is now {locked[upstream]})")
-            data = source.read_bytes()
-            if source.name == "SKILL.md":
-                data = adapt(data.decode(), relative).encode()
-            result[relative] = data
-    stale += [f"{upstream} (listed in orcaVersions, but authored/ has no file for it)" for upstream in versions]
-    if stale:
-        raise ValueError("Upstream changed under an Orca version. Review the file in authored/ against the new upstream, then record the new hash in authored/host-terms.json: " + "; ".join(stale))
-    for path, data in result.items():
-        if b"](../../automations/benny/" in data or b"](../automations/benny/" in data:
-            raise ValueError(f"A link to upstream's automations/benny/ was not rewritten: {path}")
-    result[MODEL_DEFAULTS] = (json.dumps(model_defaults(), indent=2) + "\n").encode()
-    for path, data in supplemental_outputs()[0].items():
-        if path in result:
-            raise ValueError(f"Collection output collides with an existing workflow: {path}")
-        result[path] = data
-    for path, data in build_catalog.outputs(ROOT, adapt, metadata).items():
-        if path in result:
-            raise ValueError(f"Bot output collides with an existing workflow: {path}")
-        result[path] = data
+            original = metadata((ROOT / source.folder / path).read_text(), "name", path.parent.name)
+            skills.append({"name": wrapper_name(source.name, path), "originalName": original, "sourcePath": str(source.folder / path), "originalPath": str(path)})
+        catalog.append({"id": source.name, "repository": source.entry["repository"], "commit": source.entry["commit"], "license": source.entry["license"], "skills": skills})
+    return {"collections": catalog}
+
+
+def collection_wrappers():
+    """One skill per collection skill. It links to the original in vendor/lauren/, which stays the workflow."""
+    result = {}
+    for collection in collections_catalog()["collections"]:
+        for skill in collection["skills"]:
+            name, original = skill["name"], skill["originalName"]
+            wrapper = Path("skills") / name / "SKILL.md"
+            description = metadata((ROOT / skill["sourcePath"]).read_text(), "description", f"Run {original}")
+            result[wrapper] = (skill_head(name, description, flagged=True) +
+                               f"# {name}\n\nRead [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow]({os.path.relpath(skill['sourcePath'], wrapper.parent)}). "
+                               "Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. "
+                               f"Within this collection, original skill name `{original}` means this entry point.\n").encode()
     return result
 
 
-def unlisted(folder, entries):
-    """Files and links in a vendored folder that its lock does not list. What the operating system or Python leaves behind is not counted."""
-    found = {path.relative_to(folder) for path in folder.rglob("*") if path.is_symlink() or path.is_file()}
-    return sorted({path.as_posix() for path in found if not {".DS_Store", "__pycache__"} & set(path.parts)} - {entry["path"] for entry in entries})
+@dataclass(frozen=True)
+class Step:
+    reads: str
+    writes: str
+    make: object  # () -> {generated path: bytes}
+    replaces: bool = False  # may write a path an earlier step wrote
 
 
-def validate_vendor():
-    lock = json.loads(UPSTREAM_LOCK.read_text())
-    for entry in lock["files"]:
-        path = SOURCE / entry["path"]
-        data = path.read_bytes()
-        digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
-        if digest != entry["sha"]:
-            raise ValueError(f"Upstream content changed: {entry['path']}")
-    extra = unlisted(SOURCE, lock["files"])
-    if extra:
-        raise ValueError("vendor/pstack/ holds files that vendor/upstream.lock.json does not list: " + ", ".join(extra))
-    collections = json.loads(COLLECTIONS_LOCK.read_text())["sources"]
-    strays = sorted({path.name for path in (ROOT / "vendor/lauren").iterdir() if path.name != ".DS_Store"} - {collection["id"] for collection in collections})
+# Everything the build writes, and what it is made from. outputs() runs the steps in this order.
+STEPS = (
+    Step("vendor/pstack/skills/, agents/, automations/benny/, docs/guide/", "skills/, agents/, benny/, docs/guide/", upstream_copies),
+    Step("authored/skills/, authored/bots/", "skills/, bots/", authored_files, replaces=True),
+    Step("vendor/pstack/skills/setup-pstack/SKILL.md, vendor/pstack/docs/harness/claude-code.md", str(MODEL_DEFAULTS), model_defaults_file),
+    Step("vendor/lauren/<collection>/**/SKILL.md", "skills/<collection>-<name>/SKILL.md", collection_wrappers),
+    Step("authored/lauren-bots.json", "bots/<id>/, skills/<bot skill>/SKILL.md, skills/benny-*/SKILL.md", bot_templates.outputs),
+)
+
+
+def with_adapter(path, data):
+    """An entry point, with the line that sends its reader to the runtime adapter first."""
+    adapter = os.path.relpath(ROOT / "docs/harness/runtime.md", ROOT / path.parent)
+    line = (f"Before following this file, read [the runtime adapter]({adapter}). "
+            "Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.\n\n")
+    front, body = split_frontmatter(data.decode(), path)
+    return (line + body if front is None else join_frontmatter(front, "\n" + line + body.lstrip("\n"))).encode()
+
+
+def outputs():
+    """{generated path: bytes} for everything the build writes."""
+    result = {}
+    for step in STEPS:
+        for path, data in step.make().items():
+            if path in result and not step.replaces:
+                raise ValueError(f"Two build steps write {path}; the second one reads {step.reads}")
+            result[path] = data
+    for path, data in result.items():
+        if path.name in {"SKILL.md", "worker.md", "FOR_AGENTS.md"} or path.parts[0] == "agents":
+            result[path] = with_adapter(path, data)
+    return result
+
+
+# --- Checking vendor/ and writing the output ----------------------------------------------------------------------
+
+
+def validate_vendor(root=ROOT):
+    """Stop unless vendor/ holds exactly the files the two locks list, with the bytes they record."""
+    sources = load_sources(root)
+    strays = sorted({path.name for path in (root / "vendor/lauren").iterdir()} - {source.name for source in sources} - JUNK)
     if strays:
         raise ValueError("vendor/lauren/ holds entries that vendor/collections.lock.json does not list: " + ", ".join(strays))
-    for collection in collections:
-        for entry in collection["files"]:
-            path = ROOT / "vendor/lauren" / collection["id"] / entry["path"]
-            data = os.readlink(path).encode() if path.is_symlink() else path.read_bytes()
-            digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
-            if digest != entry["sha"]:
-                raise ValueError(f"Supplemental source changed: {collection['id']}/{entry['path']}")
-        extra = unlisted(ROOT / "vendor/lauren" / collection["id"], collection["files"])
-        if extra:
-            raise ValueError(f"vendor/lauren/{collection['id']}/ holds files that vendor/collections.lock.json does not list: " + ", ".join(extra))
+    for source in sources:
+        folder = root / source.folder
+        for entry in source.entry["files"]:
+            if blob_sha(tracked_bytes(folder / entry["path"])) != entry["sha"]:
+                raise ValueError(f"A vendored file differs from its lock: {source.folder}/{entry['path']}")
+        found = {path.relative_to(folder) for path in folder.rglob("*") if path.is_symlink() or path.is_file()}
+        unlisted = sorted({path.as_posix() for path in found if not JUNK & set(path.parts)} - {entry["path"] for entry in source.entry["files"]})
+        if unlisted:
+            raise ValueError(f"{source.folder}/ holds files that {source.lock} does not list: " + ", ".join(unlisted))
 
 
 def build(check=False):

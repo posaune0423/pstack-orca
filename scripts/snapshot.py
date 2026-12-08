@@ -2,13 +2,9 @@
 """Snapshot explicitly selected Markdown, resolving this package's installed skill links."""
 
 import argparse
-import json
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-import build
+from package import ORIGINAL_LINK, ROOT, inside, json_text
 
 
 def snapshot(directory, output):
@@ -16,15 +12,11 @@ def snapshot(directory, output):
     if not directory.is_dir():
         raise ValueError(f"Snapshot directory is unavailable: {directory}")
     allowed = [directory.resolve(), ROOT / "skills", ROOT / "vendor/lauren", ROOT / "benny"]
-    originals = {}
-    for collection in build.collections_catalog()["collections"]:
-        originals.update({entry["name"]: (ROOT / entry["sourcePath"]).parent for entry in collection["skills"]})
-    originals.update({"benny-setup": ROOT / "benny/skills/setup-benny", "benny-triage-issue-reports": ROOT / "benny/skills/triage-issue-reports", "benny-reproduce-and-fix-issues": ROOT / "benny/skills/reproduce-and-fix-issues"})
     visited, files, skipped = set(), set(), []
 
     def walk(path):
         real = path.resolve()
-        if not any(real == base or base in real.parents for base in allowed):
+        if not any(inside(real, base) for base in allowed):
             skipped.append(str(path))
             return
         if real in visited:
@@ -36,8 +28,10 @@ def snapshot(directory, output):
             return
         if not real.is_dir():
             return
-        if (real / "SKILL.md").is_file() and path.name in originals:
-            walk(originals[path.name])
+        # A wrapper skill of this package links to the whole workflow it stands for. That original belongs in the snapshot.
+        original = ORIGINAL_LINK.search((real / "SKILL.md").read_text()) if (real / "SKILL.md").is_file() else None
+        if original:
+            walk((real / original.group(1)).resolve().parent)
         for child in sorted(real.iterdir()):
             if child.name not in {"node_modules", ".git"}:
                 walk(child)
@@ -58,6 +52,6 @@ if __name__ == "__main__":
     parser.add_argument("output")
     args = parser.parse_args()
     try:
-        print(json.dumps(snapshot(args.directory, args.output), indent=2))
+        print(json_text(snapshot(args.directory, args.output)), end="")
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + "\n")
