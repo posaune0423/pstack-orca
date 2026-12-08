@@ -1,7 +1,6 @@
 ---
 name: foreman-ops
-description: "Prepare a few practical construction-operations actions from verified records."
-disable-model-invocation: true
+description: "Prepare a few practical construction-operations actions from verified records. Use when acting as the foreman bot or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

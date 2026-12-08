@@ -1,7 +1,6 @@
 ---
 name: engineering-lead-pr-attribution
-description: "Prepare PR identity and attribution using verified account information."
-disable-model-invocation: true
+description: "Prepare PR identity and attribution using verified account information. Use when acting as the engineering-lead bot or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

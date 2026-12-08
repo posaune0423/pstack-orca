@@ -1,7 +1,6 @@
 ---
 name: engineering-lead-chase
-description: "Inspect tracked workers and PRs, unstick supported failures, and escalate concrete blockers."
-disable-model-invocation: true
+description: "Inspect tracked workers and PRs, unstick supported failures, and escalate concrete blockers. Use when acting as the engineering-lead bot or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

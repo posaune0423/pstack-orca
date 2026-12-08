@@ -1,7 +1,6 @@
 ---
 name: loom-inbox-ui
-description: "Build an owner-scoped email thread UI with a supported event boundary."
-disable-model-invocation: true
+description: "Build an owner-scoped email thread UI with a supported event boundary. Use when acting as the loom bot or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

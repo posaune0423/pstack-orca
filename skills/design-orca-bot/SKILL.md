@@ -1,7 +1,6 @@
 ---
 name: design-orca-bot
 description: Design one focused Orca bot with a clear job, voice, anti-jobs, reviewed persona, minimal tools, and explicit wake conditions. Use when the user asks to create or configure an Orca bot.
-disable-model-invocation: true
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

@@ -45,7 +45,9 @@ def outputs(root, adapt, metadata):
                 raise ValueError(f"Duplicate bot skill: {workflow['name']}")
             names.add(workflow["name"])
             path = Path("skills") / workflow["name"] / "SKILL.md"
-            text = (f"---\nname: {workflow['name']}\ndescription: {json.dumps(workflow['description'])}\ndisable-model-invocation: true\n---\n\n"
+            # Bots and their routine prompts load these on their own, so they stay model-invocable.
+            description = f"{workflow['description']} Use when acting as the {bot['id']} bot or when a routine prompt names this skill."
+            text = (f"---\nname: {workflow['name']}\ndescription: {json.dumps(description)}\n---\n\n"
                     f"# {workflow['name']}\n\n")
             text += "\n".join(f"{index}. {step}" for index, step in enumerate(workflow["steps"], 1))
             text += "\n\nUse supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.\n"

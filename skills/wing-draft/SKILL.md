@@ -1,7 +1,6 @@
 ---
 name: wing-draft
-description: "Draft truthful dating profile or reply options without operating an account."
-disable-model-invocation: true
+description: "Draft truthful dating profile or reply options without operating an account. Use when acting as the wing bot or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

@@ -1,7 +1,6 @@
 ---
 name: engineering-lead-digest
-description: "Produce an evidence-based compact engineering digest."
-disable-model-invocation: true
+description: "Produce an evidence-based compact engineering digest. Use when acting as the engineering-lead bot or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

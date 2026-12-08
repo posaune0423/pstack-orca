@@ -1,7 +1,6 @@
 ---
 name: engineering-lead-decompose
-description: "Decompose an engineering request into tracked, independently verifiable tasks."
-disable-model-invocation: true
+description: "Decompose an engineering request into tracked, independently verifiable tasks. Use when acting as the engineering-lead bot or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

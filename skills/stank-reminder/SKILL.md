@@ -1,7 +1,6 @@
 ---
 name: stank-reminder
-description: "Give a single brief shower reminder only when it is still useful."
-disable-model-invocation: true
+description: "Give a single brief shower reminder only when it is still useful. Use when acting as the stank bot or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

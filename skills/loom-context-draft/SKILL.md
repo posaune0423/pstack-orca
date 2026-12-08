@@ -1,7 +1,6 @@
 ---
 name: loom-context-draft
-description: "Gather authorized thread context and draft an evidence-based reply."
-disable-model-invocation: true
+description: "Gather authorized thread context and draft an evidence-based reply. Use when acting as the loom bot or when a routine prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

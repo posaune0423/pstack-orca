@@ -1,7 +1,6 @@
 ---
 name: routine-healthcheck
 description: Audit explicitly selected Orca bot automations for unnecessary wakes, repeated no-ops, errors, overlapping schedules and token waste. Use for a requested routine audit or the routine-healthcheck automation.
-disable-model-invocation: true
 ---
 
 # Routine healthcheck
