@@ -131,7 +131,7 @@ It prints one JSON report: the old and new commit, the upstream commits in betwe
 | --- | --- | --- |
 | 0 | Synced, rebuilt and verified | Nothing; review and commit the diff |
 | 1 | The sync itself failed. Bad arguments or a failed fetch change nothing; `applied` in the report lists any source that was already replaced | The command or network access, then run the script again |
-| 3 | `build.py` or its check rejected the new upstream, for example an `authored/patches.json` replacement that no longer matches; `vendor/` and the locks are updated | The adaptation named under `mismatches`, then run the script again |
+| 3 | `build.py` or its check rejected the new upstream, for example upstream changed a file that has an Orca version under `authored/skills/`; `vendor/` and the locks are updated | The adaptation named under `mismatches`, then run the script again |
 | 4 | The build passed and the tests failed | The failure shown under `checks` |
 
 - `vendor/pstack/`: 642 original files verified against the upstream Git blob hashes in `vendor/upstream.lock.json`. The brand image is omitted.
