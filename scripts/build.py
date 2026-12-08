@@ -288,7 +288,8 @@ def validate_vendor(root=ROOT):
 def build(check=False):
     validate_vendor()
     expected = outputs()
-    expected.update(readme_tables.documents(expected))
+    wrappers = {skill["name"]: collection["id"] for collection in collections_catalog()["collections"] for skill in collection["skills"]}
+    expected.update(readme_tables.documents(expected, wrappers))
     stale = [str(path) for path, data in expected.items() if not (ROOT / path).is_file() or (ROOT / path).read_bytes() != data]
     extra = [str(p.relative_to(ROOT)) for folder in GENERATED for p in (ROOT / folder).rglob("*") if p.is_file() and p.relative_to(ROOT) not in expected]
     if check:

@@ -31,14 +31,14 @@ python3 scripts/pstack.py install --target claude --project /absolute/path/to/pr
 
 | Where | Install | Start with | Details |
 | --- | --- | --- | --- |
-| Claude Code | `pstack.py install --target claude --project <project>` links every skill into `<project>/.claude/skills/`. As a plugin instead: `claude --plugin-dir <checkout>`, or `/plugin marketplace add posaune0423/pstack-orca` and `/plugin install pstack-orca@pstack-orca`. | `/poteto-mode`, or `/pstack-orca:poteto-mode` as a plugin | [claude-code.md](docs/harness/claude-code.md) |
-| Codex | `pstack.py install --target codex --project <project>` links into `<project>/.agents/skills/`. | `$poteto-mode` or the skill picker | [codex.md](docs/harness/codex.md) |
+| Claude Code | `python3 scripts/pstack.py install --target claude --project <project>` links every skill into `<project>/.claude/skills/`. As a plugin instead: `claude --plugin-dir <checkout>`, or `/plugin marketplace add posaune0423/pstack-orca` and `/plugin install pstack-orca@pstack-orca`. | `/poteto-mode`, or `/pstack-orca:poteto-mode` as a plugin | [claude-code.md](docs/harness/claude-code.md) |
+| Codex | `python3 scripts/pstack.py install --target codex --project <project>` links into `<project>/.agents/skills/`. | `$poteto-mode` or the skill picker | [codex.md](docs/harness/codex.md) |
 | Orca | Install for the agent you run inside Orca, as above. Orca adds workers, bots and automations through its CLI. | The same as the agent | [orca.md](docs/harness/orca.md) |
 | An Orca bot | Three commands, each printing a plan until you add `--apply`: `offer-bot`, `install-bot`, `automations`. See below. | The bot's chat | [bots.md](docs/bots.md) |
 | Cursor | `--target cursor`, or the plugin in `.cursor-plugin/`. | `/poteto-mode` | [cursor.md](docs/harness/cursor.md) |
 | Gemini CLI | `--target gemini`, or `gemini extensions link <checkout>`. | `/skills list`, then activate `poteto-mode` | [gemini.md](docs/harness/gemini.md) |
 
-`--target all` installs for all four agents, `--user` installs into your home folder instead of a project, and `--dry-run` prints the plan. A skill of the same name that is already there is never replaced. Load only one pstack at a time: a second copy with the same skill names collides.
+`--target all` installs for all four agents, `--user` installs into your home folder instead of a project, and `--dry-run` prints the plan. When a different skill of the same name is already there, the install stops before creating anything. Load only one pstack at a time: a second copy with the same skill names collides.
 
 - Installing does not install what a workflow itself needs, such as `git`, `gh`, `jq`, `rg` or Node, and it grants no connector access.
 - On Windows, use a shell and an account that can create directory symlinks, or the Claude Code or Gemini plugin install.
@@ -64,20 +64,20 @@ An upstream skill is an entry point a person starts by typing its name, so it ke
 
 | Group | Skills | Started by | Source | For example |
 | --- | --- | --- | --- | --- |
-| pstack workflows | 36 | 34 by a person with `/name`, 2 by a bot or the model | pstack | `poteto-mode`, `arena`, `interrogate`, `swarm` … |
-| pstack principles | 24 | a person, with `/name` | pstack | `principle-subtract-before-you-add`, `principle-test-behavior-not-implementation`, `principle-attack-the-premise`, `principle-boundary-discipline` … |
-| Benny's workflows | 3 | 1 by a person with `/name`, 2 by a bot or the model | pstack (Benny) | `benny-reproduce-and-fix-issues`, `benny-setup`, `benny-triage-issue-reports` |
+| pstack workflows | 36 | 34 by a person with `/name`, 2 by a bot or the model | pstack | `poteto-mode`, `arena` … |
+| pstack principles | 24 | a person, with `/name` | pstack | `principle-subtract-before-you-add`, `principle-test-behavior-not-implementation` … |
+| Benny's workflows | 3 | 1 by a person with `/name`, 2 by a bot or the model | pstack (Benny) | `benny-reproduce-and-fix-issues`, `benny-setup` … |
 | How, standalone | 1 | a person, with `/name` | how | `how-standalone` |
-| Brainmaxxing | 6 | a person, with `/name` | brainmaxxing | `brainmaxxing-reflect`, `brainmaxxing-meditate`, `brainmaxxing-brain`, `brainmaxxing-plan` … |
-| Noodle | 36 | a person, with `/name` | noodle | `noodle-plan`, `noodle-review`, `noodle-adversarial-review`, `noodle-ast-grep` … |
-| Bot design and upkeep | 3 | a bot or the model, on its own | written for Orca | `design-orca-bot`, `automation-healthcheck`, `transcript-healthcheck` |
-| Skills of the bot templates | 21 | a bot or the model, on its own | written for Orca | `samwise-garden`, `engineering-lead-decompose`, `benny-orca-dispatch`, `bond-mission` … |
+| Brainmaxxing | 6 | a person, with `/name` | brainmaxxing | `brainmaxxing-reflect`, `brainmaxxing-meditate` … |
+| Noodle | 36 | a person, with `/name` | noodle | `noodle-plan`, `noodle-review` … |
+| Bot design and upkeep | 3 | a bot or the model, on its own | written for Orca | `design-orca-bot`, `automation-healthcheck` … |
+| Skills of the bot templates | 21 | a bot or the model, on its own | written for Orca | `samwise-garden`, `engineering-lead-decompose` … |
 | **Total** | **130** |  |  |  |
 
 <!-- /generated:skills -->
 
-- Every skill, with what it is for: [docs/INVENTORY.md](docs/INVENTORY.md), or `python3 scripts/pstack.py list --kind skills`.
-- How, Brainmaxxing and Noodle have skills with the same names as pstack's (`how`, `reflect`, `plan`). Theirs are installed as `how-standalone`, `brainmaxxing-<name>` and `noodle-<name>`, and each links to the whole original workflow in `vendor/lauren/`. See [collections.md](docs/harness/collections.md).
+- Every skill, with what it is for: [docs/INVENTORY.md](docs/INVENTORY.md). `python3 scripts/pstack.py list --kind skills` prints the names and paths.
+- How, Brainmaxxing and Noodle have skills with the same names as pstack's (`how`, `reflect`, `plan`). Theirs are installed as `how-standalone`, `brainmaxxing-<name>` and `noodle-<name>`, and each links to the whole original workflow in `vendor/lauren/`. See [collections.md](docs/harness/collections.md), which also covers `pstack.py init-brain`, the command that copies Brainmaxxing's starter vault into a project.
 - New to pstack? Start with `poteto-mode` and upstream's [user guide](docs/guide/README.md).
 
 ## Bots
@@ -159,8 +159,8 @@ It replaces the vendored files, rewrites the locks, rebuilds, runs the tests and
 | Exit | Meaning | What to do |
 | --- | --- | --- |
 | 0 | Synced, rebuilt and verified | Review and commit the diff |
-| 1 | The sync itself failed; `applied` in the report lists any source already replaced | Fix the command or the network, then run it again |
-| 3 | The build rejected the new upstream, for example because upstream changed a file that has an Orca version | Fix what `mismatches` names, then run it again |
+| 1 | The sync itself failed. Bad arguments or a failed fetch change nothing; `applied` in the report lists any source already replaced | Fix the command or the network, then run it again |
+| 3 | The build rejected the new upstream, for example because upstream changed a file that has an Orca version. `vendor/` and the locks are already updated | Fix what `mismatches` names, then run it again |
 | 4 | The build passed and the tests failed | Fix the failure under `checks` |
 
 How the build adapts upstream, and what the checks do not cover: [maintaining.md](docs/maintaining.md).
@@ -173,7 +173,7 @@ How the build adapts upstream, and what the checks do not cover: [maintaining.md
 | `authored/` | Everything written by hand for Orca: Dr. EggBot, the Orca skills, the bot summaries, the wording table | People |
 | `skills/`, `agents/`, `benny/`, `bots/`, `docs/guide/` | Generated. `skills/` is what gets installed | `scripts/build.py` only |
 | `docs/` | This package's documents; `docs/harness/` holds the adapter for each host | People, except the tables between `generated` markers |
-| `scripts/` | `build.py`, `sync_upstream.py`, the installer `pstack.py`, `import_recipe.py`, `snapshot.py` | People |
+| `scripts/` | `build.py` and `readme_tables.py`, `sync_upstream.py`, the installer `pstack.py`, `import_recipe.py`, `snapshot.py` | People |
 | `tests/`, `.github/` | The tests and the CI that runs them with `build.py --check` | People |
 | `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Host manifests, at the paths each host fixes | People |
 

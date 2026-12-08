@@ -1,6 +1,6 @@
-# Skills and bot inventory
+# Skill inventory
 
-Every skill and bot template in the package. The tables are written by `scripts/build.py` from the generated files, so they match what is installed. `python3 scripts/pstack.py list --kind skills`, `--kind bots` and `--kind collections` print the same as JSON.
+Every skill in the package. The table is written by `scripts/build.py` from the generated files, so it matches what is installed. `python3 scripts/pstack.py list --kind skills` prints the names and paths as JSON, `--kind bots` the templates, and `--kind collections` which original each wrapper stands for.
 
 ## Skills
 
@@ -145,51 +145,9 @@ Every skill and bot template in the package. The tables are written by `scripts/
 
 How, Brainmaxxing and Noodle skills are wrappers: each links to the whole original workflow in `vendor/lauren/`, and `pstack.py list --kind collections` prints which original each name stands for. That Noodle's repository bundles a skill does not make its owner the author of it; the license files beside those skills are kept.
 
-## Bot templates
+## Bot templates and automations
 
-<!-- generated:bots -->
-
-| Bot | What it does | Skills it gets | Automations | Based on |
-| --- | --- | --- | --- | --- |
-| [benny](../bots/benny/) | Triage scoped issue reports and coordinate verified reproduction or a reviewable draft fix. | `benny-orca-dispatch`, `benny-setup`, `benny-triage-issue-reports`, `benny-reproduce-and-fix-issues`; names pstack's `poteto-mode` for code work | Triage issue reports, Reproduce confirmed bugs | [upstream sources](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny) |
-| [bond](../bots/bond/) | Complete one explicitly scoped confidential transformation with minimal retention. | `bond-mission` | none | [public listing](https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv) |
-| [den](../bots/den/) | Relay the parent's authorized requests to an explicit allowlist of family bots. | `den-relay` | none | [public listing](https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx) |
-| [Dr. EggBot](../bots/dr-eggbot/) | Design focused Orca bots, prepare their Souls and skills, and propose evidence-based fleet maintenance. | `design-orca-bot`, `make-bot-ui`, `automation-healthcheck`, `transcript-healthcheck` | Transcript healthcheck, Automation healthcheck | [public listing](https://grok.com/marketplace/bots/dr-eggbot-v2) |
-| [Engineering Lead](../bots/engineering-lead/) | Own the authorized engineering loop from decomposition through a reviewable, verified result. | `engineering-lead-onboard`, `engineering-lead-decompose`, `engineering-lead-chase`, `engineering-lead-pr-attribution`, `engineering-lead-digest`; names pstack's `poteto-mode` for code work | Chase tracked work | [public listing](https://grok.com/marketplace/bots/engineering-lead) |
-| [foreman](../bots/foreman/) | Turn one construction business's operational backlog into a few concrete next actions. | `foreman-ops` | none | [public listing](https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS) |
-| [jobs](../bots/jobs/) | Edit a product's feature direction into a small set of worthwhile choices. | `jobs-feature-edit` | none | [public listing](https://x.ai/bot/LqFDQ8zlNLQqlFP_vvzs_) |
-| [koala](../bots/koala/) | Plan a focused developer-product launch using the owner's existing distribution. | `koala-launch` | none | [public listing](https://x.ai/bot/55VuCAFXxFDHyaGPU3Bxt) |
-| [loom](../bots/loom/) | Draft a reply from the relevant email context without sending or reorganizing mail. | `loom-context-draft`, `loom-inbox-ui` | Loom inbox | [public listing](https://x.ai/bot/cElGnAaR55iPHK2DGdPdu) |
-| [porshe](../bots/porshe/) | Find existing collectible business income and identify the next collection action. | `porshe-collectibles` | Weekday collectibles scan | [public listing](https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6) |
-| [samwise](../bots/samwise/) | Improve a scoped codebase and encode each verified recurring defect in a lasting check. | `samwise-garden`; names pstack's `poteto-mode` for code work | Garden the codebase | [public listing](https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP) |
-| [stank](../bots/stank/) | Give a brief shower reminder at the owner's chosen local time. | `stank-reminder` | Evening shower reminder | [public listing](https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi) |
-| [tinkabot](../bots/tinkabot/) | Package a selected API as a minimal verified agent plugin for the intended host. | `wrap-api-as-plugin`, `prove-plugin-local`, `publish-plugin`; names pstack's `poteto-mode` for code work | none | [public listing](https://grok.com/marketplace/bots/tinkabot) |
-| [떡이](../bots/tteoki/) | Edit an owner's social account with evidence and one focused next-post draft. | `tteoki-account-edit` | none | [public listing](https://x.ai/bot/WWh_DzFT09A2-d12tUvj1) |
-| [wing](../bots/wing/) | Draft truthful dating-app text from the user's supplied context. | `wing-draft` | none | [public listing](https://x.ai/bot/7tQzGIL3WcHG8_Nt7CVwv) |
-
-<!-- /generated:bots -->
-
-The templates based on a public listing are summaries, not the original bots: see [the note in bots.md](bots.md#the-templates-based-on-public-listings). Benny's upstream sources are in [`benny/`](../benny/README.md).
-
-## Automations
-
-<!-- generated:automations -->
-
-| Automation | Bot | Started by | Registered as |
-| --- | --- | --- | --- |
-| Triage issue reports | benny | what the owner chooses, such as `on:slack.message in=<#channel>` | disabled |
-| Reproduce confirmed bugs | benny | what the owner chooses, such as `on:slack.message in=<#channel>` | disabled |
-| Transcript healthcheck | Dr. EggBot | schedule `44 8 * * 1-5` | disabled |
-| Automation healthcheck | Dr. EggBot | schedule `49 8 * * 1` | disabled |
-| Chase tracked work | Engineering Lead | what the owner chooses, such as `trigger:0 10 * * 1-5` | disabled |
-| Loom inbox | loom | what the owner chooses, such as `on:gmail.new_email` | disabled |
-| Weekday collectibles scan | porshe | schedule `0 8 * * 1-5` | disabled |
-| Garden the codebase | samwise | what the owner chooses, such as `on:github.pr_merged in=<owner/repo>` or `trigger:0 9 * * 1` | disabled |
-| Evening shower reminder | stank | schedule `0 20 * * *` | disabled |
-
-<!-- /generated:automations -->
-
-Every automation is registered disabled, and no timezone is guessed. How to choose what starts one is in [bots.md](bots.md#3-register-the-automations).
+The [README](../README.md#bots) lists every template with its skills and [its automations](../README.md#automations). The templates based on a public listing are summaries, not the original bots: see [the note in bots.md](bots.md#the-templates-based-on-public-listings).
 
 ## Sources
 

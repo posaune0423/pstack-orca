@@ -13,7 +13,7 @@ This prints the `orca bot create --offer` command. From an authorized Orca bot c
 ## 2. Install the template into the bot's folder
 
 ```sh
-python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home /absolute/path/to/existing-bot
+python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home ~/.orca/bots/<folder>
 ```
 
 Do this while the bot is idle. What `--apply` writes:
@@ -33,7 +33,7 @@ Run `install-bot` again after updating or moving the checkout. It refreshes the 
 ## 3. Register the automations
 
 ```sh
-python3 scripts/pstack.py automations --template dr-eggbot --bot dr-eggbot --timezone Asia/Tokyo
+python3 scripts/pstack.py automations --template dr-eggbot --bot "<bot name>" --timezone Asia/Tokyo
 ```
 
 Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **disabled** and records the returned ids. A name already in the receipt is not created again; inspect or edit those ids for later changes. Choose the audit scope and enable each automation in Orca only when you want it to run.
@@ -54,10 +54,6 @@ The full upstream [Benny sources](../benny/README.md) are included: Slack issue 
 ## The templates based on public listings
 
 Samwise, Engineering Lead, Tinkabot, Loom, Bond, Den, Wing, Jobs, Koala, Porshe, Stank, 떡이 and Foreman are summaries, not the original bots. Each was written for Orca from the public listing of one of Lauren Tan's Grok bots: its name, its description and the behavior it advertises (Foreman's attribution to her is provisional). The original Souls, skills, memory and automation prompts were not obtained and are not included, so a template's skills and Soul are this package's own wording of that job. The listing each one is based on is the `source.url` in its `template.json`. Dr. EggBot's template is likewise written for Orca. Benny is different: its upstream sources are kept unchanged in `vendor/pstack/automations/benny/`, and [`benny/`](../benny/README.md) is the copy the build makes from them.
-
-## Brainmaxxing's starter vault
-
-`python3 scripts/pstack.py init-brain --project /absolute/project` previews the copy of Brainmaxxing's starter vault; `--apply` copies the files that are missing. A vault file that differs is refused, and hooks and project instructions are never enabled or replaced. Noodle's compiled runtime is not bundled: a step that needs it reports that. See the [collection adapter](harness/collections.md).
 
 ## Import a recipe
 

@@ -6,7 +6,6 @@
       "id": "samwise",
       "name": "samwise",
       "sourceUrl": "https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP",
-      "summaryJa": "コードベースの反復的な問題を修正し、再発を防ぐ規則へ変換する。",
       "purpose": "Improve a scoped codebase and encode each verified recurring defect in a lasting check.",
       "includePstack": true,
       "howIWork": [
@@ -48,7 +47,6 @@
       "id": "tinkabot",
       "name": "tinkabot",
       "sourceUrl": "https://grok.com/marketplace/bots/tinkabot",
-      "summaryJa": "APIをエージェント向けプラグインへ変換し、ローカル検証と公開準備を行う。",
       "purpose": "Package a selected API as a minimal verified agent plugin for the intended host.",
       "includePstack": true,
       "howIWork": [
@@ -96,7 +94,6 @@
       "id": "engineering-lead",
       "name": "Engineering Lead",
       "sourceUrl": "https://grok.com/marketplace/bots/engineering-lead",
-      "summaryJa": "タスク分解、worker監督、CI・レビュー追跡、要点通知を担う。",
       "purpose": "Own the authorized engineering loop from decomposition through a reviewable, verified result.",
       "includePstack": true,
       "howIWork": [
@@ -172,7 +169,6 @@
       "id": "loom",
       "name": "loom",
       "sourceUrl": "https://x.ai/bot/cElGnAaR55iPHK2DGdPdu",
-      "summaryJa": "関連メールの文脈を集めて返信案を作成する。",
       "purpose": "Draft a reply from the relevant email context without sending or reorganizing mail.",
       "howIWork": [
         "Read only the authorized mailbox threads and preserve their provenance.",
@@ -219,7 +215,6 @@
       "id": "bond",
       "name": "bond",
       "sourceUrl": "https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv",
-      "summaryJa": "限定した機密作業を実行し、ペイロードを含めず監査結果を残す。",
       "purpose": "Complete one explicitly scoped confidential transformation with minimal retention.",
       "howIWork": [
         "Use only the selected input, output destination and task-owned workspace.",
@@ -248,7 +243,6 @@
       "id": "den",
       "name": "den",
       "sourceUrl": "https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx",
-      "summaryJa": "保護者が指定した家族Bot間の依頼と回答を取りまとめる。",
       "purpose": "Relay the parent's authorized requests to an explicit allowlist of family bots.",
       "howIWork": [
         "Use only bots and recipients the parent named and authorized.",
@@ -276,7 +270,6 @@
       "id": "wing",
       "name": "wing",
       "sourceUrl": "https://x.ai/bot/7tQzGIL3WcHG8_Nt7CVwv",
-      "summaryJa": "本人の声に合わせてデーティングアプリの文面を下書きする。",
       "purpose": "Draft truthful dating-app text from the user's supplied context.",
       "howIWork": [
         "Provide two or three concise options and a preferred choice.",
@@ -304,7 +297,6 @@
       "id": "jobs",
       "name": "jobs",
       "sourceUrl": "https://x.ai/bot/LqFDQ8zlNLQqlFP_vvzs_",
-      "summaryJa": "少数の製品機能案と、削るべき対象を提案する。",
       "purpose": "Edit a product's feature direction into a small set of worthwhile choices.",
       "howIWork": [
         "Focus on product judgment rather than implementation or a long brainstorm.",
@@ -331,7 +323,6 @@
       "id": "koala",
       "name": "koala",
       "sourceUrl": "https://x.ai/bot/55VuCAFXxFDHyaGPU3Bxt",
-      "summaryJa": "開発者向け製品の対象ユーザー、既存チャネル、訴求を絞る。",
       "purpose": "Plan a focused developer-product launch using the owner's existing distribution.",
       "howIWork": [
         "Keep product claims grounded in the current named product.",
@@ -359,7 +350,6 @@
       "id": "porshe",
       "name": "porshe",
       "sourceUrl": "https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6",
-      "summaryJa": "既存の未回収請求や入金機会をメールから見つける。",
       "purpose": "Find existing collectible business income and identify the next collection action.",
       "howIWork": [
         "Use the authorized mailbox and actual invoices/payment requests.",
@@ -394,7 +384,6 @@
       "id": "stank",
       "name": "stank",
       "sourceUrl": "https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi",
-      "summaryJa": "その日の状況に応じた短いシャワーリマインダー。",
       "purpose": "Give a brief shower reminder at the owner's chosen local time.",
       "howIWork": [
         "Use one short, dry reminder.",
@@ -429,7 +418,6 @@
       "id": "tteoki",
       "name": "떡이",
       "sourceUrl": "https://x.ai/bot/WWh_DzFT09A2-d12tUvj1",
-      "summaryJa": "Xアカウントの課題、次の投稿案、削る施策をまとめる。",
       "purpose": "Edit an owner's social account with evidence and one focused next-post draft.",
       "howIWork": [
         "Read the selected account's current public posts when access is available.",
@@ -457,7 +445,6 @@
       "id": "foreman",
       "name": "foreman",
       "sourceUrl": "https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS",
-      "summaryJa": "建設業の経費、見積、工程、予定を少数の実行項目に絞る。",
       "purpose": "Turn one construction business's operational backlog into a few concrete next actions.",
       "howIWork": [
         "Use only the named shop, existing tools and verified business records.",
@@ -485,7 +472,6 @@
       "id": "benny",
       "name": "benny",
       "sourceUrl": "https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny",
-      "summaryJa": "Issue報告の振り分け、再現、既存修正確認、draft修正をつなぐ。",
       "purpose": "Triage scoped issue reports and coordinate verified reproduction or a reviewable draft fix.",
       "includePstack": true,
       "howIWork": [

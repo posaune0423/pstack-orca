@@ -21,7 +21,7 @@ from package import AUTHORED, FLAG, ROOT, SOURCE, BotTemplate, load_sources, met
 DOCUMENTS = {
     "README.md": ("en", ("contents", "skills", "bots", "automations", "upstream")),
     "docs/README.ja.md": ("ja", ("contents", "skills", "bots", "automations", "upstream")),
-    "docs/INVENTORY.md": ("en", ("all-skills", "bots", "automations")),
+    "docs/INVENTORY.md": ("en", ("all-skills",)),
 }
 MARKED = re.compile(r"(<!-- generated:([a-z-]+) -->\n).*?(<!-- /generated:\2 -->)", re.DOTALL)
 
@@ -57,10 +57,10 @@ TEXT = {
         "all-skills": ("Skill", "Group", "Started by", "What it is for"), "short-person": "`/name`", "short-own": "on its own", "none": "none", "join": ", ", "or": " or ",
     },
     "ja": {
-        "contents": ("種類", "数", "場所"), "skills-row": "Skill", "bots-row": "Bot テンプレート", "automations-row": "テンプレートが定義する automation", "agents-row": "サブエージェント定義", "sources-row": "固定している上流",
+        "contents": ("種類", "数", "場所"), "skills-row": "skill", "bots-row": "bot テンプレート", "automations-row": "テンプレートが定義する automation", "agents-row": "サブエージェント定義", "sources-row": "固定している上流",
         "skills": ("分類", "数", "呼ばれ方", "出典", "例"), "total": "合計",
         "person": "人が `/名前` で呼ぶ", "own": "bot やモデルが自分で使う", "mixed": "{flagged} 個は人が `/名前` で呼ぶ、{own} 個は bot やモデルが自分で使う",
-        "bots": ("Bot", "何をする", "入る skill", "Automation", "もとにしたもの"), "plus-pstack": "。コード作業には pstack の `poteto-mode` を使う", "listing": "公開ページ", "upstream-source": "上流の原稿",
+        "bots": ("Bot", "何をする", "入る skill", "Automation", "もとにしたもの"), "plus-pstack": "。コード作業には pstack の `poteto-mode` を使う", "listing": "公開ページ", "upstream-source": "上流のソース",
         "automations": ("Automation", "Bot", "起動", "登録時の状態"), "schedule": "スケジュール `{value}`", "event": "イベント `{value}`", "choice": "オーナーが選ぶ（例: {examples}）", "disabled": "停止中",
         "upstream": ("上流", "リポジトリ", "固定しているコミット", "ファイル数", "ライセンス", "置き場所"),
         "none": "なし", "join": "、", "or": "、",
@@ -76,10 +76,9 @@ class Skill:
     group: str  # a Group key
 
 
-def skills(outputs):
-    """Every generated skill, with the group it belongs to."""
+def skills(outputs, collection_skills):
+    """Every generated skill, with the group it belongs to. `collection_skills` maps a wrapper's name to its collection."""
     upstream = {path.parent.name for path in (SOURCE / "skills").glob("*/SKILL.md")}
-    collections = {source.name for source in load_sources()[1:]}
     bots = read_json(AUTHORED / "lauren-bots.json")["bots"]
     wrapped = {skill["name"] for bot in bots for skill in bot.get("upstreamSkills", [])}
     written_for_a_bot = {skill["name"] for bot in bots for skill in bot["skills"]}
@@ -91,14 +90,16 @@ def skills(outputs):
             return "benny"
         if name in written_for_a_bot:
             return "bot"
-        # A collection's wrapper is named <collection>-<skill>; How's single one is how-standalone.
-        return next((collection for collection in collections if name.startswith(collection + "-")), "orca")
+        return collection_skills.get(name, "orca")
 
     found = []
     for path, data in sorted(outputs.items()):
         if path.parts[0] == "skills" and len(path.parts) == 3 and path.name == "SKILL.md":
             text = data.decode()
             found.append(Skill(path.parts[1], metadata(text, "description", ""), FLAG in (split_frontmatter(text)[0] or ""), group(path.parts[1])))
+    unknown = sorted({skill.group for skill in found} - {group.key for group in GROUPS})
+    if unknown:
+        raise ValueError(f"scripts/readme_tables.py has no row in GROUPS for: {', '.join(unknown)}")
     return found
 
 
@@ -129,68 +130,81 @@ def start_of(automation, text):
     return text["choice"].format(examples=text["or"].join(f"`{example}`" for example in automation.suggest))
 
 
-def tables(outputs, language, link):
-    """{table name: Markdown} in one language. `link` turns a path from the package root into one the document can use."""
-    text, all_skills, bots = TEXT[language], skills(outputs), templates(outputs)
-    by_group = {group.key: [skill for skill in all_skills if skill.group == group.key] for group in GROUPS}
-    sources = load_sources()
-    result = {}
-    automations = [(bot, automation) for bot in bots for automation in bot.automations]
-    result["contents"] = table(text["contents"], [
-        (text["skills-row"], len(all_skills), f"[`skills/`]({link('skills')})"),
-        (text["bots-row"], len(bots), f"[`bots/`]({link('bots')})"),
-        (text["automations-row"], len(automations), "`bots/<id>/automations/`"),
-        (text["agents-row"], sum(path.parts[0] == "agents" for path in outputs), f"[`agents/`]({link('agents')})"),
-        (text["sources-row"], len(sources), f"[`vendor/`]({link('vendor')})"),
+def contents_table(text, link, all_skills, bots, outputs):
+    return table(text["contents"], [
+        (text["skills-row"], len(all_skills), f"[`skills/`]({link('skills/')})"),
+        (text["bots-row"], len(bots), f"[`bots/`]({link('bots/')})"),
+        (text["automations-row"], sum(len(bot.automations) for bot in bots), "`bots/<id>/automations/`"),
+        (text["agents-row"], sum(path.parts[0] == "agents" for path in outputs), f"[`agents/`]({link('agents/')})"),
+        (text["sources-row"], len(load_sources()), f"[`vendor/`]({link('vendor/')})"),
     ])
+
+
+def skills_table(text, language, all_skills):
     rows = []
     for group in GROUPS:
-        members = by_group[group.key]
+        members = [skill for skill in all_skills if skill.group == group.key]
         names = [skill.name for skill in members]
         missing = [name for name in group.examples if name not in names]
         if missing:
             raise ValueError(f"scripts/readme_tables.py names examples that the group {group.key!r} does not have: {', '.join(missing)}")
         shown = list(group.examples) + [name for name in names if name not in group.examples]
-        rows.append((group.label[language], len(members), started_by(members, text), group.source[language], code(shown[:4], text) + (" …" if len(shown) > 4 else "")))
-    result["skills"] = table(text["skills"], rows + [(f"**{text['total']}**", f"**{len(all_skills)}**", "", "", "")])
-    rows, summaries = [], japanese_summaries() if language == "ja" else {bot.id: bot.purpose for bot in bots}
+        rows.append((group.label[language], len(members), started_by(members, text), group.source[language], code(shown[:2], text) + (" …" if len(shown) > 2 else "")))
+    return table(text["skills"], rows + [(f"**{text['total']}**", f"**{len(all_skills)}**", "", "", "")])
+
+
+def bots_table(text, language, link, bots):
+    summaries = japanese_summaries() if language == "ja" else {bot.id: bot.purpose for bot in bots}
+    missing = [bot.id for bot in bots if bot.id not in summaries]
+    if missing:
+        raise ValueError(f"authored/bots-ja.json has no Japanese summary for: {', '.join(missing)}")
+    rows = []
     for bot in bots:
         url = bot.source["url"]
         based_on = f"[{text['upstream-source' if urlparse(url).netloc == 'github.com' else 'listing']}]({url})"
-        rows.append((f"[{bot.name}]({link('bots/' + bot.id)})", summaries[bot.id], code(bot.skills, text) + (text["plus-pstack"] if bot.include_pstack else ""),
+        rows.append((f"[{bot.name}]({link('bots/' + bot.id + '/')})", summaries[bot.id], code(bot.skills, text) + (text["plus-pstack"] if bot.include_pstack else ""),
                      text["join"].join(automation.name for automation in bot.automations) or text["none"], based_on))
-    result["bots"] = table(text["bots"], rows)
-    result["automations"] = table(text["automations"], [(automation.name, bot.name, start_of(automation, text), text["disabled"]) for bot, automation in automations])
+    return table(text["bots"], rows)
+
+
+def upstream_table(text, link):
     rows = []
-    for source in sources:
+    for source in load_sources():
         entry = source.entry
         name = f"pstack {entry['version']}" if "version" in entry else source.name
-        repository = f"[{urlparse(entry['repository']).path.strip('/')}]({entry['repository']})" + (f", `{entry['subdirectory']}/`" if entry.get("subdirectory") else "")
-        rows.append((name, repository, f"[`{entry['commit'][:7]}`]({entry['repository']}/commit/{entry['commit']})", len(entry["files"]), entry["license"], f"[`{source.folder}/`]({link(str(source.folder))})"))
-    result["upstream"] = table(text["upstream"], rows)
-    if "all-skills" in text:
-        labels = {group.key: group.label[language] for group in GROUPS}
-        result["all-skills"] = table(text["all-skills"], [(f"[`{skill.name}`]({link('skills/' + skill.name + '/SKILL.md')})", labels[skill.group], text["short-person" if skill.flagged else "short-own"], " ".join(skill.description.split())) for skill in all_skills])
-    return result
+        repository = f"[{urlparse(entry['repository']).path.strip('/')}]({entry['repository']})" + (f"{text['join']}`{entry['subdirectory']}/`" if entry.get("subdirectory") else "")
+        rows.append((name, repository, f"[`{entry['commit'][:7]}`]({entry['repository']}/commit/{entry['commit']})", len(entry["files"]), entry["license"], f"[`{source.folder.as_posix()}/`]({link(source.folder.as_posix() + '/')})"))
+    return table(text["upstream"], rows)
+
+
+def tables(outputs, collection_skills, language, link):
+    """{table name: function that returns its Markdown} in one language. `link` turns a path from the package root into one the document can use."""
+    text, all_skills, bots = TEXT[language], skills(outputs, collection_skills), templates(outputs)
+    labels = {group.key: group.label[language] for group in GROUPS}
+    return {
+        "contents": lambda: contents_table(text, link, all_skills, bots, outputs),
+        "skills": lambda: skills_table(text, language, all_skills),
+        "bots": lambda: bots_table(text, language, link, bots),
+        "automations": lambda: table(text["automations"], [(automation.name, bot.name, start_of(automation, text), text["disabled"]) for bot in bots for automation in bot.automations]),
+        "upstream": lambda: upstream_table(text, link),
+        "all-skills": lambda: table(text["all-skills"], [(f"[`{skill.name}`]({link('skills/' + skill.name + '/SKILL.md')})", labels[skill.group], text["short-person" if skill.flagged else "short-own"], " ".join(skill.description.split())) for skill in all_skills]),
+    }
 
 
 def japanese_summaries():
-    """What each bot does, in Japanese: `summaryJa` beside the English purpose in the two authored inputs."""
-    summaries = {bot["id"]: bot["summaryJa"] for bot in read_json(AUTHORED / "lauren-bots.json")["bots"]}
-    for path in sorted((AUTHORED / "bots").glob("*/template.json")):
-        summaries[path.parent.name] = read_json(path)["summaryJa"]
-    return summaries
+    """What each bot does, in Japanese: a translation of the template's English purpose, kept in one authored file."""
+    return read_json(AUTHORED / "bots-ja.json")
 
 
-def documents(outputs):
+def documents(outputs, collection_skills):
     """{document path: bytes} with every marked table regenerated from the build's outputs."""
     result = {}
     for document, (language, required) in DOCUMENTS.items():
         path = Path(document)
         current = (ROOT / path).read_text(encoding="utf-8")
-        made = tables(outputs, language, lambda target: os.path.relpath(ROOT / target, (ROOT / path).parent) + ("/" if (ROOT / target).is_dir() else ""))
+        made = tables(outputs, collection_skills, language, lambda target: Path(os.path.relpath(ROOT / target, (ROOT / path).parent)).as_posix() + ("/" if target.endswith("/") else ""))
         marked = [match.group(2) for match in MARKED.finditer(current)]
         if sorted(marked) != sorted(required):
             raise ValueError(f"{document} must hold one marked table each for {', '.join(required)}; it holds {', '.join(marked) or 'none'}. A table is marked <!-- generated:<name> --> … <!-- /generated:<name> -->")
-        result[path] = MARKED.sub(lambda match: match.group(1) + "\n" + made[match.group(2)] + "\n" + match.group(3), current).encode()
+        result[path] = MARKED.sub(lambda match: match.group(1) + "\n" + made[match.group(2)]() + "\n" + match.group(3), current).encode()
     return result
