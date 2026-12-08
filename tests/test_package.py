@@ -227,6 +227,27 @@ class PackageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 import_recipe.convert(source, output)
 
+    def test_top_level_holds_only_listed_entries(self):
+        # What a host or GitHub reads from the top level, and the folders loaders and the installer read by path.
+        fixed = {"README.md", "LICENSE", ".gitignore", ".github", "AGENTS.md", ".claude-plugin", ".cursor-plugin", "gemini-extension.json"}
+        folders = {"skills", "agents", "bots", "automations", "catalog", "docs", "scripts", "tests", "vendor", "overlays"}
+        # Moved by the follow-up that gathers the hand-written input.
+        pending = {"patches.json", "upstream.lock.json", "collections.lock.json"}
+        tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], check=True, capture_output=True, text=True).stdout.splitlines()
+        self.assertEqual({line.split("/", 1)[0] for line in tracked}, fixed | folders | pending)
+        context = json.loads((ROOT / "gemini-extension.json").read_text())["contextFileName"]
+        self.assertTrue((ROOT / context).is_file())
+
+    def test_relative_links_in_hand_written_documents_resolve(self):
+        documents = [ROOT / "README.md", ROOT / "AGENTS.md", *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "docs/harness").glob("*.md"))]
+        for document in documents:
+            for match in re.finditer(r"\]\(([^)#\s]+)(#[^)]*)?\)", document.read_text()):
+                link = match.group(1)
+                if "://" in link or link.startswith("mailto:"):
+                    continue
+                with self.subTest(document=str(document.relative_to(ROOT)), link=link):
+                    self.assertTrue((document.parent / link).exists())
+
     def test_native_manifests_match_the_portable_package(self):
         for file in [".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"]:
             manifest = json.loads((ROOT / file).read_text())
