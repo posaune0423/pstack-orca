@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 
 import bot_templates
+import readme_tables
 from package import AUTHORED, JUNK, ROOT, SOURCE, blob_sha, join_frontmatter, json_text, load_sources, metadata, original_link, read_json, skill_head, split_frontmatter, tracked_bytes
 
 # Upstream folder -> generated folder. Upstream keeps Benny under automations/; in Orca an automation is a registered
@@ -26,11 +27,11 @@ EFFORTS = ("xhigh", "high", "medium", "low")
 
 
 def upstream_source(path):
-    """The upstream file a generated path is a copy of. It need not exist: bot and wrapper files have none."""
+    """The upstream file a generated path is a copy of, or None outside the COPIED folders. The file need not exist."""
     for folder, generated in COPIED.items():
         if path.parts[:len(Path(generated).parts)] == Path(generated).parts:
             return SOURCE / folder / path.relative_to(generated)
-    return SOURCE / path
+    return None
 
 
 # --- Upstream's wording -------------------------------------------------------------------------------------------
@@ -127,9 +128,10 @@ def authored_files():
     result, versions, stale = {}, dict(host_terms()["orcaVersions"]), []
     for source in sorted(path for folder in ("bots", "skills") for path in (AUTHORED / folder).rglob("*") if path.is_file()):
         relative = source.relative_to(AUTHORED)
-        if upstream_source(relative).is_file():
+        original = upstream_source(relative)
+        if original and original.is_file():
             # Written against one upstream blob. When upstream changes that blob, a person reviews the Orca version.
-            upstream = upstream_source(relative).relative_to(SOURCE).as_posix()
+            upstream = original.relative_to(SOURCE).as_posix()
             recorded = versions.pop(upstream, None)
             if recorded != locked[upstream]:
                 stale.append(f"{upstream} (written against {recorded}, upstream is now {locked[upstream]})")
@@ -236,6 +238,8 @@ STEPS = (
     Step("vendor/lauren/<collection>/**/SKILL.md", "skills/<collection>-<name>/SKILL.md", collection_wrappers),
     Step("authored/lauren-bots.json", "bots/<id>/, skills/<bot skill>/SKILL.md, skills/benny-*/SKILL.md", bot_templates.outputs),
 )
+# One more step runs after these, in build(): readme_tables.documents() fills the marked tables in README.md,
+# docs/README.ja.md and docs/INVENTORY.md from everything above.
 
 
 def with_adapter(path, data):
@@ -284,6 +288,8 @@ def validate_vendor(root=ROOT):
 def build(check=False):
     validate_vendor()
     expected = outputs()
+    wrappers = {skill["name"]: collection["id"] for collection in collections_catalog()["collections"] for skill in collection["skills"]}
+    expected.update(readme_tables.documents(expected, wrappers))
     stale = [str(path) for path, data in expected.items() if not (ROOT / path).is_file() or (ROOT / path).read_bytes() != data]
     extra = [str(p.relative_to(ROOT)) for folder in GENERATED for p in (ROOT / folder).rglob("*") if p.is_file() and p.relative_to(ROOT) not in expected]
     if check:
@@ -297,7 +303,7 @@ def build(check=False):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
             source = upstream_source(path)
-            if source.exists():
+            if source and source.exists():
                 target.chmod(source.stat().st_mode & 0o777)
     return len(expected)
 

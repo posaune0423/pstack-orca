@@ -1,58 +1,192 @@
 # pstack-orca
 
-**Orca**で使う開発ワークフローとBotテンプレートです。Bot設計、実装、レビュー、定期実行の管理を行うスキルを、**Cursor・Claude Code・Codex・Gemini CLI**から利用できます。
+Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（コーディングエージェント向けの開発ワークフロー集）を、**Orca**・**Claude Code**・**Codex** で使えるようにしたものです。Orca の bot テンプレートも入っています。Cursor と Gemini CLI も同じ skill を読み込めます。English: [README.md](../README.md)
 
-**130スキル入口・15 Botテンプレート**を収録しています。[全件一覧](INVENTORY.md)から各スキルとBotを確認できます。pstack/Benny・単独版How・Brainmaxxing・Noodleの106ワークフローに、24のOrca向けワークフローを追加しています。
+## 何が入っているか
 
-```sh
-python3 scripts/pstack.py install --target all --project /absolute/path/to/project
-python3 scripts/pstack.py setup --budget large
-```
+<!-- generated:contents -->
 
-上流 0.15.51 の 642 ファイルを原本として保持し、Git blob SHA で検証します。変更は起動時のアダプター参照と、ホスト固有のメタデータに限定しています。上流の原則・手順・実行リソースを短縮していません。
-
-| 対象 | 対応 |
-| --- | --- |
-| Cursor | ネイティブ plugin / `.cursor/skills` |
-| Claude Code | ネイティブ plugin / `.claude/skills` |
-| Codex | `.agents/skills` |
-| Gemini CLI | extension / `.gemini/skills` |
-| Orca | 各ホストのスキル＋Bot・automation・複数プロバイダーの worker |
-
-モデルのデフォルトは親モデル継承です。明示的に指定する場合は、利用可能と確認できたモデル ID を使います。複数ベンダーによるレビューは、対応するプロバイダーを実際に起動できる環境で実施します。
-
-Dr. EggBotは、Bot設計・UI作成・定期実行と会話の点検を行います。recipeの読み込みツールと、Bennyの導入手順も収録しています。
-
-Bot 作成は Orca の提案カード経由、定期実行は停止状態で登録します。既存メモリは維持し、SOUL の置換は明示指定とバックアップを必須にしています。clone・build・スキル導入だけで Bot や automation は起動しません。
-
-## 上流の取り込み
-
-上流の変更は `vendor/` や lock を手で編集せず、スクリプトで取り込みます。
-
-```sh
-python3 scripts/sync_upstream.py --source all                # すべての上流を最新にする
-python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1つの上流を指定コミットに固定する
-```
-
-`--source` には `pstack`・`how`・`brainmaxxing`・`noodle`・`all` を指定します。`--ref` を省くと上流の最新コミットを使います（`pstack` は `cursor/plugins` で `pstack/` を変更した最新コミット）。スクリプトは `vendor/` と2つの lock を取得したツリーから書き直し、`build.py`、`build.py --check`、テストを順に実行して、結果を JSON で出力します。同じコミットで再実行しても差分は出ません。
-
-| 終了コード | 意味 | 直すもの |
+| 種類 | 数 | 場所 |
 | --- | --- | --- |
-| 0 | 取り込みと検証が完了 | なし。差分を確認してコミットする |
-| 1 | 取り込み自体の失敗。引数の誤りや取得の失敗では何も変更しない。置き換え済みの上流があれば JSON の `applied` に出る | コマンドかネットワーク。直してから再実行する |
-| 3 | `build.py` かその検証が新しい上流を受け付けなかった（`authored/skills/` に Orca 版がある上流ファイルが変わった場合など）。`vendor/` と lock は更新済み | JSON の `mismatches` に出た箇所。直してから再実行する |
-| 4 | build は通り、テストが失敗 | JSON の `checks` に出た失敗 |
+| skill | 130 | [`skills/`](../skills/) |
+| bot テンプレート | 15 | [`bots/`](../bots/) |
+| テンプレートが定義する automation | 9 | `bots/<id>/automations/` |
+| サブエージェント定義 | 2 | [`agents/`](../agents/) |
+| 固定している上流 | 4 | [`vendor/`](../vendor/) |
 
-JSON の `staleReferences` には、置き換え前のコミットやバージョンが残っている文書の行が出ます。
+<!-- /generated:contents -->
 
-詳しい導入・検証方法と上流からの変更範囲は [README.md](../README.md)、ライセンス・出典は [NOTICE.md](NOTICE.md) を参照してください。
+- 上流のファイルは `vendor/` にそのまま置いています。インストールされる skill はビルドがそこから作ります。Cursor と Grok 向けの記述を Claude Code・Codex・Orca 向けに置き換え、冒頭に[ランタイムアダプター](harness/runtime.md)を読ませる 1 行を足します。
+- clone・ビルド・インストールだけでは何も動きません。bot ができるのはオーナーが Orca の Create bot カードを承認したときで、automation はすべて停止中で登録されます。
+
+## インストール
+
+Python 3.9 以上と、使うエージェントの CLI が必要です。インストーラーは clone した場所へのリンクを作るので、clone 後に場所を動かさないでください。
 
 ```sh
-python3 scripts/pstack.py list --kind bots
-python3 scripts/pstack.py list --kind skills
-python3 scripts/pstack.py offer-bot --template samwise --agent codex
+git clone https://github.com/posaune0423/pstack-orca.git
+cd pstack-orca
+python3 scripts/pstack.py install --target claude --project /absolute/path/to/project
 ```
 
-Samwise、Engineering Lead、Tinkabot、Loom、Bond、Den、Wing、Jobs、Koala、Porshe、Stank、떡이、Foreman、Bennyを収録しています。各Botの用途と出典は[全件一覧](INVENTORY.md)にまとめています。
+| 使う場所 | インストール | 最初に呼ぶもの | 詳細 |
+| --- | --- | --- | --- |
+| Claude Code | `python3 scripts/pstack.py install --target claude --project <project>` で、全 skill を `<project>/.claude/skills/` にリンクします。plugin として使う場合は `claude --plugin-dir <checkout>`、または `/plugin marketplace add posaune0423/pstack-orca` と `/plugin install pstack-orca@pstack-orca`。 | `/poteto-mode`（plugin の場合は `/pstack-orca:poteto-mode`） | [claude-code.md](harness/claude-code.md) |
+| Codex | `python3 scripts/pstack.py install --target codex --project <project>` で `<project>/.agents/skills/` にリンクします。 | `$poteto-mode`、または skill の選択画面 | [codex.md](harness/codex.md) |
+| Orca | Orca の中で動かすエージェントに、上と同じ方法で入れます。worker・bot・automation は Orca の CLI が足します。 | エージェントと同じ | [orca.md](harness/orca.md) |
+| Orca の bot | `offer-bot`、`install-bot`、`automations` の 3 コマンド。どれも `--apply` を付けるまでは計画を表示するだけです（下記）。 | bot のチャット | [bots.md](bots.md) |
+| Cursor | `--target cursor`、または `.cursor-plugin/` の plugin。 | `/poteto-mode` | [cursor.md](harness/cursor.md) |
+| Gemini CLI | `--target gemini`、または `gemini extensions link <checkout>`。 | `/skills list` のあと `poteto-mode` を有効にする | [gemini.md](harness/gemini.md) |
 
-Samwise から Foreman までの 13 体は、原本の bot ではなく要約です。Lauren Tan の Grok bot の公開ページ（名前、説明、うたっている動作）をもとに、Orca 用に書きました（Foreman の作者は暫定です）。原本の Soul・skill・記憶・automation の prompt は取得しておらず、含めていません。そのため、各テンプレートの skill と Soul は、その仕事をこのパッケージの言葉で書いたものです。もとにしたページは各 `template.json` の `source.url` にあります。Dr. EggBot のテンプレートも同じく Orca 用に書いたものです。Benny だけは上流の原稿を `vendor/pstack/automations/benny/` にそのまま持ち、`benny/` はそこからビルドが作るコピーです。
+`--target all` で 4 つすべてに入れます。`--user` はプロジェクトではなくホームフォルダーに入れ、`--dry-run` は計画だけを表示します。同じ名前の別の skill がすでにある場合は、何も作らずにインストールを止めます。pstack は一度に 1 つだけ読み込んでください。同じ skill 名の別の pstack があると衝突します。
+
+- 各ワークフローが使うツール（`git`、`gh`、`jq`、`rg`、Node など）は、このインストールでは入りません。コネクターへのアクセスも付きません。
+- Windows では、ディレクトリのシンボリックリンクを作れるシェルとアカウントを使うか、Claude Code か Gemini の plugin としてインストールしてください。
+
+テンプレートから bot を作る手順:
+
+```sh
+# 1. `orca bot create --offer` のコマンドを表示する。Orca の bot チャットから --apply を付けると、オーナーに Create bot カードを出す。
+python3 scripts/pstack.py offer-bot --template dr-eggbot --agent codex
+# 2. オーナーがカードを承認したあと、テンプレートの Soul・記憶・skill を bot のフォルダーに入れる。
+python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home ~/.orca/bots/<folder>
+# 3. テンプレートの automation を停止中で登録する。
+python3 scripts/pstack.py automations --template dr-eggbot --bot "<bot の名前>" --timezone Asia/Tokyo
+```
+
+pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup` で決めます。詳しくは [models.md](models.md) を見てください。
+
+## Skills
+
+上流の skill は、人が名前を打って始める入口です。そのため上流の `disable-model-invocation: true` を残しています。bot や automation が誰にも呼ばれずに自分で使う skill には、このフラグを付けていません。
+
+<!-- generated:skills -->
+
+| 分類 | 数 | 呼ばれ方 | 出典 | 例 |
+| --- | --- | --- | --- | --- |
+| pstack のワークフロー | 36 | 34 個は人が `/名前` で呼ぶ、2 個は bot やモデルが自分で使う | pstack | `poteto-mode`、`arena` … |
+| pstack の原則 | 24 | 人が `/名前` で呼ぶ | pstack | `principle-subtract-before-you-add`、`principle-test-behavior-not-implementation` … |
+| Benny のワークフロー | 3 | 1 個は人が `/名前` で呼ぶ、2 個は bot やモデルが自分で使う | pstack（Benny） | `benny-reproduce-and-fix-issues`、`benny-setup` … |
+| How（単独版） | 1 | 人が `/名前` で呼ぶ | how | `how-standalone` |
+| Brainmaxxing | 6 | 人が `/名前` で呼ぶ | brainmaxxing | `brainmaxxing-reflect`、`brainmaxxing-meditate` … |
+| Noodle | 36 | 人が `/名前` で呼ぶ | noodle | `noodle-plan`、`noodle-review` … |
+| bot の設計と点検 | 3 | bot やモデルが自分で使う | Orca 用 | `design-orca-bot`、`automation-healthcheck` … |
+| bot テンプレートの skill | 21 | bot やモデルが自分で使う | Orca 用 | `samwise-garden`、`engineering-lead-decompose` … |
+| **合計** | **130** |  |  |  |
+
+<!-- /generated:skills -->
+
+- 全 skill の一覧と用途は [INVENTORY.md](INVENTORY.md) にあります。`python3 scripts/pstack.py list --kind skills` は名前とパスを表示します。
+- How・Brainmaxxing・Noodle には pstack と同じ名前の skill があります（`how`、`reflect`、`plan`）。こちらは `how-standalone`、`brainmaxxing-<名前>`、`noodle-<名前>` として入り、それぞれ `vendor/lauren/` にある元のワークフロー全体にリンクします。詳しくは [collections.md](harness/collections.md) を見てください。Brainmaxxing の最初の vault をプロジェクトにコピーする `pstack.py init-brain` もそこで説明しています。
+- pstack が初めてなら、`poteto-mode` と上流の[ユーザーガイド](guide/README.md)から始めてください。
+
+## Bots
+
+テンプレートは `bots/` の下の 1 フォルダーです。Soul、最初の記憶、bot に入る skill の名前、automation を持ちます。
+
+<!-- generated:bots -->
+
+| Bot | 何をする | 入る skill | Automation | もとにしたもの |
+| --- | --- | --- | --- | --- |
+| [benny](../bots/benny/) | 範囲を決めた issue 報告を振り分け、検証済みの再現、またはレビューできる下書きの修正につなぐ。 | `benny-orca-dispatch`、`benny-setup`、`benny-triage-issue-reports`、`benny-reproduce-and-fix-issues`。コード作業には pstack の `poteto-mode` を使う | Triage issue reports、Reproduce confirmed bugs | [上流のソース](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny) |
+| [bond](../bots/bond/) | 範囲を明示された機密の変換作業を 1 つ、保持する情報を最小限にして完了する。 | `bond-mission` | なし | [公開ページ](https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv) |
+| [den](../bots/den/) | 保護者が許可した依頼を、明示的に許可された家族の bot にだけ中継する。 | `den-relay` | なし | [公開ページ](https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx) |
+| [Dr. EggBot](../bots/dr-eggbot/) | 目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。 | `design-orca-bot`、`make-bot-ui`、`automation-healthcheck`、`transcript-healthcheck` | Transcript healthcheck、Automation healthcheck | [公開ページ](https://grok.com/marketplace/bots/dr-eggbot-v2) |
+| [Engineering Lead](../bots/engineering-lead/) | 許可された範囲の開発作業を、タスクの分解から、レビューできる検証済みの結果まで受け持つ。 | `engineering-lead-onboard`、`engineering-lead-decompose`、`engineering-lead-chase`、`engineering-lead-pr-attribution`、`engineering-lead-digest`。コード作業には pstack の `poteto-mode` を使う | Chase tracked work | [公開ページ](https://grok.com/marketplace/bots/engineering-lead) |
+| [foreman](../bots/foreman/) | ある建設業の業務の積み残しを、具体的な少数の次の行動にする。 | `foreman-ops` | なし | [公開ページ](https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS) |
+| [jobs](../bots/jobs/) | 製品の機能の方向性を、価値のある少数の選択肢に絞る。 | `jobs-feature-edit` | なし | [公開ページ](https://x.ai/bot/LqFDQ8zlNLQqlFP_vvzs_) |
+| [koala](../bots/koala/) | オーナーがすでに持っている配信手段を使って、開発者向け製品の絞ったローンチを計画する。 | `koala-launch` | なし | [公開ページ](https://x.ai/bot/55VuCAFXxFDHyaGPU3Bxt) |
+| [loom](../bots/loom/) | 関連するメールの文脈から返信の下書きを作る。送信もメールの整理もしない。 | `loom-context-draft`、`loom-inbox-ui` | Loom inbox | [公開ページ](https://x.ai/bot/cElGnAaR55iPHK2DGdPdu) |
+| [porshe](../bots/porshe/) | 回収できる既存の事業収入を見つけ、次の回収の手を特定する。 | `porshe-collectibles` | Weekday collectibles scan | [公開ページ](https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6) |
+| [samwise](../bots/samwise/) | 範囲を決めたコードベースを改善し、確認できた再発する欠陥を 1 つずつ、残り続けるチェックにする。 | `samwise-garden`。コード作業には pstack の `poteto-mode` を使う | Garden the codebase | [公開ページ](https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP) |
+| [stank](../bots/stank/) | オーナーが選んだ現地時刻に、短いシャワーのリマインダーを送る。 | `stank-reminder` | Evening shower reminder | [公開ページ](https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi) |
+| [tinkabot](../bots/tinkabot/) | 選んだ API を、使うホスト向けの、検証済みの最小のエージェント用 plugin にまとめる。 | `wrap-api-as-plugin`、`prove-plugin-local`、`publish-plugin`。コード作業には pstack の `poteto-mode` を使う | なし | [公開ページ](https://grok.com/marketplace/bots/tinkabot) |
+| [떡이](../bots/tteoki/) | オーナーの SNS アカウントを根拠にもとづいて見直し、次の投稿の下書きを 1 つに絞って作る。 | `tteoki-account-edit` | なし | [公開ページ](https://x.ai/bot/WWh_DzFT09A2-d12tUvj1) |
+| [wing](../bots/wing/) | ユーザーが渡した文脈から、事実に沿ったデーティングアプリの文面を下書きする。 | `wing-draft` | なし | [公開ページ](https://x.ai/bot/7tQzGIL3WcHG8_Nt7CVwv) |
+
+<!-- /generated:bots -->
+
+- 公開ページをもとにしたテンプレートは、原本の bot ではなく要約です。Lauren Tan の Grok bot の名前・説明・うたっている動作をもとに Orca 用に書いたもので、原本の Soul・skill・prompt は取得していません。Benny だけは上流のソースが [`benny/`](../benny/README.md) にあり、設定の対応は [Benny on Orca](benny-orca.md) にまとめています。
+- `install-bot` が書くのは、Orca が bot のフォルダーから読むものだけです。Orca 自身のファイルは置き換えず、既存の記憶は残します。既存の Soul を置き換えるのは `--replace-soul` を付けたときだけで、その前に元の Soul を保存します。各手順は [bots.md](bots.md)、Orca がフォルダーに期待する形は [bot のレイアウト](harness/orca-bot-layout.md)を見てください。
+- 自分でエクスポートした recipe は、`scripts/import_recipe.py` でレビュー用のテンプレートに変換できます（[bots.md](bots.md#import-a-recipe)）。
+
+## Automations
+
+Orca の automation は、人が入力しなくても bot の実行を始めるもの、つまりスケジュールかイベントのルールです。テンプレートが automation を定義し、`pstack.py automations` が登録します。
+
+<!-- generated:automations -->
+
+| Automation | Bot | 起動 | 登録時の状態 |
+| --- | --- | --- | --- |
+| Triage issue reports | benny | オーナーが選ぶ（例: `on:slack.message in=<#channel>`） | 停止中 |
+| Reproduce confirmed bugs | benny | オーナーが選ぶ（例: `on:slack.message in=<#channel>`） | 停止中 |
+| Transcript healthcheck | Dr. EggBot | スケジュール `44 8 * * 1-5` | 停止中 |
+| Automation healthcheck | Dr. EggBot | スケジュール `49 8 * * 1` | 停止中 |
+| Chase tracked work | Engineering Lead | オーナーが選ぶ（例: `trigger:0 10 * * 1-5`） | 停止中 |
+| Loom inbox | loom | オーナーが選ぶ（例: `on:gmail.new_email`） | 停止中 |
+| Weekday collectibles scan | porshe | スケジュール `0 8 * * 1-5` | 停止中 |
+| Garden the codebase | samwise | オーナーが選ぶ（例: `on:github.pr_merged in=<owner/repo>`、`trigger:0 9 * * 1`） | 停止中 |
+| Evening shower reminder | stank | スケジュール `0 20 * * *` | 停止中 |
+
+<!-- /generated:automations -->
+
+- スケジュールには `--timezone <IANA のタイムゾーン>` が必要です。タイムゾーンは推測しません。
+- 起動をオーナーが選ぶものは、`--choose "<automation>=trigger:<cron>"` か `--choose "<automation>=on:<source>.<event> …"` を渡すまで何も作りません。イベントの場合、`--apply` はまず bot にそのコネクターがあるかを Orca に確認します。
+- `--apply --receipt <file>` で作成し、ID を記録します。receipt にある名前は二重に作りません。動かしたいものだけを Orca で有効にしてください。
+
+## 上流との関係
+
+<!-- generated:upstream -->
+
+| 上流 | リポジトリ | 固定しているコミット | ファイル数 | ライセンス | 置き場所 |
+| --- | --- | --- | --- | --- | --- |
+| pstack 0.15.51 | [cursor/plugins](https://github.com/cursor/plugins)、`pstack/` | [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb) | 642 | MIT | [`vendor/pstack/`](../vendor/pstack/) |
+| how | [poteto/how](https://github.com/poteto/how) | [`b1ef429`](https://github.com/poteto/how/commit/b1ef42969ea7a2bb50aa26c2480274828a0385e7) | 9 | MIT | [`vendor/lauren/how/`](../vendor/lauren/how/) |
+| brainmaxxing | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing) | [`ec4d8e4`](https://github.com/poteto/brainmaxxing/commit/ec4d8e43dee639d6f5d94aed3ca16af7b298ecfc) | 35 | MIT | [`vendor/lauren/brainmaxxing/`](../vendor/lauren/brainmaxxing/) |
+| noodle | [poteto/noodle](https://github.com/poteto/noodle) | [`82d2921`](https://github.com/poteto/noodle/commit/82d2921c52370f23f29086de81ccfb600939c037) | 145 | MIT | [`vendor/lauren/noodle/`](../vendor/lauren/noodle/) |
+
+<!-- /generated:upstream -->
+
+`vendor/` にはこれらのファイルをそのまま置き、中の 2 つの lock ファイルが各ファイルの Git blob ハッシュを記録しています。上流の変更は、`vendor/` や lock を手で編集せず、同期スクリプトで取り込みます。
+
+```sh
+python3 scripts/sync_upstream.py --source all                # すべての上流を最新のコミットにする
+python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1 つの上流を指定のコミットに固定する
+```
+
+スクリプトは vendor のファイルを置き換え、lock を書き直し、ビルドとテストを実行して、結果を 1 つの JSON で出力します。終了コードで、次にすることがわかります。
+
+| 終了コード | 意味 | すること |
+| --- | --- | --- |
+| 0 | 取り込み、ビルド、検証が完了 | 差分を確認してコミットする |
+| 1 | 取り込み自体が失敗。引数の誤りや取得の失敗では何も変更しない。置き換え済みの上流があれば JSON の `applied` に出る | コマンドかネットワークを直して、もう一度実行する |
+| 3 | ビルドが新しい上流を受け付けなかった（Orca 版がある上流ファイルが変わった場合など）。`vendor/` と lock は更新済み | `mismatches` に出た箇所を直して、もう一度実行する |
+| 4 | ビルドは通り、テストが失敗 | `checks` に出た失敗を直す |
+
+ビルドが上流をどう変えるか、チェックが何を見ていないかは [maintaining.md](maintaining.md) にあります。リンク先の文書は英語です。
+
+## リポジトリの構成
+
+| パス | 中身 | 変更するもの |
+| --- | --- | --- |
+| `vendor/` | 上流の原本と lock ファイル | `scripts/sync_upstream.py` だけ |
+| `authored/` | Orca 用に手で書いたものすべて: Dr. EggBot、Orca 用の skill、bot の要約、用語の置き換え表 | 人 |
+| `skills/`、`agents/`、`benny/`、`bots/`、`docs/guide/` | 生成物。インストールされるのは `skills/` | `scripts/build.py` だけ |
+| `docs/` | このパッケージの文書。`docs/harness/` はホストごとのアダプター | 人（`generated` マーカーの間の表を除く） |
+| `scripts/` | `build.py` と `readme_tables.py`、`sync_upstream.py`、インストーラーの `pstack.py`、`import_recipe.py`、`snapshot.py` | 人 |
+| `tests/`、`.github/` | テストと、テストと `build.py --check` を実行する CI | 人 |
+| `.claude-plugin/`、`.cursor-plugin/`、`gemini-extension.json`、`GEMINI.md` | 各ホストが決めた場所に置くマニフェスト | 人 |
+
+`authored/`、スクリプト、ホストの対応表を変えたあとに実行するもの:
+
+```sh
+python3 scripts/build.py          # 再生成する（このファイルの表も含む）
+python3 scripts/build.py --check  # CI が実行するもの
+python3 -m unittest discover -s tests
+```
+
+このファイルで `<!-- generated:… -->` マーカーに挟まれた表は `build.py` が書きます。表ではなく、前後の文章を編集してください。このリポジトリで作業するときの規則は [AGENTS.md](../AGENTS.md) にあります。
+
+## ライセンス
+
+MIT。上流の pstack・How・Brainmaxxing・Noodle は Lauren Tan のもので、それぞれの MIT ライセンスに従います。作者と出典は [NOTICE.md](NOTICE.md) を見てください。
