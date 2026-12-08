@@ -67,10 +67,10 @@ def supplemental_outputs():
             path = Path(entry["path"])
             if entry["mode"] == "120000":
                 continue
-            original = (ROOT / "vendor/lauren" / name / path).read_bytes()
-            target = Path("vendor/lauren") / name / path
             if path.name != "SKILL.md":
                 continue
+            original = (ROOT / "vendor/lauren" / name / path).read_bytes()
+            target = Path("vendor/lauren") / name / path
             if name == "how":
                 alias = "how-standalone"
             elif path.parts[0] == "examples":
