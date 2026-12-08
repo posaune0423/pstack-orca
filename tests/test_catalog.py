@@ -250,7 +250,7 @@ class CatalogTests(unittest.TestCase):
         allowed_folders = ("skills/poteto-mode/scripts/watch-pr/",)
         allowed_lines = ('"url": "https://',)
         checked = 0
-        for folder in ("skills", "agents", "bots"):
+        for folder in ("skills", "agents", "bots", "docs/guide"):
             for path in sorted((ROOT / folder).rglob("*")):
                 relative = str(path.relative_to(ROOT))
                 if not path.is_file() or relative.startswith(allowed_folders):
