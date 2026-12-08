@@ -1,0 +1,322 @@
+{
+  "about": "How the build turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. Applied to every Markdown file generated from vendor/pstack/. vendor/ itself is never edited.",
+  "terms": [
+    {
+      "find": "Families go by prefix, and the longest match wins: `claude-fable-*`, `claude-*`, and `gemini-*`, after dropping a leading `cursor-`. Any other slug's family is its text before the first hyphen.",
+      "replace": "Families are `fable`, the other Claude models, and each other vendor's models."
+    },
+    {
+      "find": "with Cursor's `/loop` command",
+      "replace": "with a one-time Orca automation or the host's `/loop`"
+    },
+    {
+      "find": "each a Cursor cloud agent",
+      "replace": "each an Orca worker in its own worktree"
+    },
+    {
+      "find": "`~/Library/Application Support/Cursor` \\([^)]*\\), ",
+      "replace": "",
+      "regex": true,
+      "note": "Disk cleanup hint for the Cursor app's own data."
+    },
+    {
+      "find": "`~/.cursor/plugins/`",
+      "replace": "`~/.claude/plugins/`"
+    },
+    {
+      "find": "`.cursor-plugin/plugin.json`",
+      "replace": "`.claude-plugin/plugin.json`"
+    },
+    {
+      "find": "Start it as a Custom Mode, or start each task",
+      "replace": "Start each task"
+    },
+    {
+      "find": "claude-(opus|fable|sonnet|haiku)-\\d+-\\d+-(low|medium|high|xhigh|max)(?:-fast)?",
+      "replace": "\\1 \\2",
+      "regex": true,
+      "note": "Upstream's Models table: a Cursor slug becomes `<model> <effort>`."
+    },
+    {
+      "find": "gemini-4-neon-(?:low|medium|high|xhigh)",
+      "replace": "inherit-parent",
+      "regex": true,
+      "note": "Upstream's setup-pstack mapping for a non-Claude slug."
+    },
+    {
+      "find": " Opus 5.5 always runs its `-fast` slug.",
+      "replace": ""
+    },
+    {
+      "find": "No `~/.cursor/rules/pstack-models.mdc` means",
+      "replace": "No pstack model configuration means"
+    },
+    {
+      "find": "`~/.cursor/rules/pstack-models.mdc`",
+      "replace": "the pstack model configuration (`.pstack/models.json`)"
+    },
+    {
+      "find": "a Task subagent or a Project worker",
+      "replace": "a subagent or an Orca worker"
+    },
+    {
+      "find": "Project workers included",
+      "replace": "Orca workers included"
+    },
+    {
+      "find": "**Defaults for every `Task` call.**",
+      "replace": "**Defaults for every subagent spawn.**"
+    },
+    {
+      "find": "If the Task tool rejects a slug",
+      "replace": "If the subagent tool rejects a model"
+    },
+    {
+      "find": "Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true`",
+      "replace": "Spawn one read-only subagent (`subagent_type: \"Explore\"` in Claude Code; a no-edit brief in Codex)"
+    },
+    {
+      "find": "Spawn `Task` with",
+      "replace": "Spawn a subagent with"
+    },
+    {
+      "find": "every Task spawn",
+      "replace": "every subagent spawn"
+    },
+    {
+      "find": "`subagent_type: generalPurpose`",
+      "replace": "`subagent_type: \"general-purpose\"`"
+    },
+    {
+      "find": "`generalPurpose`",
+      "replace": "`general-purpose`"
+    },
+    {
+      "find": "agent mode (readonly strips MCP)",
+      "replace": "an agent that may edit (a read-only agent loses MCP)"
+    },
+    {
+      "find": "in agent mode because readonly strips MCP access",
+      "replace": "as an agent that may edit, because a read-only agent loses MCP access"
+    },
+    {
+      "find": "one readonly judge",
+      "replace": "one read-only judge"
+    },
+    {
+      "find": "Use the `AskQuestion` tool",
+      "replace": "Use the host's question tool (`AskUserQuestion` in Claude Code)"
+    },
+    {
+      "find": "or use `AskQuestion`",
+      "replace": "or use the question tool"
+    },
+    {
+      "find": "`environment: \"cloud\"`",
+      "replace": "`isolation: \"worktree\"`"
+    },
+    {
+      "find": "Use `environment: \"local\"` only when",
+      "replace": "Leave the isolation out only when"
+    },
+    {
+      "find": "pass `cloud_base_branch`",
+      "replace": "tell the worker to check out that branch first"
+    },
+    {
+      "find": "`~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl`",
+      "replace": "`~/.claude/projects/<slug>/<session>.jsonl` in Claude Code"
+    },
+    {
+      "find": "with the leading slash dropped and each \"/\" turned into \"-\" (so `/Users/you/proj` becomes `Users-you-proj`)",
+      "replace": "with each \"/\" and \".\" turned into \"-\" (so `/Users/you/proj` becomes `-Users-you-proj`)"
+    },
+    {
+      "find": "`agent-transcripts/` directory",
+      "replace": "transcript folder"
+    },
+    {
+      "find": "`~/.cursor/projects/*/`",
+      "replace": "`~/.claude/projects/*/` or another host's whole history folder"
+    },
+    {
+      "find": ".cursor/skills",
+      "replace": ".claude/skills",
+      "note": "Codex reads `.agents/skills`; docs/harness/codex.md says so once."
+    },
+    {
+      "find": ".cursor/rules/",
+      "replace": ".claude/rules/"
+    },
+    {
+      "find": ".cursor/worktrees/",
+      "replace": ".claude/worktrees/"
+    },
+    {
+      "find": "https://github.com/cursor/plugins/blob/main/pstack/",
+      "replace": "https://github.com/posaune0423/pstack-orca/blob/main/"
+    },
+    {
+      "find": "(the `deslop` skill from the `cursor-team-kit` plugin (`/deslop`))",
+      "replace": "(`/deslop`, when that skill is installed)"
+    },
+    {
+      "find": "- `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.",
+      "replace": "- `/deslop`, `control-cli`, and `control-ui` are separate skills this package does not ship. Use them when installed."
+    },
+    {
+      "find": " from (?:the )?`cursor-team-kit`(?: plugin)?",
+      "replace": ", when installed",
+      "regex": true
+    },
+    {
+      "find": "`/deslop` ships in the `cursor-team-kit` plugin",
+      "replace": "`/deslop` is a separate skill this package does not ship"
+    },
+    {
+      "find": "not Cursor's built-in babysit skill",
+      "replace": "not the host's own babysit skill"
+    },
+    {
+      "find": "can start Cursor's own skill",
+      "replace": "can start the host's own skill"
+    },
+    {
+      "find": "using Cursor's `/loop` command (a built-in, not a pstack skill)",
+      "replace": "with a one-time Orca automation (`orca automations create --bot <name> --once --by <time>`), or the host's `/loop` where it has one"
+    },
+    {
+      "find": "- `/loop` and `/create-skill` are Cursor built-ins.",
+      "replace": "- `/loop` and `/create-skill` come from the host, where it has them."
+    },
+    {
+      "find": "`/loop` is Cursor's built-in wake mechanism, not a pstack skill.",
+      "replace": "`/loop` is the host's wake mechanism, not a pstack skill. A bot uses a one-time Orca automation instead."
+    },
+    {
+      "find": "(Cursor's built-in for authoring SKILL.md files)",
+      "replace": "(the host's skill for authoring SKILL.md files, where it has one)"
+    },
+    {
+      "find": "Cursor's built-in `create-skill`",
+      "replace": "the host's `create-skill`"
+    },
+    {
+      "find": "Each owner is a Cursor cloud agent that",
+      "replace": "Each owner is an Orca worker in its own worktree (`orca orchestration worker-start --worktree new-child`) that"
+    },
+    {
+      "find": "a cloud-agent URL",
+      "replace": "an Orca worker's chat"
+    },
+    {
+      "find": "or run them as cloud agents, which each get their own machine",
+      "replace": "or run them as Orca workers, which each get their own worktree"
+    },
+    {
+      "find": "as cloud agents",
+      "replace": "as Orca workers"
+    },
+    {
+      "find": "an isolated worktree or cloud agent",
+      "replace": "an isolated worktree or Orca worker"
+    },
+    {
+      "find": "pstack has no planning skill. Cursor's Plan Mode works alongside it.",
+      "replace": "pstack has no planning skill. The host's plan mode works alongside it."
+    },
+    {
+      "find": "and mention once that a Custom Mode keeps it on",
+      "replace": "and mention once that starting each task with `/poteto-mode` keeps it on"
+    },
+    {
+      "find": "Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. ",
+      "replace": ""
+    },
+    {
+      "find": "or restart Cursor",
+      "replace": "or restart the app"
+    },
+    {
+      "find": "# Bugbot triage",
+      "replace": "# Review bot triage"
+    },
+    {
+      "find": "Triage Bugbot skeptically",
+      "replace": "Triage review-bot comments skeptically"
+    },
+    {
+      "find": "Bugbot or review-automation comments",
+      "replace": "review-bot or review-automation comments"
+    },
+    {
+      "find": "Bugbot (thread|comment|reply|pass|passes)\\b",
+      "replace": "review-bot \\1",
+      "regex": true
+    },
+    {
+      "find": "Bugbot's",
+      "replace": "the review bot's"
+    },
+    {
+      "find": "Bugbot",
+      "replace": "the review bot"
+    },
+    {
+      "find": "a Grok Bot",
+      "replace": "an Orca bot"
+    },
+    {
+      "find": "for Grok Bot users",
+      "replace": "for Orca bot owners"
+    },
+    {
+      "find": "Grok Bot",
+      "replace": "Orca bot"
+    },
+    {
+      "find": "over a webhook routine",
+      "replace": "over a webhook automation"
+    },
+    {
+      "find": "`AskQuestion`",
+      "replace": "the question tool"
+    },
+    {
+      "find": "AskQuestion",
+      "replace": "the question tool"
+    }
+  ],
+  "dropBlocks": [
+    {
+      "path": "skills/poteto-help/SKILL.md",
+      "startsWith": "pstack is built for Cursor",
+      "note": "Install steps for Cursor's marketplace; README.md has this package's."
+    },
+    {
+      "path": "skills/poteto-help/SKILL.md",
+      "startsWith": "Other tools can read the skills",
+      "note": "Says the skills may not work outside Cursor."
+    },
+    {
+      "path": "skills/poteto-help/SKILL.md",
+      "startsWith": "- Option+Enter on Mac",
+      "note": "Cursor Custom Modes."
+    },
+    {
+      "path": "skills/poteto-help/SKILL.md",
+      "startsWith": "- Cursor's docs list Custom Modes",
+      "note": "Cursor Custom Modes."
+    },
+    {
+      "path": "docs/guide/07-overnight.md",
+      "startsWith": "A [Cursor Project]",
+      "note": "Cursor Projects; Orca's counterpart is the orchestration guide."
+    }
+  ],
+  "orcaVersions": {
+    "skills/make-bot-ui/SKILL.md": "446342ca35a46af771271e0cd901354a61997589",
+    "skills/poteto-mode/scripts/worktree-audit.sh": "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
+    "skills/setup-pstack/SKILL.md": "7358536071ed21b257da26adc1aec452c3d46466"
+  }
+}

@@ -42,10 +42,10 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual((path.parent / match.group(1)).resolve(), ROOT / "docs/harness/runtime.md")
 
     def test_nonentry_resources_remain_byte_identical(self):
-        patched = {Path(item["path"]) for item in json.loads((ROOT / "authored/patches.json").read_text())}
+        replaced = {Path(path) for path in build.host_terms()["orcaVersions"]}
         for path, content in build.outputs().items():
             source = build.upstream_source(path)
-            if source.is_file() and path not in patched and path.parts[0] != "agents" and path.name not in {"SKILL.md", "worker.md", "FOR_AGENTS.md"}:
+            if source.is_file() and path not in replaced and path.suffix != ".md":
                 with self.subTest(path=path):
                     self.assertEqual(content, build.relink(source.read_bytes()))
 
@@ -233,6 +233,26 @@ class PackageTests(unittest.TestCase):
             self.assertFalse((Path(directory) / "escape").exists())
             with self.assertRaises(ValueError):
                 import_recipe.convert(source, output)
+
+    def test_upstream_change_under_an_orca_version_stops_the_build(self):
+        lock = json.loads(build.UPSTREAM_LOCK.read_text())
+        for entry in lock["files"]:
+            if entry["path"] == "skills/make-bot-ui/SKILL.md":
+                entry["sha"] = "0" * 40
+        with tempfile.TemporaryDirectory() as directory:
+            changed = Path(directory) / "upstream.lock.json"
+            changed.write_text(json.dumps(lock))
+            with patch.object(build, "UPSTREAM_LOCK", changed), self.assertRaisesRegex(ValueError, "skills/make-bot-ui/SKILL.md .*upstream is now 0000"):
+                build.outputs()
+
+    def test_reword_replaces_terms_and_drops_named_blocks(self):
+        table = {"terms": [{"find": "`Task` tool", "replace": "subagent tool"}, {"find": r"claude-(opus)-\d+-\d+-(high)", "replace": r"\1 \2", "regex": True}, {"find": "never matches", "replace": "x"}],
+                 "dropBlocks": [{"path": "skills/a/SKILL.md", "startsWith": "Only in Cursor"}, {"path": "skills/a/SKILL.md", "startsWith": "- Cursor item"}]}
+        text = "Use the `Task` tool on claude-opus-5-5-high.\n\nOnly in Cursor\nsecond line.\n\n- keep\n- Cursor item\n- keep too\n"
+        used = set()
+        self.assertEqual(build.reword(text, Path("skills/a/SKILL.md"), table, used), "Use the subagent tool on opus high.\n\n- keep\n- keep too\n")
+        self.assertEqual(used, {("terms", 0), ("terms", 1), ("dropBlocks", 0), ("dropBlocks", 1)})
+        self.assertIn("Only in Cursor", build.reword(text, Path("skills/b/SKILL.md"), table, set()))
 
     def test_top_level_holds_only_listed_entries(self):
         # What a host or GitHub reads from the top level, and the folders loaders and the installer read by path.

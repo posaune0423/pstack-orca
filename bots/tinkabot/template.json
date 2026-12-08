@@ -11,7 +11,7 @@
   "skills": [
     "wrap-api-as-plugin",
     "prove-plugin-local",
-    "publish-cursor-plugin"
+    "publish-plugin"
   ],
   "automations": []
 }

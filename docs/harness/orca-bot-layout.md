@@ -171,12 +171,22 @@ These were renamed. The old names are listed so an older checkout or bot home ca
 
 `test_bot_facing_text_uses_orca_terms` in `tests/test_catalog.py` fails when a word Orca does not use appears in what a bot or its owner reads.
 
-- **Scanned**: `authored/` (except `research.json` and `patches.json`), `scripts/build_catalog.py`, `scripts/pstack.py`, `scripts/import_recipe.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
+- **Scanned**: `authored/` (except `research.json` and `host-terms.json`), `scripts/build_catalog.py`, `scripts/pstack.py`, `scripts/import_recipe.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
 - **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.
 - **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills, the Benny sources). Upstream text keeps its own words.
 - **Allowed by an explicit list**: the lines of `scripts/import_recipe.py` that read a foreign recipe's field names.
 
 `test_every_template_declares_existing_skills_and_titled_automations` checks that every automation name in a template is a title with a space or an uppercase letter, so a slug cannot be passed as `--name`.
+
+### Upstream's Cursor and Grok wording
+
+Upstream pstack is written for Cursor, and its bot skill for Grok bots. `vendor/` keeps that text unchanged. The build rewords every Markdown file it generates from `vendor/pstack/` with `authored/host-terms.json`:
+
+- `terms`: text to find and its replacement, in order, specific phrases first. A term that no longer matches upstream changes nothing; `build.py` prints it as unused.
+- `dropBlocks`: a paragraph or list item to remove, named by the file and the words it starts with. Used where Orca has no counterpart, such as Cursor's Custom Modes.
+- `orcaVersions`: upstream files that are replaced whole by a file of the same path under `authored/skills/`, with the upstream blob hash each was written against. When upstream changes one, `build.py` and `build.py --check` stop and name it, so an Orca version cannot silently fall behind.
+
+`test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording` fails when the generated `skills/`, `agents/` or `bots/` still contain such wording. Allowed: the `watch-pr` source code, which names GitHub's review bot in identifiers, and the `url` line that credits where a bot came from. The Benny sources under `benny/` and the copied guide under `docs/guide/` get the same rewording but are not checked by the test.
 
 ## How pstack-orca templates map onto this
 
@@ -229,7 +239,7 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | `vendor/pstack/` (642) | Upstream original, byte-for-byte | Build (source of `skills/`, `agents/`, `benny/` and `docs/guide/`); `vendor/upstream.lock.json` check; `install-bot` (list of upstream skill names) | Keep. It is the only untouched copy and the input for every upstream update. |
 | `vendor/lauren/` (190) | Upstream original: How, Brainmaxxing, Noodle (189 pinned files and one stray untracked-by-the-lock file) | Build; `vendor/collections.lock.json` check; the 43 wrapper skills (relative link); `pstack.py init-brain`; `scripts/snapshot.py` | Keep. |
 | `vendor/upstream.lock.json`, `vendor/collections.lock.json` | Record: Git blob hash per vendored file, beside what they pin | Build (`validate_vendor`), tests | Keep. |
-| `authored/` | Hand-written for Orca. `bots/` (Dr. EggBot's template) and `skills/` (three skills) are copied into the output. `lauren-bots.json` holds the 14 bot summaries the other templates are generated from. `research.json` records sources and exclusions. `patches.json` holds exact-text replacements applied to generated files. | Build (`build.py`, `build_catalog.py`), tests; `docs/NOTICE.md` and `docs/INVENTORY.md` link to `research.json` | Keep. This is the one place to edit by hand, apart from `docs/` and `scripts/`. |
+| `authored/` | Hand-written for Orca. `bots/` (Dr. EggBot's template) and `skills/` (three skills) are copied into the output. `lauren-bots.json` holds the 14 bot summaries the other templates are generated from. `research.json` records sources and exclusions. `host-terms.json` is the table that turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording, and it lists the upstream blob each Orca version in `authored/skills/` was written against. | Build (`build.py`, `build_catalog.py`), tests; `docs/NOTICE.md` and `docs/INVENTORY.md` link to `research.json` | Keep. This is the one place to edit by hand, apart from `docs/` and `scripts/`. |
 | `skills/` (675) | Generated. 543 files are identical to `vendor/pstack/`, 62 are upstream files with the adapter line or a patch, 70 are new (wrappers, bot skills, Orca skills). | The Cursor and Claude plugin manifests (`./skills/`), `pstack.py install` and `install-bot` (link targets), Gemini | Keep. This is the published payload. It has to be a real tree at this path because plugin loaders and installed links point at it. |
 | `agents/` (2) | Generated from `vendor/pstack/agents/`, minus Cursor-only frontmatter | Plugin manifests; the runtime adapter | Keep. |
 | `benny/` (12) | Generated copy of upstream Benny's Cursor Automations sources, from `vendor/pstack/automations/benny/` | The three `benny-*` skills, by relative link | Keep. |

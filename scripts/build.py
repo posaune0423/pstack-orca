@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import build_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +31,50 @@ def output_path(relative):
 def relink(data):
     """Point an upstream guide's links at the renamed Benny folder."""
     return data.replace(b"](../../automations/benny/", b"](../../benny/")
+
+
+def host_terms():
+    """The table that turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording."""
+    return json.loads((AUTHORED / "host-terms.json").read_text())
+
+
+def drop_block(text, starts_with):
+    """Remove the list item or paragraph that begins with starts_with. None when the text has no such block."""
+    lines = text.split("\n")
+    for start, line in enumerate(lines):
+        if not line.startswith(starts_with):
+            continue
+        end = start + 1
+        if not line.startswith("- "):
+            while end < len(lines) and lines[end].strip():
+                end += 1
+            end += end < len(lines)
+        return "\n".join(lines[:start] + lines[end:])
+    return None
+
+
+def reword(text, path, table, used):
+    """Apply the table to one generated Markdown file. `used` collects the entries that changed something."""
+    for index, term in enumerate(table["terms"]):
+        changed = re.sub(term["find"], term["replace"], text) if term.get("regex") else text.replace(term["find"], term["replace"])
+        if changed != text:
+            used.add(("terms", index))
+        text = changed
+    for index, block in enumerate(table["dropBlocks"]):
+        if Path(block["path"]) != path:
+            continue
+        changed = drop_block(text, block["startsWith"])
+        if changed is not None:
+            used.add(("dropBlocks", index))
+            text = changed
+    return text
+
+
+def unused_terms():
+    """Table entries that no longer match upstream. They are harmless; delete them when upstream dropped the wording."""
+    table, used = host_terms(), set()
+    outputs(used)
+    return [entry for kind in ("terms", "dropBlocks") for index, entry in enumerate(table[kind]) if (kind, index) not in used]
 
 
 def upstream_source(path):
@@ -123,8 +168,10 @@ def collections_catalog():
     return {"collections": supplemental_outputs()[1]}
 
 
-def outputs():
+def outputs(used=None):
     result = {}
+    table, used = host_terms(), set() if used is None else used
+    locked = {entry["path"]: entry["sha"] for entry in json.loads(UPSTREAM_LOCK.read_text())["files"]}
     for folder in UPSTREAM:
         for source in sorted((SOURCE / folder).rglob("*")):
             if not source.is_file():
@@ -132,6 +179,8 @@ def outputs():
             relative = output_path(source.relative_to(SOURCE))
             data = source.read_bytes()
             is_entry = source.name in {"SKILL.md", "worker.md", "FOR_AGENTS.md"} or folder == "agents"
+            if source.suffix == ".md":
+                data = reword(data.decode(), relative, table, used).encode()
             if is_entry:
                 text = data.decode()
                 if folder == "agents" and text.startswith("---\n"):
@@ -140,27 +189,31 @@ def outputs():
                     text = "---\n" + front + "\n---\n" + body
                 data = adapt(text, relative).encode()
             result[relative] = data
+    for source in sorted((SOURCE / "docs").rglob("*")):
+        if source.is_file() and "harness" not in source.relative_to(SOURCE).parts:
+            relative = source.relative_to(SOURCE)
+            data = relink(source.read_bytes())
+            result[relative] = reword(data.decode(), relative, table, used).encode() if source.suffix == ".md" else data
+    # An authored file with an upstream file's path is the Orca version of it, written against one upstream blob.
+    versions, stale = dict(table["orcaVersions"]), []
     for source in sorted(p for folder in ("bots", "skills") for p in (AUTHORED / folder).rglob("*")):
         if source.is_file():
             relative = source.relative_to(AUTHORED)
+            if relative in result:
+                upstream = str(upstream_source(relative).relative_to(SOURCE))
+                recorded = versions.pop(upstream, None)
+                if recorded != locked[upstream]:
+                    stale.append(f"{upstream} (written against {recorded}, upstream is now {locked[upstream]})")
             data = source.read_bytes()
             if source.name == "SKILL.md":
                 data = adapt(data.decode(), relative).encode()
             result[relative] = data
-    for source in sorted((SOURCE / "docs").rglob("*")):
-        if source.is_file() and "harness" not in source.relative_to(SOURCE).parts:
-            result[source.relative_to(SOURCE)] = relink(source.read_bytes())
+    stale += [f"{upstream} (listed in orcaVersions, but authored/ has no file for it)" for upstream in versions]
+    if stale:
+        raise ValueError("Upstream changed under an Orca version. Review the file in authored/ against the new upstream, then record the new hash in authored/host-terms.json: " + "; ".join(stale))
     for path, data in result.items():
         if b"](../../automations/benny/" in data or b"](../automations/benny/" in data:
             raise ValueError(f"A link to upstream's automations/benny/ was not rewritten: {path}")
-    for patch in json.loads((AUTHORED / "patches.json").read_text()):
-        path = Path(patch["path"])
-        text = result[path].decode()
-        for replacement in patch["replacements"]:
-            if text.count(replacement["old"]) != 1:
-                raise ValueError(f"Patch no longer matches upstream exactly: {path}")
-            text = text.replace(replacement["old"], replacement["new"])
-        result[path] = text.encode()
     for path, data in supplemental_outputs()[0].items():
         if path in result:
             raise ValueError(f"Collection output collides with an existing workflow: {path}")
@@ -216,5 +269,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         print(f"{'Verified' if args.check else 'Generated'} {build(args.check)} portable files")
+        for entry in unused_terms():
+            print("Unused entry in authored/host-terms.json: " + json.dumps(entry.get("find", entry.get("startsWith")), ensure_ascii=False))
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + "\n")
