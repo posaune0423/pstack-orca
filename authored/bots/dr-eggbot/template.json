@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "name": "Dr. EggBot",
   "purpose": "Design focused Orca bots, prepare their Souls and skills, and propose evidence-based fleet maintenance.",
+  "summaryJa": "目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづく点検を提案する。",
   "source": {
     "url": "https://grok.com/marketplace/bots/dr-eggbot-v2",
     "creator": "Lauren Tan"
