@@ -15,8 +15,10 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build
+# The roles and their defaults come from upstream; the build writes them from vendor/ into this file.
+ROLES = tuple(json.loads((ROOT / build.MODEL_DEFAULTS).read_text())["roles"])
+PANELS = {"arena runners", "arena cross-judge pool", "interrogate reviewers"}
 TARGETS = {"cursor": ".cursor/skills", "claude": ".claude/skills", "codex": ".agents/skills", "gemini": ".gemini/skills"}
-ROLES = ("feature, refactoring", "bug-fix", "perf-issue", "hillclimb", "judgment and prose", "arena runners", "arena cross-judge pool", "swarm workers", "interrogate reviewers")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 
 
@@ -74,10 +76,28 @@ def init_brain(args):
     emit({"dryRun": not args.apply, "files": [str(p) for _, p in plans], "hooksInstalled": False, "instructionsReplaced": False})
 
 
+EFFORTS = ("xhigh", "high", "medium", "low")
+BUDGETS = {"large": 0, "medium": 1, "small": 2}
+
+
+def default_roles(budget):
+    """Upstream's default per role as this package's selections, with each effort lowered by the budget."""
+    defaults = json.loads((ROOT / build.MODEL_DEFAULTS).read_text())
+    def selection(value):
+        if value in {"inherit-parent", "auto"}:
+            return value
+        model, effort = value.split()
+        lowered = EFFORTS[min(EFFORTS.index(effort) + BUDGETS[budget], len(EFFORTS) - 1)]
+        return {"agent": defaults["agent"], "model": model, "effort": lowered}
+    return {role: [selection(value) for value in values] if role in PANELS else selection(values[0]) for role, values in defaults["roles"].items()}
+
+
 def setup(args):
     output = Path(args.output).expanduser()
-    config = json.loads(output.read_text()) if output.exists() else {"version": 1, "budget": "large", "roles": {role: "inherit-parent" for role in ROLES}}
-    if args.role:
+    config = json.loads(output.read_text()) if output.exists() else {"version": 1, "budget": "large", "roles": default_roles("large")}
+    if args.role and args.inherit:
+        config["roles"][args.role] = ["inherit-parent"] if args.role in PANELS else "inherit-parent"
+    elif args.role:
         if not args.agent or not args.model or not args.catalog:
             raise ValueError("An explicit role needs --agent, --model and --catalog with detected model IDs")
         catalog = json.loads(Path(args.catalog).read_text())
@@ -92,12 +112,15 @@ def setup(args):
             if not isinstance(detected, dict) or args.effort not in detected.get("efforts", []):
                 raise ValueError("The catalog does not list that effort for this model")
             selection["effort"] = args.effort
-        if args.role in {"arena runners", "arena cross-judge pool", "interrogate reviewers"}:
+        if args.role in PANELS:
             previous = config["roles"].get(args.role)
             config["roles"][args.role] = (previous if args.append and isinstance(previous, list) else []) + [selection]
         else:
             config["roles"][args.role] = selection
-    if args.budget:
+    if args.budget and args.budget != config.get("budget"):
+        # A role still at its default moves with the budget. A role the user chose stays as chosen.
+        before, after = default_roles(config.get("budget", "large")), default_roles(args.budget)
+        config["roles"] = {role: after[role] if value == before.get(role) and role in after else value for role, value in config["roles"].items()}
         config["budget"] = args.budget
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(config, indent=2) + "\n")
@@ -416,6 +439,7 @@ def main(argv=None):
     p.add_argument("--effort")
     p.add_argument("--catalog")
     p.add_argument("--append", action="store_true", help="Append a detected model to an existing panel")
+    p.add_argument("--inherit", action="store_true", help="Run --role on the parent chat's model")
     p.set_defaults(run=setup)
     p = sub.add_parser("offer-bot", help="Prepare an Orca Create bot card")
     p.add_argument("--template", default="dr-eggbot")

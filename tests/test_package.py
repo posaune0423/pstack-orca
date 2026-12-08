@@ -96,11 +96,16 @@ class PackageTests(unittest.TestCase):
             self.assertGreater(result["planned"], 0)
             self.assertEqual(list(Path(directory).iterdir()), [])
 
-    def test_model_default_inherits_and_unknown_models_and_efforts_are_refused(self):
+    def test_model_defaults_follow_upstream_and_unknown_models_and_efforts_are_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "models.json"
             result = self.invoke(["setup", "--output", str(output)])
-            self.assertTrue(all(value == "inherit-parent" for value in result["config"]["roles"].values()))
+            upstream = build.model_defaults()["roles"]
+            self.assertEqual(set(result["config"]["roles"]), set(upstream))
+            for role, values in upstream.items():
+                chosen = result["config"]["roles"][role]
+                written = [value if isinstance(value, str) else f"{value['model']} {value['effort']}" for value in (chosen if isinstance(chosen, list) else [chosen])]
+                self.assertEqual(written, values, role)
             catalog = Path(directory) / "catalog.json"
             catalog.write_text(json.dumps({"codex": [{"id": "detected-model", "efforts": ["high"]}]}))
             base = ["setup", "--output", str(output), "--role", "bug-fix", "--agent", "codex", "--catalog", str(catalog)]
@@ -111,6 +116,34 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual(output.read_bytes(), before)
             result = self.invoke(base + ["--model", "detected-model", "--effort", "high"])
             self.assertEqual(result["config"]["roles"]["bug-fix"], {"agent": "codex", "model": "detected-model", "effort": "high"})
+
+    def test_budget_lowers_default_efforts_and_leaves_chosen_roles_alone(self):
+        ladder = list(pstack.EFFORTS)
+        with tempfile.TemporaryDirectory() as directory:
+            output, catalog = Path(directory) / "models.json", Path(directory) / "catalog.json"
+            catalog.write_text(json.dumps({"codex": [{"id": "detected-model", "efforts": ["high"]}]}))
+            large = self.invoke(["setup", "--output", str(output)])["config"]["roles"]
+            self.invoke(["setup", "--output", str(output), "--role", "bug-fix", "--agent", "codex", "--model", "detected-model", "--effort", "high", "--catalog", str(catalog)])
+            self.invoke(["setup", "--output", str(output), "--role", "hillclimb", "--inherit"])
+            small = self.invoke(["setup", "--output", str(output), "--budget", "small"])["config"]
+            self.assertEqual(small["budget"], "small")
+            self.assertEqual(small["roles"]["bug-fix"], {"agent": "codex", "model": "detected-model", "effort": "high"})
+            self.assertEqual(small["roles"]["hillclimb"], "inherit-parent")
+            before, after = large["feature, refactoring"], small["roles"]["feature, refactoring"]
+            self.assertEqual(after["model"], before["model"])
+            self.assertEqual(ladder.index(after["effort"]), min(ladder.index(before["effort"]) + 2, len(ladder) - 1))
+            self.assertEqual(self.invoke(["setup", "--output", str(output), "--budget", "large"])["config"]["roles"]["feature, refactoring"], before)
+
+    def test_an_upstream_default_without_a_claude_code_mapping_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            for path in ["skills/setup-pstack/SKILL.md", "docs/harness/claude-code.md"]:
+                (source / path).parent.mkdir(parents=True)
+                (source / path).write_text((build.SOURCE / path).read_text())
+            skill = source / "skills/setup-pstack/SKILL.md"
+            skill.write_text(re.sub(r"(?m)^bug-fix: .*$", "bug-fix: brand-new-model-high", skill.read_text()))
+            with patch.object(build, "SOURCE", source), self.assertRaisesRegex(ValueError, "bug-fix.*brand-new-model-high"):
+                build.model_defaults()
 
     def test_panel_configuration_preserves_distinct_provider_choices(self):
         with tempfile.TemporaryDirectory() as directory:
