@@ -8,8 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # bond-mission
 
-Independently authored Orca workflow based on [bond's public behavior](https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv); not an original skill export.
-
 1. Define the input, transformation, permitted destination and cleanup scope.
 2. Perform only that transformation without persisting payload facts in memory or recaps.
 3. Verify the output, record a payload-free audit and remove only authorized task-owned temporary files.

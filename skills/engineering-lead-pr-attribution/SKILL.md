@@ -8,8 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # engineering-lead-pr-attribution
 
-Independently authored Orca workflow based on [Engineering Lead's public behavior](https://grok.com/marketplace/bots/engineering-lead); not an original skill export.
-
 1. Read repository contribution rules and the actual authenticated forge identity.
 2. Keep the requesting human's attribution accurate; add a co-author only with a verified name/email and appropriate consent.
 3. Never spoof an identity, guess an email or claim a bot account exists.

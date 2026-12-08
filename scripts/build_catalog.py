@@ -37,16 +37,16 @@ def outputs(root, adapt, metadata):
         lines = [f"# {bot['name']}", "", bot["purpose"], ""] + [f"- {line}" for line in bot["instructions"]]
         lines += ["", "Read the installed pstack-orca runtime/Orca adapters and the listed skills before acting. "
                   "The owner's actual language, scope, authorization and available connectors control execution.", "", "Skills: " + ", ".join(skill_names) + ".", "",
-                  "This is a documented Orca adaptation, not a verified original Grok recipe export. No schedule starts on installation.", ""]
+                  "No schedule starts on installation.", ""]
         result[directory / "SOUL.md"] = "\n".join(lines).encode()
-        result[directory / "MEMORY.md"] = (f"# Seed memory\n\n- Template source: {bot['sourceUrl']}\n- Original full Grok recipe not included; scope, destinations and timezone must be chosen by the owner.\n").encode()
+        result[directory / "MEMORY.md"] = "# Seed memory\n\n- Scope, destinations and timezone must be chosen by the owner.\n".encode()
         for workflow in bot["workflows"]:
             if workflow["name"] in names:
                 raise ValueError(f"Duplicate counterpart skill: {workflow['name']}")
             names.add(workflow["name"])
             path = Path("skills") / workflow["name"] / "SKILL.md"
             text = (f"---\nname: {workflow['name']}\ndescription: {json.dumps(workflow['description'])}\ndisable-model-invocation: true\n---\n\n"
-                    f"# {workflow['name']}\n\nIndependently authored Orca workflow based on [{bot['name']}'s public behavior]({bot['sourceUrl']}); not an original skill export.\n\n")
+                    f"# {workflow['name']}\n\n")
             text += "\n".join(f"{index}. {step}" for index, step in enumerate(workflow["steps"], 1))
             text += "\n\nUse supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.\n"
             result[path] = adapt(text, path).encode()

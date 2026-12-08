@@ -8,8 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # foreman-ops
 
-Independently authored Orca workflow based on [foreman's public behavior](https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS); not an original skill export.
-
 1. Identify the company, crew context and existing bookkeeping/scheduling tools.
 2. Choose the most useful bounded actions from the owner's actual backlog.
 3. Return actions and cuts with missing facts explicit; do not file, send or pay.

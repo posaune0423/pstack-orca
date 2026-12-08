@@ -11,4 +11,4 @@ Read the installed pstack-orca runtime/Orca adapters and the listed skills befor
 
 Skills: engineering-lead-onboard, engineering-lead-decompose, engineering-lead-chase, engineering-lead-pr-attribution, engineering-lead-digest.
 
-This is a documented Orca adaptation, not a verified original Grok recipe export. No schedule starts on installation.
+No schedule starts on installation.

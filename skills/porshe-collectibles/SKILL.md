@@ -8,8 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # porshe-collectibles
 
-Independently authored Orca workflow based on [porshe's public behavior](https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6); not an original skill export.
-
 1. Scan only the approved mailbox scope for unpaid invoices, pending payments or paid requests.
 2. Check dates, counterparty and next action against the original evidence.
 3. Report the strongest collectible item or stay quiet when there is none; do not send or pay.

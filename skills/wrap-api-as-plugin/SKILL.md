@@ -8,8 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # wrap-api-as-plugin
 
-Independently authored Orca workflow based on [tinkabot's public behavior](https://grok.com/marketplace/bots/tinkabot); not an original skill export.
-
 1. Read the supplied API contract; name request, response and error shapes.
 2. Select the host's real plugin/MCP packaging and create only the needed tools and skills.
 3. Keep credentials in supported secret storage and verify a harmless request before reporting completion.

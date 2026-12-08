@@ -8,8 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # stank-reminder
 
-Independently authored Orca workflow based on [stank's public behavior](https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi); not an original skill export.
-
 1. Check the permitted same-day context for an existing completion report.
 2. If a reminder is still appropriate, produce one concise line.
 3. Do not expand into fitness/skincare advice or infer a medical condition.

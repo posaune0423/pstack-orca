@@ -2,7 +2,7 @@
 
 Lauren Tan's **pstack**, adapted for **Cursor, Claude Code, Codex, Gemini CLI and Orca**. The same engineering workflows, principles, playbooks and resources are shared by every host; adapters handle tool names, model selection, discovery paths and Orca services.
 
-The expanded collection includes **130 skill entry points and 15 Orca bot templates**. See the [full inventory, source fidelity and exclusions](docs/INVENTORY.md). It retains 106 source workflows from pstack/Benny, standalone How, Brainmaxxing and Noodle; 24 bot counterpart workflows are independently authored.
+The collection includes **130 skill entry points and 15 Orca bot templates**. See the [full inventory](docs/INVENTORY.md). It includes 106 workflows from pstack/Benny, standalone How, Brainmaxxing and Noodle, plus 24 Orca bot workflows.
 
 Upstream **0.15.51**, commit [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb). The MIT-licensed originals are preserved in [`vendor/pstack/`](vendor/pstack/). See [attribution and exact changes](NOTICE.md).
 
@@ -55,7 +55,7 @@ Read the [runtime compatibility rules](docs/harness/runtime.md) and [Orca mappin
 
 ### Dr. Eggbot counterpart
 
-[`bots/dr-eggbot/`](bots/dr-eggbot/) provides a focused Orca bot designer, with design, UI and two maintenance workflows. **Its Orca persona and three new design/healthcheck skills are independently authored from the public description. They are not the original exported Dr. Eggbot recipe.** The original bot's full recipe was inaccessible in the implementation session.
+[`bots/dr-eggbot/`](bots/dr-eggbot/) provides a focused Orca bot designer, with design, UI and two maintenance workflows.
 
 Prepare a creation command without changing Orca:
 
@@ -85,7 +85,7 @@ The full upstream [Benny sources](automations/benny/README.md) are included: Sla
 
 ### Other Lauren bots and skill collections
 
-Samwise, Engineering Lead, Tinkabot, Loom, Bond, Den, Wing, Jobs, Koala, Porshe, Stank, 떡이 and a provisionally attributed Foreman template are included alongside Dr. Eggbot and Benny. Every manifest identifies whether it is an original-source adaptation or an independently authored Orca counterpart. **Their unavailable original Grok recipes are not fabricated.**
+Samwise, Engineering Lead, Tinkabot, Loom, Bond, Den, Wing, Jobs, Koala, Porshe, Stank, 떡이 and Foreman templates are included alongside Dr. Eggbot and Benny. See the [inventory](docs/INVENTORY.md) for sources and attribution.
 
 ```sh
 python3 scripts/pstack.py list --kind bots

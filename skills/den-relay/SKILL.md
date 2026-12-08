@@ -8,8 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # den-relay
 
-Independently authored Orca workflow based on [den's public behavior](https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx); not an original skill export.
-
 1. Verify the named bot identities and the permitted recipients before any message.
 2. Prepare one concise ask per permitted bot; send only when the owner's authorization covers it.
 3. Brief the parent with actual replies, missing replies and open decisions without inventing family facts.

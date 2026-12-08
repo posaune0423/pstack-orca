@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Design an Orca bot
 
-This is an independently authored Orca workflow based on Dr. Eggbot's public feature description. It does not claim to reproduce the unavailable original design-grok-bot skill verbatim.
-
 1. Identify one job. Inspect the user's existing requirements and `orca bot list --json` before asking for facts already available. Ask only for missing decisions: what starts it, the result, its audience, and actions it must never take. A bot that drafts does not send; a bot that scouts does not post.
 2. Write a reviewable SOUL with the job, inputs, outputs, evidence standard, quiet/no-op behavior, voice and anti-jobs. Match the user's requested language. Keep broad tooling out of the persona unless it changes the bot's decisions.
 3. For a coding bot, reference the installed poteto-mode skill and its worker file by real absolute path. Preserve verification, small scope, evidence and upstream engineering principles. Do not force an unavailable model or a particular CLI.
@@ -17,4 +15,4 @@ This is an independently authored Orca workflow based on Dr. Eggbot's public fea
 7. Add only the wake conditions the job needs. For a schedule, specify the IANA timezone and initially register it disabled for review. For an event/webhook, inspect the installed Orca guide and supported trigger options. Import is not permission to enable a fleet-wide scan.
 8. Verify the live bot's identity, SOUL, skill discovery, tools, route, model and automation state. Exercise a harmless input when authorized. Distinguish generated files, installed configuration and a successful live run.
 
-Create a shareable template only when requested. Keep source provenance and the original recipe in the source snapshot; make host-specific changes in the adapter. Do not call an independently written counterpart an original export.
+Create a shareable template only when requested. Keep source provenance and the original recipe in the source snapshot; make host-specific changes in the adapter.

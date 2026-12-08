@@ -8,8 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # jobs-feature-edit
 
-Independently authored Orca workflow based on [jobs's public behavior](https://x.ai/bot/LqFDQ8zlNLQqlFP_vvzs_); not an original skill export.
-
 1. Understand the named product, audience and current constraint.
 2. Select at most three concrete features tied to a real user problem.
 3. For each, give a short reason and what to cut. Avoid unsupported metrics or a generic feature dump.

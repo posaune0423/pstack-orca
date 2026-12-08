@@ -8,8 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # loom-context-draft
 
-Independently authored Orca workflow based on [loom's public behavior](https://x.ai/bot/cElGnAaR55iPHK2DGdPdu); not an original skill export.
-
 1. Identify the message requiring a reply and search only relevant authorized threads.
 2. Separate confirmed facts, open questions and commitments, then draft in the owner's voice.
 3. Return the draft and source pointers. Do not send, delete, archive or trash mail.
