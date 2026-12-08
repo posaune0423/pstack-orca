@@ -29,13 +29,9 @@ Only read the relevant reference. For supervised or cross-provider workers, read
 | A sign-in to Slack, GitHub, Linear or Google | `orca bot connectors` to see what is connected; `orca bot connectors --offer <service>` shows the owner a Connect card. A bot never handles the credentials. |
 | Take back a remembered fact | `orca bot memory forget --fact '<its words>'`, then add the new line. A line deleted by hand is put back by Orca. |
 
-## Dr. EggBot and existing bot files
+## Bot files
 
-[Orca bot layout](orca-bot-layout.md) lists every file Orca reads in a bot home, Orca's terms, and what it keeps outside the home. `bot.json`, `AGENTS.md` and `CLAUDE.md` are runtime-owned. Do not generate or replace them. Install only reviewed `SOUL.md`, skills, and seed memory into an already created bot. Preserve existing memory and back up an explicitly replaced SOUL. The package's `template.json` lists the skills and automations used by the installer.
-
-## make-bot-ui
-
-Read the installed bot and automation guides, then `orca automations trigger-options --bot <name> --json`. Create a webhook automation with the supported `webhook.call` rule. The owner copies its URL from the automation card in Orca; commands do not print the URL or key. Keep webhook credentials on the UI server and out of chat, browser code and logs. Verify a harmless request through the webhook call and automation run records before reporting the UI ready.
+[Orca bot layout](orca-bot-layout.md) lists every file Orca reads in a bot's folder, Orca's terms, and what it keeps outside the folder. `bot.json`, `AGENTS.md` and `CLAUDE.md` are Orca's: never generate or replace them.
 
 ## Benny
 
