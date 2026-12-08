@@ -91,6 +91,9 @@ def unused_terms():
 
 
 MODEL_DEFAULTS = Path("skills/setup-pstack/model-defaults.json")
+# Roles whose value is a list: one subagent runs per entry, or one judge is picked from the list.
+PANEL_ROLES = ("arena runners", "arena cross-judge pool", "interrogate reviewers")
+EFFORTS = ("xhigh", "high", "medium", "low")
 
 
 def model_defaults():
@@ -113,7 +116,15 @@ def model_defaults():
         if unmapped:
             raise ValueError(f"Upstream's default for {role!r} has no Claude Code mapping in vendor/pstack/docs/harness/claude-code.md: {', '.join(unmapped)}")
         roles[role] = [mapped[slug] for slug in slugs.split(", ")]
-    return {"from": ["vendor/pstack/skills/setup-pstack/SKILL.md", "vendor/pstack/docs/harness/claude-code.md"], "agent": "claude", "roles": roles}
+        if len(roles[role]) > 1 and role not in PANEL_ROLES:
+            raise ValueError(f"Upstream now gives {role!r} more than one default model; add it to PANEL_ROLES in scripts/build.py")
+        for value in roles[role]:
+            if value not in {"inherit-parent", "auto"} and not (len(value.split()) == 2 and value.split()[1] in EFFORTS):
+                raise ValueError(f"Upstream's Claude Code form for a default of {role!r} is not '<model> <effort>': {value!r}")
+    missing = [role for role in PANEL_ROLES if role not in roles]
+    if missing:
+        raise ValueError("Upstream no longer has the panel role(s) " + ", ".join(missing) + "; update PANEL_ROLES in scripts/build.py")
+    return {"from": ["vendor/pstack/skills/setup-pstack/SKILL.md", "vendor/pstack/docs/harness/claude-code.md"], "agent": "claude", "panels": list(PANEL_ROLES), "roles": roles}
 
 
 def upstream_source(path):

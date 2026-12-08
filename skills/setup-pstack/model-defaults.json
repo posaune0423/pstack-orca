@@ -4,6 +4,11 @@
     "vendor/pstack/docs/harness/claude-code.md"
   ],
   "agent": "claude",
+  "panels": [
+    "arena runners",
+    "arena cross-judge pool",
+    "interrogate reviewers"
+  ],
   "roles": {
     "feature, refactoring": [
       "opus xhigh"

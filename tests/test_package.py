@@ -118,21 +118,45 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(result["config"]["roles"]["bug-fix"], {"agent": "codex", "model": "detected-model", "effort": "high"})
 
     def test_budget_lowers_default_efforts_and_leaves_chosen_roles_alone(self):
-        ladder = list(pstack.EFFORTS)
+        ladder = list(build.EFFORTS)
         with tempfile.TemporaryDirectory() as directory:
             output, catalog = Path(directory) / "models.json", Path(directory) / "catalog.json"
             catalog.write_text(json.dumps({"codex": [{"id": "detected-model", "efforts": ["high"]}]}))
             large = self.invoke(["setup", "--output", str(output)])["config"]["roles"]
             self.invoke(["setup", "--output", str(output), "--role", "bug-fix", "--agent", "codex", "--model", "detected-model", "--effort", "high", "--catalog", str(catalog)])
             self.invoke(["setup", "--output", str(output), "--role", "hillclimb", "--inherit"])
+            # A choice that happens to equal a default is still the user's, and stays through every budget.
+            same = large["perf-issue"]
+            catalog.write_text(json.dumps({"codex": [{"id": "detected-model", "efforts": ["high"]}], same["agent"]: [{"id": same["model"], "efforts": [same["effort"]]}]}))
+            self.invoke(["setup", "--output", str(output), "--role", "perf-issue", "--agent", same["agent"], "--model", same["model"], "--effort", same["effort"], "--catalog", str(catalog)])
             small = self.invoke(["setup", "--output", str(output), "--budget", "small"])["config"]
             self.assertEqual(small["budget"], "small")
-            self.assertEqual(small["roles"]["bug-fix"], {"agent": "codex", "model": "detected-model", "effort": "high"})
-            self.assertEqual(small["roles"]["hillclimb"], "inherit-parent")
-            before, after = large["feature, refactoring"], small["roles"]["feature, refactoring"]
-            self.assertEqual(after["model"], before["model"])
-            self.assertEqual(ladder.index(after["effort"]), min(ladder.index(before["effort"]) + 2, len(ladder) - 1))
-            self.assertEqual(self.invoke(["setup", "--output", str(output), "--budget", "large"])["config"]["roles"]["feature, refactoring"], before)
+            chosen = {"bug-fix": {"agent": "codex", "model": "detected-model", "effort": "high"}, "hillclimb": "inherit-parent", "perf-issue": same}
+            for role, before in large.items():
+                after = small["roles"][role]
+                if role in chosen:
+                    self.assertEqual(after, chosen[role], role)
+                    continue
+                for was, now in zip(before if isinstance(before, list) else [before], after if isinstance(after, list) else [after]):
+                    if isinstance(was, str):
+                        self.assertEqual(now, was, role)
+                    else:
+                        self.assertEqual(now["model"], was["model"], role)
+                        self.assertEqual(ladder.index(now["effort"]), min(ladder.index(was["effort"]) + 2, len(ladder) - 1), role)
+            back = self.invoke(["setup", "--output", str(output), "--budget", "large"])["config"]["roles"]
+            self.assertEqual(back, {**large, **chosen})
+
+    def test_inherit_appends_to_a_panel_and_refuses_a_model_beside_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "models.json"
+            before = self.invoke(["setup", "--output", str(output)])["config"]["roles"]["arena runners"]
+            appended = self.invoke(["setup", "--output", str(output), "--role", "arena runners", "--inherit", "--append"])["config"]["roles"]["arena runners"]
+            self.assertEqual(appended, before + ["inherit-parent"])
+            saved = output.read_bytes()
+            for arguments in (["--inherit"], ["--role", "bug-fix", "--inherit", "--model", "x"]):
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    self.invoke(["setup", "--output", str(output)] + arguments)
+            self.assertEqual(output.read_bytes(), saved)
 
     def test_an_upstream_default_without_a_claude_code_mapping_stops_the_build(self):
         with tempfile.TemporaryDirectory() as directory:
