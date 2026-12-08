@@ -4,7 +4,7 @@ Engineering workflows and bot templates for **Orca**, with skill support for **C
 
 The collection includes **130 skill entry points and 15 Orca bot templates**. See the [full inventory](docs/INVENTORY.md). It includes 106 workflows from pstack/Benny, standalone How, Brainmaxxing and Noodle, plus 24 Orca bot workflows.
 
-Upstream **0.15.51**, commit [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb). The MIT-licensed originals are preserved in [`vendor/pstack/`](vendor/pstack/). See [attribution](NOTICE.md).
+Upstream **0.15.51**, commit [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb). The MIT-licensed originals are preserved in [`vendor/pstack/`](vendor/pstack/). See [attribution](docs/NOTICE.md). 日本語の概要は [docs/README.ja.md](docs/README.ja.md)。
 
 ## Install
 
@@ -134,4 +134,4 @@ Not covered by these checks:
 - A paid task in Cursor, Codex or Claude Code. Discovery paths are checked through temporary installs.
 - Whether a model in a test catalog exists. Fixture catalogs test validation only.
 
-MIT licensed. See [NOTICE.md](NOTICE.md) for authors and source licenses.
+MIT licensed. See [NOTICE.md](docs/NOTICE.md) for authors and source licenses.

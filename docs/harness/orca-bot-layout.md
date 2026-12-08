@@ -223,6 +223,8 @@ A list only. Nothing here is fixed by this document. Items that the audit of 202
 
 ## The repository's top level
 
+The top level holds only what a host or GitHub reads from there: `README.md`, `LICENSE`, `.gitignore`, `.github/`, `AGENTS.md`, the plugin manifests, and the folders that plugin loaders and the installer read by path. Documents go in `docs/`. `tests/test_package.py` has the list of allowed top-level entries and fails when a new one appears.
+
 What each top-level entry is for, who reads it, and whether it could go. "Build" is `scripts/build.py`. "Installer" is `scripts/pstack.py`. Counts are tracked files on 2026-12-09.
 
 | Entry | Kind | Read by | Verdict |
@@ -239,13 +241,12 @@ What each top-level entry is for, who reads it, and whether it could go. "Build"
 | `automations/` (12) | Generated copy of upstream Benny's Cursor Automations sources | The three `benny-*` skills, by relative link | Keep the content; **rename** the generated folder (see the names table). |
 | `bots/` (54) | Generated templates | `pstack.py offer-bot`, `install-bot`, `schedules`, `list` | Keep. |
 | `docs/guide/` (17) | Generated: upstream docs copied by the build, one of them patched. Not in the `GENERATED` list the build cleans. | People | Keep. Worth marking as upstream copies, since `docs/` also holds hand-written files. |
-| `docs/harness/`, `docs/benny-orca.md`, `docs/INVENTORY.md` | Hand-written | Every generated skill (the adapter line), people | Keep. |
+| `docs/harness/`, `docs/benny-orca.md`, `docs/INVENTORY.md`, `docs/NOTICE.md`, `docs/README.ja.md`, `docs/GEMINI.md` | Hand-written | Every generated skill (the adapter line), people | Keep. |
 | `scripts/`, `tests/`, `.github/` | Hand-written | People, CI | Keep. |
-| `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Hand-written manifests | The Claude Code, Cursor and Gemini plugin loaders | Keep. Their paths are fixed by each host. |
+| `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json` | Hand-written manifests | The Claude Code, Cursor and Gemini plugin loaders | Keep. Their paths are fixed by each host. Gemini's context file is `docs/GEMINI.md`, named by `contextFileName`. |
 | `AGENTS.md` | Hand-written rules for working on this repository | Coding agents | Keep. |
-| `README.md`, `README.ja.md` | Hand-written | People | Keep. |
+| `README.md` | Hand-written | People | Keep. The Japanese summary is `docs/README.ja.md`. |
 | `LICENSE` | MIT text | People, package tooling | Keep. |
-| `NOTICE.md` | Record: who wrote what, upstream commit and version, what was changed | People | Keep as its own file. See below. |
 
 ### `collections/` (removed)
 
@@ -255,9 +256,9 @@ One behavior changed: a sibling skill opened directly from the original tree, no
 
 The same argument does not remove `skills/`: its 543 identical files sit beside skill files that must differ from upstream, in folders the plugin loaders read whole.
 
-### `NOTICE.md`
+### `docs/NOTICE.md`
 
-`LICENSE` is the MIT text with the upstream author's copyright line. `NOTICE.md` adds what the license does not: the upstream repository, commit and version, which parts are by whom, and what was changed. Keeping modification and provenance notes in a `NOTICE` file beside `LICENSE` is the usual convention, and `README.md` and `README.ja.md` link to it.
+`LICENSE` is the MIT text with the upstream author's copyright line. `NOTICE.md` adds what the license does not: the upstream repository, commit and version, which parts are by whom, and what was changed. `README.md` and `docs/README.ja.md` link to it. It sits in `docs/` because the repository's top level is kept to what a host or GitHub looks for there; `LICENSE` stays at the top.
 
 It should stay a separate file. Its paragraph about the build was removed, since `README.md` says the same. One thing would still make it cheaper to keep right: the upstream version and commit are also written in `README.md` and `docs/INVENTORY.md`, so all three need the same edit on every upstream update unless they are generated from `upstream.lock.json`.
 
