@@ -55,4 +55,4 @@ python3 scripts/pstack.py offer-bot --template samwise --agent codex
 
 Samwise、Engineering Lead、Tinkabot、Loom、Bond、Den、Wing、Jobs、Koala、Porshe、Stank、떡이、Foreman、Bennyを収録しています。各Botの用途と出典は[全件一覧](INVENTORY.md)にまとめています。
 
-Samwise から Foreman までの 13 体は、原本の bot ではなく要約です。Lauren Tan の Grok bot の公開ページ（名前、説明、うたっている動作）をもとに、Orca 用に書き起こしました。原本の Soul・skill・記憶・automation の prompt は取得しておらず、含めていません。もとにしたページは各 `template.json` の `source.url` にあります。Benny だけは上流の原稿一式を `benny/` に収録しています。
+Samwise から Foreman までの 13 体は、原本の bot ではなく要約です。Lauren Tan の Grok bot の公開ページ（名前、説明、うたっている動作）をもとに、Orca 用に書きました（Foreman の作者は暫定です）。原本の Soul・skill・記憶・automation の prompt は取得しておらず、含めていません。そのため、各テンプレートの skill と Soul は、その仕事をこのパッケージの言葉で書いたものです。もとにしたページは各 `template.json` の `source.url` にあります。Dr. EggBot のテンプレートも同じく Orca 用に書いたものです。Benny だけは上流の原稿を `vendor/pstack/automations/benny/` にそのまま持ち、`benny/` はそこからビルドが作るコピーです。
