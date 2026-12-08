@@ -18,6 +18,8 @@ SOURCE = ROOT / "vendor/pstack"
 # Hand-written input: bots/ and skills/ are copied into the output; the JSON files are read by the build.
 AUTHORED = ROOT / "authored"
 LOCKS = ("vendor/upstream.lock.json", "vendor/collections.lock.json")
+# Where each host looks for skills, inside a project or a home folder.
+SKILL_FOLDERS = {"cursor": ".cursor/skills", "claude": ".claude/skills", "codex": ".agents/skills", "gemini": ".gemini/skills"}
 # install-bot writes the package's absolute path in place of this.
 PSTACK = "<pstack>"
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
