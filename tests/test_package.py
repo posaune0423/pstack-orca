@@ -27,13 +27,35 @@ class PackageTests(unittest.TestCase):
 
     def test_a_vendored_file_the_lock_does_not_list_stops_the_build(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = Path(directory) / "pstack"
-            shutil.copytree(build.SOURCE, source, symlinks=True)
-            with patch.object(build, "SOURCE", source):
+            root = Path(directory)
+            shutil.copytree(ROOT / "vendor", root / "vendor", symlinks=True)
+            with patch.multiple(build, ROOT=root, SOURCE=root / "vendor/pstack"):
+                # What Finder or Python leaves in a folder is not a vendored file.
+                (root / "vendor/pstack/.DS_Store").write_bytes(b"finder")
                 build.validate_vendor()
-                (source / "skills/added-by-hand.md").write_text("not from upstream\n")
-                with self.assertRaisesRegex(ValueError, "skills/added-by-hand.md"):
-                    build.validate_vendor()
+                for added in ["vendor/pstack/skills/added-by-hand.md", "vendor/lauren/how/added-by-hand.md", "vendor/lauren/unlisted-collection/SKILL.md"]:
+                    with self.subTest(added=added):
+                        (root / added).parent.mkdir(exist_ok=True)
+                        (root / added).write_text("not from upstream\n")
+                        with self.assertRaisesRegex(ValueError, "added-by-hand.md|unlisted-collection"):
+                            build.validate_vendor()
+                        (root / added).unlink()
+                        if added.endswith("SKILL.md"):
+                            (root / added).parent.rmdir()
+                build.validate_vendor()
+
+    def test_generated_files_that_are_not_markdown_keep_upstreams_bytes(self):
+        # The wording table is for prose. A script or an image with one byte changed is a different program or picture.
+        orca_versions = set(build.host_terms()["orcaVersions"])
+        compared = 0
+        for folder, generated in [("skills", "skills"), ("agents", "agents"), ("automations/benny", "benny"), ("docs/guide", "docs/guide")]:
+            for source in sorted((build.SOURCE / folder).rglob("*")):
+                relative = source.relative_to(build.SOURCE / folder)
+                if source.is_file() and source.suffix != ".md" and (Path(folder) / relative).as_posix() not in orca_versions:
+                    compared += 1
+                    with self.subTest(path=str(Path(generated) / relative)):
+                        self.assertEqual((ROOT / generated / relative).read_bytes(), source.read_bytes())
+        self.assertGreater(compared, 100)
 
     def test_license_is_upstreams_text(self):
         self.assertEqual((ROOT / "LICENSE").read_bytes(), (build.SOURCE / "LICENSE").read_bytes())
