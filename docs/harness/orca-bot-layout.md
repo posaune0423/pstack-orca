@@ -236,5 +236,3 @@ Run these and compare with the sections above. When something differs, update th
 | `AGENTS.md` in any bot home | "Files Orca owns and rewrites" and the memory rule |
 | In the Orca source: `src/main/bots/bot-home.ts`, `bot-own-skills.ts`, `bot-skill-projects.ts`, `bot-preamble.ts`, `src/shared/bot-soul.ts`, `src/shared/bot-memory-lines.ts`, `src/shared/bots/bot-package.ts` | The file lists, the link rules and the formats |
 | A bot home with real `skills/<name>/` folders: `ls -la skills .claude/skills .agents/skills` | "Links Orca makes for the bot's own skills" |
-
-`tests/test_orca_docs.py` runs every `orca …` command written in this file and in [orca.md](orca.md) with `--help` and fails when Orca no longer knows the subcommand. It is skipped where `orca` is not installed, which includes CI.

@@ -277,6 +277,12 @@ def outputs(used=None):
     return result
 
 
+def unlisted(folder, entries):
+    """Files and links in a vendored folder that its lock does not list. What the operating system or Python leaves behind is not counted."""
+    found = {path.relative_to(folder) for path in folder.rglob("*") if path.is_symlink() or path.is_file()}
+    return sorted({path.as_posix() for path in found if not {".DS_Store", "__pycache__"} & set(path.parts)} - {entry["path"] for entry in entries})
+
+
 def validate_vendor():
     lock = json.loads(UPSTREAM_LOCK.read_text())
     for entry in lock["files"]:
@@ -285,13 +291,23 @@ def validate_vendor():
         digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
         if digest != entry["sha"]:
             raise ValueError(f"Upstream content changed: {entry['path']}")
-    for collection in json.loads(COLLECTIONS_LOCK.read_text())["sources"]:
+    extra = unlisted(SOURCE, lock["files"])
+    if extra:
+        raise ValueError("vendor/pstack/ holds files that vendor/upstream.lock.json does not list: " + ", ".join(extra))
+    collections = json.loads(COLLECTIONS_LOCK.read_text())["sources"]
+    strays = sorted({path.name for path in (ROOT / "vendor/lauren").iterdir() if path.name != ".DS_Store"} - {collection["id"] for collection in collections})
+    if strays:
+        raise ValueError("vendor/lauren/ holds entries that vendor/collections.lock.json does not list: " + ", ".join(strays))
+    for collection in collections:
         for entry in collection["files"]:
             path = ROOT / "vendor/lauren" / collection["id"] / entry["path"]
             data = os.readlink(path).encode() if path.is_symlink() else path.read_bytes()
             digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
             if digest != entry["sha"]:
                 raise ValueError(f"Supplemental source changed: {collection['id']}/{entry['path']}")
+        extra = unlisted(ROOT / "vendor/lauren" / collection["id"], collection["files"])
+        if extra:
+            raise ValueError(f"vendor/lauren/{collection['id']}/ holds files that vendor/collections.lock.json does not list: " + ", ".join(extra))
 
 
 def build(check=False):
