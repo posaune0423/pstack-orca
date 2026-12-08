@@ -1,0 +1,16 @@
+[
+  {
+    "path": "skills/poteto-mode/scripts/worktree-audit.sh",
+    "reason": "Use an explicitly scoped transcript directory across hosts, and do not label absent chat evidence safe.",
+    "replacements": [
+      {
+        "old": "transcripts=\"$HOME/.cursor/projects/$slug/agent-transcripts\"",
+        "new": "transcripts=\"${PSTACK_TRANSCRIPTS_DIR:-}\""
+      },
+      {
+        "old": "elif [ \"$merged\" = YES ] || [ \"$pr\" != \"-\" ]; then bucket=safe",
+        "new": "elif [ \"$merged\" = YES ] || [ \"$pr\" != \"-\" ]; then\n\t\t\t\tif [ -d \"$transcripts\" ]; then bucket=safe; else bucket=review-no-chat-history; fi"
+      }
+    ]
+  }
+]

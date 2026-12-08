@@ -1,0 +1,110 @@
+# pstack-orca
+
+Lauren Tan's **pstack**, adapted for **Cursor, Claude Code, Codex, Gemini CLI and Orca**. The same engineering workflows, principles, playbooks and resources are shared by every host; adapters handle tool names, model selection, discovery paths and Orca services.
+
+Upstream **0.15.51**, commit [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb). The MIT-licensed originals are preserved in [`vendor/pstack/`](vendor/pstack/). See [attribution and exact changes](NOTICE.md).
+
+## Install
+
+Requires Python 3.9+ and the desired agent CLI. Keep this checkout where you installed it: the installer creates links, and moving it breaks those links. On Windows, use a shell/account that can create directory symlinks or use native Claude/Gemini plugin installation instead.
+
+Individual upstream workflows retain their own toolchain requirements, such as Git/forge CLIs, Bash/jq/rg, Node/TypeScript, or the selected formal verifier. Installing this package does not install those tools or grant connector access.
+
+```sh
+git clone https://github.com/posaune0423/pstack-orca.git
+cd pstack-orca
+python3 scripts/pstack.py install --target all --project /absolute/path/to/project
+```
+
+The remote URL above is the intended publication destination. A local checkout also works before publication. Use `--target cursor|claude|codex|gemini` for one host, `--user` for user-wide discovery, or `--dry-run` to inspect a plan. Existing different skills are never overwritten. This is a local CLI/project install, not a ChatGPT personal-skill-directory installation.
+
+| Host | Native packaging / discovery | Start |
+| --- | --- | --- |
+| Cursor | `.cursor-plugin/plugin.json` or `.cursor/skills/` links | `/poteto-mode` |
+| Claude Code | `.claude-plugin/` or `.claude/skills/` links | `/pstack-orca:poteto-mode` for plugin; `/poteto-mode` for skill links |
+| Codex | `.agents/skills/` links | `$poteto-mode` or its skill picker |
+| Gemini CLI | `gemini-extension.json` or `.gemini/skills/` links | Discover with `/skills list`, then activate `poteto-mode` |
+| Orca | Runs the host's skills; CLI adapter adds bots, automations and workers | Use the same host invocation inside Orca |
+
+Native plugin alternatives:
+
+```sh
+claude --plugin-dir /absolute/path/to/pstack-orca
+gemini extensions link /absolute/path/to/pstack-orca
+```
+
+After publication, Claude Code can install the included marketplace with `/plugin marketplace add posaune0423/pstack-orca` and `/plugin install pstack-orca@pstack-orca`. Avoid loading another pstack version with duplicate skill names at the same time.
+
+## Model choices and multiple providers
+
+Run `setup-pstack` in your host, or initialize a portable model config:
+
+```sh
+python3 scripts/pstack.py setup --budget large
+```
+
+The default is `inherit-parent` for each role. No provider-specific model ID is guessed. An explicit choice needs a detected model catalog; `setup --help` shows the options. Model catalog files map agent IDs to strings, or objects with `id` and detected `efforts`. Use `--append` to add another model to a panel role. The adapter reads project `.pstack/models.json` before user `~/.config/pstack-orca/models.json`.
+
+In Orca, discover agents with `orca agent installed --json`, and models with `orca agent models --agent <returned-id> --json`. Authorized cross-provider panels use Orca workers. Native Claude, Codex or Gemini subagents remain limited to their host's real capabilities. A missing provider is reported; it is never silently represented by another vendor.
+
+Read the [runtime compatibility rules](docs/harness/runtime.md) and [Orca mappings](docs/harness/orca.md). Shared workflows do not make unavailable tools or preview features appear. Existing user permissions and delegation rules always win.
+
+## Bots and automation sources
+
+### Dr. Eggbot counterpart
+
+[`bots/dr-eggbot/`](bots/dr-eggbot/) provides a focused Orca bot designer, with design, UI and two maintenance workflows. **Its Orca persona and three new design/healthcheck skills are independently authored from the public description. They are not the original exported Dr. Eggbot recipe.** The original bot's full recipe was inaccessible in the implementation session.
+
+Prepare a creation command without changing Orca:
+
+```sh
+python3 scripts/pstack.py offer-bot --agent codex
+```
+
+From an authorized Orca bot chat, add `--apply` to propose the Create bot card. After the owner accepts and the bot exists, review its template installation:
+
+```sh
+python3 scripts/pstack.py install-bot --bot-home /absolute/path/to/existing-bot
+```
+
+Existing different SOUL content requires explicit `--replace-soul`. Apply the reviewed plan with `--apply --replace-soul`: the original SOUL is saved at `.pstack-orca/SOUL.original.md`, existing memory is retained, and Orca's `bot.json`, `AGENTS.md` and `CLAUDE.md` are never replaced. Skills are linked for all four hosts. Do this while the bot is idle.
+
+Prepare the original advertised healthcheck cadences, with an explicit timezone:
+
+```sh
+python3 scripts/pstack.py schedules --bot dr-eggbot --timezone Asia/Tokyo
+```
+
+Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills.
+
+### Benny
+
+The full upstream [Benny sources](automations/benny/README.md) are included: Slack issue triage, reproduction, existing-fix verification, configuration examples and automation prompts. Read [Benny on Orca](docs/benny-orca.md) for deployment changes. The engineering rubrics and draft-fix policy are retained.
+
+### Import an original Grok recipe
+
+When you have the JSON recipe from your own installation/export:
+
+```sh
+python3 scripts/import_recipe.py /path/to/recipe.json --output /path/to/reviewed-template
+```
+
+The importer preserves the exact recipe bytes, persona, memory, skill bodies, routine prompts, plugin references and getting-started pointer. It adds skill frontmatter only where absent. It does not execute setup text, transfer credentials, install plugins or guess schedules. Review its host mappings and dependency references before use. Its output is a review bundle; register reviewed templates under `bots/<slug>/` before using the template installer. Unmapped routine schedules are deliberately refused.
+
+## Maintain and verify
+
+```sh
+python3 scripts/build.py
+python3 scripts/build.py --check
+python3 -m unittest discover -s tests -v
+```
+
+- `vendor/pstack/`: 642 original files verified against upstream Git blob hashes. The brand image is omitted.
+- `skills/`, `agents/`, `automations/`: generated copies. Every entry point loads the runtime adapter. Agent frontmatter omits Cursor-only fixed model/background settings.
+- `overlays/`: new Orca skills. Original skills are not rewritten into shortened substitutes.
+- `docs/harness/`: the actual host mappings.
+- `scripts/`: deterministic build, collision-safe installation, detected-model setup, Orca command planning and recipe conversion.
+
+The test suite covers source preservation, generated adapter paths, all four discovery paths, conflict handling, model validation, bot backups, paused scheduling plans and recipe import boundaries. Live end-to-end agent/Orca execution is separate and requires the corresponding installed runtime, access and authorization.
+
+This is an unofficial MIT-licensed adaptation. Original pstack copyright belongs to Lauren Tan. See [NOTICE.md](NOTICE.md).

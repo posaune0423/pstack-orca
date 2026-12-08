@@ -1,0 +1,241 @@
+import contextlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import build
+import import_recipe
+import pstack
+
+
+class PackageTests(unittest.TestCase):
+    def invoke(self, arguments):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            pstack.main(arguments)
+        return json.loads(output.getvalue())
+
+    def test_upstream_snapshot_matches_public_git_blobs(self):
+        build.validate_vendor()
+        lock = json.loads((ROOT / "upstream.lock.json").read_text())
+        self.assertEqual(lock["version"], "0.15.51")
+        self.assertEqual(len(lock["files"]), 642)
+        self.assertEqual((ROOT / "LICENSE").read_bytes(), (build.SOURCE / "LICENSE").read_bytes())
+
+    def test_generated_outputs_are_current_and_all_entry_links_resolve(self):
+        build.build(check=True)
+        entry_points = list((ROOT / "skills").rglob("SKILL.md")) + list((ROOT / "agents").glob("*.md")) + list((ROOT / "automations").rglob("SKILL.md"))
+        for path in entry_points:
+            with self.subTest(path=path):
+                match = re.search(r"\[the runtime adapter\]\(([^)]+)\)", path.read_text())
+                self.assertIsNotNone(match)
+                self.assertEqual((path.parent / match.group(1)).resolve(), ROOT / "docs/harness/runtime.md")
+
+    def test_nonentry_resources_remain_byte_identical(self):
+        patched = {Path(item["path"]) for item in json.loads((ROOT / "patches.json").read_text())}
+        for path, content in build.outputs().items():
+            source = build.SOURCE / path
+            if source.is_file() and path not in patched and path.parts[0] != "agents" and path.name not in {"SKILL.md", "worker.md", "FOR_AGENTS.md"}:
+                with self.subTest(path=path):
+                    self.assertEqual(content, source.read_bytes())
+
+    @unittest.skipUnless(all(shutil.which(name) for name in ["bash", "git", "jq", "rg"]), "Upstream audit requires bash, git, jq and rg")
+    def test_real_worktree_audit_does_not_call_missing_transcript_evidence_safe(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repo, worktree, tools = root / "repo", root / "feature", root / "bin"
+            repo.mkdir()
+            tools.mkdir()
+            subprocess.run(["git", "init", "-b", "main", str(repo)], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-m", "base"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "worktree", "add", "-b", "feature", str(worktree)], check=True, capture_output=True)
+            (tools / "gh").write_text("#!/bin/sh\nprintf '[]\\n'\n")
+            (tools / "gh").chmod(0o755)
+            env = {**os.environ, "PATH": str(tools) + os.pathsep + os.environ["PATH"], "PSTACK_TRANSCRIPTS_DIR": ""}
+            result = subprocess.run(["bash", str(ROOT / "skills/poteto-mode/scripts/worktree-audit.sh"), "-b", "main", str(repo)], env=env, check=True, capture_output=True, text=True)
+            self.assertIn("review-no-chat-history", result.stdout)
+            self.assertNotIn("\tsafe\t", result.stdout)
+
+    def test_all_four_hosts_discover_the_same_real_skills_and_reinstall_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = self.invoke(["install", "--target", "all", "--project", directory])
+            self.assertGreaterEqual(first["skillsPerTarget"], 63)
+            names = {p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").exists()}
+            for target in pstack.TARGETS.values():
+                installed = Path(directory) / target
+                self.assertEqual({p.name for p in installed.iterdir()}, names)
+                for name in names:
+                    self.assertEqual((installed / name / "SKILL.md").resolve(), ROOT / "skills" / name / "SKILL.md")
+            second = self.invoke(["install", "--target", "all", "--project", directory])
+            self.assertEqual(second["created"], 0)
+
+    def test_install_conflict_has_no_partial_writes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            conflict = Path(directory) / ".gemini/skills/poteto-mode"
+            conflict.mkdir(parents=True)
+            (conflict / "SKILL.md").write_text("owner's skill")
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.invoke(["install", "--target", "all", "--project", directory])
+            self.assertFalse((Path(directory) / ".cursor").exists())
+            self.assertEqual((conflict / "SKILL.md").read_text(), "owner's skill")
+
+    def test_install_dry_run_does_not_create_directories(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = self.invoke(["install", "--target", "all", "--project", directory, "--dry-run"])
+            self.assertEqual(result["created"], 0)
+            self.assertGreater(result["planned"], 0)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_model_default_inherits_and_unknown_models_and_efforts_are_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "models.json"
+            result = self.invoke(["setup", "--output", str(output)])
+            self.assertTrue(all(value == "inherit-parent" for value in result["config"]["roles"].values()))
+            catalog = Path(directory) / "catalog.json"
+            catalog.write_text(json.dumps({"codex": [{"id": "detected-model", "efforts": ["high"]}]}))
+            base = ["setup", "--output", str(output), "--role", "bug-fix", "--agent", "codex", "--catalog", str(catalog)]
+            before = output.read_bytes()
+            for suffix in [["--model", "invented-model"], ["--model", "detected-model", "--effort", "invented-effort"]]:
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    self.invoke(base + suffix)
+                self.assertEqual(output.read_bytes(), before)
+            result = self.invoke(base + ["--model", "detected-model", "--effort", "high"])
+            self.assertEqual(result["config"]["roles"]["bug-fix"], {"agent": "codex", "model": "detected-model", "effort": "high"})
+
+    def test_panel_configuration_preserves_distinct_provider_choices(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output, catalog = Path(directory) / "models.json", Path(directory) / "catalog.json"
+            catalog.write_text(json.dumps({"claude": ["detected-claude"], "gemini": ["detected-gemini"]}))
+            base = ["setup", "--output", str(output), "--role", "interrogate reviewers", "--catalog", str(catalog)]
+            self.invoke(base + ["--agent", "claude", "--model", "detected-claude"])
+            result = self.invoke(base + ["--agent", "gemini", "--model", "detected-gemini", "--append"])
+            self.assertEqual([x["agent"] for x in result["config"]["roles"]["interrogate reviewers"]], ["claude", "gemini"])
+
+    def test_bot_offer_is_only_a_plan_without_apply(self):
+        with patch("pstack.subprocess.run") as run:
+            result = self.invoke(["offer-bot", "--agent", "gemini"])
+            run.assert_not_called()
+            self.assertIn("--offer", result["command"])
+            self.assertFalse(result["createsImmediately"])
+
+    def test_bot_install_preserves_runtime_files_and_memory_and_backs_up_reviewed_soul(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bot = Path(directory)
+            original = {"bot.json": '{"id":"owner-bot"}', "AGENTS.md": "runtime agents", "CLAUDE.md": "runtime claude", "SOUL.md": "owner soul", "MEMORY.md": "owner memory"}
+            for name, content in original.items():
+                (bot / name).write_text(content)
+            base = ["install-bot", "--bot-home", directory]
+            plan = self.invoke(base)
+            self.assertEqual(plan["requiredFlags"], ["--replace-soul"])
+            self.assertNotIn("MEMORY.md", plan["files"])
+            self.assertTrue(plan["preservedExistingMemory"])
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.invoke(base + ["--apply"])
+            self.assertEqual((bot / "SOUL.md").read_text(), original["SOUL.md"])
+            self.invoke(base + ["--apply", "--replace-soul"])
+            for name in ["bot.json", "AGENTS.md", "CLAUDE.md", "MEMORY.md"]:
+                self.assertEqual((bot / name).read_text(), original[name])
+            self.assertEqual((bot / ".pstack-orca/SOUL.original.md").read_text(), "owner soul")
+            self.assertEqual((bot / "SOUL.md").read_bytes(), (ROOT / "bots/dr-eggbot/SOUL.md").read_bytes())
+            self.invoke(base + ["--apply", "--replace-soul"])
+
+    def test_schedule_plan_has_explicit_zone_and_paused_healthchecks(self):
+        with patch("pstack.subprocess.run") as run:
+            result = self.invoke(["schedules", "--bot", "dr-eggbot", "--timezone", "Asia/Tokyo"])
+            run.assert_not_called()
+            self.assertEqual(len(result["commands"]), 2)
+            for command in result["commands"]:
+                self.assertIn("--disabled", command)
+                self.assertEqual(command[command.index("--timezone") + 1], "Asia/Tokyo")
+
+    def test_new_bot_memory_is_installed_and_reported_as_new(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bot = Path(directory)
+            (bot / "bot.json").write_text('{"id":"new-bot"}')
+            result = self.invoke(["install-bot", "--bot-home", directory, "--apply"])
+            self.assertFalse(result["preservedExistingMemory"])
+            self.assertIn("MEMORY.md", result["files"])
+            self.assertEqual((bot / "MEMORY.md").read_bytes(), (ROOT / "bots/dr-eggbot/MEMORY.md").read_bytes())
+
+    def test_schedule_receipt_prevents_duplicate_creation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = Path(directory) / "receipt.jsonl"
+            args = ["schedules", "--bot", "dr-eggbot", "--timezone", "Asia/Tokyo", "--apply", "--receipt", str(receipt)]
+            reply = subprocess.CompletedProcess([], 0, stdout='{"id":"created-id"}')
+            with patch("pstack.subprocess.run", return_value=reply) as run:
+                self.invoke(args)
+                self.assertEqual(run.call_count, 2)
+                self.assertEqual(len(receipt.read_text().splitlines()), 2)
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    self.invoke(args)
+                self.assertEqual(run.call_count, 2)
+
+    def recipe(self):
+        return {"profile": {"name": "Sample bot", "description": "Exact original persona.\nSecond line."}, "memory": [{"kind": "profile", "content": "Keep this original fact."}], "skills": [{"name": "sample-skill", "description": "An original description", "content": "# Original skill\nKeep `CreateAgent` here for adapter mapping.\n"}], "routines": [{"name": "Daily sample", "slug": "daily-sample", "description": "Original routine description", "content": "Exact original routine\n"}], "plugins": [{"pluginId": "original-plugin-id", "name": "original plugin"}], "gettingStarted": {"skill": "sample-skill"}}
+
+    def test_recipe_preserves_raw_bytes_persona_skills_routines_and_dependencies(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source, output = Path(directory) / "recipe.json", Path(directory) / "out"
+            recipe = self.recipe()
+            raw = json.dumps(recipe, indent=3).encode() + b"\n"
+            source.write_bytes(raw)
+            result = import_recipe.convert(source, output)
+            self.assertFalse(result["activated"])
+            self.assertEqual((output / "source/recipe.original.json").read_bytes(), raw)
+            self.assertEqual((output / "SOUL.md").read_text(), recipe["profile"]["description"])
+            self.assertTrue((output / "skills/sample-skill/SKILL.md").read_text().endswith(recipe["skills"][0]["content"]))
+            self.assertEqual((output / "routines/daily-sample.md").read_text(), recipe["routines"][0]["content"])
+            self.assertEqual(json.loads((output / "dependencies.json").read_text()), recipe["plugins"])
+            self.assertEqual(json.loads((output / "template.json").read_text())["gettingStarted"], recipe["gettingStarted"])
+
+    def test_recipe_duplicate_slugs_and_bad_setup_pointer_fail_before_writes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source, output = Path(directory) / "recipe.json", Path(directory) / "out"
+            recipe = self.recipe()
+            recipe["skills"].append({"name": "sample skill", "description": "collision", "content": "different"})
+            source.write_text(json.dumps(recipe))
+            with self.assertRaises(ValueError):
+                import_recipe.convert(source, output)
+            self.assertFalse(output.exists())
+            recipe = self.recipe()
+            recipe["gettingStarted"] = {"skill": "missing"}
+            source.write_text(json.dumps(recipe))
+            with self.assertRaises(ValueError):
+                import_recipe.convert(source, output)
+            self.assertFalse(output.exists())
+
+    def test_recipe_path_names_cannot_escape_destination_and_existing_output_is_protected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source, output = Path(directory) / "recipe.json", Path(directory) / "out"
+            recipe = self.recipe()
+            recipe["skills"][0]["name"] = "../../escape"
+            recipe.pop("gettingStarted")
+            source.write_text(json.dumps(recipe))
+            import_recipe.convert(source, output)
+            self.assertTrue((output / "skills/escape/SKILL.md").exists())
+            self.assertFalse((Path(directory) / "escape").exists())
+            with self.assertRaises(ValueError):
+                import_recipe.convert(source, output)
+
+    def test_native_manifests_match_the_portable_package(self):
+        for file in [".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"]:
+            manifest = json.loads((ROOT / file).read_text())
+            self.assertEqual(manifest["name"], "pstack-orca")
+            self.assertEqual(manifest["version"], "0.1.0")
+        for agent in (ROOT / "agents").glob("*.md"):
+            frontmatter = agent.read_text().split("---", 2)[1]
+            self.assertNotRegex(frontmatter, r"(?m)^(model|is_background):")
+
+
+if __name__ == "__main__":
+    unittest.main()
