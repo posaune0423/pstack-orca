@@ -1,7 +1,6 @@
 ---
 name: koala-launch
-description: "Plan a narrow launch for a developer product using verified positioning."
-disable-model-invocation: true
+description: "Plan a narrow launch for a developer product using verified positioning. Use when the koala bot is given this task, or when an automation prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

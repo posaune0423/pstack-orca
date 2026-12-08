@@ -15,7 +15,7 @@ The package includes **130 skills and 15 Orca bot templates**. Choose a workflow
 | Orca bot workflows | 24 | Bot design, maintenance and task-specific workflows |
 | **Total discoverable entry points** | **130** | Shared by all four supported host layouts |
 
-Noodle repository ownership does not establish original authorship of every bundled third-party dependency. The code collection retains adjacent license files and reports the runtime requirements. Original bodies live in `vendor/pstack/` and `vendor/lauren/`; active mappings are in `catalog/collections.json`. All 831 included upstream source files/links are pinned by Git blob SHA.
+Noodle repository ownership does not establish original authorship of every bundled third-party dependency. The code collection retains adjacent license files and reports the runtime requirements. Original bodies live in `vendor/pstack/` and `vendor/lauren/`; active mappings are printed by `python3 scripts/pstack.py list --kind collections`. All 831 included upstream source files/links are pinned by Git blob SHA.
 
 List every actual skill or source mapping:
 
@@ -44,9 +44,9 @@ python3 scripts/pstack.py list --kind collections
 | [foreman](../bots/foreman/template.json) | A few construction-business operations actions |
 | [benny](../bots/benny/template.json) | Report triage, reproduction and draft-fix coordination |
 
-Bot templates are generated from `catalog/lauren-bots.json` and `overlays/bots/`. Each template lists its skills, routines and references.
+Bot templates are generated from `authored/lauren-bots.json` and `authored/bots/`. Each template lists its skills, automations and references.
 
-Schedules start disabled. Preset schedules include Dr. EggBot's two healthchecks, Porshe's weekday 08:00 scan, and Stank's daily 20:00 reminder. Samwise, Engineering Lead, Loom and Benny keep an explicit owner-choice marker for their unspecified schedule/event configuration. No timezone is guessed.
+Automations are registered disabled. Preset schedules include Dr. EggBot's two healthchecks, Porshe's weekday 08:00 scan, and Stank's daily 20:00 reminder. Samwise, Engineering Lead, Loom and Benny keep an explicit owner-choice marker for their unspecified schedule/event configuration. No timezone is guessed.
 
 ```sh
 python3 scripts/pstack.py list --kind bots
@@ -55,4 +55,4 @@ python3 scripts/pstack.py offer-bot --template samwise --agent codex
 
 ## Sources
 
-Author attribution, reference URLs and collection selection are recorded in [catalog/research.json](../catalog/research.json). License notices are in [NOTICE.md](../NOTICE.md).
+Author attribution, reference URLs and collection selection are recorded in [authored/research.json](../authored/research.json). License notices are in [NOTICE.md](NOTICE.md).

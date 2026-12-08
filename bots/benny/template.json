@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "benny",
   "purpose": "Triage scoped issue reports and coordinate verified reproduction or a reviewable draft fix.",
   "source": {
@@ -14,20 +14,16 @@
     "benny-triage-issue-reports",
     "benny-reproduce-and-fix-issues"
   ],
-  "routines": [
+  "automations": [
     {
-      "name": "benny-triage",
-      "promptFile": "routines/benny-triage.md",
-      "enabled": false,
-      "schedule": "requires-user-choice",
-      "requiredChoice": "owner-approved report event"
+      "name": "Triage issue reports",
+      "prompt": "automations/benny-triage.md",
+      "ownerChooses": "owner-approved report event"
     },
     {
-      "name": "benny-reproduce",
-      "promptFile": "routines/benny-reproduce.md",
-      "enabled": false,
-      "schedule": "requires-user-choice",
-      "requiredChoice": "owner-approved confirmed-bug event"
+      "name": "Reproduce confirmed bugs",
+      "prompt": "automations/benny-reproduce.md",
+      "ownerChooses": "owner-approved confirmed-bug event"
     }
   ]
 }

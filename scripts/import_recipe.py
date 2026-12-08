@@ -39,18 +39,17 @@ def convert(source, destination, source_url=None):
     if not isinstance(profile, dict):
         raise ValueError("profile must be an object")
     name = text(profile.get("name"), "profile.name")
-    persona = text(profile.get("description"), "profile.description")
+    soul = text(profile.get("description"), "profile.description")
     for field in ("memory", "skills", "routines", "plugins"):
         if not isinstance(recipe.get(field), list) or any(not isinstance(x, dict) for x in recipe[field]):
             raise ValueError(f"{field} must be a list of objects")
-    outputs = {"source/recipe.original.json": raw, "SOUL.md": persona.encode()}
+    outputs = {"source/recipe.original.json": raw, "SOUL.md": soul.encode()}
     memories = []
     for index, memory in enumerate(recipe["memory"]):
         memories.append(text(memory.get("content"), f"memory[{index}].content"))
     outputs["MEMORY.md"] = ("\n\n".join(memories) + "\n").encode()
     skill_names = []
-    routine_names = []
-    routines = []
+    automations = []
     for field in ("skills", "routines"):
         seen = set()
         for index, entry in enumerate(recipe[field]):
@@ -67,16 +66,15 @@ def convert(source, destination, source_url=None):
                     content = f"---\nname: {entry_slug}\ndescription: {json.dumps(description, ensure_ascii=False)}\n---\n\n" + content
                 path = f"skills/{entry_slug}/SKILL.md"
             else:
-                routine_names.append(entry_slug)
-                path = f"routines/{entry_slug}.md"
-                routines.append({"name": entry_slug, "promptFile": path, "enabled": False, "schedule": "unmapped"})
+                path = f"automations/{entry_slug}.md"
+                automations.append({"name": entry_name, "prompt": path, "ownerChooses": "a trigger; the recipe's schedule is not mapped"})
             outputs[path] = content.encode()
     for index, plugin in enumerate(recipe["plugins"]):
         text(plugin.get("pluginId"), f"plugins[{index}].pluginId")
     if "gettingStarted" in recipe:
         if not isinstance(recipe["gettingStarted"], dict) or recipe["gettingStarted"].get("skill") not in skill_names:
             raise ValueError("gettingStarted.skill must name an included skill")
-    manifest = {"schemaVersion": 1, "name": name, "purpose": persona.splitlines()[0], "source": {"kind": "owner-supplied-grok-recipe", "url": source_url, "originalRecipeIncluded": True}, "skills": skill_names, "routines": routines, "gettingStarted": recipe.get("gettingStarted"), "installation": "Read pstack-orca/docs/harness/runtime.md and orca.md before use. Configure the required tools, plugins and schedules before installation."}
+    manifest = {"schemaVersion": 2, "name": name, "purpose": soul.splitlines()[0], "source": {"kind": "owner-supplied-grok-recipe", "url": source_url, "originalRecipeIncluded": True}, "skills": skill_names, "automations": automations, "gettingStarted": recipe.get("gettingStarted"), "installation": "Read pstack-orca/docs/harness/runtime.md and orca.md before use. Configure the required tools, connectors and automations before installation."}
     outputs["template.json"] = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode()
     outputs["dependencies.json"] = (json.dumps(recipe["plugins"], indent=2, ensure_ascii=False) + "\n").encode()
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -88,7 +86,7 @@ def convert(source, destination, source_url=None):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
         stage.rename(destination)
-    return {"output": str(destination), "skills": len(skill_names), "routines": len(routine_names), "plugins": len(recipe["plugins"]), "activated": False, "sourcePreserved": True}
+    return {"output": str(destination), "skills": len(skill_names), "automations": len(automations), "plugins": len(recipe["plugins"]), "activated": False, "sourcePreserved": True}
 
 
 if __name__ == "__main__":

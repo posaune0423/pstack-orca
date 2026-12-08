@@ -11,6 +11,8 @@ import sys
 import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import build
 TARGETS = {"cursor": ".cursor/skills", "claude": ".claude/skills", "codex": ".agents/skills", "gemini": ".gemini/skills"}
 ROLES = ("feature, refactoring", "bug-fix", "perf-issue", "hillclimb", "judgment and prose", "arena runners", "arena cross-judge pool", "swarm workers", "interrogate reviewers")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
@@ -44,7 +46,7 @@ def install(args):
 
 def inventory(args):
     if args.kind == "collections":
-        emit(json.loads((ROOT / "catalog/collections.json").read_text()))
+        emit(build.collections_catalog())
     elif args.kind == "bots":
         emit([{"id": p.parent.name, **json.loads(p.read_text())} for p in sorted((ROOT / "bots").glob("*/template.json"))])
     else:
@@ -52,7 +54,7 @@ def inventory(args):
 
 
 def init_brain(args):
-    source = ROOT / "collections/brainmaxxing/brain"
+    source = ROOT / "vendor/lauren/brainmaxxing/brain"
     project = Path(args.project).resolve()
     plans = []
     for path in sorted(source.rglob("*")):
@@ -135,14 +137,15 @@ def install_bot(args):
     soul = destination / "SOUL.md"
     replace_soul = soul.exists() and soul.read_bytes() != (source / "SOUL.md").read_bytes()
     preserved_memory = (destination / "MEMORY.md").exists()
-    files = [p for p in source.rglob("*") if p.is_file() and p.name not in {"template.json", "README.md"}]
+    # Only what Orca reads from a home. Automation prompts stay in the package; `automations` passes their text to Orca.
+    files = [source / name for name in ("SOUL.md", "MEMORY.md") if (source / name).is_file()]
     for path in files:
         relative = path.relative_to(source)
         target = destination / relative
         if target.exists() and target.read_bytes() != path.read_bytes() and not (relative == Path("SOUL.md") and (args.replace_soul or not args.apply)) and relative != Path("MEMORY.md"):
             raise ValueError(f"Existing bot content differs: {target}. Review and merge it; the installer never overwrites it.")
     skill_targets = []
-    for base in ("skills", ".agents/skills", ".claude/skills", ".cursor/skills", ".gemini/skills"):
+    for base in ("skills", ".agents/skills", ".claude/skills"):
         for skill in sorted((ROOT / "skills").iterdir()):
             if skill.name not in selected_skills:
                 continue
@@ -169,22 +172,22 @@ def install_bot(args):
     emit({"dryRun": not args.apply, "template": args.template, "botHome": str(destination), "files": [str(p.relative_to(source)) for p in files if p.name != "MEMORY.md" or not preserved_memory], "preservedExistingMemory": preserved_memory, "requiredFlags": ["--replace-soul"] if replace_soul and not args.apply else [], "skillLinks": len(skill_targets), "runtimeOwnedFilesChanged": []})
 
 
-def schedules(args):
+def automations(args):
     template = json.loads((template_path(args.template) / "template.json").read_text())
     if not args.timezone:
         raise ValueError("Provide an explicit IANA timezone with --timezone")
     from zoneinfo import ZoneInfo
     ZoneInfo(args.timezone)
     plan = []
-    for routine in template.get("routines", []):
-        if not routine.get("cron"):
-            raise ValueError(f"Routine {routine['name']} has no reviewed cron mapping")
-        prompt = (template_path(args.template) / routine["promptFile"]).read_text()
-        command = ["orca", "automations", "create", "--bot", args.bot, "--name", routine["name"], "--trigger", routine["cron"], "--timezone", args.timezone, "--prompt", prompt, "--disabled", "--json"]
+    for automation in template.get("automations", []):
+        if not automation.get("trigger"):
+            raise ValueError(f"Automation {automation['name']!r} has no trigger chosen: {automation.get('ownerChooses', 'the owner chooses it')}")
+        prompt = (template_path(args.template) / automation["prompt"]).read_text()
+        command = ["orca", "automations", "create", "--bot", args.bot, "--name", automation["name"], "--trigger", automation["trigger"], "--timezone", args.timezone, "--prompt", prompt, "--disabled", "--json"]
         plan.append(command)
     if args.apply:
         if not args.receipt:
-            raise ValueError("--apply needs --receipt to record automation IDs and prevent duplicate schedules")
+            raise ValueError("--apply needs --receipt to record automation IDs and prevent duplicates")
         receipt = Path(args.receipt)
         if receipt.exists():
             raise ValueError(f"Receipt already exists: {receipt}. Inspect it and edit existing automations instead of recreating them.")
@@ -235,13 +238,13 @@ def main(argv=None):
     p.add_argument("--replace-soul", action="store_true", help="Back up and replace a reviewed SOUL.md; never replace memory")
     p.add_argument("--apply", action="store_true")
     p.set_defaults(run=install_bot)
-    p = sub.add_parser("schedules", help="Prepare paused healthchecks with a duplicate-prevention receipt")
+    p = sub.add_parser("automations", help="Prepare a template's automations, disabled, with a duplicate-prevention receipt")
     p.add_argument("--template", default="dr-eggbot")
     p.add_argument("--bot", required=True)
     p.add_argument("--timezone", required=True)
     p.add_argument("--receipt")
     p.add_argument("--apply", action="store_true")
-    p.set_defaults(run=schedules)
+    p.set_defaults(run=automations)
     args = parser.parse_args(argv)
     try:
         args.run(args)

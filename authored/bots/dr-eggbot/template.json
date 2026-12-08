@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "name": "Dr. EggBot",
+  "purpose": "Design focused Orca bots, prepare their Souls and skills, and propose evidence-based fleet maintenance.",
+  "source": {
+    "url": "https://grok.com/marketplace/bots/dr-eggbot-v2",
+    "creator": "Lauren Tan"
+  },
+  "skills": ["design-orca-bot", "make-bot-ui", "automation-healthcheck", "transcript-healthcheck"],
+  "automations": [
+    {"name": "Transcript healthcheck", "prompt": "automations/transcript-healthcheck.md", "trigger": "44 8 * * 1-5"},
+    {"name": "Automation healthcheck", "prompt": "automations/automation-healthcheck.md", "trigger": "49 8 * * 1"}
+  ]
+}

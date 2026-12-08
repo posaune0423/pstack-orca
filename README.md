@@ -4,7 +4,7 @@ Engineering workflows and bot templates for **Orca**, with skill support for **C
 
 The collection includes **130 skill entry points and 15 Orca bot templates**. See the [full inventory](docs/INVENTORY.md). It includes 106 workflows from pstack/Benny, standalone How, Brainmaxxing and Noodle, plus 24 Orca bot workflows.
 
-Upstream **0.15.51**, commit [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb). The MIT-licensed originals are preserved in [`vendor/pstack/`](vendor/pstack/). See [attribution and exact changes](NOTICE.md).
+Upstream **0.15.51**, commit [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb). The MIT-licensed originals are preserved in [`vendor/pstack/`](vendor/pstack/). See [attribution](docs/NOTICE.md). 日本語の概要は [docs/README.ja.md](docs/README.ja.md)。
 
 ## Install
 
@@ -55,7 +55,7 @@ Read the [runtime compatibility rules](docs/harness/runtime.md) and [Orca mappin
 
 ### Dr. EggBot
 
-[`bots/dr-eggbot/`](bots/dr-eggbot/) provides a focused Orca bot designer, with design, UI and two maintenance workflows.
+[`bots/dr-eggbot/`](bots/dr-eggbot/) provides a focused Orca bot designer, with design, UI and two maintenance skills.
 
 Prepare a creation command without changing Orca:
 
@@ -69,19 +69,19 @@ From an authorized Orca bot chat, add `--apply` to propose the Create bot card. 
 python3 scripts/pstack.py install-bot --bot-home /absolute/path/to/existing-bot
 ```
 
-Existing different SOUL content requires explicit `--replace-soul`. Apply the reviewed plan with `--apply --replace-soul`: the original SOUL is saved at `.pstack-orca/SOUL.original.md`, existing memory is retained, and Orca's `bot.json`, `AGENTS.md` and `CLAUDE.md` are never replaced. Skills are linked for all four hosts. Do this while the bot is idle.
+Existing different SOUL content requires explicit `--replace-soul`. Apply the reviewed plan with `--apply --replace-soul`: the original SOUL is saved at `.pstack-orca/SOUL.original.md`, existing memory is retained, and Orca's `bot.json`, `AGENTS.md` and `CLAUDE.md` are never replaced. The template's skills are linked under `skills/`, `.claude/skills/` and `.agents/skills/` in the bot's folder. Automation prompts are not copied there; they stay in this package and reach Orca through `pstack.py automations`. Do this while the bot is idle.
 
-Prepare the original advertised healthcheck cadences, with an explicit timezone:
+Prepare the template's two healthcheck automations, with an explicit timezone:
 
 ```sh
-python3 scripts/pstack.py schedules --bot dr-eggbot --timezone Asia/Tokyo
+python3 scripts/pstack.py automations --bot dr-eggbot --timezone Asia/Tokyo
 ```
 
-Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation links only that template's declared workflows, plus pstack for coding templates, rather than exposing unrelated bots' skills.
+Adding `--apply --receipt /absolute/path/to/healthchecks.jsonl` registers them **disabled** and records the returned IDs. A receipt prevents rerunning the create operation accidentally; inspect/edit those IDs for later changes. Choose the audit scope and enable each automation in Orca only when intended. No actual bot or automation is created by cloning, building or installing the skills. A bot installation links only that template's declared skills, plus pstack for coding templates, rather than exposing unrelated bots' skills.
 
 ### Benny
 
-The full upstream [Benny sources](automations/benny/README.md) are included: Slack issue triage, reproduction, existing-fix verification, configuration examples and automation prompts. Read [Benny on Orca](docs/benny-orca.md) for deployment changes. The engineering rubrics and draft-fix policy are retained.
+The full upstream [Benny sources](benny/README.md) are included: Slack issue triage, reproduction, existing-fix verification, configuration examples and automation prompts. Read [Benny on Orca](docs/benny-orca.md) for deployment changes. The engineering rubrics and draft-fix policy are retained.
 
 ### Other Lauren bots and skill collections
 
@@ -106,7 +106,7 @@ When you have the JSON recipe from your own installation/export:
 python3 scripts/import_recipe.py /path/to/recipe.json --output /path/to/reviewed-template
 ```
 
-The importer preserves the exact recipe bytes, persona, memory, skill bodies, routine prompts, plugin references and getting-started pointer. It adds skill frontmatter only where absent. It does not execute setup text, transfer credentials, install plugins or guess schedules. Review its host mappings and dependency references before use. Its output is a review bundle; register reviewed templates under `bots/<slug>/` before using the template installer. Unmapped routine schedules are deliberately refused.
+The importer preserves the exact recipe bytes, the bot's description (as `SOUL.md`), memory, skill bodies, automation prompts, plugin references and getting-started pointer. It adds skill frontmatter only where absent. It does not execute setup text, transfer credentials, install plugins or guess schedules. Review its host mappings and dependency references before use. Its output is a review bundle; register reviewed templates under `bots/<slug>/` before using the template installer. An automation whose trigger was not chosen is refused by `pstack.py automations`.
 
 ## Maintain and verify
 
@@ -116,15 +116,20 @@ python3 scripts/build.py --check
 python3 -m unittest discover -s tests -v
 ```
 
-- `vendor/pstack/`: 642 original files verified against upstream Git blob hashes. The brand image is omitted.
-- `skills/`, `agents/`, `automations/`: generated copies. Every entry point loads the runtime adapter. Agent frontmatter omits Cursor-only fixed model/background settings.
-- `overlays/`: new Orca skills. Original skills are not rewritten into shortened substitutes.
-- `vendor/lauren/` and `collections.lock.json`: 189 pinned source files/links from How, Brainmaxxing and Noodle, with their original notices.
-- `collections/`: retained source trees with runtime bootstraps; namespaced skill wrappers load these complete originals.
-- `catalog/`: authored bot behavior, generated skill/bot indices, discovery evidence and exclusions.
+- `vendor/pstack/`: 642 original files verified against the upstream Git blob hashes in `vendor/upstream.lock.json`. The brand image is omitted.
+- `skills/`, `agents/`, `benny/`: generated copies. `benny/` is upstream's `automations/benny/`; it holds Benny's sources, not Orca automations. Every entry point loads the runtime adapter. Agent frontmatter omits Cursor-only fixed model/background settings.
+- `authored/`: everything written by hand for Orca. `bots/` and `skills/` in it are copied into the output; `lauren-bots.json` is what the other bot templates are generated from; `research.json` records sources and exclusions; `patches.json` holds the exact-text changes applied to generated copies of upstream files (scoped transcript handling, Orca webhook instructions). Apart from these, the adapter line and the agent frontmatter above, upstream files are copied byte for byte.
+- `vendor/lauren/` and `vendor/collections.lock.json`: 189 pinned source files/links from How, Brainmaxxing and Noodle, with their original notices.
 - `docs/harness/`: the actual host mappings.
 - `scripts/`: deterministic build, collision-safe installation, detected-model setup, Orca command planning and recipe conversion.
 
-The test suite covers source preservation, generated adapter paths, all four discovery paths, conflict handling, model validation, bot backups, paused scheduling plans and recipe import boundaries. Live end-to-end agent/Orca execution is separate and requires the corresponding installed runtime, access and authorization.
+The test suite covers source preservation, generated adapter paths, all four discovery paths, conflict handling, model validation, bot backups, disabled automation plans and recipe import boundaries. CI is the record of what passes.
 
-MIT licensed. See [NOTICE.md](NOTICE.md) for authors and source licenses.
+Not covered by these checks:
+
+- Loading the extension in a live Gemini CLI. Its format follows the Gemini documentation.
+- Bot creation, automation registration and cross-provider workers in a running Orca. The tests build the `orca` commands and run them against fixtures only.
+- A paid task in Cursor, Codex or Claude Code. Discovery paths are checked through temporary installs.
+- Whether a model in a test catalog exists. Fixture catalogs test validation only.
+
+MIT licensed. See [NOTICE.md](docs/NOTICE.md) for authors and source licenses.

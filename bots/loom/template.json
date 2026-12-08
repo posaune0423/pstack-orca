@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "loom",
   "purpose": "Draft a reply from the relevant email context without sending or reorganizing mail.",
   "source": {
@@ -12,13 +12,11 @@
     "loom-context-draft",
     "loom-inbox-ui"
   ],
-  "routines": [
+  "automations": [
     {
-      "name": "loom-inbox",
-      "promptFile": "routines/loom-inbox.md",
-      "enabled": false,
-      "schedule": "requires-user-choice",
-      "requiredChoice": "owner-configured webhook or mail event"
+      "name": "Loom inbox",
+      "prompt": "automations/loom-inbox.md",
+      "ownerChooses": "owner-configured webhook or mail event"
     }
   ]
 }

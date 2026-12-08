@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "tinkabot",
   "purpose": "Package a selected API as a minimal verified agent plugin for the intended host.",
   "source": {
@@ -13,5 +13,5 @@
     "prove-plugin-local",
     "publish-cursor-plugin"
   ],
-  "routines": []
+  "automations": []
 }

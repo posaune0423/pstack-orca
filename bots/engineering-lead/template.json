@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "Engineering Lead",
   "purpose": "Own the authorized engineering loop from decomposition through a reviewable, verified result.",
   "source": {
@@ -15,13 +15,11 @@
     "engineering-lead-pr-attribution",
     "engineering-lead-digest"
   ],
-  "routines": [
+  "automations": [
     {
-      "name": "engineering-lead-chase",
-      "promptFile": "routines/engineering-lead-chase.md",
-      "enabled": false,
-      "schedule": "requires-user-choice",
-      "requiredChoice": "owner-selected weekday cadence"
+      "name": "Chase tracked work",
+      "prompt": "automations/engineering-lead-chase.md",
+      "ownerChooses": "owner-selected weekday cadence"
     }
   ]
 }

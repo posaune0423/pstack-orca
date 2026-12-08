@@ -10,7 +10,33 @@ import build_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "vendor" / "pstack"
-GENERATED = ("skills", "agents", "automations", "collections", "bots")
+# Hand-written input: bots/ and skills/ are copied into the output; the JSON files are read by the build.
+AUTHORED = ROOT / "authored"
+UPSTREAM_LOCK = ROOT / "vendor/upstream.lock.json"
+COLLECTIONS_LOCK = ROOT / "vendor/collections.lock.json"
+UPSTREAM = ("skills", "agents", "automations")
+GENERATED = ("skills", "agents", "benny", "bots")
+# Upstream keeps Benny under automations/. In Orca an automation is a registered trigger, so the copy is named for what it holds.
+BENNY = (Path("automations/benny"), Path("benny"))
+
+
+def output_path(relative):
+    """Where the copy of an upstream file goes."""
+    if relative.parts[:2] == BENNY[0].parts:
+        return BENNY[1] / relative.relative_to(BENNY[0])
+    return relative
+
+
+def relink(data):
+    """Point an upstream guide's links at the renamed Benny folder."""
+    return data.replace(b"](../../automations/benny/", b"](../../benny/")
+
+
+def upstream_source(path):
+    """The upstream file a generated path was copied from."""
+    if path.parts[:1] == BENNY[1].parts:
+        return SOURCE / BENNY[0] / path.relative_to(BENNY[1])
+    return SOURCE / path
 
 
 def bootstrap(path):
@@ -58,7 +84,7 @@ def metadata(text, key, fallback):
 
 def supplemental_outputs():
     result, catalog = {}, []
-    lock = json.loads((ROOT / "collections.lock.json").read_text())
+    lock = json.loads(COLLECTIONS_LOCK.read_text())
     for collection in lock["sources"]:
         name = collection["id"]
         skills = []
@@ -66,12 +92,10 @@ def supplemental_outputs():
             path = Path(entry["path"])
             if entry["mode"] == "120000":
                 continue
-            original = (ROOT / "vendor/lauren" / name / path).read_bytes()
-            target = Path("collections") / name / path
-            data = adapt(original.decode(), target).encode() if path.name == "SKILL.md" else original
-            result[target] = data
             if path.name != "SKILL.md":
                 continue
+            original = (ROOT / "vendor/lauren" / name / path).read_bytes()
+            target = Path("vendor/lauren") / name / path
             if name == "how":
                 alias = "how-standalone"
             elif path.parts[0] == "examples":
@@ -91,17 +115,21 @@ def supplemental_outputs():
             result[wrapper] = adapt(text, wrapper).encode()
             skills.append({"name": alias, "originalName": original_name, "sourcePath": str(target), "originalPath": str(path)})
         catalog.append({"id": name, "repository": collection["repository"], "commit": collection["commit"], "license": collection["license"], "skills": skills})
-    result[Path("catalog/collections.json")] = (json.dumps({"collections": catalog}, indent=2, ensure_ascii=False) + "\n").encode()
-    return result
+    return result, catalog
+
+
+def collections_catalog():
+    """Wrapper name, original name and source path of every supplemental skill, per collection."""
+    return {"collections": supplemental_outputs()[1]}
 
 
 def outputs():
     result = {}
-    for folder in GENERATED:
+    for folder in UPSTREAM:
         for source in sorted((SOURCE / folder).rglob("*")):
             if not source.is_file():
                 continue
-            relative = source.relative_to(SOURCE)
+            relative = output_path(source.relative_to(SOURCE))
             data = source.read_bytes()
             is_entry = source.name in {"SKILL.md", "worker.md", "FOR_AGENTS.md"} or folder == "agents"
             if is_entry:
@@ -112,17 +140,20 @@ def outputs():
                     text = "---\n" + front + "\n---\n" + body
                 data = adapt(text, relative).encode()
             result[relative] = data
-    for source in sorted((ROOT / "overlays").rglob("*")):
+    for source in sorted(p for folder in ("bots", "skills") for p in (AUTHORED / folder).rglob("*")):
         if source.is_file():
-            relative = source.relative_to(ROOT / "overlays")
+            relative = source.relative_to(AUTHORED)
             data = source.read_bytes()
             if source.name == "SKILL.md":
                 data = adapt(data.decode(), relative).encode()
             result[relative] = data
     for source in sorted((SOURCE / "docs").rglob("*")):
         if source.is_file() and "harness" not in source.relative_to(SOURCE).parts:
-            result[source.relative_to(SOURCE)] = source.read_bytes()
-    for patch in json.loads((ROOT / "patches.json").read_text()):
+            result[source.relative_to(SOURCE)] = relink(source.read_bytes())
+    for path, data in result.items():
+        if b"](../../automations/benny/" in data or b"](../automations/benny/" in data:
+            raise ValueError(f"A link to upstream's automations/benny/ was not rewritten: {path}")
+    for patch in json.loads((AUTHORED / "patches.json").read_text()):
         path = Path(patch["path"])
         text = result[path].decode()
         for replacement in patch["replacements"]:
@@ -130,7 +161,7 @@ def outputs():
                 raise ValueError(f"Patch no longer matches upstream exactly: {path}")
             text = text.replace(replacement["old"], replacement["new"])
         result[path] = text.encode()
-    for path, data in supplemental_outputs().items():
+    for path, data in supplemental_outputs()[0].items():
         if path in result:
             raise ValueError(f"Collection output collides with an existing workflow: {path}")
         result[path] = data
@@ -138,23 +169,18 @@ def outputs():
         if path in result:
             raise ValueError(f"Bot output collides with an existing workflow: {path}")
         result[path] = data
-    index = []
-    for path, data in sorted(result.items()):
-        if path.parts[0] == "bots" and path.name == "template.json":
-            index.append({"id": path.parent.name, **json.loads(data)})
-    result[Path("catalog/bot-index.json")] = (json.dumps({"bots": index}, indent=2, ensure_ascii=False) + "\n").encode()
     return result
 
 
 def validate_vendor():
-    lock = json.loads((ROOT / "upstream.lock.json").read_text())
+    lock = json.loads(UPSTREAM_LOCK.read_text())
     for entry in lock["files"]:
         path = SOURCE / entry["path"]
         data = path.read_bytes()
         digest = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
         if digest != entry["sha"]:
             raise ValueError(f"Upstream content changed: {entry['path']}")
-    for collection in json.loads((ROOT / "collections.lock.json").read_text())["sources"]:
+    for collection in json.loads(COLLECTIONS_LOCK.read_text())["sources"]:
         for entry in collection["files"]:
             path = ROOT / "vendor/lauren" / collection["id"] / entry["path"]
             data = os.readlink(path).encode() if path.is_symlink() else path.read_bytes()
@@ -178,9 +204,7 @@ def build(check=False):
             target = ROOT / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-            source = SOURCE / path
-            if path.parts[0] == "collections":
-                source = ROOT / "vendor/lauren" / Path(*path.parts[1:])
+            source = upstream_source(path)
             if source.exists():
                 target.chmod(source.stat().st_mode & 0o777)
     return len(expected)

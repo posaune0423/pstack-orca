@@ -8,4 +8,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # noodle-find-skills
 
-Read [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow](../../collections/noodle/.agents/skills/find-skills/SKILL.md). Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. Within this collection, original skill name `find-skills` means this entry point.
+Read [the collection adapter](../../docs/harness/collections.md), then the [complete original workflow](../../vendor/lauren/noodle/.agents/skills/find-skills/SKILL.md). Follow that full workflow with the runtime mappings. Resolve resources relative to its real source file. Within this collection, original skill name `find-skills` means this entry point.

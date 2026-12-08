@@ -1,7 +1,6 @@
 ---
 name: jobs-feature-edit
-description: "Propose a few grounded product improvements and their corresponding cuts."
-disable-model-invocation: true
+description: "Propose a few grounded product improvements and their corresponding cuts. Use when the jobs bot is given this task, or when an automation prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

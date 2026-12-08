@@ -1,7 +1,6 @@
 ---
 name: wrap-api-as-plugin
-description: "Wrap an API as a minimal host-compatible plugin."
-disable-model-invocation: true
+description: "Wrap an API as a minimal host-compatible plugin. Use when the tinkabot bot is given this task, or when an automation prompt names this skill."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

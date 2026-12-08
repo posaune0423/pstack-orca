@@ -10,4 +10,4 @@ Read the installed pstack-orca runtime/Orca adapters and the listed skills befor
 
 Skills: wrap-api-as-plugin, prove-plugin-local, publish-cursor-plugin.
 
-No schedule starts on installation.
+No automation starts on installation.

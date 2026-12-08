@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "stank",
   "purpose": "Give a brief shower reminder at the owner's chosen local time.",
   "source": {
@@ -11,12 +11,11 @@
   "skills": [
     "stank-reminder"
   ],
-  "routines": [
+  "automations": [
     {
-      "name": "stank-reminder",
-      "promptFile": "routines/stank-reminder.md",
-      "enabled": false,
-      "cron": "0 20 * * *"
+      "name": "Evening shower reminder",
+      "prompt": "automations/stank-reminder.md",
+      "trigger": "0 20 * * *"
     }
   ]
 }

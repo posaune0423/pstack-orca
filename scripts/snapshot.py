@@ -3,20 +3,23 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import build
 
 
 def snapshot(directory, output):
     directory, output = Path(directory), Path(output)
     if not directory.is_dir():
         raise ValueError(f"Snapshot directory is unavailable: {directory}")
-    allowed = [directory.resolve(), ROOT / "skills", ROOT / "collections", ROOT / "automations/benny"]
+    allowed = [directory.resolve(), ROOT / "skills", ROOT / "vendor/lauren", ROOT / "benny"]
     originals = {}
-    for collection in json.loads((ROOT / "catalog/collections.json").read_text())["collections"]:
+    for collection in build.collections_catalog()["collections"]:
         originals.update({entry["name"]: (ROOT / entry["sourcePath"]).parent for entry in collection["skills"]})
-    originals.update({"benny-setup": ROOT / "automations/benny/skills/setup-benny", "benny-triage-issue-reports": ROOT / "automations/benny/skills/triage-issue-reports", "benny-reproduce-and-fix-issues": ROOT / "automations/benny/skills/reproduce-and-fix-issues"})
+    originals.update({"benny-setup": ROOT / "benny/skills/setup-benny", "benny-triage-issue-reports": ROOT / "benny/skills/triage-issue-reports", "benny-reproduce-and-fix-issues": ROOT / "benny/skills/reproduce-and-fix-issues"})
     visited, files, skipped = set(), set(), []
 
     def walk(path):
