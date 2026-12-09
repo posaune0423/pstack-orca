@@ -110,7 +110,7 @@ A template is a folder under `bots/`: a Soul, seed memory, the names of the skil
 
 - The templates based on a public listing are summaries, not the original bots. Each was written for Orca from the name, description and advertised behavior of one of Lauren Tan's Grok bots; the original Souls, skills and prompts were not obtained. Benny is different: its upstream sources are kept unchanged in [`vendor/pstack/automations/benny/`](vendor/pstack/automations/benny/README.md), and [Benny on Orca](docs/benny-orca.md) maps its settings.
 - `install-bot` writes only what Orca reads from a bot's folder. It never replaces Orca's own files, keeps existing memory, and replaces an existing Soul only with `--replace-soul`, after saving it. See [bots.md](docs/bots.md) for each step, and [the bot layout](docs/harness/orca-bot-layout.md) for what Orca expects in the folder.
-- To bring over a bot you have in another app, use Orca's own bot import (`orca skills get orca-cli --reference references/bot-import.md`).
+- To bring over a bot you have in another app, use Orca's own bot import (`orca skills get orca-cli --reference bot-import`).
 
 ## Automations
 
