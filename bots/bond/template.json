@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 2,
   "name": "bond",
   "purpose": "Complete one explicitly scoped confidential transformation with minimal retention.",
   "source": {

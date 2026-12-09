@@ -202,5 +202,5 @@ class BotTemplate:
         return cls.from_json(id, read_json(path))
 
     def to_json(self):
-        return {"schemaVersion": 2, "name": self.name, "purpose": self.purpose, "source": self.source, "includePstack": self.include_pstack,
+        return {"name": self.name, "purpose": self.purpose, "source": self.source, "includePstack": self.include_pstack,
                 "skills": list(self.skills), "automations": [automation.to_json() for automation in self.automations]}

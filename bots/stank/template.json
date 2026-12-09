@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 2,
   "name": "stank",
   "purpose": "Give a brief shower reminder at the owner's chosen local time.",
   "source": {

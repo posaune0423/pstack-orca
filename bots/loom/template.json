@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 2,
   "name": "loom",
   "purpose": "Draft a reply from the relevant email context without sending or reorganizing mail.",
   "source": {

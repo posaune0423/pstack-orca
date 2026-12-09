@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 2,
   "name": "samwise",
   "purpose": "Improve a scoped codebase and encode each verified recurring defect in a lasting check.",
   "source": {
