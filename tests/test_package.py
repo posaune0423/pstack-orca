@@ -80,7 +80,8 @@ class PackageTests(unittest.TestCase):
             (tools / "gh").write_text("#!/bin/sh\nprintf '[]\\n'\n")
             (tools / "gh").chmod(0o755)
             env = {**os.environ, "PATH": str(tools) + os.pathsep + os.environ["PATH"], "PSTACK_TRANSCRIPTS_DIR": ""}
-            result = subprocess.run(["bash", str(ROOT / "skills/poteto-mode/scripts/worktree-audit.sh"), "-b", "main", str(repo)], env=env, check=True, capture_output=True, text=True)
+            # Run as the skill runs it, by path: the hand-written copy must stay executable, and no build step sets its mode.
+            result = subprocess.run([str(ROOT / "skills/poteto-mode/scripts/worktree-audit.sh"), "-b", "main", str(repo)], env=env, check=True, capture_output=True, text=True)
             self.assertIn("review-no-chat-history", result.stdout)
             self.assertNotIn("\tsafe\t", result.stdout)
 
