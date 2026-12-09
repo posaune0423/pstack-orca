@@ -108,7 +108,7 @@ A template is a folder under `bots/`: a Soul, seed memory, the names of the skil
 
 - The templates based on a public listing are summaries, not the original bots. Each was written for Orca from the name, description and advertised behavior of one of Lauren Tan's Grok bots; the original Souls, skills and prompts were not obtained. Benny is different: its upstream sources are in [`benny/`](benny/README.md), and [Benny on Orca](docs/benny-orca.md) maps its settings.
 - `install-bot` writes only what Orca reads from a bot's folder. It never replaces Orca's own files, keeps existing memory, and replaces an existing Soul only with `--replace-soul`, after saving it. See [bots.md](docs/bots.md) for each step, and [the bot layout](docs/harness/orca-bot-layout.md) for what Orca expects in the folder.
-- Your own exported recipe can be turned into a template for review with `scripts/import_recipe.py`; see [bots.md](docs/bots.md#import-a-recipe).
+- To bring over a bot you have in another app, use Orca's own bot import (`orca skills get orca-cli --reference references/bot-import.md`).
 
 ## Automations
 
@@ -173,7 +173,7 @@ How the build adapts upstream, and what the checks do not cover: [maintaining.md
 | `authored/` | Everything written by hand for Orca: Dr. EggBot, the Orca skills, the bot summaries, the wording table | People |
 | `skills/`, `agents/`, `benny/`, `bots/`, `docs/guide/` | Generated. `skills/` is what gets installed | `scripts/build.py` only |
 | `docs/` | This package's documents; `docs/harness/` holds the adapter for each host | People, except the tables between `generated` markers |
-| `scripts/` | `build.py` and `readme_tables.py`, `sync_upstream.py`, the installer `pstack.py`, `import_recipe.py`, `snapshot.py` | People |
+| `scripts/` | `build.py` and `readme_tables.py`, `sync_upstream.py`, the installer `pstack.py`, `snapshot.py` | People |
 | `tests/`, `.github/` | The tests and the CI that runs them with `build.py --check` | People |
 | `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Host manifests, at the paths each host fixes | People write `.claude-plugin/plugin.json` and `GEMINI.md`; `scripts/build.py` writes the other three from that manifest |
 

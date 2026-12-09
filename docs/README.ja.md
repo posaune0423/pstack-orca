@@ -108,7 +108,7 @@ pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup` �
 
 - 公開ページをもとにしたテンプレートは、原本の bot ではなく要約です。Lauren Tan の Grok bot の名前・説明・うたっている動作をもとに Orca 用に書いたもので、原本の Soul・skill・prompt は取得していません。Benny だけは上流のソースが [`benny/`](../benny/README.md) にあり、設定の対応は [Benny on Orca](benny-orca.md) にまとめています。
 - `install-bot` が書くのは、Orca が bot のフォルダーから読むものだけです。Orca 自身のファイルは置き換えず、既存の記憶は残します。既存の Soul を置き換えるのは `--replace-soul` を付けたときだけで、その前に元の Soul を保存します。各手順は [bots.md](bots.md)、Orca がフォルダーに期待する形は [bot のレイアウト](harness/orca-bot-layout.md)を見てください。
-- 自分でエクスポートした recipe は、`scripts/import_recipe.py` でレビュー用のテンプレートに変換できます（[bots.md](bots.md#import-a-recipe)）。
+- 別のアプリで使っている bot を移すには、Orca 自身の bot インポートを使います（`orca skills get orca-cli --reference references/bot-import.md`）。
 
 ## Automations
 
@@ -173,7 +173,7 @@ python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1 つの上流�
 | `authored/` | Orca 用に手で書いたものすべて: Dr. EggBot、Orca 用の skill、bot の要約、用語の置き換え表 | 人 |
 | `skills/`、`agents/`、`benny/`、`bots/`、`docs/guide/` | 生成物。インストールされるのは `skills/` | `scripts/build.py` だけ |
 | `docs/` | このパッケージの文書。`docs/harness/` はホストごとのアダプター | 人（`generated` マーカーの間の表を除く） |
-| `scripts/` | `build.py` と `readme_tables.py`、`sync_upstream.py`、インストーラーの `pstack.py`、`import_recipe.py`、`snapshot.py` | 人 |
+| `scripts/` | `build.py` と `readme_tables.py`、`sync_upstream.py`、インストーラーの `pstack.py`、`snapshot.py` | 人 |
 | `tests/`、`.github/` | テストと、テストと `build.py --check` を実行する CI | 人 |
 | `.claude-plugin/`、`.cursor-plugin/`、`gemini-extension.json`、`GEMINI.md` | 各ホストが決めた場所に置くマニフェスト | `.claude-plugin/plugin.json` と `GEMINI.md` は人が書く。残りの 3 つは `scripts/build.py` がそのマニフェストから書く |
 

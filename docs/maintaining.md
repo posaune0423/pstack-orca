@@ -46,7 +46,7 @@ When the build stops after a sync:
 
 ## What the checks cover
 
-CI runs `build.py --check` and the tests on every pull request. The tests drive the commands against temporary folders: installing for all four agents, refusing to replace an existing skill, model validation, bot installs that keep Orca's files and memory, automation plans that stay disabled and are not created twice, recipe import, and the sync against local Git repositories. They also hold the rules of this package: which skills carry `disable-model-invocation`, which words a bot's files may use, and what the top level may contain.
+CI runs `build.py --check` and the tests on every pull request. The tests drive the commands against temporary folders: installing for all four agents, refusing to replace an existing skill, model validation, bot installs that keep Orca's files and memory, automation plans that stay disabled and are not created twice, and the sync against local Git repositories. They also hold the rules of this package: which skills carry `disable-model-invocation`, which words a bot's files may use, and what the top level may contain.
 
 Not covered:
 
