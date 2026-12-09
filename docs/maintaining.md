@@ -19,6 +19,7 @@ python3 -m unittest discover -s tests -v
 | Upstream's `setup-pstack` skill and Claude Code adapter | `skills/setup-pstack/model-defaults.json` | The default model per role, in Claude Code's names. |
 | `vendor/lauren/<collection>/**/SKILL.md` | `skills/<collection>-<name>/SKILL.md` | One wrapper per skill, linking to the whole original. |
 | `authored/lauren-bots.json` | `bots/<id>/`, the bot skills, `skills/benny-*/` | Template, Soul, seed memory, automation prompts and skills for each bot. |
+| `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` | The name, version, description and author are typed once. Change the version there. |
 | All of the above, and the lock files | The tables between `<!-- generated:… -->` markers in `README.md`, `docs/README.ja.md` and `docs/INVENTORY.md` | `scripts/readme_tables.py`. The Japanese bot summaries come from `authored/bots-ja.json`: add a line there when you add a bot. |
 
 Every generated `SKILL.md`, `worker.md`, `FOR_AGENTS.md` and agent file starts with a line that sends its reader to the [runtime adapter](harness/runtime.md). Before anything is generated, the build checks that `vendor/` holds exactly the files the two locks list, with the Git blob hash each records.

@@ -175,7 +175,7 @@ How the build adapts upstream, and what the checks do not cover: [maintaining.md
 | `docs/` | This package's documents; `docs/harness/` holds the adapter for each host | People, except the tables between `generated` markers |
 | `scripts/` | `build.py` and `readme_tables.py`, `sync_upstream.py`, the installer `pstack.py`, `import_recipe.py`, `snapshot.py` | People |
 | `tests/`, `.github/` | The tests and the CI that runs them with `build.py --check` | People |
-| `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Host manifests, at the paths each host fixes | People |
+| `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Host manifests, at the paths each host fixes | People write `.claude-plugin/plugin.json` and `GEMINI.md`; `scripts/build.py` writes the other three from that manifest |
 
 After changing `authored/`, a script or a host mapping:
 

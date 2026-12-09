@@ -175,7 +175,7 @@ python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1 つの上流�
 | `docs/` | このパッケージの文書。`docs/harness/` はホストごとのアダプター | 人（`generated` マーカーの間の表を除く） |
 | `scripts/` | `build.py` と `readme_tables.py`、`sync_upstream.py`、インストーラーの `pstack.py`、`import_recipe.py`、`snapshot.py` | 人 |
 | `tests/`、`.github/` | テストと、テストと `build.py --check` を実行する CI | 人 |
-| `.claude-plugin/`、`.cursor-plugin/`、`gemini-extension.json`、`GEMINI.md` | 各ホストが決めた場所に置くマニフェスト | 人 |
+| `.claude-plugin/`、`.cursor-plugin/`、`gemini-extension.json`、`GEMINI.md` | 各ホストが決めた場所に置くマニフェスト | `.claude-plugin/plugin.json` と `GEMINI.md` は人が書く。残りの 3 つは `scripts/build.py` がそのマニフェストから書く |
 
 `authored/`、スクリプト、ホストの対応表を変えたあとに実行するもの:
 
