@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import bot_install
 import build
-import import_recipe
 import package
 import pstack
 
@@ -384,56 +383,6 @@ class PackageTests(unittest.TestCase):
                 again = self.invoke(args)
                 self.assertEqual(run.call_count, 2)
                 self.assertEqual(again["alreadyRegistered"], ["Transcript healthcheck", "Automation healthcheck"])
-
-    def recipe(self):
-        return {"profile": {"name": "Sample bot", "description": "Exact original description.\nSecond line."}, "memory": [{"kind": "profile", "content": "Keep this original fact."}], "skills": [{"name": "sample-skill", "description": "An original description", "content": "# Original skill\nKeep `CreateAgent` here for adapter mapping.\n"}], "routines": [{"name": "Daily sample", "slug": "daily-sample", "description": "Original routine description", "content": "Exact original routine\n"}], "plugins": [{"pluginId": "original-plugin-id", "name": "original plugin"}], "gettingStarted": {"skill": "sample-skill"}}
-
-    def test_recipe_preserves_raw_bytes_soul_skills_automation_prompts_and_dependencies(self):
-        with tempfile.TemporaryDirectory() as directory:
-            source, output = Path(directory) / "recipe.json", Path(directory) / "out"
-            recipe = self.recipe()
-            raw = json.dumps(recipe, indent=3).encode() + b"\n"
-            source.write_bytes(raw)
-            result = import_recipe.convert(source, output)
-            self.assertFalse(result["activated"])
-            self.assertEqual((output / "source/recipe.original.json").read_bytes(), raw)
-            self.assertEqual((output / "SOUL.md").read_text(), recipe["profile"]["description"])
-            self.assertTrue((output / "skills/sample-skill/SKILL.md").read_text().endswith(recipe["skills"][0]["content"]))
-            self.assertEqual((output / "automations/daily-sample.md").read_text(), recipe["routines"][0]["content"])
-            manifest = json.loads((output / "template.json").read_text())
-            self.assertEqual(manifest["automations"][0]["name"], "Daily sample")
-            self.assertIn("ownerChooses", manifest["automations"][0])
-            self.assertEqual(json.loads((output / "dependencies.json").read_text()), recipe["plugins"])
-            self.assertEqual(json.loads((output / "template.json").read_text())["gettingStarted"], recipe["gettingStarted"])
-
-    def test_recipe_duplicate_slugs_and_bad_setup_pointer_fail_before_writes(self):
-        with tempfile.TemporaryDirectory() as directory:
-            source, output = Path(directory) / "recipe.json", Path(directory) / "out"
-            recipe = self.recipe()
-            recipe["skills"].append({"name": "sample skill", "description": "collision", "content": "different"})
-            source.write_text(json.dumps(recipe))
-            with self.assertRaises(ValueError):
-                import_recipe.convert(source, output)
-            self.assertFalse(output.exists())
-            recipe = self.recipe()
-            recipe["gettingStarted"] = {"skill": "missing"}
-            source.write_text(json.dumps(recipe))
-            with self.assertRaises(ValueError):
-                import_recipe.convert(source, output)
-            self.assertFalse(output.exists())
-
-    def test_recipe_path_names_cannot_escape_destination_and_existing_output_is_protected(self):
-        with tempfile.TemporaryDirectory() as directory:
-            source, output = Path(directory) / "recipe.json", Path(directory) / "out"
-            recipe = self.recipe()
-            recipe["skills"][0]["name"] = "../../escape"
-            recipe.pop("gettingStarted")
-            source.write_text(json.dumps(recipe))
-            import_recipe.convert(source, output)
-            self.assertTrue((output / "skills/escape/SKILL.md").exists())
-            self.assertFalse((Path(directory) / "escape").exists())
-            with self.assertRaises(ValueError):
-                import_recipe.convert(source, output)
 
     def test_upstream_change_under_an_orca_version_stops_the_build(self):
         # The table records the upstream blob each Orca version was written against. Here upstream has moved on from it.

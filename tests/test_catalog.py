@@ -221,8 +221,6 @@ class CatalogTests(unittest.TestCase):
     def test_bot_facing_text_uses_orca_terms(self):
         # Orca says automation, Soul and skill. See "Orca's terms and names" in docs/harness/orca-bot-layout.md.
         forbidden = re.compile(r"\b(routines?|heartbeats?|cron jobs?|personas?)\b", re.IGNORECASE)
-        # Lines that read a foreign recipe's own field names.
-        allowed = {"scripts/import_recipe.py": ('"routines"', "routines[")}
         upstream = {p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md")}
         files = [p for p in (ROOT / "authored").rglob("*") if p.is_file() and p.name not in {"research.json", "host-terms.json"} and "watch-pr" not in p.parts]
         files += [p for p in (ROOT / "bots").rglob("*") if p.is_file()]
@@ -237,8 +235,6 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(file=relative):
                 self.assertIsNone(forbidden.search(relative.replace("-", " ").replace("_", " ").replace("/", " ")), relative)
                 for number, line in enumerate(path.read_text().splitlines(), 1):
-                    if any(marker in line for marker in allowed.get(relative, ())):
-                        continue
                     self.assertIsNone(forbidden.search(line.replace("-", " ").replace("_", " ")), f"{relative}:{number}: {line.strip()[:120]}")
 
     def test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording(self):

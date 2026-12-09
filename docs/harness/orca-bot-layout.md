@@ -157,7 +157,6 @@ How Orca names automations, from the examples in `orca automations create --help
 - **Scanned**: `authored/` (except `research.json` and `host-terms.json`), every `scripts/*.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
 - **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.
 - **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills, the Benny sources). Upstream text keeps its own words.
-- **Allowed by an explicit list**: the lines of `scripts/import_recipe.py` that read a foreign recipe's field names.
 
 `test_every_template_declares_existing_skills_and_titled_automations` checks that every automation name in a template is a title with a space or an uppercase letter, so a slug cannot be passed as `--name`.
 
@@ -192,14 +191,12 @@ A template is `bots/<slug>/`. Dr. EggBot is authored in `authored/bots/dr-eggbot
 
 `.pstack-orca/` in a home is pstack-orca's own folder: the SOUL backup, `install.json` (which template was installed, from which checkout, and a hash of each copied skill) and, when the owner passes it as `--receipt`, the list of created automation ids. A name in that list is not created again. Orca ignores it.
 
-`scripts/import_recipe.py` writes a review bundle. Nothing in it is read by Orca or by `install-bot` until a person registers the result under `bots/<slug>/`.
-
 ## Where pstack-orca still differs from this layout
 
 1. **`--replace-soul` replaces the whole SOUL.md.** What the bot or the owner added is not merged into the template's text. The replaced file is saved as `.pstack-orca/SOUL.original.md`, and a later one beside it as `SOUL.replaced-<time>.md`; merging is done by hand.
 2. **`offer-bot` passes only name, purpose and agent.** `orca bot create --offer` also takes `--watches`, `--does` and `--reports`; the templates do not carry them.
 3. **The linked-project route is not used.** Orca looks for `<project>/.agents/skills` or `<project>/.claude/skills`; this package keeps its skills in `skills/` at the root and copies a bot's skills into its home instead.
-4. **Templates are not in Orca's shared-bot format**, and neither is the output of `import_recipe.py`.
+4. **Templates are not in Orca's shared-bot format.**
 5. **A copied skill carries absolute paths into this checkout.** A bot shared to another machine, or a moved checkout, needs `install-bot` run again.
 
 ## The repository's top level
