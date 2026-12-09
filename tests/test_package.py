@@ -1,4 +1,5 @@
 import contextlib
+import dataclasses
 import io
 import json
 import os
@@ -394,6 +395,18 @@ class PackageTests(unittest.TestCase):
         # Another build step writing over a hand-written file stops the build instead of replacing the file.
         with patch.dict(build.HAND_WRITTEN, {"skills/samwise-garden/": None}), self.assertRaisesRegex(ValueError, "skills/samwise-garden/SKILL.md is written by"):
             build.outputs()
+        # Upstream adding a file inside a hand-written folder stops the build even though no local file has that path,
+        # and recording that file's blob as its own entry, as the error says, lets the build go on.
+        pstack, *rest = build.load_sources()
+        added = dataclasses.replace(pstack, entry={**pstack.entry, "files": pstack.entry["files"] + [{"path": "skills/design-orca-bot/references/new.md", "sha": "1" * 40, "mode": "100644"}]})
+        with patch.object(build, "load_sources", return_value=[added, *rest]):
+            with self.assertRaisesRegex(ValueError, r"skills/design-orca-bot/references/new.md \(recorded None, upstream has 1111"):
+                build.hand_written_files()
+            with patch.dict(build.HAND_WRITTEN, {"skills/design-orca-bot/references/new.md": "1" * 40}), self.assertRaisesRegex(ValueError, r"references/new.md .listed, but no such file"):
+                build.hand_written_files()
+        replaced = dataclasses.replace(pstack, entry={**pstack.entry, "files": pstack.entry["files"] + [{"path": "skills/design-orca-bot/SKILL.md", "sha": "2" * 40, "mode": "100644"}]})
+        with patch.object(build, "load_sources", return_value=[replaced, *rest]), patch.dict(build.HAND_WRITTEN, {"skills/design-orca-bot/SKILL.md": "2" * 40}):
+            self.assertIn(Path("skills/design-orca-bot/SKILL.md"), build.hand_written_files())
         # A listed file that is gone is reported, not skipped.
         with patch.dict(build.HAND_WRITTEN, {"skills/no-such-skill/": None}), self.assertRaisesRegex(ValueError, "skills/no-such-skill/ .listed, but no such file"):
             build.hand_written_files()

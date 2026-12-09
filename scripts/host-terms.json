@@ -2,6 +2,10 @@
   "about": "How the build turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. Applied to every Markdown file generated from vendor/pstack/. vendor/ itself is never edited.",
   "terms": [
     {
+      "find": "Point an agent at its [`FOR_AGENTS.md`](../../vendor/pstack/automations/benny/FOR_AGENTS.md) and name the target repository to set it up.",
+      "replace": "To run it as an Orca bot, follow [Benny on Orca](../benny-orca.md)."
+    },
+    {
       "find": "In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`.",
       "replace": "With the Claude Code plugin install, each command in this guide takes a `pstack-orca:` prefix, such as `/pstack-orca:setup-pstack`."
     },

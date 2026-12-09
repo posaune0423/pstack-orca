@@ -139,31 +139,28 @@ def upstream_copies(used=None):
 
 
 def hand_written_key(path):
-    """The HAND_WRITTEN key that covers a path, or None."""
+    """The most specific HAND_WRITTEN key that covers a path, or None. A file entry inside a listed folder wins."""
     text = path.as_posix()
-    return next((key for key in HAND_WRITTEN if text == key or (key.endswith("/") and text.startswith(key))), None)
+    return max((key for key in HAND_WRITTEN if text == key or (key.endswith("/") and text.startswith(key))), key=len, default=None)
 
 
 def hand_written_files():
     """{path: bytes} of every file HAND_WRITTEN lists. Stops when upstream at one of those paths differs from the recorded blob."""
     pstack, *_ = load_sources()
-    locked = {entry["path"]: entry["sha"] for entry in pstack.entry["files"]}
-    result, stale = {}, []
-    for key, recorded in HAND_WRITTEN.items():
-        folder = ROOT / key
-        found = sorted(p for p in folder.rglob("*") if p.is_file() and not JUNK & set(p.parts)) if key.endswith("/") else [folder] * folder.is_file()
-        if not found:
-            stale.append(f"{key} (listed, but no such file)")
-        for file in found:
-            path = file.relative_to(ROOT)
-            source = upstream_source(path)
-            upstream = locked.get(source.relative_to(SOURCE).as_posix()) if source else None
-            if upstream != recorded:
-                stale.append(f"{path} (recorded {recorded}, upstream has {upstream})")
-            result[path] = file.read_bytes()
+    # Every upstream file at the path the build would write it to.
+    upstream = {Path(generated) / Path(entry["path"]).relative_to(folder): entry["sha"]
+                for entry in pstack.entry["files"] for folder, generated in COPIED.items() if Path(folder) in Path(entry["path"]).parents}
+    local = {file.relative_to(ROOT) for key in HAND_WRITTEN for file in ((ROOT / key).rglob("*") if key.endswith("/") else [ROOT / key])
+             if file.is_file() and not JUNK & set(file.parts)}
+    stale = [f"{key} (listed, but no such file)" for key in HAND_WRITTEN if not any(path.as_posix() == key or (key.endswith("/") and path.as_posix().startswith(key)) for path in local)]
+    # An upstream file under a hand-written path counts even with no local file: the build would otherwise drop it unreviewed.
+    for path in sorted(local | {path for path in upstream if hand_written_key(path)}):
+        recorded = HAND_WRITTEN[hand_written_key(path)]
+        if upstream.get(path) != recorded:
+            stale.append(f"{path} (recorded {recorded}, upstream has {upstream.get(path)})")
     if stale:
         raise ValueError("Upstream differs under a hand-written file. Review the file against vendor/pstack/, then record the upstream blob (a file entry) or None in HAND_WRITTEN in scripts/build.py: " + "; ".join(stale))
-    return result
+    return {path: (ROOT / path).read_bytes() for path in sorted(local)}
 
 
 def model_defaults(source=SOURCE):
