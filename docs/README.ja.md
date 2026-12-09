@@ -106,7 +106,7 @@ pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup` �
 
 <!-- /generated:bots -->
 
-- 公開ページをもとにしたテンプレートは、原本の bot ではなく要約です。Lauren Tan の Grok bot の名前・説明・うたっている動作をもとに Orca 用に書いたもので、原本の Soul・skill・prompt は取得していません。Benny だけは上流のソースが [`benny/`](../benny/README.md) にあり、設定の対応は [Benny on Orca](benny-orca.md) にまとめています。
+- 公開ページをもとにしたテンプレートは、原本の bot ではなく要約です。Lauren Tan の Grok bot の名前・説明・うたっている動作をもとに Orca 用に書いたもので、原本の Soul・skill・prompt は取得していません。Benny だけは上流のソースが [`vendor/pstack/automations/benny/`](../vendor/pstack/automations/benny/README.md) にそのまま置いてあり、設定の対応は [Benny on Orca](benny-orca.md) にまとめています。
 - `install-bot` が書くのは、Orca が bot のフォルダーから読むものだけです。Orca 自身のファイルは置き換えず、既存の記憶は残します。既存の Soul を置き換えるのは `--replace-soul` を付けたときだけで、その前に元の Soul を保存します。各手順は [bots.md](bots.md)、Orca がフォルダーに期待する形は [bot のレイアウト](harness/orca-bot-layout.md)を見てください。
 - 別のアプリで使っている bot を移すには、Orca 自身の bot インポートを使います（`orca skills get orca-cli --reference references/bot-import.md`）。
 
@@ -169,15 +169,14 @@ python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1 つの上流�
 
 | パス | 中身 | 変更するもの |
 | --- | --- | --- |
-| `vendor/` | 上流の原本と lock ファイル | `scripts/sync_upstream.py` だけ |
-| `authored/` | Orca 用に手で書いたものすべて: Dr. EggBot、Orca 用の skill、bot の要約、用語の置き換え表 | 人 |
-| `skills/`、`agents/`、`benny/`、`bots/`、`docs/guide/` | 生成物。インストールされるのは `skills/` | `scripts/build.py` だけ |
+| `vendor/` | 上流の原本と lock ファイル、原本の出どころの記録 `research.json` | `scripts/sync_upstream.py`。`research.json` は人 |
+| `skills/`、`agents/`、`bots/`、`docs/guide/` | 生成物。ただし `scripts/build.py` の `HAND_WRITTEN` に載っている Orca 用の skill と Dr. EggBot は手書き。インストールされるのは `skills/` | `scripts/build.py`。手書きのファイルは人 |
 | `docs/` | このパッケージの文書。`docs/harness/` はホストごとのアダプター | 人（`generated` マーカーの間の表を除く） |
-| `scripts/` | `build.py` と `readme_tables.py`、`sync_upstream.py`、インストーラーの `pstack.py`、`snapshot.py` | 人 |
+| `scripts/` | `build.py` と `readme_tables.py` とその入力（用語の置き換え表 `host-terms.json`、bot の要約 `lauren-bots.json`）、`sync_upstream.py`、インストーラーの `pstack.py`、`snapshot.py` | 人 |
 | `tests/`、`.github/` | テストと、テストと `build.py --check` を実行する CI | 人 |
 | `.claude-plugin/`、`.cursor-plugin/`、`gemini-extension.json`、`GEMINI.md` | 各ホストが決めた場所に置くマニフェスト | `.claude-plugin/plugin.json` と `GEMINI.md` は人が書く。残りの 3 つは `scripts/build.py` がそのマニフェストから書く |
 
-`authored/`、スクリプト、ホストの対応表を変えたあとに実行するもの:
+手書きの skill や bot、スクリプトとその入力、ホストの対応表を変えたあとに実行するもの:
 
 ```sh
 python3 scripts/build.py          # 再生成する（このファイルの表も含む）

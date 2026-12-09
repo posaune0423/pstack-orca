@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Generate skills/, agents/, benny/, bots/ and docs/guide/ from vendor/ and authored/. vendor/ keeps the upstream bytes.
+"""Generate skills/, agents/, bots/ and docs/guide/ from vendor/ and the inputs next to this script. vendor/ keeps the upstream bytes.
 
-STEPS, further down, lists what is read and what is written from it.
+STEPS, further down, lists what is read and what is written from it. HAND_WRITTEN lists the files in those folders that
+people write and the build leaves alone.
 """
 
 import argparse
@@ -13,13 +14,25 @@ import re
 
 import bot_templates
 import readme_tables
-from package import AUTHORED, JUNK, ROOT, SOURCE, blob_sha, join_frontmatter, json_text, load_sources, metadata, original_link, read_json, skill_head, split_frontmatter, tracked_bytes
+from package import JUNK, ROOT, SOURCE, blob_sha, join_frontmatter, json_text, load_sources, metadata, original_link, read_json, skill_head, split_frontmatter, tracked_bytes
 
-# Upstream folder -> generated folder. Upstream keeps Benny under automations/; in Orca an automation is a registered
-# trigger, so the copy is named for what it holds.
-COPIED = {"skills": "skills", "agents": "agents", "automations/benny": "benny", "docs/guide": "docs/guide"}
-# Folders the build owns: a file in one of them that the build does not write is removed.
-GENERATED = ("skills", "agents", "benny", "bots", "docs/guide")
+# Upstream folder -> generated folder. Benny stays in vendor/pstack/automations/benny/; the benny-* skills link to it there.
+COPIED = {"skills": "skills", "agents": "agents", "docs/guide": "docs/guide"}
+# Folders the build owns: a file in one of them that the build does not write and HAND_WRITTEN does not list is removed.
+GENERATED = ("skills", "agents", "bots", "docs/guide")
+# Files people write for Orca, in their final form. The build reads them for the README tables and never writes them.
+# A key ending in "/" covers every file under that folder. The value is the git blob of the upstream file at the same
+# path that the file replaces, or None where upstream has no file. When upstream changes, adds or drops a file at a
+# listed path, the build stops until a person reviews the hand-written file against upstream and records the new value.
+HAND_WRITTEN = {
+    "bots/dr-eggbot/": None,
+    "skills/automation-healthcheck/": None,
+    "skills/design-orca-bot/": None,
+    "skills/transcript-healthcheck/": None,
+    "skills/make-bot-ui/SKILL.md": "446342ca35a46af771271e0cd901354a61997589",
+    "skills/poteto-mode/scripts/worktree-audit.sh": "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
+    "skills/setup-pstack/SKILL.md": "7358536071ed21b257da26adc1aec452c3d46466",
+}
 MODEL_DEFAULTS = Path("skills/setup-pstack/model-defaults.json")
 # The one manifest written by hand. The other hosts' manifests repeat its fields, so the build writes them.
 MANIFEST = Path(".claude-plugin/plugin.json")
@@ -41,7 +54,7 @@ def upstream_source(path):
 
 def host_terms():
     """The table that turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording."""
-    return read_json(AUTHORED / "host-terms.json")
+    return read_json(Path(__file__).with_name("host-terms.json"))
 
 
 def drop_block(text, starts_with):
@@ -100,18 +113,20 @@ def unused_terms():
 
 
 def upstream_copies(used=None):
-    """Every file of the COPIED folders. Markdown is reworded, except a file that has an Orca version: that one is replaced whole."""
+    """Every file of the COPIED folders that is not hand-written. Markdown is reworded."""
     result, table, used = {}, host_terms(), set() if used is None else used
     for folder, generated in COPIED.items():
         for source in sorted((SOURCE / folder).rglob("*")):
             if not source.is_file() or JUNK & set(source.parts):
                 continue
             relative = Path(generated) / source.relative_to(SOURCE / folder)
-            # An upstream guide links to Benny where upstream keeps it.
-            data = source.read_bytes().replace(b"](../../automations/benny/", b"](../../benny/")
+            if hand_written_key(relative):
+                continue
+            # An upstream guide links to Benny where upstream keeps it, which in this package is under vendor/.
+            data = source.read_bytes().replace(b"](../../automations/benny/", b"](../../vendor/pstack/automations/benny/")
             if b"](../automations/benny/" in data:
                 raise ValueError(f"A link to upstream's automations/benny/ was not rewritten: {relative}")
-            if source.suffix == ".md" and source.relative_to(SOURCE).as_posix() not in table["orcaVersions"]:
+            if source.suffix == ".md":
                 data = reword(data.decode(), relative, table, used).encode()
             if generated == "agents":
                 # Cursor-only settings: a fixed model and a background flag.
@@ -123,24 +138,31 @@ def upstream_copies(used=None):
     return result
 
 
-def authored_files():
-    """authored/bots/ and authored/skills/, as they are. A file with an upstream file's path is the Orca version of it."""
+def hand_written_key(path):
+    """The HAND_WRITTEN key that covers a path, or None."""
+    text = path.as_posix()
+    return next((key for key in HAND_WRITTEN if text == key or (key.endswith("/") and text.startswith(key))), None)
+
+
+def hand_written_files():
+    """{path: bytes} of every file HAND_WRITTEN lists. Stops when upstream at one of those paths differs from the recorded blob."""
     pstack, *_ = load_sources()
     locked = {entry["path"]: entry["sha"] for entry in pstack.entry["files"]}
-    result, versions, stale = {}, dict(host_terms()["orcaVersions"]), []
-    for source in sorted(path for folder in ("bots", "skills") for path in (AUTHORED / folder).rglob("*") if path.is_file()):
-        relative = source.relative_to(AUTHORED)
-        original = upstream_source(relative)
-        if original and original.is_file():
-            # Written against one upstream blob. When upstream changes that blob, a person reviews the Orca version.
-            upstream = original.relative_to(SOURCE).as_posix()
-            recorded = versions.pop(upstream, None)
-            if recorded != locked[upstream]:
-                stale.append(f"{upstream} (written against {recorded}, upstream is now {locked[upstream]})")
-        result[relative] = source.read_bytes()
-    stale += [f"{upstream} (listed in orcaVersions, but authored/ has no file for it)" for upstream in versions]
+    result, stale = {}, []
+    for key, recorded in HAND_WRITTEN.items():
+        folder = ROOT / key
+        found = sorted(p for p in folder.rglob("*") if p.is_file() and not JUNK & set(p.parts)) if key.endswith("/") else [folder] * folder.is_file()
+        if not found:
+            stale.append(f"{key} (listed, but no such file)")
+        for file in found:
+            path = file.relative_to(ROOT)
+            source = upstream_source(path)
+            upstream = locked.get(source.relative_to(SOURCE).as_posix()) if source else None
+            if upstream != recorded:
+                stale.append(f"{path} (recorded {recorded}, upstream has {upstream})")
+            result[path] = file.read_bytes()
     if stale:
-        raise ValueError("Upstream changed under an Orca version. Review the file in authored/ against the new upstream, then record the new hash in authored/host-terms.json: " + "; ".join(stale))
+        raise ValueError("Upstream differs under a hand-written file. Review the file against vendor/pstack/, then record the upstream blob (a file entry) or None in HAND_WRITTEN in scripts/build.py: " + "; ".join(stale))
     return result
 
 
@@ -245,16 +267,14 @@ class Step:
     reads: str
     writes: str
     make: object  # () -> {generated path: bytes}
-    replaces: bool = False  # may write a path an earlier step wrote
 
 
 # Everything the build writes, and what it is made from. outputs() runs the steps in this order.
 STEPS = (
-    Step("vendor/pstack/skills/, agents/, automations/benny/, docs/guide/", "skills/, agents/, benny/, docs/guide/", upstream_copies),
-    Step("authored/skills/, authored/bots/", "skills/, bots/", authored_files, replaces=True),
+    Step("vendor/pstack/skills/, agents/, docs/guide/", "skills/, agents/, docs/guide/", upstream_copies),
     Step("vendor/pstack/skills/setup-pstack/SKILL.md, vendor/pstack/docs/harness/claude-code.md", str(MODEL_DEFAULTS), model_defaults_file),
     Step("vendor/lauren/<collection>/**/SKILL.md", "skills/<collection>-<name>/SKILL.md", collection_wrappers),
-    Step("authored/lauren-bots.json", "bots/<id>/, skills/<bot skill>/SKILL.md, skills/benny-*/SKILL.md", bot_templates.outputs),
+    Step("scripts/lauren-bots.json", "bots/<id>/, skills/<bot skill>/SKILL.md, skills/benny-*/SKILL.md", bot_templates.outputs),
     Step(str(MANIFEST), ".claude-plugin/marketplace.json, .cursor-plugin/plugin.json, gemini-extension.json", host_manifests),
 )
 # One more step runs after these, in build(): readme_tables.documents() fills the marked tables in README.md,
@@ -275,11 +295,11 @@ def outputs():
     result = {}
     for step in STEPS:
         for path, data in step.make().items():
-            if path in result and not step.replaces:
-                raise ValueError(f"Two build steps write {path}; the second one reads {step.reads}")
+            if path in result or hand_written_key(path):
+                raise ValueError(f"{path} is written by two build steps, or by a build step and by hand; the step reads {step.reads}")
             result[path] = data
     for path, data in result.items():
-        if path.name in {"SKILL.md", "worker.md", "FOR_AGENTS.md"} or path.parts[0] == "agents":
+        if path.name in {"SKILL.md", "worker.md"} or path.parts[0] == "agents":
             result[path] = with_adapter(path, data)
     return result
 
@@ -306,11 +326,11 @@ def validate_vendor(root=ROOT):
 
 def build(check=False):
     validate_vendor()
-    expected = outputs()
+    expected, hand_written = outputs(), hand_written_files()
     wrappers = {skill["name"]: collection["id"] for collection in collections_catalog()["collections"] for skill in collection["skills"]}
-    expected.update(readme_tables.documents(expected, wrappers))
+    expected.update(readme_tables.documents({**expected, **hand_written}, wrappers))
     stale = [str(path) for path, data in expected.items() if not (ROOT / path).is_file() or (ROOT / path).read_bytes() != data]
-    extra = [str(p.relative_to(ROOT)) for folder in GENERATED for p in (ROOT / folder).rglob("*") if p.is_file() and p.relative_to(ROOT) not in expected]
+    extra = [str(p.relative_to(ROOT)) for folder in GENERATED for p in (ROOT / folder).rglob("*") if p.is_file() and p.relative_to(ROOT) not in expected and p.relative_to(ROOT) not in hand_written]
     if check:
         if stale or extra:
             raise ValueError("Generated files differ: " + ", ".join(stale + extra))
@@ -324,7 +344,7 @@ def build(check=False):
             source = upstream_source(path)
             if source and source.exists():
                 target.chmod(source.stat().st_mode & 0o777)
-    return len(expected)
+    return len(expected) + len(hand_written)
 
 
 if __name__ == "__main__":
@@ -334,6 +354,6 @@ if __name__ == "__main__":
     try:
         print(f"{'Verified' if args.check else 'Generated'} {build(args.check)} portable files")
         for entry in unused_terms():
-            print("Unused entry in authored/host-terms.json: " + json.dumps(entry.get("find", entry.get("startsWith")), ensure_ascii=False))
+            print("Unused entry in scripts/host-terms.json: " + json.dumps(entry.get("find", entry.get("startsWith")), ensure_ascii=False))
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + "\n")

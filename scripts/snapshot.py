@@ -11,7 +11,7 @@ def snapshot(directory, output):
     directory, output = Path(directory), Path(output)
     if not directory.is_dir():
         raise ValueError(f"Snapshot directory is unavailable: {directory}")
-    allowed = [directory.resolve(), ROOT / "skills", ROOT / "vendor/lauren", ROOT / "benny"]
+    allowed = [directory.resolve(), ROOT / "skills", ROOT / "vendor/lauren", ROOT / "vendor/pstack/automations/benny"]
     visited, files, skipped = set(), set(), []
 
     def walk(path):

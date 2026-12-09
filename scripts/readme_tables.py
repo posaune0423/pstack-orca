@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlparse
 
-from package import AUTHORED, FLAG, ROOT, SOURCE, BotTemplate, load_sources, metadata, read_json, split_frontmatter
+from package import FLAG, LAUREN_BOTS, ROOT, SOURCE, BotTemplate, load_sources, metadata, read_json, split_frontmatter
 
 # Document -> its language and the tables it must hold.
 DOCUMENTS = {
@@ -79,7 +79,7 @@ class Skill:
 def skills(outputs, collection_skills):
     """Every generated skill, with the group it belongs to. `collection_skills` maps a wrapper's name to its collection."""
     upstream = {path.parent.name for path in (SOURCE / "skills").glob("*/SKILL.md")}
-    bots = read_json(AUTHORED / "lauren-bots.json")["bots"]
+    bots = read_json(LAUREN_BOTS)["bots"]
     wrapped = {skill["name"] for bot in bots for skill in bot.get("upstreamSkills", [])}
     written_for_a_bot = {skill["name"] for bot in bots for skill in bot["skills"]}
 
@@ -154,10 +154,10 @@ def skills_table(text, language, all_skills):
 
 
 def bots_table(text, language, link, bots):
-    summaries = japanese_summaries() if language == "ja" else {bot.id: bot.purpose for bot in bots}
+    summaries = read_json(LAUREN_BOTS)["purposeJa"] if language == "ja" else {bot.id: bot.purpose for bot in bots}
     missing = [bot.id for bot in bots if bot.id not in summaries]
     if missing:
-        raise ValueError(f"authored/bots-ja.json has no Japanese summary for: {', '.join(missing)}")
+        raise ValueError(f"scripts/lauren-bots.json has no purposeJa for: {', '.join(missing)}")
     rows = []
     for bot in bots:
         url = bot.source["url"]
@@ -189,11 +189,6 @@ def tables(outputs, collection_skills, language, link):
         "upstream": lambda: upstream_table(text, link),
         "all-skills": lambda: table(text["all-skills"], [(f"[`{skill.name}`]({link('skills/' + skill.name + '/SKILL.md')})", labels[skill.group], text["short-person" if skill.flagged else "short-own"], " ".join(skill.description.split())) for skill in all_skills]),
     }
-
-
-def japanese_summaries():
-    """What each bot does, in Japanese: a translation of the template's English purpose, kept in one authored file."""
-    return read_json(AUTHORED / "bots-ja.json")
 
 
 def documents(outputs, collection_skills):

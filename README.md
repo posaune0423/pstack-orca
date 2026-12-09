@@ -106,7 +106,7 @@ A template is a folder under `bots/`: a Soul, seed memory, the names of the skil
 
 <!-- /generated:bots -->
 
-- The templates based on a public listing are summaries, not the original bots. Each was written for Orca from the name, description and advertised behavior of one of Lauren Tan's Grok bots; the original Souls, skills and prompts were not obtained. Benny is different: its upstream sources are in [`benny/`](benny/README.md), and [Benny on Orca](docs/benny-orca.md) maps its settings.
+- The templates based on a public listing are summaries, not the original bots. Each was written for Orca from the name, description and advertised behavior of one of Lauren Tan's Grok bots; the original Souls, skills and prompts were not obtained. Benny is different: its upstream sources are kept unchanged in [`vendor/pstack/automations/benny/`](vendor/pstack/automations/benny/README.md), and [Benny on Orca](docs/benny-orca.md) maps its settings.
 - `install-bot` writes only what Orca reads from a bot's folder. It never replaces Orca's own files, keeps existing memory, and replaces an existing Soul only with `--replace-soul`, after saving it. See [bots.md](docs/bots.md) for each step, and [the bot layout](docs/harness/orca-bot-layout.md) for what Orca expects in the folder.
 - To bring over a bot you have in another app, use Orca's own bot import (`orca skills get orca-cli --reference references/bot-import.md`).
 
@@ -169,15 +169,14 @@ How the build adapts upstream, and what the checks do not cover: [maintaining.md
 
 | Path | What it holds | Changed by |
 | --- | --- | --- |
-| `vendor/` | Upstream originals and their lock files | `scripts/sync_upstream.py` only |
-| `authored/` | Everything written by hand for Orca: Dr. EggBot, the Orca skills, the bot summaries, the wording table | People |
-| `skills/`, `agents/`, `benny/`, `bots/`, `docs/guide/` | Generated. `skills/` is what gets installed | `scripts/build.py` only |
+| `vendor/` | Upstream originals, their lock files, and `research.json`, the record of where each original came from | `scripts/sync_upstream.py`; people for `research.json` |
+| `skills/`, `agents/`, `bots/`, `docs/guide/` | Generated, except the hand-written Orca skills and Dr. EggBot that `HAND_WRITTEN` in `scripts/build.py` lists. `skills/` is what gets installed | `scripts/build.py`; people for the hand-written files |
 | `docs/` | This package's documents; `docs/harness/` holds the adapter for each host | People, except the tables between `generated` markers |
-| `scripts/` | `build.py` and `readme_tables.py`, `sync_upstream.py`, the installer `pstack.py`, `snapshot.py` | People |
+| `scripts/` | `build.py` and `readme_tables.py` with their inputs (`host-terms.json`, the wording table; `lauren-bots.json`, the bot summaries), `sync_upstream.py`, the installer `pstack.py`, `snapshot.py` | People |
 | `tests/`, `.github/` | The tests and the CI that runs them with `build.py --check` | People |
 | `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Host manifests, at the paths each host fixes | People write `.claude-plugin/plugin.json` and `GEMINI.md`; `scripts/build.py` writes the other three from that manifest |
 
-After changing `authored/`, a script or a host mapping:
+After changing a hand-written skill or bot, a script, its input or a host mapping:
 
 ```sh
 python3 scripts/build.py          # regenerate, including the tables in this file

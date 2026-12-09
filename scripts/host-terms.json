@@ -360,11 +360,6 @@
     {
       "find": "`AskQuestion`",
       "replace": "the question tool"
-    },
-    {
-      "find": ".cursor/benny/",
-      "replace": ".pstack/benny/",
-      "note": "Project-owned Benny configuration."
     }
   ],
   "dropBlocks": [
@@ -408,10 +403,5 @@
       "startsWith": "Cursor confirms the plugin is installed.",
       "note": "Cursor's install confirmation."
     }
-  ],
-  "orcaVersions": {
-    "skills/make-bot-ui/SKILL.md": "446342ca35a46af771271e0cd901354a61997589",
-    "skills/poteto-mode/scripts/worktree-audit.sh": "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
-    "skills/setup-pstack/SKILL.md": "7358536071ed21b257da26adc1aec452c3d46466"
-  }
+  ]
 }

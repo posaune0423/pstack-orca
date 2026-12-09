@@ -1,6 +1,23 @@
 {
   "schemaVersion": 1,
   "checkedAt": "2026-12-08",
+  "purposeJa": {
+    "dr-eggbot": "目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。",
+    "samwise": "範囲を決めたコードベースを改善し、確認できた再発する欠陥を 1 つずつ、残り続けるチェックにする。",
+    "tinkabot": "選んだ API を、使うホスト向けの、検証済みの最小のエージェント用 plugin にまとめる。",
+    "engineering-lead": "許可された範囲の開発作業を、タスクの分解から、レビューできる検証済みの結果まで受け持つ。",
+    "loom": "関連するメールの文脈から返信の下書きを作る。送信もメールの整理もしない。",
+    "bond": "範囲を明示された機密の変換作業を 1 つ、保持する情報を最小限にして完了する。",
+    "den": "保護者が許可した依頼を、明示的に許可された家族の bot にだけ中継する。",
+    "wing": "ユーザーが渡した文脈から、事実に沿ったデーティングアプリの文面を下書きする。",
+    "jobs": "製品の機能の方向性を、価値のある少数の選択肢に絞る。",
+    "koala": "オーナーがすでに持っている配信手段を使って、開発者向け製品の絞ったローンチを計画する。",
+    "porshe": "回収できる既存の事業収入を見つけ、次の回収の手を特定する。",
+    "stank": "オーナーが選んだ現地時刻に、短いシャワーのリマインダーを送る。",
+    "tteoki": "オーナーの SNS アカウントを根拠にもとづいて見直し、次の投稿の下書きを 1 つに絞って作る。",
+    "foreman": "ある建設業の業務の積み残しを、具体的な少数の次の行動にする。",
+    "benny": "範囲を決めた issue 報告を振り分け、検証済みの再現、またはレビューできる下書きの修正につなぐ。"
+  },
   "bots": [
     {
       "id": "samwise",
@@ -497,17 +514,17 @@
       "upstreamSkills": [
         {
           "name": "benny-setup",
-          "original": "benny/skills/setup-benny/SKILL.md",
+          "original": "vendor/pstack/automations/benny/skills/setup-benny/SKILL.md",
           "use": "Install Benny or change its Slack, tracker, repository, routing or budget settings."
         },
         {
           "name": "benny-triage-issue-reports",
-          "original": "benny/skills/triage-issue-reports/SKILL.md",
+          "original": "vendor/pstack/automations/benny/skills/triage-issue-reports/SKILL.md",
           "use": "Triage incoming issue reports, including every run of the \"Triage issue reports\" automation."
         },
         {
           "name": "benny-reproduce-and-fix-issues",
-          "original": "benny/skills/reproduce-and-fix-issues/SKILL.md",
+          "original": "vendor/pstack/automations/benny/skills/reproduce-and-fix-issues/SKILL.md",
           "use": "Reproduce and fix a triaged issue, including every run of the \"Reproduce confirmed bugs\" automation."
         }
       ],

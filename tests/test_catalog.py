@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import build
 import package
 import pstack
 import snapshot
@@ -81,7 +82,7 @@ class CatalogTests(unittest.TestCase):
             self.assertIn("vendor/lauren/brainmaxxing/.agents/skills/meditate/SKILL.md", content)
             self.assertGreater(result["bytes"], 0)
             # A copy install-bot made links to its original by absolute path, in angle brackets when the path has a space.
-            original = ROOT / "benny/skills/setup-benny/SKILL.md"
+            original = ROOT / "vendor/pstack/automations/benny/skills/setup-benny/SKILL.md"
             copied = project / "bot home/skills/benny-setup"
             copied.mkdir(parents=True)
             (copied / "SKILL.md").write_text(f"Read the {package.original_link(f'<{original}>')}.\n")
@@ -126,10 +127,10 @@ class CatalogTests(unittest.TestCase):
 
     def test_bot_owned_skills_are_model_invocable_and_human_entry_points_stay_flagged(self):
         flag = "disable-model-invocation: true"
-        bots = json.loads((ROOT / "authored/lauren-bots.json").read_text())["bots"]
-        bot_owned = {p.parent.name for p in (ROOT / "authored/skills").glob("*/SKILL.md")}
+        bots = package.read_json(package.LAUREN_BOTS)["bots"]
+        bot_owned = {key.split("/")[1] for key in build.HAND_WRITTEN if key.startswith("skills/") and key.endswith(("/", "/SKILL.md"))}
         bot_owned |= {skill["name"] for bot in bots for skill in bot["skills"]}
-        bot_owned |= set(json.loads((ROOT / "authored/bots/dr-eggbot/template.json").read_text())["skills"])
+        bot_owned |= set(json.loads((ROOT / "bots/dr-eggbot/template.json").read_text())["skills"])
         automation_skills = {automation["skill"] for bot in bots for automation in bot["automations"]}
         self.assertTrue({"benny-triage-issue-reports", "benny-reproduce-and-fix-issues"} <= automation_skills)
         self.assertNotIn("benny-setup", automation_skills)
@@ -222,7 +223,8 @@ class CatalogTests(unittest.TestCase):
         # Orca says automation, Soul and skill. See "Orca's terms and names" in docs/harness/orca-bot-layout.md.
         forbidden = re.compile(r"\b(routines?|heartbeats?|cron jobs?|personas?)\b", re.IGNORECASE)
         upstream = {p.parent.name for p in (ROOT / "vendor/pstack/skills").glob("*/SKILL.md")}
-        files = [p for p in (ROOT / "authored").rglob("*") if p.is_file() and p.name not in {"research.json", "host-terms.json"} and "watch-pr" not in p.parts]
+        files = [path for path in build.hand_written_files() if path.parts[0] == "skills" and path.suffix == ".md"]
+        files = [ROOT / path for path in files] + [ROOT / "scripts/lauren-bots.json"]
         files += [p for p in (ROOT / "bots").rglob("*") if p.is_file()]
         files += sorted((ROOT / "scripts").glob("*.py"))
         for template in sorted((ROOT / "bots").glob("*/template.json")):
@@ -238,7 +240,7 @@ class CatalogTests(unittest.TestCase):
                     self.assertIsNone(forbidden.search(line.replace("-", " ").replace("_", " ")), f"{relative}:{number}: {line.strip()[:120]}")
 
     def test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording(self):
-        # The build rewords upstream through authored/host-terms.json. A hit here means upstream gained wording the table lacks.
+        # The build rewords upstream through scripts/host-terms.json. A hit here means upstream gained wording the table lacks.
         forbidden = re.compile(r"\bCursor\b|\bGrok\b|\.cursor\b|\.mdc\b|`Task`|\bTask (tool|subagent|call|spawn)|AskQuestion|generalPurpose|cursor-team-kit|\bBugbot\b|cloud[ -]agent|Custom Mode|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|SendToUser|update_state|cursor\.(sh|com)|/add-plugin")
         # Source code that names GitHub's review bot in identifiers, and the lines that credit where a bot came from.
         allowed_folders = ("skills/poteto-mode/scripts/watch-pr/",)

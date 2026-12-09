@@ -46,12 +46,11 @@ class PackageTests(unittest.TestCase):
 
     def test_generated_files_that_are_not_markdown_keep_upstreams_bytes(self):
         # The wording table is for prose. A script or an image with one byte changed is a different program or picture.
-        orca_versions = set(build.host_terms()["orcaVersions"])
         compared = 0
-        for folder, generated in [("skills", "skills"), ("agents", "agents"), ("automations/benny", "benny"), ("docs/guide", "docs/guide")]:
+        for folder, generated in build.COPIED.items():
             for source in sorted((build.SOURCE / folder).rglob("*")):
                 relative = source.relative_to(build.SOURCE / folder)
-                if source.is_file() and source.suffix != ".md" and (Path(folder) / relative).as_posix() not in orca_versions:
+                if source.is_file() and source.suffix != ".md" and not build.hand_written_key(Path(generated) / relative):
                     compared += 1
                     with self.subTest(path=str(Path(generated) / relative)):
                         self.assertEqual((ROOT / generated / relative).read_bytes(), source.read_bytes())
@@ -61,7 +60,7 @@ class PackageTests(unittest.TestCase):
         self.assertEqual((ROOT / "LICENSE").read_bytes(), (build.SOURCE / "LICENSE").read_bytes())
 
     def test_every_entry_point_links_to_the_runtime_adapter(self):
-        entry_points = list((ROOT / "skills").rglob("SKILL.md")) + list((ROOT / "agents").glob("*.md")) + list((ROOT / "benny").rglob("SKILL.md"))
+        entry_points = list((ROOT / "skills").rglob("SKILL.md")) + list((ROOT / "agents").glob("*.md"))
         for path in entry_points:
             with self.subTest(path=path):
                 match = re.search(r"\[the runtime adapter\]\(([^)]+)\)", path.read_text())
@@ -384,12 +383,19 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual(run.call_count, 2)
                 self.assertEqual(again["alreadyRegistered"], ["Transcript healthcheck", "Automation healthcheck"])
 
-    def test_upstream_change_under_an_orca_version_stops_the_build(self):
-        # The table records the upstream blob each Orca version was written against. Here upstream has moved on from it.
-        table = build.host_terms()
-        table["orcaVersions"]["skills/make-bot-ui/SKILL.md"] = "0" * 40
-        with patch.object(build, "host_terms", return_value=table), self.assertRaisesRegex(ValueError, "skills/make-bot-ui/SKILL.md .written against 0000"):
+    def test_upstream_change_under_a_hand_written_file_stops_the_build(self):
+        # The table records the upstream blob each hand-written file replaces. Here upstream has moved on from it.
+        with patch.dict(build.HAND_WRITTEN, {"skills/make-bot-ui/SKILL.md": "0" * 40}), self.assertRaisesRegex(ValueError, r"skills/make-bot-ui/SKILL.md \(recorded 0000"):
+            build.hand_written_files()
+        # A hand-written folder that upstream now also has a file in: someone must decide which one Orca keeps.
+        with patch.dict(build.HAND_WRITTEN, {"skills/poteto-help/": None}), self.assertRaisesRegex(ValueError, r"skills/poteto-help/SKILL.md \(recorded None, upstream has [0-9a-f]{40}"):
+            build.hand_written_files()
+        # Another build step writing over a hand-written file stops the build instead of replacing the file.
+        with patch.dict(build.HAND_WRITTEN, {"skills/samwise-garden/": None}), self.assertRaisesRegex(ValueError, "skills/samwise-garden/SKILL.md is written by"):
             build.outputs()
+        # A listed file that is gone is reported, not skipped.
+        with patch.dict(build.HAND_WRITTEN, {"skills/no-such-skill/": None}), self.assertRaisesRegex(ValueError, "skills/no-such-skill/ .listed, but no such file"):
+            build.hand_written_files()
 
     def test_reword_replaces_terms_and_drops_named_blocks(self):
         table = {"terms": [{"find": "`Task` tool", "replace": "subagent tool"}, {"find": r"claude-(opus)-\d+-\d+-(high)", "replace": r"\1 \2", "regex": True}, {"find": "never matches", "replace": "x"}],
@@ -406,12 +412,12 @@ class PackageTests(unittest.TestCase):
 
     def test_every_host_term_still_matches_upstream(self):
         # An entry that matches nothing means upstream reworded that passage, and its old Cursor wording may be back.
-        self.assertEqual(build.unused_terms(), [], "Update or delete these entries in authored/host-terms.json")
+        self.assertEqual(build.unused_terms(), [], "Update or delete these entries in scripts/host-terms.json")
 
     def test_top_level_holds_only_listed_entries(self):
         # What a host or GitHub reads from the top level, and the folders loaders and the installer read by path.
         fixed = {"README.md", "LICENSE", ".gitignore", ".github", "AGENTS.md", ".claude-plugin", ".cursor-plugin", "gemini-extension.json", "GEMINI.md"}
-        folders = {"skills", "agents", "bots", "benny", "docs", "scripts", "tests", "vendor", "authored"}
+        folders = {"skills", "agents", "bots", "docs", "scripts", "tests", "vendor"}
         tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], check=True, capture_output=True, text=True).stdout.splitlines()
         self.assertEqual({line.split("/", 1)[0] for line in tracked}, fixed | folders)
 
