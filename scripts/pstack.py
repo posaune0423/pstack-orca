@@ -63,7 +63,7 @@ def init_brain(args):
         for path, destination in plans:
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, destination)
-    return {"dryRun": not args.apply, "files": [str(p) for _, p in plans], "hooksInstalled": False, "instructionsReplaced": False}
+    return {"dryRun": not args.apply, "files": [str(p) for _, p in plans]}
 
 
 def offer(args):
@@ -75,7 +75,7 @@ def offer(args):
         # Orca prints the card's JSON itself.
         subprocess.run(command, check=True)
         return None
-    return {"command": command, "shell": shlex.join(command), "createsImmediately": False, "next": "Run with --apply from an Orca bot chat, accept its Create bot card, then use install-bot with the created bot folder."}
+    return {"command": command, "shell": shlex.join(command), "next": "Run with --apply from an Orca bot chat, accept its Create bot card, then use install-bot with the created bot folder."}
 
 
 def main(argv=None):

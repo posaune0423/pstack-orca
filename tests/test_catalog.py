@@ -52,8 +52,6 @@ class CatalogTests(unittest.TestCase):
             self.assertTrue(result["dryRun"])
             self.assertEqual(list(project.iterdir()), [])
             result = self.invoke(["init-brain", "--project", directory, "--apply"])
-            self.assertFalse(result["hooksInstalled"])
-            self.assertFalse(result["instructionsReplaced"])
             self.assertTrue(list((project / "brain").rglob("*.md")))
             self.assertFalse((project / ".claude").exists())
             again = self.invoke(["init-brain", "--project", directory, "--apply"])

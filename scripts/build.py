@@ -170,7 +170,7 @@ def model_defaults(source=SOURCE):
     missing = [role for role in PANEL_ROLES if role not in roles]
     if missing:
         raise ValueError("Upstream no longer has the panel role(s) " + ", ".join(missing) + "; update PANEL_ROLES in scripts/build.py")
-    return {"from": ["vendor/pstack/skills/setup-pstack/SKILL.md", "vendor/pstack/docs/harness/claude-code.md"], "agent": "claude", "panels": list(PANEL_ROLES), "roles": roles}
+    return {"agent": "claude", "panels": list(PANEL_ROLES), "roles": roles}
 
 
 def model_defaults_file():

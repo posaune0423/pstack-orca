@@ -94,4 +94,4 @@ def automations(args):
                 reply = subprocess.run(command, check=True, capture_output=True, text=True)
                 handle.write(json.dumps({"name": command[command.index("--name") + 1], "response": json.loads(reply.stdout)}) + "\n")
                 handle.flush()
-    return {"disabled": True, "dryRun": not args.apply, "commands": plan, "needsChoice": undecided, "connectorCheck": check, "alreadyRegistered": done}
+    return {"dryRun": not args.apply, "commands": plan, "needsChoice": undecided, "connectorCheck": check, "alreadyRegistered": done}
