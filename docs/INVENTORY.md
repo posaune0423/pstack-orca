@@ -1,10 +1,10 @@
 # Skill inventory
 
-Every skill in the package. The table is written by `scripts/build.py` from the generated files, so it matches what is installed. `python3 scripts/pstack.py list --kind skills` prints the names and paths as JSON, `--kind bots` the templates, and `--kind collections` which original each wrapper stands for.
+Every skill in the package. `scripts/build.py` calls `scripts/readme_tables.py` with the generated and hand-written files to write this table. `python3 scripts/pstack.py list --kind skills` prints the names and paths as JSON, `--kind bots` the templates, and `--kind collections` which original each wrapper stands for.
 
 ## Skills
 
-"Started by" says who starts a skill: `/name` means only a person does, by typing its name; "on its own" means a bot, an automation prompt or the model may pick it up. The groups are those of the [README](../README.md#skills).
+"Started by" describes the `disable-model-invocation` flag: `/name` marks human entry points; "on its own" marks skills available for automatic selection. Invocation syntax and enforcement depend on the host; see the [install table](../README.md#install). The groups are those of the [README](../README.md#skills).
 
 <!-- generated:all-skills -->
 

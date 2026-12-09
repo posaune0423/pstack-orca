@@ -17,7 +17,7 @@ python3 -m unittest discover -s tests -v
 | `vendor/pstack/skills/`, `agents/`, `docs/guide/` | `skills/`, `agents/`, `docs/guide/`, except the hand-written paths | Markdown is reworded with `scripts/host-terms.json`, which turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. A guide link to upstream's Benny points at `vendor/pstack/automations/benny/`. Agent frontmatter loses its fixed model. Files that are not Markdown are copied byte for byte. |
 | Upstream's `setup-pstack` skill and Claude Code adapter | `skills/setup-pstack/model-defaults.json` | The default model per role, in Claude Code's names. |
 | `vendor/lauren/<collection>/**/SKILL.md` | `skills/<collection>-<name>/SKILL.md` | One wrapper per skill, linking to the whole original. |
-| `scripts/lauren-bots.json` | `bots/<id>/`, the bot skills, `skills/benny-*/` | Template, Soul, seed memory, automation prompts and skills for each bot. The `benny-*` skills link to the originals in `vendor/pstack/automations/benny/`. |
+| `scripts/lauren-bots.json`, `vendor/upstream.lock.json` | `bots/<id>/`, the bot skills, `skills/benny-*/` | Template, Soul, seed memory, automation prompts and skills for each bot except hand-written Dr. EggBot. The `benny-*` skills link to `vendor/pstack/automations/benny/`; Benny's source URL uses the lock's repository, commit and subdirectory. |
 | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` | The name, version, description and author are typed once. Change the version there. |
 | All of the above, and the lock files | The tables between `<!-- generated:… -->` markers in `README.md`, `docs/README.ja.md` and `docs/INVENTORY.md` | `scripts/readme_tables.py`. The hand-written files count too. The Japanese bot summaries come from `purposeJa` in `scripts/lauren-bots.json`: add a line there when you add a bot. |
 
@@ -34,7 +34,7 @@ The wording table, `scripts/host-terms.json`, has two lists:
 
 ```sh
 python3 scripts/sync_upstream.py --source all                # the latest commit of every upstream
-python3 scripts/sync_upstream.py --source pstack --ref <sha>  # pin one upstream to a commit
+python3 scripts/sync_upstream.py --source pstack --ref "<sha>"  # pin one upstream to a commit
 ```
 
 `--source` takes `pstack`, `how`, `brainmaxxing`, `noodle` or `all`. Without `--ref` it pins the latest upstream commit; for `pstack` that is the latest commit touching `pstack/` in `cursor/plugins`. The script fetches that commit with `git`, replaces `vendor/pstack/` or `vendor/lauren/<id>/`, rewrites `vendor/upstream.lock.json` and `vendor/collections.lock.json` from the fetched tree, then runs the three commands above. Paths under `omitted` in a lock stay out, and a source with an `include` list keeps only those paths. Running it again with the same commit changes nothing.
@@ -52,7 +52,7 @@ When the build stops after a sync:
 
 ## What the checks cover
 
-CI runs `build.py --check` and the tests on every pull request. The tests drive the commands against temporary folders: installing for all four agents, refusing to replace an existing skill, model validation, bot installs that keep Orca's files and memory, automation plans that stay disabled and are not created twice, and the sync against local Git repositories. They also hold the rules of this package: which skills carry `disable-model-invocation`, which words a bot's files may use, and what the top level may contain.
+CI runs `build.py --check` and the tests on Python 3.11 on every pull request and push to `main`. The tests drive the commands against temporary folders: installing for all four agents, refusing to replace an existing skill, model validation, bot installs that keep Orca's files and memory, automation plans that stay disabled and are not created twice, and the sync against local Git repositories. They also check relative link targets in hand-written documents, which skills carry `disable-model-invocation`, which words a bot's files may use, and what the top level may contain. The link check does not fetch external URLs or validate heading anchors.
 
 Not covered:
 

@@ -156,7 +156,7 @@ How Orca names automations, from the examples in `orca automations create --help
 
 - **Scanned**: the hand-written skills, `scripts/lauren-bots.json`, every `scripts/*.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
 - **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.
-- **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills). The Benny sources stay in `vendor/`. Upstream text keeps its own words.
+- **Not scanned by this terminology test**: `vendor/` and the adapted upstream skills, except hand-written skill files listed in `HAND_WRITTEN`. The Benny sources stay in `vendor/`. A separate test checks the generated files for remaining Cursor and Grok wording.
 
 `test_every_template_declares_existing_skills_and_titled_automations` checks that every automation name in a template is a title with a space or an uppercase letter, so a slug cannot be passed as `--name`.
 

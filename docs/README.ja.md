@@ -21,7 +21,7 @@ Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（�
 
 ## インストール
 
-Python 3.9 以上と、使うエージェントの CLI が必要です。インストーラーは clone した場所へのリンクを作るので、clone 後に場所を動かさないでください。
+Python 3.9 以上と、使うエージェントの CLI が必要です。コマンドはこのチェックアウトで実行し、例のパスを自分のものに置き換えてください。インストーラーは clone した場所へのリンクを作るので、clone 後に場所を動かさないでください。
 
 ```sh
 git clone https://github.com/posaune0423/pstack-orca.git
@@ -43,22 +43,24 @@ python3 scripts/pstack.py install --target claude --project /absolute/path/to/pr
 - 各ワークフローが使うツール（`git`、`gh`、`jq`、`rg`、Node など）は、このインストールでは入りません。コネクターへのアクセスも付きません。
 - Windows では、ディレクトリのシンボリックリンクを作れるシェルとアカウントを使うか、Claude Code か Gemini の plugin としてインストールしてください。
 
-テンプレートから bot を作る手順:
+テンプレートから bot を作るときは、各手順の計画を先に確認します。
 
 ```sh
 # 1. `orca bot create --offer` のコマンドを表示する。Orca の bot チャットから --apply を付けると、オーナーに Create bot カードを出す。
 python3 scripts/pstack.py offer-bot --template dr-eggbot --agent codex
-# 2. オーナーがカードを承認したあと、テンプレートの Soul・記憶・skill を bot のフォルダーに入れる。
-python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home ~/.orca/bots/<folder>
-# 3. テンプレートの automation を停止中で登録する。
+# 2. オーナーが承認したあと、bot.json がある既存フォルダーへのインストール計画を表示する。
+python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
+# 3. 停止中で登録する automation の計画を表示する。
 python3 scripts/pstack.py automations --template dr-eggbot --bot "<bot の名前>" --timezone Asia/Tokyo
 ```
 
-pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup` で決めます。詳しくは [models.md](models.md) を見てください。
+各計画を確認したら、`offer-bot` に `--apply`、`install-bot` に `--apply --replace-soul`、`automations` に `--apply --receipt "/absolute/path/to/bot/.pstack-orca/automations.jsonl"` を付けて再実行します。Orca は bot の作成時に Soul を用意するため、置き換える前にバックアップを保存します。詳しくは [bots.md](bots.md) を見てください。
+
+pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup --output /absolute/path/to/project/.pstack/models.json` で決めます。詳しくは [models.md](models.md) を見てください。`--output` を省くと、現在のフォルダーに設定を書きます。
 
 ## Skills
 
-上流の skill は、人が名前を打って始める入口です。そのため上流の `disable-model-invocation: true` を残しています。bot や automation が誰にも呼ばれずに自分で使う skill には、このフラグを付けていません。
+人が呼ぶ入口には `disable-model-invocation: true` を残し、bot やモデルが自分で選ぶ skill には付けていません。表はこのフラグの意図を示します。すべてのホストが同じ制限を実施するわけではありません。呼び出し方は上のインストール表を見てください。
 
 <!-- generated:skills -->
 
@@ -151,7 +153,7 @@ Orca の automation は、人が入力しなくても bot の実行を始める�
 
 ```sh
 python3 scripts/sync_upstream.py --source all                # すべての上流を最新のコミットにする
-python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1 つの上流を指定のコミットに固定する
+python3 scripts/sync_upstream.py --source pstack --ref "<sha>"  # 1 つの上流を指定のコミットに固定する
 ```
 
 スクリプトは vendor のファイルを置き換え、lock を書き直し、ビルドとテストを実行して、結果を 1 つの JSON で出力します。終了コードで、次にすることがわかります。
@@ -169,16 +171,18 @@ python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1 つの上流�
 
 | パス | 中身 | 変更するもの |
 | --- | --- | --- |
-| `vendor/` | 上流の原本と lock ファイル、原本の出どころの記録 `research.json` | `scripts/sync_upstream.py`。`research.json` は人 |
+| `vendor/` | 上流の原本（Benny は `pstack/automations/benny/`）、2 つの lock ファイル、出典の調査記録 `research.json` | `scripts/sync_upstream.py`。`research.json` は人 |
 | `skills/`、`agents/`、`bots/`、`docs/guide/` | 生成物。ただし `scripts/build.py` の `HAND_WRITTEN` に載っている Orca 用の skill と Dr. EggBot は手書き。インストールされるのは `skills/` | `scripts/build.py`。手書きのファイルは人 |
-| `docs/` | このパッケージの文書。`docs/harness/` はホストごとのアダプター | 人（`generated` マーカーの間の表を除く） |
+| `docs/` | このパッケージの文書。`docs/harness/` はホストごとのアダプターと bot のレイアウト資料 | 人（生成物の `docs/guide/` と `generated` マーカーの間の表を除く） |
 | `scripts/` | `build.py` と `readme_tables.py` とその入力（用語の置き換え表 `host-terms.json`、bot の要約 `lauren-bots.json`）、`sync_upstream.py`、インストーラーの `pstack.py`、`snapshot.py` | 人 |
 | `tests/`、`.github/` | テストと、テストと `build.py --check` を実行する CI | 人 |
-| `.claude-plugin/`、`.cursor-plugin/`、`gemini-extension.json`、`GEMINI.md` | 各ホストが決めた場所に置くマニフェスト | `.claude-plugin/plugin.json` と `GEMINI.md` は人が書く。残りの 3 つは `scripts/build.py` がそのマニフェストから書く |
+| `.claude-plugin/plugin.json` | パッケージ名・バージョン・説明・作者 | 人 |
+| `.claude-plugin/marketplace.json`、`.cursor-plugin/plugin.json`、`gemini-extension.json` | `.claude-plugin/plugin.json` から作るホスト用マニフェスト | `scripts/build.py` |
+| `GEMINI.md` | Gemini 拡張が読み込む指示 | 人 |
 
 手書きの skill や bot、スクリプト、その入力、ホストの対応表を変更したら、ビルドとチェックを実行します。3 つのコマンドは [maintaining.md](maintaining.md) の冒頭にあります。
 
-このファイルで `<!-- generated:… -->` マーカーに挟まれた表は `build.py` が書きます。表ではなく、前後の文章を編集してください。このリポジトリで作業するときの規則は [AGENTS.md](../AGENTS.md) にあります。
+`build.py` が `scripts/readme_tables.py` を呼び、`<!-- generated:… -->` マーカーに挟まれた表を書きます。そのスクリプトか入力を変更して再ビルドしてください。それ以外の文章と表は直接編集します。このリポジトリで作業するときの規則は [AGENTS.md](../AGENTS.md) にあります。
 
 ## ライセンス
 
