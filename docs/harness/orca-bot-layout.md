@@ -1,6 +1,6 @@
 # Orca bot layout
 
-What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates and this repository's folders map onto that. Read this before changing `install-bot` (`scripts/bot_install.py`), a file under `bots/` or `authored/bots/`, or anything that writes into a bot home.
+What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates and this repository's folders map onto that. Read this before changing `install-bot` (`scripts/bot_install.py`), a file under `bots/`, or anything that writes into a bot home.
 
 ## What this was checked against
 
@@ -154,30 +154,31 @@ How Orca names automations, from the examples in `orca automations create --help
 
 `test_bot_facing_text_uses_orca_terms` in `tests/test_catalog.py` fails when a word Orca does not use appears in what a bot or its owner reads.
 
-- **Scanned**: `authored/` (except `research.json` and `host-terms.json`), every `scripts/*.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
+- **Scanned**: the hand-written skills, `scripts/lauren-bots.json`, every `scripts/*.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
 - **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.
-- **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills, the Benny sources). Upstream text keeps its own words.
+- **Not scanned**: `vendor/`, and files generated from it unchanged (the 60 upstream skills). The Benny sources stay in `vendor/`. Upstream text keeps its own words.
 
 `test_every_template_declares_existing_skills_and_titled_automations` checks that every automation name in a template is a title with a space or an uppercase letter, so a slug cannot be passed as `--name`.
 
 ### Upstream's Cursor and Grok wording
 
-Upstream pstack is written for Cursor, and its bot skill for Grok bots. `vendor/` keeps that text unchanged. The build rewords every Markdown file it generates from `vendor/pstack/` with `authored/host-terms.json`:
+Upstream pstack is written for Cursor, and its bot skill for Grok bots. `vendor/` keeps that text unchanged. The build rewords every Markdown file it generates from `vendor/pstack/` with `scripts/host-terms.json`:
 
 - `terms`: text to find and its replacement, in order, specific phrases first. A term that no longer matches upstream changes nothing; `build.py` prints it as unused.
 - `dropBlocks`: a paragraph or list item to remove, named by the file and the words it starts with. Used where Orca has no counterpart, such as Cursor's Custom Modes.
-- `orcaVersions`: upstream files that are replaced whole by a file of the same path under `authored/skills/`, with the upstream blob hash each was written against. When upstream changes one, `build.py` and `build.py --check` stop and name it, so an Orca version cannot silently fall behind.
 
-`test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording` fails when the generated `skills/`, `agents/`, `bots/` or `docs/guide/` still contain such wording. Allowed: the `watch-pr` source code, which names GitHub's review bot in identifiers, and the `url` line that credits where a bot came from. The Benny pack under `benny/` gets the same rewording but is not checked: it still describes its Cursor deployment, and [Benny on Orca](../benny-orca.md) maps that to Orca.
+`test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording` fails when the generated `skills/`, `agents/`, `bots/` or `docs/guide/` still contain such wording. Allowed: the `watch-pr` source code, which names GitHub's review bot in identifiers, and the `url` line that credits where a bot came from. The Benny pack is not copied: the `benny-*` skills link to it in `vendor/pstack/automations/benny/`, where it still describes its Cursor deployment, and [Benny on Orca](../benny-orca.md) maps that to Orca.
+
+A few files replace an upstream file whole instead of being reworded: `make-bot-ui`, `setup-pstack` and `worktree-audit.sh`. `HAND_WRITTEN` in `scripts/build.py` records the upstream blob each was written against. When upstream changes one, `build.py` and `build.py --check` stop and name it, so an Orca version cannot silently fall behind.
 
 ## How pstack-orca templates map onto this
 
-A template is `bots/<slug>/`. Dr. EggBot is authored in `authored/bots/dr-eggbot/` and copied to `bots/dr-eggbot/` by the build. The other templates are generated from `authored/lauren-bots.json` by `scripts/bot_templates.py`.
+A template is `bots/<slug>/`. Dr. EggBot is written by hand in `bots/dr-eggbot/`, which `HAND_WRITTEN` in `scripts/build.py` lists so the build leaves it alone. The other templates are generated from `scripts/lauren-bots.json` by `scripts/bot_templates.py`.
 
 | Template file | What puts it into Orca | Where it ends up | Does Orca read it? |
 | --- | --- | --- | --- |
 | `template.json` → `name`, `purpose` | `pstack.py offer-bot` builds `orca bot create --offer --name … --purpose … --agent …` | The owner's Create bot card; the purpose becomes the first line of the seeded SOUL.md | Yes, through the command. The file itself is never copied. |
-| `template.json` → `skills` | `pstack.py install-bot` | A real folder per skill at `<home>/skills/<name>/`, copied from the package. A relative link that leaves the skill folder (the adapter line, the Benny originals) is written as an absolute path into the package. `<home>/.pstack-orca/install.json` records a hash of each copy. | Yes. They are the bot's own skills, and Orca links them into `.claude/skills` and `.agents/skills`. |
+| `template.json` → `skills` | `pstack.py install-bot` | A real folder per skill at `<home>/skills/<name>/`, copied from the package. A relative link that leaves the skill folder (the adapter line, the Benny originals in `vendor/`) is written as an absolute path into the package. `<home>/.pstack-orca/install.json` records a hash of each copy. | Yes. They are the bot's own skills, and Orca links them into `.claude/skills` and `.agents/skills`. |
 | `template.json` → `includePstack` | `bot_templates.py`, when it writes the template's SOUL | A line in SOUL.md that names `<pstack>/skills/poteto-mode/SKILL.md`. `install-bot` writes the package's absolute path in place of `<pstack>`. The upstream pstack skills are not copied into the home. | Through SOUL.md |
 | `template.json` → `automations[].trigger` | `pstack.py automations --bot <name> --timezone <zone>` builds one `orca automations create --bot … --name <title> --trigger <cron> --timezone … --prompt … --disabled` per automation | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
 | `template.json` → `automations[].on` | The same command with `--on "<source>.<event> …"` in place of `--trigger`. With `--apply` it first runs `orca automations trigger-options --bot <name> --json` and stops when the event is unknown or the bot has no connector for its source. | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
@@ -205,13 +206,12 @@ The top level holds only what a host or GitHub reads from there, and the folders
 
 | Entry | What it is | Read by |
 | --- | --- | --- |
-| `vendor/pstack/`, `vendor/lauren/` | Upstream originals, byte for byte: pstack, and Lauren Tan's How, Brainmaxxing and Noodle | Build; the wrapper skills, which link into `vendor/lauren/`; `pstack.py init-brain`; `scripts/snapshot.py`; `scripts/sync_upstream.py`, which is the only thing that changes them |
+| `vendor/pstack/`, `vendor/lauren/` | Upstream originals, byte for byte: pstack, and Lauren Tan's How, Brainmaxxing and Noodle | Build; the wrapper skills, which link into `vendor/lauren/`, and the `benny-*` skills, which link into `vendor/pstack/automations/benny/`; `pstack.py init-brain`; `scripts/snapshot.py`; `scripts/sync_upstream.py`, which is the only thing that changes them |
 | `vendor/upstream.lock.json`, `vendor/collections.lock.json` | The Git blob hash of every vendored file, beside what they pin | Build (`validate_vendor`), `sync_upstream.py` |
-| `authored/` | Everything written by hand for Orca. `bots/` and `skills/` are copied into the output; a skill file with an upstream file's path replaces it. `lauren-bots.json` holds the bot summaries the other templates are generated from, `bots-ja.json` what each bot does in Japanese for the Japanese README, `research.json` the sources and exclusions, `host-terms.json` the wording table. | Build |
-| `skills/` | Generated, and the published payload: upstream skills with the adapter line and reworded text, the wrapper skills, the bot skills and the Orca skills | The Claude Code and Cursor plugin manifests, the Gemini extension, `pstack.py install` (link targets) and `install-bot` (copies) |
+| `vendor/research.json` | Where each original came from: reference URLs, creator attribution, what was left out | People |
+| `skills/` | The published payload: upstream skills with the adapter line and reworded text, the wrapper skills and the bot skills, generated; the Orca skills and Orca versions listed in `HAND_WRITTEN` in `scripts/build.py`, written by hand | The Claude Code and Cursor plugin manifests, the Gemini extension, `pstack.py install` (link targets) and `install-bot` (copies) |
 | `agents/` | Generated from `vendor/pstack/agents/`, without the fixed model | Plugin manifests; the runtime adapter |
-| `benny/` | Generated from `vendor/pstack/automations/benny/`: upstream Benny's pack | The `benny-*` skills, by relative link |
-| `bots/` | Generated bot templates | `pstack.py offer-bot`, `install-bot`, `automations`, `list` |
+| `bots/` | Bot templates: generated from `scripts/lauren-bots.json`, except the hand-written `dr-eggbot/` | `pstack.py offer-bot`, `install-bot`, `automations`, `list` |
 | `docs/guide/` | Generated: upstream's user guide, reworded like the skills | People; `skills/poteto-help` links to its pages |
 | `docs/harness/` | Hand-written adapters | Every generated skill, through its first line |
 | `docs/bots.md`, `docs/models.md`, `docs/maintaining.md`, `docs/benny-orca.md`, `docs/INVENTORY.md`, `docs/NOTICE.md`, `docs/README.ja.md` | Hand-written, except the tables between `<!-- generated:… -->` markers in `INVENTORY.md`, `README.ja.md` and the top-level `README.md`, which the build writes. `NOTICE.md` says who wrote what and which upstream commit is vendored; it sits here, not beside `LICENSE`, because the top level is kept small. | People; the Benny skills link to `benny-orca.md` |

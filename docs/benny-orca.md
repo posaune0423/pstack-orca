@@ -1,6 +1,6 @@
 # Benny on Orca
 
-Benny triages issue reports from a Slack channel and reproduces confirmed bugs. Upstream ships it as a pack for Cursor Automations; its sources are in [`benny/`](../benny/README.md), with the triage and reproduction rubrics unchanged. On Orca, Benny is a bot with two automations. This page maps each upstream setting to its Orca counterpart. Read it before `benny/FOR_AGENTS.md` or the setup skill, together with the [runtime](harness/runtime.md) and [Orca](harness/orca.md) adapters. The pack's own text still describes the Cursor deployment (copying the pack to `.cursor/automations/benny/`, committing it, enabling pstack in `.cursor/settings.json`); where it and this page differ, this page is how it is done on Orca.
+Benny triages issue reports from a Slack channel and reproduces confirmed bugs. Upstream ships it as a pack for Cursor Automations; its sources are kept unchanged in [`vendor/pstack/automations/benny/`](../vendor/pstack/automations/benny/README.md), with the triage and reproduction rubrics unchanged. On Orca, Benny is a bot with two automations. This page maps each upstream setting to its Orca counterpart. Read it before `vendor/pstack/automations/benny/FOR_AGENTS.md` or the setup skill, together with the [runtime](harness/runtime.md) and [Orca](harness/orca.md) adapters. The pack's own text still describes the Cursor deployment (copying the pack to `.cursor/automations/benny/`, committing it, enabling pstack in `.cursor/settings.json`); where it and this page differ, this page is how it is done on Orca.
 
 ## Where each upstream setting goes
 
@@ -14,7 +14,7 @@ Benny triages issue reports from a Slack channel and reproduces confirmed bugs. 
 | An optional operations thread for status | Keep `--results-to thread`. The run posts its status itself with `orca slack post <#operations-channel> <text>` and updates that message with `orca slack edit`. A different `--results-to` would take the run out of the report's thread. |
 | Reproduction workers: Cursor subagents and cloud agents | Orca workers, `orca orchestration worker-start --worktree new-child --repo <target repository> --agent <agent> --spec <task>`. The bot's folder is not a Git repository, so the worker names the repository. Workers report to the bot, and the bot posts to Slack. |
 | A model per automation, from Cursor's model picker | `orca automations edit <id> --agent <agent> [--model <id>] [--effort <level>]` after the automation is registered, with IDs from `orca agent models --agent <id> --json`. Without them it runs on the bot's agent. The pack's code and media-review models go on `worker-start --model`. |
-| The pack copied to `.cursor/automations/benny/` in the target repository and committed | Not copied and not committed to the target repository. The bot's skills (`benny-orca-dispatch`, which its Soul reads first, then `benny-setup`, `benny-triage-issue-reports` and `benny-reproduce-and-fix-issues`) lead to the pack in this package, `<pstack>/benny/`. |
+| The pack copied to `.cursor/automations/benny/` in the target repository and committed | Not copied and not committed to the target repository. The bot's skills (`benny-orca-dispatch`, which its Soul reads first, then `benny-setup`, `benny-triage-issue-reports` and `benny-reproduce-and-fix-issues`) lead to the pack in this package, `<pstack>/vendor/pstack/automations/benny/`. |
 | pstack enabled for the repository in `.cursor/settings.json` | Not needed. The bot's Soul names `<pstack>/skills/poteto-mode/SKILL.md`, and the pack's shared skills (`why`, `tdd`, `unslop`, the principle skills) are read from `<pstack>/skills/`. Write no `.cursor/settings.json`. |
 | Project configuration, feature map and routing map in `.cursor/benny/` | `.pstack/benny/` in the target repository: `configuration.yaml`, `feature-map.md`, `routing.md`. The field meanings are upstream's. |
 | `BENNY_SLACK_BOT_TOKEN` for a narrow missing Slack capability | The bot's Slack connector. No token goes into a file, a prompt or a worker. |
@@ -32,7 +32,7 @@ Benny triages issue reports from a Slack channel and reproduces confirmed bugs. 
    python3 scripts/pstack.py install-bot --template benny --bot-home <the bot's folder> --apply --replace-soul
    ```
 3. Connect Slack and the tracker from the bot's chat with `orca bot connectors --offer <service>`. An event fires only in a channel the bot is in: `orca slack check <#channel> --join`.
-4. Put the project's configuration under `.pstack/benny/`, starting from `benny/templates/configuration.example.yaml` and the two example maps. The example still names `.cursor/benny/` in `routing.map_path` and `control.feature_map_path`; set both to the `.pstack/benny/` paths.
+4. Put the project's configuration under `.pstack/benny/`, starting from `vendor/pstack/automations/benny/templates/configuration.example.yaml` and the two example maps. The example still names `.cursor/benny/` in `routing.map_path` and `control.feature_map_path`; set both to the `.pstack/benny/` paths.
 5. Register both automations, disabled:
 
    ```sh

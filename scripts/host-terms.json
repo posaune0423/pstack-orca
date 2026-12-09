@@ -2,6 +2,10 @@
   "about": "How the build turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. Applied to every Markdown file generated from vendor/pstack/. vendor/ itself is never edited.",
   "terms": [
     {
+      "find": "Point an agent at its [`FOR_AGENTS.md`](../../vendor/pstack/automations/benny/FOR_AGENTS.md) and name the target repository to set it up.",
+      "replace": "To run it as an Orca bot, follow [Benny on Orca](../benny-orca.md)."
+    },
+    {
       "find": "In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`.",
       "replace": "With the Claude Code plugin install, each command in this guide takes a `pstack-orca:` prefix, such as `/pstack-orca:setup-pstack`."
     },
@@ -360,11 +364,6 @@
     {
       "find": "`AskQuestion`",
       "replace": "the question tool"
-    },
-    {
-      "find": ".cursor/benny/",
-      "replace": ".pstack/benny/",
-      "note": "Project-owned Benny configuration."
     }
   ],
   "dropBlocks": [
@@ -408,10 +407,5 @@
       "startsWith": "Cursor confirms the plugin is installed.",
       "note": "Cursor's install confirmation."
     }
-  ],
-  "orcaVersions": {
-    "skills/make-bot-ui/SKILL.md": "446342ca35a46af771271e0cd901354a61997589",
-    "skills/poteto-mode/scripts/worktree-audit.sh": "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
-    "skills/setup-pstack/SKILL.md": "7358536071ed21b257da26adc1aec452c3d46466"
-  }
+  ]
 }

@@ -15,8 +15,8 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 # Upstream pstack, byte for byte. Only sync_upstream.py changes it.
 SOURCE = ROOT / "vendor/pstack"
-# Hand-written input: bots/ and skills/ are copied into the output; the JSON files are read by the build.
-AUTHORED = ROOT / "authored"
+# The bot summaries bot_templates.py turns into bots/<id>/, with every bot's purpose in Japanese for the README.
+LAUREN_BOTS = ROOT / "scripts/lauren-bots.json"
 LOCKS = ("vendor/upstream.lock.json", "vendor/collections.lock.json")
 # Where each host looks for skills, inside a project or a home folder.
 SKILL_FOLDERS = {"cursor": ".cursor/skills", "claude": ".claude/skills", "codex": ".agents/skills", "gemini": ".gemini/skills"}

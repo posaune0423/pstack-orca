@@ -151,4 +151,4 @@ The [README](../README.md#bots) lists every template with its skills and [its au
 
 ## Sources
 
-Author attribution, reference URLs and what was left out are recorded in [authored/research.json](../authored/research.json). License notices are in [NOTICE.md](NOTICE.md).
+Author attribution, reference URLs and what was left out are recorded in [vendor/research.json](../vendor/research.json). License notices are in [NOTICE.md](NOTICE.md).

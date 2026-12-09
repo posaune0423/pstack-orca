@@ -10,19 +10,18 @@ python3 -m unittest discover -s tests -v
 
 ## What the build does
 
-`STEPS` in `scripts/build.py` is the list of what is read and what is written from it.
+`STEPS` in `scripts/build.py` is the list of what is read and what is written from it. `HAND_WRITTEN` in the same file lists the files under `skills/` and `bots/` that people write in their final form, adapter line included: the Orca skills (`design-orca-bot`, `automation-healthcheck`, `transcript-healthcheck`), the Orca versions of upstream files (`make-bot-ui`, `setup-pstack`, `worktree-audit.sh`) and Dr. EggBot. The build never writes them, and removes any other file in its folders that no step writes.
 
 | Input | Output | What changes on the way |
 | --- | --- | --- |
-| `vendor/pstack/skills/`, `agents/`, `automations/benny/`, `docs/guide/` | `skills/`, `agents/`, `benny/`, `docs/guide/` | Markdown is reworded with `authored/host-terms.json`, which turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. Agent frontmatter loses its fixed model. Files that are not Markdown are copied byte for byte. |
-| `authored/skills/`, `authored/bots/` | `skills/`, `bots/` | Copied. A file with an upstream file's path is the Orca version of it (`make-bot-ui`, `setup-pstack`, `worktree-audit.sh`). The wording table records which upstream blob each was written against, and the build stops when upstream changes that blob. |
+| `vendor/pstack/skills/`, `agents/`, `docs/guide/` | `skills/`, `agents/`, `docs/guide/`, except the hand-written paths | Markdown is reworded with `scripts/host-terms.json`, which turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. A guide link to upstream's Benny points at `vendor/pstack/automations/benny/`. Agent frontmatter loses its fixed model. Files that are not Markdown are copied byte for byte. |
 | Upstream's `setup-pstack` skill and Claude Code adapter | `skills/setup-pstack/model-defaults.json` | The default model per role, in Claude Code's names. |
 | `vendor/lauren/<collection>/**/SKILL.md` | `skills/<collection>-<name>/SKILL.md` | One wrapper per skill, linking to the whole original. |
-| `authored/lauren-bots.json` | `bots/<id>/`, the bot skills, `skills/benny-*/` | Template, Soul, seed memory, automation prompts and skills for each bot. |
+| `scripts/lauren-bots.json` | `bots/<id>/`, the bot skills, `skills/benny-*/` | Template, Soul, seed memory, automation prompts and skills for each bot. The `benny-*` skills link to the originals in `vendor/pstack/automations/benny/`. |
 | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` | The name, version, description and author are typed once. Change the version there. |
-| All of the above, and the lock files | The tables between `<!-- generated:… -->` markers in `README.md`, `docs/README.ja.md` and `docs/INVENTORY.md` | `scripts/readme_tables.py`. The Japanese bot summaries come from `authored/bots-ja.json`: add a line there when you add a bot. |
+| All of the above, and the lock files | The tables between `<!-- generated:… -->` markers in `README.md`, `docs/README.ja.md` and `docs/INVENTORY.md` | `scripts/readme_tables.py`. The hand-written files count too. The Japanese bot summaries come from `purposeJa` in `scripts/lauren-bots.json`: add a line there when you add a bot. |
 
-Every generated `SKILL.md`, `worker.md`, `FOR_AGENTS.md` and agent file starts with a line that sends its reader to the [runtime adapter](harness/runtime.md). Before anything is generated, the build checks that `vendor/` holds exactly the files the two locks list, with the Git blob hash each records.
+Every generated `SKILL.md`, `worker.md` and agent file starts with a line that sends its reader to the [runtime adapter](harness/runtime.md). Before anything is generated, the build checks that `vendor/` holds exactly the files the two locks list, with the Git blob hash each records.
 
 ## Taking in upstream
 
@@ -39,10 +38,10 @@ When the build stops after a sync:
 
 | It says | Do this |
 | --- | --- |
-| Upstream changed under an Orca version | Review the file in `authored/skills/` against the new upstream file, then record the new hash under `orcaVersions` in `authored/host-terms.json`. When upstream removed the file, delete its `orcaVersions` entry instead; the file in `authored/skills/` then stands on its own. |
+| Upstream differs under a hand-written file | Review the hand-written file against the new upstream file, then record the new blob for it in `HAND_WRITTEN` in `scripts/build.py`. When upstream removed the file, record `None`. When upstream added a file inside a hand-written folder, decide which one Orca keeps and record that file's blob as its own entry. |
 | Upstream's default for a role has no Claude Code mapping, or the model defaults changed shape | Update `model_defaults()` or `PANEL_ROLES` in `scripts/build.py`. |
-| A test finds Cursor or Grok wording in a generated file | Add a term to `authored/host-terms.json`. Never edit the generated file. The table rewords the files copied from `vendor/pstack/`. A wrapper skill's `description` is taken from the original as it is, so a hit there is fixed where the wrapper is made: `collection_wrappers` in `scripts/build.py`, or `upstream_skill` in `scripts/bot_templates.py`. |
-| `Unused entry in authored/host-terms.json` | Upstream reworded that passage. Update or delete the entry. |
+| A test finds Cursor or Grok wording in a generated file | Add a term to `scripts/host-terms.json`. Never edit the generated file. The table rewords the files copied from `vendor/pstack/`. A wrapper skill's `description` is taken from the original as it is, so a hit there is fixed where the wrapper is made: `collection_wrappers` in `scripts/build.py`, or `upstream_skill` in `scripts/bot_templates.py`. |
+| `Unused entry in scripts/host-terms.json` | Upstream reworded that passage. Update or delete the entry. |
 
 ## What the checks cover
 

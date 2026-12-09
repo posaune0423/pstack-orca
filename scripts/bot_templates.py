@@ -1,4 +1,4 @@
-"""Generate the bot templates under bots/ and their skills from authored/lauren-bots.json.
+"""Generate the bot templates under bots/ and their skills from scripts/lauren-bots.json.
 
 One entry of that file is a bot: its purpose, how it works, what it never does, the skills written for it, the upstream
 skills it uses under another name (`upstreamSkills`), and its automations.
@@ -7,7 +7,7 @@ skills it uses under another name (`upstreamSkills`), and its automations.
 import os
 from pathlib import Path
 
-from package import AUTHORED, PSTACK, ROOT, Automation, BotTemplate, json_text, metadata, original_link, read_json, skill_head
+from package import LAUREN_BOTS, PSTACK, ROOT, Automation, BotTemplate, json_text, metadata, original_link, read_json, skill_head
 
 # The head Orca itself seeds a bot's MEMORY.md with. Facts follow as one list line each.
 MEMORY_HEAD = "# Memory\n\nOne line per fact, newest first. Longer notes go in memory/<topic>.md.\n\n"
@@ -41,10 +41,10 @@ def bot_skill(bot, skill):
 
 
 def upstream_skill(wrapped, flagged):
-    """An upstream Benny skill under the name this package gives it. It links to the generated copy of the original."""
+    """An upstream Benny skill under the name this package gives it. It links to the original in vendor/."""
     path = Path("skills") / wrapped["name"] / "SKILL.md"
     original = Path(wrapped["original"])
-    description = metadata((ROOT / "vendor/pstack/automations" / original).read_text(), "description", f"Run Benny {original.parent.name}")
+    description = metadata((ROOT / original).read_text(), "description", f"Run Benny {original.parent.name}")
     text = (skill_head(wrapped["name"], description, flagged) +
             f"Read [Benny on Orca](../../docs/benny-orca.md), then the {original_link(os.path.relpath(original, path.parent))}. "
             "Keep the original reproduction, thread-routing and draft-fix policy.\n")
@@ -54,7 +54,7 @@ def upstream_skill(wrapped, flagged):
 def outputs():
     """{path: bytes} for every template file and bot skill."""
     result, names = {}, set()
-    bots = read_json(AUTHORED / "lauren-bots.json")["bots"]
+    bots = read_json(LAUREN_BOTS)["bots"]
     # An automation prompt loads its skill without a person, so only skills no automation names stay slash-command only.
     automation_skills = {automation["skill"] for bot in bots for automation in bot["automations"]}
     for bot in bots:
@@ -67,7 +67,7 @@ def outputs():
         automations = []
         for automation in bot["automations"]:
             prompt = f"automations/{automation['id']}.md"
-            automations.append(Automation.from_json({**automation, "prompt": prompt}, f"authored/lauren-bots.json: {bot['id']}"))
+            automations.append(Automation.from_json({**automation, "prompt": prompt}, f"scripts/lauren-bots.json: {bot['id']}"))
             result[directory / prompt] = PROMPT.format(skill=automation["skill"]).encode()
         source = {"url": bot["sourceUrl"], "creator": "Lauren Tan (poteto)", "attribution": bot["attribution"]}
         template = BotTemplate(bot["id"], bot["name"], bot["purpose"], source, tuple(uses), tuple(automations), bot.get("includePstack", False))

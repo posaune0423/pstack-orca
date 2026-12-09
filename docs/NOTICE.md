@@ -10,4 +10,4 @@ Orca bot templates, host integration, packaging and build/install tools are by A
 
 The additional pinned How, Brainmaxxing and Noodle collections come from Lauren Tan's public repositories under their included licenses. Their source files and links are preserved in `vendor/lauren/` and verified by `vendor/collections.lock.json`. Some Noodle skills are bundled third-party dependencies; their adjacent license notices are retained, and repository ownership is not presented as original authorship of every such file. Namespaced wrappers load the full originals without overwriting pstack's same-name workflows.
 
-Bot references and author attribution are recorded in each template manifest and [authored/research.json](../authored/research.json). Foreman's attribution remains provisional. Benny includes Lauren Tan's MIT-licensed automation workflows.
+Bot references and author attribution are recorded in each template manifest and [vendor/research.json](../vendor/research.json). Foreman's attribution remains provisional. Benny includes Lauren Tan's MIT-licensed automation workflows.

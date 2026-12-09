@@ -5,4 +5,4 @@ description: "Triage Slack issue reports with one thread-only verdict, evidence 
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-Read [Benny on Orca](../../docs/benny-orca.md), then the [complete original workflow](../../benny/skills/triage-issue-reports/SKILL.md). Keep the original reproduction, thread-routing and draft-fix policy.
+Read [Benny on Orca](../../docs/benny-orca.md), then the [complete original workflow](../../vendor/pstack/automations/benny/skills/triage-issue-reports/SKILL.md). Keep the original reproduction, thread-routing and draft-fix policy.
