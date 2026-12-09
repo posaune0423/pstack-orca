@@ -21,6 +21,8 @@ COPIED = {"skills": "skills", "agents": "agents", "automations/benny": "benny", 
 # Folders the build owns: a file in one of them that the build does not write is removed.
 GENERATED = ("skills", "agents", "benny", "bots", "docs/guide")
 MODEL_DEFAULTS = Path("skills/setup-pstack/model-defaults.json")
+# The one manifest written by hand. The other hosts' manifests repeat its fields, so the build writes them.
+MANIFEST = Path(".claude-plugin/plugin.json")
 # Roles whose value is a list: one subagent runs per entry, or one judge is picked from the list.
 PANEL_ROLES = ("arena runners", "arena cross-judge pool", "interrogate reviewers")
 EFFORTS = ("xhigh", "high", "medium", "low")
@@ -222,6 +224,22 @@ def collection_wrappers():
     return result
 
 
+def host_manifests():
+    """The Claude Code marketplace entry, the Cursor manifest and the Gemini extension, from the Claude Code manifest."""
+    plugin = read_json(ROOT / MANIFEST)
+    shared = {key: plugin[key] for key in ("name", "version", "description")}
+    context = "GEMINI.md"
+    if not (ROOT / context).is_file():
+        raise ValueError(f"gemini-extension.json names {context} as its context file, and the package has none")
+    documents = {
+        ".claude-plugin/marketplace.json": {"name": plugin["name"], "description": plugin["description"], "owner": plugin["author"],
+                                            "plugins": [{"name": plugin["name"], "source": "./", **shared}]},
+        ".cursor-plugin/plugin.json": {"name": plugin["name"], "displayName": "pstack for Orca", **plugin, "skills": "./skills/", "agents": "./agents/", "category": "developer-tools"},
+        "gemini-extension.json": {**shared, "contextFileName": context},
+    }
+    return {Path(path): json_text(document).encode() for path, document in documents.items()}
+
+
 @dataclass(frozen=True)
 class Step:
     reads: str
@@ -237,6 +255,7 @@ STEPS = (
     Step("vendor/pstack/skills/setup-pstack/SKILL.md, vendor/pstack/docs/harness/claude-code.md", str(MODEL_DEFAULTS), model_defaults_file),
     Step("vendor/lauren/<collection>/**/SKILL.md", "skills/<collection>-<name>/SKILL.md", collection_wrappers),
     Step("authored/lauren-bots.json", "bots/<id>/, skills/<bot skill>/SKILL.md, skills/benny-*/SKILL.md", bot_templates.outputs),
+    Step(str(MANIFEST), ".claude-plugin/marketplace.json, .cursor-plugin/plugin.json, gemini-extension.json", host_manifests),
 )
 # One more step runs after these, in build(): readme_tables.documents() fills the marked tables in README.md,
 # docs/README.ja.md and docs/INVENTORY.md from everything above.

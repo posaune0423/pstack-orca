@@ -466,10 +466,6 @@ class PackageTests(unittest.TestCase):
         tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files"], check=True, capture_output=True, text=True).stdout.splitlines()
         self.assertEqual({line.split("/", 1)[0] for line in tracked}, fixed | folders)
 
-    def test_gemini_manifest_names_an_existing_context_file(self):
-        context = json.loads((ROOT / "gemini-extension.json").read_text())["contextFileName"]
-        self.assertTrue((ROOT / context).is_file())
-
     def test_relative_links_in_hand_written_documents_resolve(self):
         documents = [ROOT / "README.md", ROOT / "AGENTS.md", *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "docs/harness").glob("*.md"))]
         for document in documents:
@@ -479,10 +475,6 @@ class PackageTests(unittest.TestCase):
                     continue
                 with self.subTest(document=str(document.relative_to(ROOT)), link=link):
                     self.assertTrue((document.parent / link).exists())
-
-    def test_host_manifests_agree_on_name_and_version(self):
-        manifests = [json.loads((ROOT / file).read_text()) for file in [".claude-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"]]
-        self.assertEqual({(manifest["name"], manifest["version"]) for manifest in manifests}, {("pstack-orca", manifests[0]["version"])})
 
     def test_generated_agents_carry_no_fixed_model(self):
         for agent in (ROOT / "agents").glob("*.md"):
