@@ -7,7 +7,7 @@ skills it uses under another name (`upstreamSkills`), and its automations.
 import os
 from pathlib import Path
 
-from package import LAUREN_BOTS, PSTACK, ROOT, Automation, BotTemplate, json_text, metadata, original_link, read_json, skill_head
+from package import LAUREN_BOTS, LOCKS, PSTACK, ROOT, Automation, BotTemplate, json_text, metadata, original_link, read_json, skill_head
 
 # The head Orca itself seeds a bot's MEMORY.md with. Facts follow as one list line each.
 MEMORY_HEAD = "# Memory\n\nOne line per fact, newest first. Longer notes go in memory/<topic>.md.\n\n"
@@ -55,6 +55,7 @@ def outputs():
     """{path: bytes} for every template file and bot skill."""
     result, names = {}, set()
     bots = read_json(LAUREN_BOTS)["bots"]
+    upstream = read_json(ROOT / LOCKS[0])
     # An automation prompt loads its skill without a person, so only skills no automation names stay slash-command only.
     automation_skills = {automation["skill"] for bot in bots for automation in bot["automations"]}
     for bot in bots:
@@ -69,7 +70,9 @@ def outputs():
             prompt = f"automations/{automation['id']}.md"
             automations.append(Automation.from_json({**automation, "prompt": prompt}, f"scripts/lauren-bots.json: {bot['id']}"))
             result[directory / prompt] = PROMPT.format(skill=automation["skill"]).encode()
-        source = {"url": bot["sourceUrl"], "creator": "Lauren Tan (poteto)", "attribution": bot["attribution"]}
+        url = (f"{upstream['repository']}/tree/{upstream['commit']}/{upstream['subdirectory']}/{bot['sourcePath']}"
+               if "sourcePath" in bot else bot["sourceUrl"])
+        source = {"url": url, "creator": "Lauren Tan (poteto)", "attribution": bot["attribution"]}
         template = BotTemplate(bot["id"], bot["name"], bot["purpose"], source, tuple(uses), tuple(automations), bot.get("includePstack", False))
         result[directory / "template.json"] = json_text(template.to_json()).encode()
         result[directory / "SOUL.md"] = soul(bot, uses, template.include_pstack).encode()

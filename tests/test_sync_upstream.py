@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -12,6 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import sync_upstream
+import bot_templates
 
 OK = [sys.executable, "-c", "print('fine')"]
 REJECT = "import sys; sys.exit('Patch no longer matches upstream exactly: skills/alpha/SKILL.md')\n"
@@ -126,6 +128,17 @@ class SyncUpstreamTests(unittest.TestCase):
         self.assertEqual(os.readlink(self.root / "vendor/lauren/how/link"), "../skills")
         self.assertFalse((self.root / "vendor/lauren/how/docs").exists())
         self.assert_vendor_matches_lock(source, "vendor/lauren/how")
+
+    def test_benny_source_url_follows_the_synced_commit(self):
+        shutil.copytree(ROOT / "vendor/pstack/automations/benny", self.plugins / "pstack/automations/benny")
+        for message in ("add Benny", "advance upstream"):
+            revision = commit(self.plugins, message, {"pstack/skills/alpha/SKILL.md": message + "\n"})
+            _, code = self.sync(["pstack"])
+            self.assertEqual(code, 0)
+            with patch.object(bot_templates, "ROOT", self.root):
+                generated = bot_templates.outputs()
+            template = json.loads(generated[Path("bots/benny/template.json")])
+            self.assertEqual(template["source"]["url"], f"{self.plugins}/tree/{revision}/pstack/automations/benny")
 
     def test_same_ref_twice_changes_nothing(self):
         first, _ = self.sync()
