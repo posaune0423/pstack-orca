@@ -33,7 +33,7 @@ python3 scripts/sync_upstream.py --source pstack --ref <sha>  # pin one upstream
 
 `--source` takes `pstack`, `how`, `brainmaxxing`, `noodle` or `all`. Without `--ref` it pins the latest upstream commit; for `pstack` that is the latest commit touching `pstack/` in `cursor/plugins`. The script fetches that commit with `git`, replaces `vendor/pstack/` or `vendor/lauren/<id>/`, rewrites `vendor/upstream.lock.json` and `vendor/collections.lock.json` from the fetched tree, then runs the three commands above. Paths under `omitted` in a lock stay out, and a source with an `include` list keeps only those paths. Running it again with the same commit changes nothing.
 
-It prints one JSON report: the old and new commit, the upstream commits in between, added, removed and modified files, `staleReferences` (tracked text that still names the replaced commit or version, such as [NOTICE.md](NOTICE.md)), `mismatches` and the check results. The exit codes are in the [README](../README.md#upstream).
+It prints one JSON report: the old and new commit, the upstream commits in between, added, removed and modified files, `staleReferences` (tracked text that still names the replaced commit or version), `mismatches` and the check results. The exit codes are in the [README](../README.md#upstream).
 
 When the build stops after a sync:
 
