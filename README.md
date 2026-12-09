@@ -176,13 +176,7 @@ How the build adapts upstream, and what the checks do not cover: [maintaining.md
 | `tests/`, `.github/` | The tests and the CI that runs them with `build.py --check` | People |
 | `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Host manifests, at the paths each host fixes | People write `.claude-plugin/plugin.json` and `GEMINI.md`; `scripts/build.py` writes the other three from that manifest |
 
-After changing a hand-written skill or bot, a script, its input or a host mapping:
-
-```sh
-python3 scripts/build.py          # regenerate, including the tables in this file
-python3 scripts/build.py --check  # what CI runs
-python3 -m unittest discover -s tests
-```
+After changing a hand-written skill or bot, a script, its input or a host mapping, run the build and the checks: the three commands are at the top of [maintaining.md](docs/maintaining.md).
 
 The tables in this file between `<!-- generated:… -->` markers are written by `build.py`. Edit the text around them, not the tables. Rules for working on this repository are in [AGENTS.md](AGENTS.md).
 

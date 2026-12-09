@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 2,
   "name": "den",
   "purpose": "Relay the parent's authorized requests to an explicit allowlist of family bots.",
   "source": {

@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 2,
   "name": "benny",
   "purpose": "Triage scoped issue reports and coordinate verified reproduction or a reviewable draft fix.",
   "source": {

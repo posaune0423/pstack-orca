@@ -1,6 +1,6 @@
 # Orca bot layout
 
-What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates and this repository's folders map onto that. Read this before changing `install-bot` (`scripts/bot_install.py`), a file under `bots/`, or anything that writes into a bot home.
+What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates map onto that. The repository's own folders are in the [README](../../README.md#repository-layout). Read this before changing `install-bot` (`scripts/bot_install.py`), a file under `bots/`, or anything that writes into a bot home.
 
 ## What this was checked against
 
@@ -160,17 +160,6 @@ How Orca names automations, from the examples in `orca automations create --help
 
 `test_every_template_declares_existing_skills_and_titled_automations` checks that every automation name in a template is a title with a space or an uppercase letter, so a slug cannot be passed as `--name`.
 
-### Upstream's Cursor and Grok wording
-
-Upstream pstack is written for Cursor, and its bot skill for Grok bots. `vendor/` keeps that text unchanged. The build rewords every Markdown file it generates from `vendor/pstack/` with `scripts/host-terms.json`:
-
-- `terms`: text to find and its replacement, in order, specific phrases first. A term that no longer matches upstream changes nothing; `build.py` prints it as unused.
-- `dropBlocks`: a paragraph or list item to remove, named by the file and the words it starts with. Used where Orca has no counterpart, such as Cursor's Custom Modes.
-
-`test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording` fails when the generated `skills/`, `agents/`, `bots/` or `docs/guide/` still contain such wording. Allowed: the `watch-pr` source code, which names GitHub's review bot in identifiers, and the `url` line that credits where a bot came from. The Benny pack is not copied: the `benny-*` skills link to it in `vendor/pstack/automations/benny/`, where it still describes its Cursor deployment, and [Benny on Orca](../benny-orca.md) maps that to Orca.
-
-A few files replace an upstream file whole instead of being reworded: `make-bot-ui`, `setup-pstack` and `worktree-audit.sh`. `HAND_WRITTEN` in `scripts/build.py` records the upstream blob each was written against. When upstream changes one, `build.py` and `build.py --check` stop and name it, so an Orca version cannot silently fall behind.
-
 ## How pstack-orca templates map onto this
 
 A template is `bots/<slug>/`. Dr. EggBot is written by hand in `bots/dr-eggbot/`, which `HAND_WRITTEN` in `scripts/build.py` lists so the build leaves it alone. The other templates are generated from `scripts/lauren-bots.json` by `scripts/bot_templates.py`.
@@ -199,25 +188,6 @@ A template is `bots/<slug>/`. Dr. EggBot is written by hand in `bots/dr-eggbot/`
 3. **The linked-project route is not used.** Orca looks for `<project>/.agents/skills` or `<project>/.claude/skills`; this package keeps its skills in `skills/` at the root and copies a bot's skills into its home instead.
 4. **Templates are not in Orca's shared-bot format.**
 5. **A copied skill carries absolute paths into this checkout.** A bot shared to another machine, or a moved checkout, needs `install-bot` run again.
-
-## The repository's top level
-
-The top level holds only what a host or GitHub reads from there, and the folders that plugin loaders and the installer read by path. Documents go in `docs/`. `tests/test_package.py` has the list of allowed top-level entries and fails when the tracked entries differ from it. "Build" is `scripts/build.py`. "Installer" is `scripts/pstack.py` and the files its subcommands live in (`bot_install.py`, `bot_automations.py`, `model_setup.py`).
-
-| Entry | What it is | Read by |
-| --- | --- | --- |
-| `vendor/pstack/`, `vendor/lauren/` | Upstream originals, byte for byte: pstack, and Lauren Tan's How, Brainmaxxing and Noodle | Build; the wrapper skills, which link into `vendor/lauren/`, and the `benny-*` skills, which link into `vendor/pstack/automations/benny/`; `pstack.py init-brain`; `scripts/snapshot.py`; `scripts/sync_upstream.py`, which is the only thing that changes them |
-| `vendor/upstream.lock.json`, `vendor/collections.lock.json` | The Git blob hash of every vendored file, beside what they pin | Build (`validate_vendor`), `sync_upstream.py` |
-| `vendor/research.json` | Where each original came from: reference URLs, creator attribution, what was left out | People |
-| `skills/` | The published payload: upstream skills with the adapter line and reworded text, the wrapper skills and the bot skills, generated; the Orca skills and Orca versions listed in `HAND_WRITTEN` in `scripts/build.py`, written by hand | The Claude Code and Cursor plugin manifests, the Gemini extension, `pstack.py install` (link targets) and `install-bot` (copies) |
-| `agents/` | Generated from `vendor/pstack/agents/`, without the fixed model | Plugin manifests; the runtime adapter |
-| `bots/` | Bot templates: generated from `scripts/lauren-bots.json`, except the hand-written `dr-eggbot/` | `pstack.py offer-bot`, `install-bot`, `automations`, `list` |
-| `docs/guide/` | Generated: upstream's user guide, reworded like the skills | People; `skills/poteto-help` links to its pages |
-| `docs/harness/` | Hand-written adapters | Every generated skill, through its first line |
-| `docs/bots.md`, `docs/models.md`, `docs/maintaining.md`, `docs/benny-orca.md`, `docs/INVENTORY.md`, `docs/NOTICE.md`, `docs/README.ja.md` | Hand-written, except the tables between `<!-- generated:… -->` markers in `INVENTORY.md`, `README.ja.md` and the top-level `README.md`, which the build writes. `NOTICE.md` says who wrote what and which upstream commit is vendored; it sits here, not beside `LICENSE`, because the top level is kept small. | People; the Benny skills link to `benny-orca.md` |
-| `scripts/`, `tests/`, `.github/` | Hand-written | People, CI |
-| `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Manifests, at the paths each host fixes. `.claude-plugin/plugin.json` and `GEMINI.md` are hand-written; the build writes the other three from that manifest | The Claude Code, Cursor and Gemini loaders |
-| `AGENTS.md`, `README.md`, `LICENSE`, `.gitignore` | Rules for working on this repository; the entry page; the MIT text; what Git leaves untracked | Coding agents, people, Git |
 
 ## Checking this document after an Orca update
 

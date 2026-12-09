@@ -1,5 +1,4 @@
 {
-  "schemaVersion": 2,
   "name": "wing",
   "purpose": "Draft truthful dating-app text from the user's supplied context.",
   "source": {

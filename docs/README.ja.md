@@ -176,13 +176,7 @@ python3 scripts/sync_upstream.py --source pstack --ref <sha>  # 1 つの上流�
 | `tests/`、`.github/` | テストと、テストと `build.py --check` を実行する CI | 人 |
 | `.claude-plugin/`、`.cursor-plugin/`、`gemini-extension.json`、`GEMINI.md` | 各ホストが決めた場所に置くマニフェスト | `.claude-plugin/plugin.json` と `GEMINI.md` は人が書く。残りの 3 つは `scripts/build.py` がそのマニフェストから書く |
 
-手書きの skill や bot、スクリプトとその入力、ホストの対応表を変えたあとに実行するもの:
-
-```sh
-python3 scripts/build.py          # 再生成する（このファイルの表も含む）
-python3 scripts/build.py --check  # CI が実行するもの
-python3 -m unittest discover -s tests
-```
+手書きの skill や bot、スクリプト、その入力、ホストの対応表を変更したら、ビルドとチェックを実行します。3 つのコマンドは [maintaining.md](maintaining.md) の冒頭にあります。
 
 このファイルで `<!-- generated:… -->` マーカーに挟まれた表は `build.py` が書きます。表ではなく、前後の文章を編集してください。このリポジトリで作業するときの規則は [AGENTS.md](../AGENTS.md) にあります。
 
