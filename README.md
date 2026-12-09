@@ -21,7 +21,7 @@ Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) engine
 
 ## Install
 
-Requires Python 3.9 or later and the agent's own CLI. Keep the checkout where you cloned it: the installer makes links into it.
+Requires Python 3.9 or later and the agent's own CLI. Run the commands from this checkout and replace example paths with your own. Keep the checkout where you cloned it: the installer makes links into it.
 
 ```sh
 git clone https://github.com/posaune0423/pstack-orca.git
@@ -43,22 +43,24 @@ python3 scripts/pstack.py install --target claude --project /absolute/path/to/pr
 - Installing does not install what a workflow itself needs, such as `git`, `gh`, `jq`, `rg` or Node, and it grants no connector access.
 - On Windows, use a shell and an account that can create directory symlinks, or the Claude Code or Gemini plugin install.
 
-To set up a bot from a template:
+To set up a bot from a template, preview each step first:
 
 ```sh
 # 1. Print the `orca bot create --offer` command. From an Orca bot chat, add --apply to show the owner the Create bot card.
 python3 scripts/pstack.py offer-bot --template dr-eggbot --agent codex
-# 2. After the owner accepted the card: copy the template's Soul, memory facts and skills into the bot's folder.
-python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home ~/.orca/bots/<folder>
-# 3. Register the template's automations, disabled.
+# 2. After the owner accepts: preview the install into the existing folder containing bot.json.
+python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
+# 3. Preview the template's disabled automations.
 python3 scripts/pstack.py automations --template dr-eggbot --bot "<bot name>" --timezone Asia/Tokyo
 ```
 
-Which model each pstack role uses is set with `python3 scripts/pstack.py setup`; see [models.md](docs/models.md).
+After reviewing each plan, repeat `offer-bot` with `--apply`, `install-bot` with `--apply --replace-soul`, and `automations` with `--apply --receipt "/absolute/path/to/bot/.pstack-orca/automations.jsonl"`. Orca seeds a Soul when it creates a bot; replacing it saves a backup first. See [bots.md](docs/bots.md).
+
+Set each pstack role's model with `python3 scripts/pstack.py setup --output /absolute/path/to/project/.pstack/models.json`; see [models.md](docs/models.md). Without `--output`, setup writes into the current folder.
 
 ## Skills
 
-An upstream skill is an entry point a person starts by typing its name, so it keeps upstream's `disable-model-invocation: true`. A skill that a bot or an automation has to pick up without anyone typing does not carry that flag.
+Human entry points keep `disable-model-invocation: true`; skills intended for bots or automatic selection omit it. The tables describe that flag, not a restriction enforced by every host. Use the invocation syntax in the install table above.
 
 <!-- generated:skills -->
 
@@ -151,7 +153,7 @@ In Orca an automation is anything that starts a bot's run without a person typin
 
 ```sh
 python3 scripts/sync_upstream.py --source all                # the latest commit of every upstream
-python3 scripts/sync_upstream.py --source pstack --ref <sha>  # pin one upstream to a commit
+python3 scripts/sync_upstream.py --source pstack --ref "<sha>"  # pin one upstream to a commit
 ```
 
 It replaces the vendored files, rewrites the locks, rebuilds, runs the tests and prints one JSON report. The exit code says what is left to do:
@@ -169,16 +171,18 @@ How the build adapts upstream, and what the checks do not cover: [maintaining.md
 
 | Path | What it holds | Changed by |
 | --- | --- | --- |
-| `vendor/` | Upstream originals, their lock files, and `research.json`, the record of where each original came from | `scripts/sync_upstream.py`; people for `research.json` |
+| `vendor/` | Upstream originals (including Benny in `pstack/automations/benny/`), two lock files, and the provenance notes in `research.json` | `scripts/sync_upstream.py`; people for `research.json` |
 | `skills/`, `agents/`, `bots/`, `docs/guide/` | Generated, except the hand-written Orca skills and Dr. EggBot that `HAND_WRITTEN` in `scripts/build.py` lists. `skills/` is what gets installed | `scripts/build.py`; people for the hand-written files |
-| `docs/` | This package's documents; `docs/harness/` holds the adapter for each host | People, except the tables between `generated` markers |
+| `docs/` | This package's documents; `docs/harness/` holds the host adapters and bot layout reference | People, except generated `docs/guide/` and tables between `generated` markers |
 | `scripts/` | `build.py` and `readme_tables.py` with their inputs (`host-terms.json`, the wording table; `lauren-bots.json`, the bot summaries), `sync_upstream.py`, the installer `pstack.py`, `snapshot.py` | People |
 | `tests/`, `.github/` | The tests and the CI that runs them with `build.py --check` | People |
-| `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`, `GEMINI.md` | Host manifests, at the paths each host fixes | People write `.claude-plugin/plugin.json` and `GEMINI.md`; `scripts/build.py` writes the other three from that manifest |
+| `.claude-plugin/plugin.json` | The package name, version, description and author | People |
+| `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` | Host manifests derived from `.claude-plugin/plugin.json` | `scripts/build.py` |
+| `GEMINI.md` | Instructions loaded by the Gemini extension | People |
 
 After changing a hand-written skill or bot, a script, its input or a host mapping, run the build and the checks: the three commands are at the top of [maintaining.md](docs/maintaining.md).
 
-The tables in this file between `<!-- generated:… -->` markers are written by `build.py`. Edit the text around them, not the tables. Rules for working on this repository are in [AGENTS.md](AGENTS.md).
+`build.py` calls `scripts/readme_tables.py` to write the tables between `<!-- generated:… -->` markers. Change that script or its inputs, then rebuild; edit other prose and tables directly. Rules for working on this repository are in [AGENTS.md](AGENTS.md).
 
 ## License
 

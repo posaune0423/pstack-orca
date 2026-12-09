@@ -29,21 +29,21 @@ Benny triages issue reports from a Slack channel and reproduces confirmed bugs. 
 
    ```sh
    python3 scripts/pstack.py offer-bot --template benny --apply      # from an Orca bot chat; the owner accepts the card
-   python3 scripts/pstack.py install-bot --template benny --bot-home <the bot's folder> --apply --replace-soul
+   python3 scripts/pstack.py install-bot --template benny --bot-home "/absolute/path/to/bot" --apply --replace-soul
    ```
 3. Connect Slack and the tracker from the bot's chat with `orca bot connectors --offer <service>`. An event fires only in a channel the bot is in: `orca slack check <#channel> --join`.
 4. Put the project's configuration under `.pstack/benny/`, starting from `vendor/pstack/automations/benny/templates/configuration.example.yaml` and the two example maps. The example still names `.cursor/benny/` in `routing.map_path` and `control.feature_map_path`; set both to the `.pstack/benny/` paths.
 5. Register both automations, disabled:
 
    ```sh
-   python3 scripts/pstack.py automations --template benny --bot <bot name> \
+   python3 scripts/pstack.py automations --template benny --bot "<bot name>" \
      --choose "Triage issue reports=on:slack.message in=#<channel>" \
      --choose "Reproduce confirmed bugs=on:slack.message in=#<channel>" \
-     --apply --receipt <the bot's folder>/.pstack-orca/automations.jsonl
+     --apply --receipt "/absolute/path/to/bot/.pstack-orca/automations.jsonl"
    ```
 
    The command asks Orca whether the event exists and the bot has the Slack connector before it creates anything.
-6. Read the saved automations back with `orca automations show <id>` and set each one's agent and model if the owner chose them. Try a harmless report when the owner allows it, check that both automations ran on it, and enable each automation only after the owner has chosen its scope.
+6. Read the saved automations back with `orca automations show <id>` and set each one's agent and model if the owner chose them. After the owner chooses the scope and authorizes a test, enable both automations, send a harmless report, and check that both ran on it and replied in its thread.
 
 Without a Slack connector the bot cannot read the channel at all, so connect Slack first. For a source Orca has no event for, tell the owner; do not poll for it on a schedule without being asked.
 

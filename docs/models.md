@@ -3,7 +3,7 @@
 Run `setup-pstack` in your agent, or write the model configuration from the command line:
 
 ```sh
-python3 scripts/pstack.py setup --budget large
+python3 scripts/pstack.py setup --budget large --output /absolute/path/to/project/.pstack/models.json
 ```
 
 A new configuration starts from upstream pstack's default per role, in Claude Code's model names (`opus xhigh` for code and judgment; `fable high`, `opus high` and the parent model for the review panels). The build reads those defaults from `vendor/` into `skills/setup-pstack/model-defaults.json`, so they follow upstream.

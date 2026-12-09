@@ -13,10 +13,10 @@ This prints the `orca bot create --offer` command. From an authorized Orca bot c
 ## 2. Install the template into the bot's folder
 
 ```sh
-python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home ~/.orca/bots/<folder>
+python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
 ```
 
-Do this while the bot is idle. What `--apply` writes:
+Replace the path with the existing bot folder containing `bot.json`, and keep the bot idle. The preview's `requiredFlags` lists `--replace-soul` when the Soul differs. Orca seeds a Soul at creation, so after reviewing it, repeat the command with `--apply --replace-soul`. What it writes:
 
 | In the bot's folder | What happens |
 | --- | --- |

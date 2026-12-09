@@ -2,6 +2,14 @@
   "about": "How the build turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. Applied to every Markdown file generated from vendor/pstack/. vendor/ itself is never edited.",
   "terms": [
     {
+      "find": "You only override what you care about. A role with no line in the rule keeps the skill's default. To restore a default, delete that role's line. A rerun of `/setup-pstack` keeps any role whose model differs from the default. When a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. That run replaces the old defaults it recognizes, tells you which, and keeps your other choices. To drop a pin it does not recognize, delete that role's line or the file first.",
+      "replace": "The portable configuration is JSON, with selections under `roles` and explicit choices recorded under `chosen`. Changing the budget preserves chosen roles and values that differ from the current defaults. It does not migrate an older default automatically. Run `/setup-pstack` to review the choices against available models; see [model configuration](../models.md)."
+    },
+    {
+      "find": "After setup, start a new chat. The model rule applies to new sessions.",
+      "replace": "The runtime adapter reads the configuration at the next skill run; a new chat is not required."
+    },
+    {
       "find": "Point an agent at its [`FOR_AGENTS.md`](../../vendor/pstack/automations/benny/FOR_AGENTS.md) and name the target repository to set it up.",
       "replace": "To run it as an Orca bot, follow [Benny on Orca](../benny-orca.md)."
     },
