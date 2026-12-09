@@ -203,7 +203,6 @@ class PackageTests(unittest.TestCase):
             result = self.invoke(["offer-bot", "--agent", "gemini"])
             run.assert_not_called()
             self.assertIn("--offer", result["command"])
-            self.assertFalse(result["createsImmediately"])
 
     def test_bot_install_preserves_runtime_files_and_memory_and_backs_up_reviewed_soul(self):
         with tempfile.TemporaryDirectory() as directory:

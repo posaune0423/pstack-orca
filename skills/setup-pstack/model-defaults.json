@@ -1,8 +1,4 @@
 {
-  "from": [
-    "vendor/pstack/skills/setup-pstack/SKILL.md",
-    "vendor/pstack/docs/harness/claude-code.md"
-  ],
   "agent": "claude",
   "panels": [
     "arena runners",
