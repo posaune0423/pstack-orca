@@ -1,3 +1,4 @@
+import { help } from "./cli.ts";
 import { parseArgs } from "node:util";
 import { fail, join, jsonText, readJson, save } from "../package.ts";
 import { type Result, skill, summary } from "./run_eval.ts";
@@ -160,6 +161,9 @@ Please respond with only the new description text in <new_description> tags, not
   return next;
 }
 if (import.meta.main) {
+  help(
+    "improve_description.ts --eval-results FILE --skill-path DIR --model MODEL [--history FILE] [--verbose]",
+  );
   try {
     const { values: v } = parseArgs({
       args: Deno.args,

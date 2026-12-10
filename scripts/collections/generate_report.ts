@@ -1,3 +1,4 @@
+import { help } from "./cli.ts";
 import { parseArgs } from "node:util";
 import { fail, readJson, save } from "../package.ts";
 import type { Result } from "./run_eval.ts";
@@ -241,6 +242,7 @@ const TABLE_HEADER = `
                 <th class="query-col">Description</th>
 `;
 if (import.meta.main) {
+  help("generate_report.ts INPUT [-o OUTPUT] [--skill-name NAME]");
   try {
     const { values: v, positionals: [input] } = parseArgs({
       args: Deno.args,

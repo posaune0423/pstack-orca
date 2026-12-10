@@ -1,3 +1,4 @@
+import { help, openReport } from "./cli.ts";
 import { parseArgs } from "node:util";
 import { Buffer } from "node:buffer";
 import { extname } from "node:path";
@@ -149,6 +150,9 @@ export function html(
   );
 }
 if (import.meta.main) {
+  help(
+    "generate_review.ts WORKSPACE [-p PORT] [-n NAME] [--previous-workspace DIR] [--benchmark FILE] [-s HTML]",
+  );
   try {
     const { positionals: [dir], values: v } = parseArgs({
       args: Deno.args,
@@ -175,8 +179,11 @@ if (import.meta.main) {
         Deno.serve({
           hostname: "127.0.0.1",
           port,
-          onListen: ({ port }) =>
-            console.log("Eval Viewer: http://localhost:" + port),
+          onListen: ({ port }) => {
+            const url = "http://localhost:" + port;
+            console.log("Eval Viewer: " + url);
+            openReport(url);
+          },
         }, async (req) => {
           const path = new URL(req.url).pathname;
           if (req.method === "GET" && ["/", "/index.html"].includes(path)) {

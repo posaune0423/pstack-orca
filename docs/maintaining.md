@@ -28,7 +28,7 @@ The wording table, `scripts/host-terms.json`, has two lists:
 - `terms`: text to find and its replacement, in order, specific phrases first. A term that no longer matches upstream changes nothing; `build.ts` prints it as unused.
 - `dropBlocks`: a paragraph or list item to remove, named by the file and the words it starts with. Used where Orca has no counterpart, such as Cursor's Custom Modes.
 
-`test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording` fails when the generated `skills/`, `agents/`, `bots/` or `docs/guide/` still contain such wording. Allowed: the `watch-pr` source code, which names GitHub's review bot in identifiers, and the `url` line that credits where a bot came from. The Benny pack is not copied: the `benny-*` skills link to it in `vendor/pstack/automations/benny/`, where it still describes its Cursor deployment, and [Benny on Orca](benny-orca.md) maps that to Orca.
+The generated-wording test in `tests/catalog_test.ts` fails when the generated `skills/`, `agents/`, `bots/` or `docs/guide/` still contain such wording. Allowed: the `watch-pr` source code, which names GitHub's review bot in identifiers, and the `url` line that credits where a bot came from. The Benny pack is not copied: the `benny-*` skills link to it in `vendor/pstack/automations/benny/`, where it still describes its Cursor deployment, and [Benny on Orca](benny-orca.md) maps that to Orca.
 
 ## Taking in upstream
 

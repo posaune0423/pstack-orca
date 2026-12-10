@@ -1,3 +1,4 @@
+import { help, openReport } from "./cli.ts";
 import { parseArgs } from "node:util";
 import { tmpdir } from "node:os";
 import { basename, fail, join, readJson, save } from "../package.ts";
@@ -74,6 +75,7 @@ export async function loop(
   args: string[],
   evaluateQueries = evaluate,
   update = improve,
+  show = openReport,
 ) {
   const { values: v } = parseArgs({
     args,
@@ -107,6 +109,13 @@ export async function loop(
           stamp.replaceAll("-", "") + ".html",
       )
       : v.report;
+  if (path) {
+    save(
+      path,
+      "<html><body><h1>Starting optimization loop...</h1><meta http-equiv='refresh' content='5'></body></html>",
+    );
+    show(path);
+  }
   let description = v.description || s.description, reason = "unknown";
   for (let i = 1; i <= max; i++) {
     const evals = await evaluateQueries(
@@ -208,6 +217,9 @@ export async function loop(
   return result;
 }
 if (import.meta.main) {
+  help(
+    "run_loop.ts --eval-set FILE --skill-path DIR --model MODEL [--description TEXT] [--max-iterations N] [--num-workers N] [--timeout SECONDS] [--runs-per-query N] [--trigger-threshold RATE] [--holdout FRACTION] [--report PATH|auto|none] [--results-dir DIR] [--verbose]",
+  );
   try {
     console.log(JSON.stringify(await loop(Deno.args), null, 2));
   } catch (e) {

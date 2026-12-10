@@ -247,6 +247,10 @@ Deno.test("description eval, optimization loop and report run against determinis
               ),
           ),
         () => Promise.resolve("optimized"),
+        (path) => {
+          assert.equal(path, rep);
+          assert(exists(path));
+        },
       );
     assert.equal(result.exit_reason, "all_passed (iteration 2)");
     assert.equal(result.best_description, "optimized");
@@ -266,3 +270,49 @@ Deno.test("description eval, optimization loop and report run against determinis
     Deno.removeSync(d, { recursive: true });
   }
 });
+Deno.test("real eval CLI detects a fixture CLI tool call and removes its temporary command", () =>
+  temp((d) => {
+    const bin = join(d, "bin"),
+      skill = join(d, "demo"),
+      query = join(d, "queries.json"),
+      cmds = join(d, ".claude/commands");
+    Deno.mkdirSync(cmds, { recursive: true });
+    save(
+      join(skill, "SKILL.md"),
+      "---\nname: demo\ndescription: fixture\n---\nBody",
+    );
+    save(query, jsonText([{ query: "fixture", should_trigger: true }]));
+    save(
+      join(bin, "claude"),
+      `#!/bin/sh
+for f in .claude/commands/demo-skill-*.md; do
+  key=\${f##*/}; key=\${key%.md}
+  printf '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"%s"}}]}}\\n' "$key"
+done
+`,
+    );
+    Deno.chmodSync(join(bin, "claude"), 0o755);
+    const r = command(
+      Deno.execPath(),
+      [
+        "run",
+        "-A",
+        join(ROOT, "scripts/collections/run_eval.ts"),
+        "--eval-set",
+        query,
+        "--skill-path",
+        skill,
+        "--runs-per-query",
+        "1",
+      ],
+      d,
+      { PATH: bin },
+    );
+    assert.equal(r.status, 0, r.err);
+    assert.deepEqual(JSON.parse(r.out).summary, {
+      total: 1,
+      passed: 1,
+      failed: 0,
+    });
+    assert.deepEqual(entries(cmds), []);
+  }));

@@ -146,7 +146,7 @@ Templates use a short title with spaces for an automation. Bot names can also co
 
 ### Catching the wrong word with a test, not with a reminder
 
-`test_bot_facing_text_uses_orca_terms` in `tests/catalog_test.ts` fails when a word Orca does not use appears in what a bot or its owner reads.
+`bot-facing text uses Orca terms` in `tests/catalog_test.ts` fails when a word Orca does not use appears in what a bot or its owner reads.
 
 - **Scanned**: the hand-written skills, `scripts/lauren-bots.json`, every `scripts/*.ts`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
 - **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.

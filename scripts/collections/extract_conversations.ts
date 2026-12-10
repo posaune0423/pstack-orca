@@ -1,3 +1,4 @@
+import { help } from "./cli.ts";
 import { parseArgs } from "node:util";
 import {
   basename,
@@ -170,6 +171,9 @@ export function extract(args: string[], brain = false) {
   console.log(out);
 }
 if (import.meta.main) {
+  help(
+    "extract_conversations.ts OUTPUT_DIR [--claude-dir DIR] [--codex-dir DIR] [--cwd PATH] [--batches N] [--from DATE] [--to DATE] [--min-size BYTES]",
+  );
   try {
     extract(Deno.args);
   } catch (e) {

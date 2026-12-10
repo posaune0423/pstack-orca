@@ -1,3 +1,4 @@
+import { help } from "./cli.ts";
 import { parseArgs } from "node:util";
 import { extname } from "node:path";
 import { entries, exists, fail, join, readJson, save } from "../package.ts";
@@ -176,6 +177,9 @@ export function aggregate(dir: string, name?: string, path?: string) {
   };
 }
 if (import.meta.main) {
+  help(
+    "aggregate_benchmark.ts BENCHMARK_DIR [--skill-name NAME] [--skill-path DIR] [--output FILE]",
+  );
   try {
     const { positionals: [dir], values: v } = parseArgs({
       args: Deno.args,

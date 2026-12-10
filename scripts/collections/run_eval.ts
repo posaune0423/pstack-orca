@@ -1,3 +1,4 @@
+import { help } from "./cli.ts";
 import { parseArgs } from "node:util";
 import { createInterface } from "node:readline";
 import { spawn } from "node:child_process";
@@ -182,6 +183,9 @@ export async function evaluate(
   return { skill_name: name, description, results, summary: summary(results) };
 }
 if (import.meta.main) {
+  help(
+    "run_eval.ts --eval-set FILE --skill-path DIR [--description TEXT] [--num-workers N] [--timeout SECONDS] [--runs-per-query N] [--trigger-threshold RATE] [--model MODEL] [--verbose]",
+  );
   try {
     const { values: v } = parseArgs({
       args: Deno.args,
