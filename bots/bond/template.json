@@ -1,14 +1,13 @@
 {
   "name": "bond",
-  "purpose": "Complete one explicitly scoped confidential transformation with minimal retention.",
+  "purpose": "A confidentiality bot. ONLY job: take one confidential mission (transpose, extract, report), do it, write a short audit of what happened (steps and destinations, never the payload), then self-destruct the working copy.",
   "source": {
     "url": "https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv",
-    "creator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory"
+    "creator": "lauren 🎀",
+    "path": "vendor/grok-bots/bond.json"
   },
-  "includePstack": false,
-  "skills": [
-    "bond-mission"
-  ],
-  "automations": []
+  "skills": [],
+  "automations": [],
+  "memory": [],
+  "plugins": []
 }

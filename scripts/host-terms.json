@@ -415,5 +415,79 @@
       "startsWith": "Cursor confirms the plugin is installed.",
       "note": "Cursor's install confirmation."
     }
+  ],
+  "botTerms": [
+    {
+      "find": "Design a Grok Bot",
+      "replace": "Design an Orca bot"
+    },
+    {
+      "find": "design-grok-bot",
+      "replace": "design-an-orca-bot"
+    },
+    {
+      "find": "a new Grok Bot",
+      "replace": "a new Orca bot"
+    },
+    {
+      "find": "a Grok Bot",
+      "replace": "an Orca bot"
+    },
+    {
+      "find": "Grok Bots",
+      "replace": "Orca bots"
+    },
+    {
+      "find": "Grok Bot creation",
+      "replace": "Orca bot creation"
+    },
+    {
+      "find": "Grok Bot routines",
+      "replace": "Orca bot automations"
+    },
+    {
+      "find": "Grok Bot fleet",
+      "replace": "Orca bot fleet"
+    },
+    {
+      "find": "Grok Bot transcripts",
+      "replace": "Orca bot transcripts"
+    },
+    {
+      "find": "Grok Bot webhook",
+      "replace": "Orca bot webhook"
+    },
+    {
+      "find": "Cloud Agents",
+      "replace": "Orca workers"
+    },
+    {
+      "find": "Cloud Agent",
+      "replace": "Orca worker"
+    },
+    {
+      "find": "CloudAgent",
+      "replace": "Orca worker"
+    },
+    {
+      "find": "cloud agents",
+      "replace": "Orca workers"
+    },
+    {
+      "find": "a cloud agent",
+      "replace": "an Orca worker"
+    },
+    {
+      "find": "SendToAgent",
+      "replace": "orca orchestration send --to bot:<name> --type handoff"
+    },
+    {
+      "find": "`~/.cursor/rules/pstack-models.mdc`",
+      "replace": "`~/.config/pstack-orca/models.json`"
+    },
+    {
+      "find": "over a webhook routine",
+      "replace": "over a webhook automation"
+    }
   ]
 }

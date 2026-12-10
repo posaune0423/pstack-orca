@@ -15,18 +15,18 @@ from package import JUNK, PSTACK, ROOT, SKILL_FOLDERS, BotTemplate, inside, json
 LINK = re.compile(r"\]\(([^)#\s]+)(#[^)\s]*)?\)")
 
 
-def skill_copy(name):
+def skill_copy(folder):
     """The files of one package skill as they go into a bot home: path inside the skill folder -> bytes.
 
     A home's skill is a real folder, so a relative link that leaves the skill folder is written as an absolute path into this package.
     """
-    folder = (ROOT / "skills" / name).resolve()
+    folder = folder.resolve()
     files = {}
     for path in sorted(folder.rglob("*")):
         if not path.is_file() or JUNK & set(path.relative_to(folder).parts):
             continue
         data = path.read_bytes()
-        if path.suffix == ".md":
+        if path.suffix == ".md" and inside(folder, ROOT / "skills"):
             def absolute(match):
                 target = match.group(1)
                 if "://" in target or target.startswith(("/", "mailto:")):
@@ -126,7 +126,7 @@ def back_up_soul(soul, folder):
         handle.write(soul.read_bytes())
 
 
-def replace_skill(target, content):
+def replace_skill(target, content, source):
     """Write a skill_copy() as the folder `target`. The whole copy is written beside it first, so a failed write leaves the installed skill as it was."""
     fresh = target.with_name(f".{target.name}.pstack-new")
     if fresh.exists():
@@ -134,7 +134,7 @@ def replace_skill(target, content):
     for path, data in content.items():
         (fresh / path).parent.mkdir(parents=True, exist_ok=True)
         (fresh / path).write_bytes(data)
-        shutil.copymode(ROOT / "skills" / target.name / path, fresh / path)
+        shutil.copymode(source / path, fresh / path)
     if target.is_dir():
         shutil.rmtree(target)
     fresh.rename(target)
@@ -143,7 +143,8 @@ def replace_skill(target, content):
 def install_bot(args):
     template = BotTemplate.load(args.template)
     source, own_skills = template.folder, sorted(template.skills)
-    missing = [name for name in own_skills if not (ROOT / "skills" / name / "SKILL.md").is_file()]
+    skills = (ROOT if template.id == "benny" else source) / "skills"
+    missing = [name for name in own_skills if not (skills / name / "SKILL.md").is_file()]
     if missing:
         raise ValueError("Template refers to missing skills: " + ", ".join(missing))
     destination = Path(args.bot_home).expanduser().resolve()
@@ -163,12 +164,12 @@ def install_bot(args):
     memory_text, added = merged_memory(memory.read_bytes().decode() if preserved_memory else None, seed_memory, date.today().isoformat(), archived | seeded)
     if replace_soul and args.apply and not args.replace_soul:
         raise ValueError(f"Existing bot content differs: {soul}. Review and merge it; the installer never overwrites it.")
-    changed_files = ([] if soul.exists() and not replace_soul else ["SOUL.md"]) + (["MEMORY.md"] if added else [])
+    changed_files = ([] if soul.exists() and not replace_soul else ["SOUL.md"]) + (["MEMORY.md"] if added or not preserved_memory else [])
     # The bot's own skills are real folders under skills/. Orca links them into .claude/skills and .agents/skills itself.
     copies, written = {}, {}
     for name in own_skills:
         target = destination / "skills" / name
-        copies[name] = skill_copy(name)
+        copies[name] = skill_copy(skills / name)
         written[name] = digest(copies[name])
         if package_link(target) or not (target.exists() or target.is_symlink()):
             continue
@@ -182,12 +183,12 @@ def install_bot(args):
         if replace_soul:
             back_up_soul(soul, destination / ".pstack-orca")
         soul.write_bytes(soul_text)
-        if added:
+        if added or not preserved_memory:
             memory.write_bytes(memory_text.encode())
         for link in old_links:
             link.unlink()
         for name, content in copies.items():
-            replace_skill(destination / "skills" / name, content)
+            replace_skill(destination / "skills" / name, content, skills / name)
         record_path.parent.mkdir(parents=True, exist_ok=True)
         # Skills of a template installed here earlier stay recorded, so a later run can still refresh them.
         record_path.write_text(json_text({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}, "memory": sorted(seeded | {fact for _, fact in fact_lines(seed_memory.split("\n"))})}), encoding="utf-8")

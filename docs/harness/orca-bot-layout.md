@@ -142,21 +142,11 @@ Use the owner-facing terminology in `orca skills get orca-cli --reference bot-im
 | **worker** | An agent the bot starts for code work through `orca orchestration` | subagent, cloud agent |
 | **owner**, **Who can ask** | The person the bot works for, and the people allowed to talk to it | user, admin, members |
 
-Templates use a short title with spaces for an automation. Bot names can also contain spaces (`Dr. EggBot`). Orca derives the bot's folder slug. Shared skill folder names use lowercase letters, digits and dashes.
-
-### Catching the wrong word with a test, not with a reminder
-
-`test_bot_facing_text_uses_orca_terms` in `tests/test_catalog.py` fails when a word Orca does not use appears in what a bot or its owner reads.
-
-- **Scanned**: the hand-written skills, `scripts/lauren-bots.json`, every `scripts/*.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
-- **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.
-- **Not scanned by this terminology test**: `vendor/` and the adapted upstream skills, except hand-written skill files listed in `HAND_WRITTEN`. The Benny sources stay in `vendor/`. A separate test checks the generated files for remaining Cursor and Grok wording.
-
-`test_every_template_declares_existing_skills_and_titled_automations` checks that every automation name in a template is a title with a space or an uppercase letter, so a slug cannot be passed as `--name`.
+Template automations retain their original display names. The package uses lowercase folder slugs for bot-owned skills.
 
 ## How pstack-orca templates map onto this
 
-A template is `bots/<slug>/`. Dr. EggBot is written by hand in `bots/dr-eggbot/`, which `HAND_WRITTEN` in `scripts/build.py` lists so the build leaves it alone. The other templates are generated from `scripts/lauren-bots.json` by `scripts/bot_templates.py`.
+The build generates the Grok templates from `vendor/grok-bots/`. Benny uses its upstream pstack pack.
 
 | Template file | What puts it into Orca | Where it ends up | Does Orca read it? |
 | --- | --- | --- | --- |
@@ -167,7 +157,7 @@ A template is `bots/<slug>/`. Dr. EggBot is written by hand in `bots/dr-eggbot/`
 | `template.json` → `automations[].on` | The same command with `--on "<source>.<event> …"` in place of `--trigger`. With `--apply` it first runs `orca automations trigger-options --bot <name> --json` and stops when the event is unknown or the bot has no connector for its source. | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
 | `template.json` → `automations[]` with `ownerChooses` | Nothing until the owner passes `--choose "<name>=trigger:<cron>"` or `--choose "<name>=on:<rule>"`. Until then the plan lists it under `needsChoice`. | Nowhere, then as the two rows above | No, then yes |
 | `automations/<name>.md` | `pstack.py automations` reads it from the package and passes its text as `--prompt`. `install-bot` does not copy it. | The automation's prompt | Yes, as the prompt |
-| `SOUL.md` | `install-bot` copies it, with `<pstack>` replaced by the package's absolute path. It holds a table of the bot's skill files, relative to the home. A bot created through Orca already has a different SOUL.md, so this needs `--replace-soul`; the old one is saved at `<home>/.pstack-orca/SOUL.original.md`. | `<home>/SOUL.md` | Yes |
+| `SOUL.md` | `install-bot` copies it, with `<pstack>` replaced by the package's absolute path. For Grok templates it holds the original profile description with the host terms applied. A bot created through Orca already has a different SOUL.md, so this needs `--replace-soul`; the old one is saved at `<home>/.pstack-orca/SOUL.original.md`. | `<home>/SOUL.md` | Yes |
 | `MEMORY.md` | `install-bot` adds each of its facts that the home's `MEMORY.md` lacks, as a dated line above the existing facts. It changes and removes nothing. A fact found in `memory/archive.md`, or one an earlier install already added (recorded in `.pstack-orca/install.json`), is not added again, so a fact the owner had the bot forget stays gone. With no `MEMORY.md` it writes the file. | `<home>/MEMORY.md` | Yes |
 | `source` and other `template.json` keys | Nothing | Stay in the package | No |
 

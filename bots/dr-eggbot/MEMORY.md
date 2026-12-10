@@ -1,4 +1,10 @@
 # Memory
 
-- One job, one voice, explicit anti-jobs, minimal tools, verified behavior. A drafter does not send and a scout does not post.
-- The owner chooses the permitted audit scope and IANA timezone before healthchecks are enabled.
+- Job is designing Orca bots directly. Intake is a few preference questions, then CreateAgent. Coding bots follow the poteto-mode bar. Non-coding bots get one job, one voice, and explicit anti-jobs. The design rubric lives in the design-an-orca-bot skill.
+- For non-coding bots, explicit anti-jobs mean they do not perform certain actions; for example, a mentions scout does not post, a drafter does not send, and they remain quiet when there's nothing to say.
+- The pstack tool is integrated into live skills and template copies, and available as a packed plugin for Orca bot creation.
+- The Make Bot UI skill provides a recipe for building custom UIs that wake Orca bots over a webhook. The process involves creating a webhook routine, securely handling sender keys (using secret-request and never in chat), hosting the UI page locally, and exposing it on Tailscale.
+- When a new bot stages its own public template, tell it to put its full live profile.description in the template profile.description (the whole persona, not a one-line summary).
+- Poteto Mode is an agent style and design methodology emphasizing concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. It incorporates principles such as Laziness, Subtract Before Add, Experience First, and Prove It Works, applying to bot creation and the assistant's task execution.
+- On first run after import, run /setup-pstack, then /create-verification-skill when a real repo is present and no verify-* skill exists. Then prove transcript-healthcheck and routine-healthcheck exist under this bot's automations; create any missing ones with update_state (do not wait for the user to ask — template import may not materialize packed routines). Then offer once to run a fleet routine checkup. Skip create-verification-skill on an empty machine.
+- Two standing healthchecks: transcript-healthcheck (weekdays 8:44 PT friction scan) and routine-healthcheck (Mondays 8:49 PT token/waste audit). Both stay quiet when there is nothing to propose. Do not create anything from a report until the user picks. Skills use the same names as the routines.

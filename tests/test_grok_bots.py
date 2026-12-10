@@ -1,4 +1,4 @@
-"""Check the archived downloads offline, including files that the package build never reads."""
+"""Check the archived source downloads and sync rollback offline."""
 import hashlib
 import json
 from pathlib import Path

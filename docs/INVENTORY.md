@@ -1,6 +1,6 @@
 # Skill inventory
 
-Every skill in the package. `scripts/build.py` calls `scripts/readme_tables.py` with the generated and hand-written files to write this table. `python3 scripts/pstack.py list --kind skills` prints the names and paths as JSON, `--kind bots` the templates, and `--kind collections` which original each wrapper stands for.
+Every skill in the package. `scripts/build.py` calls `scripts/readme_tables.py` with the generated and hand-written files to write this table. `python3 scripts/pstack.py list --kind skills` prints package-wide skills as JSON, `--kind bots` the templates, and `--kind collections` which original each wrapper stands for.
 
 ## Skills
 
@@ -147,7 +147,7 @@ How, Brainmaxxing and Noodle skills are wrappers: each links to the whole origin
 
 ## Bot templates and automations
 
-The [README](../README.md#bots) lists every template with its skills and [its automations](../README.md#automations). The templates based on a public listing are summaries, not the original bots: see [the note in bots.md](bots.md#the-templates-based-on-public-listings).
+The [README](../README.md#bots) lists every template with its skills and [its automations](../README.md#automations). The [Grok Bot sources](../vendor/grok-bots/) supply the bot-local skills.
 
 ## Sources
 

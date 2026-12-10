@@ -8,8 +8,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.8
+      - run: deno test --allow-read tests/bot_templates_test.ts
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - run: python3 scripts/build.py
+      - run: git diff -- README.md docs/README.ja.md docs/INVENTORY.md > /tmp/generated-docs.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-docs
+          path: /tmp/generated-docs.patch
       - run: python3 scripts/build.py --check
       - run: python3 -m unittest discover -s tests -v

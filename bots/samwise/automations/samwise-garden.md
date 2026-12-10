@@ -1,1 +1,0 @@
-Follow `skills/samwise-garden/SKILL.md` within the owner's recorded scope. Do not enable other automations or send messages beyond that scope. Report blocked access. Stay quiet when there is no actionable result.

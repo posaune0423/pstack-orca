@@ -1,13 +1,9 @@
-"""Generate the bot templates under bots/ and their skills from scripts/lauren-bots.json.
-
-One entry of that file is a bot: its purpose, how it works, what it never does, the skills written for it, the upstream
-skills it uses under another name (`upstreamSkills`), and its automations.
-"""
+"""Build the Orca adapter for upstream pstack Benny."""
 
 import os
 from pathlib import Path
 
-from package import LAUREN_BOTS, LOCKS, PSTACK, ROOT, Automation, BotTemplate, json_text, metadata, original_link, read_json, skill_head
+from package import BENNY, LOCKS, PSTACK, ROOT, Automation, BotTemplate, json_text, metadata, original_link, read_json, skill_head
 
 # A run starts with nobody typing a skill name, so the prompt names the skill's file in the bot's folder.
 PROMPT = ("Follow `skills/{skill}/SKILL.md` within the owner's recorded scope. "
@@ -51,35 +47,29 @@ def upstream_skill(wrapped, flagged):
 
 def outputs():
     """{path: bytes} for every template file and bot skill."""
-    result, names = {}, set()
-    bots = read_json(LAUREN_BOTS)["bots"]
+    result = {}
+    bot = read_json(BENNY)
     upstream = read_json(ROOT / LOCKS[0])
     # An automation prompt loads its skill without a person, so only skills no automation names stay slash-command only.
-    automation_skills = {automation["skill"] for bot in bots for automation in bot["automations"]}
-    for bot in bots:
-        directory = Path("bots") / bot["id"]
-        if directory / "template.json" in result:
-            raise ValueError(f"Duplicate bot: {bot['id']}")
-        wrapped = bot.get("upstreamSkills", [])
-        uses = {skill["name"]: skill["description"] for skill in bot["skills"]}
-        uses.update({skill["name"]: skill["use"] for skill in wrapped})
-        automations = []
-        for automation in bot["automations"]:
-            prompt = f"automations/{automation['id']}.md"
-            automations.append(Automation.from_json({**automation, "prompt": prompt}, f"scripts/lauren-bots.json: {bot['id']}"))
-            result[directory / prompt] = PROMPT.format(skill=automation["skill"]).encode()
-        url = (f"{upstream['repository']}/tree/{upstream['commit']}/{upstream['subdirectory']}/{bot['sourcePath']}"
-               if "sourcePath" in bot else bot["sourceUrl"])
-        source = {"url": url, "creator": "Lauren Tan (poteto)", "attribution": bot["attribution"]}
-        template = BotTemplate(bot["id"], bot["name"], bot["purpose"], source, tuple(uses), tuple(automations), bot.get("includePstack", False))
-        result[directory / "template.json"] = json_text(template.to_json()).encode()
-        result[directory / "SOUL.md"] = soul(bot, uses, template.include_pstack).encode()
-        result[directory / "MEMORY.md"] = b"# Memory\n\n- Scope, destinations and timezone must be chosen by the owner.\n"
-        skills = [bot_skill(bot, skill) for skill in bot["skills"]]
-        skills += [upstream_skill(skill, skill["name"] not in automation_skills) for skill in wrapped]
-        for path, data in skills:
-            if path in names:
-                raise ValueError(f"Duplicate bot skill: {path.parent.name}")
-            names.add(path)
-            result[path] = data
+    automation_skills = {automation["skill"] for automation in bot["automations"]}
+    directory = Path("bots") / bot["id"]
+    wrapped = bot.get("upstreamSkills", [])
+    uses = {skill["name"]: skill["description"] for skill in bot["skills"]}
+    uses.update({skill["name"]: skill["use"] for skill in wrapped})
+    automations = []
+    for automation in bot["automations"]:
+        prompt = f"automations/{automation['id']}.md"
+        automations.append(Automation.from_json({**automation, "prompt": prompt}, f"scripts/benny.json: {bot['id']}"))
+        result[directory / prompt] = PROMPT.format(skill=automation["skill"]).encode()
+    url = (f"{upstream['repository']}/tree/{upstream['commit']}/{upstream['subdirectory']}/{bot['sourcePath']}"
+          )
+    source = {"url": url, "creator": "Lauren Tan (poteto)", "attribution": bot["attribution"]}
+    template = BotTemplate(bot["id"], bot["name"], bot["purpose"], source, tuple(uses), tuple(automations), bot.get("includePstack", False))
+    result[directory / "template.json"] = json_text(template.to_json()).encode()
+    result[directory / "SOUL.md"] = soul(bot, uses, template.include_pstack).encode()
+    result[directory / "MEMORY.md"] = b"# Memory\n\n- Scope, destinations and timezone must be chosen by the owner.\n"
+    skills = [bot_skill(bot, skill) for skill in bot["skills"]]
+    skills += [upstream_skill(skill, skill["name"] not in automation_skills) for skill in wrapped]
+    for path, data in skills:
+        result[path] = data
     return result

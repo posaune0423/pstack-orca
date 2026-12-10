@@ -108,7 +108,7 @@ pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup --o
 
 <!-- /generated:bots -->
 
-- 公開ページをもとにしたテンプレートは、原本の bot ではなく要約です。Lauren Tan の Grok bot の名前・説明・うたっている動作をもとに Orca 用に書いたもので、原本の Soul・skill・prompt は取得していません。Benny だけは上流のソースが [`vendor/pstack/automations/benny/`](../vendor/pstack/automations/benny/README.md) にそのまま置いてあり、設定の対応は [Benny on Orca](benny-orca.md) にまとめています。
+- 14 個の Grok Bot は [原本の JSON](../vendor/grok-bots/) から生成します。各 bot の説明、記憶、skill、automation、アプリは原本に従います。Benny の出典は [pstack の Benny](../vendor/pstack/automations/benny/README.md) です。
 - `install-bot` が書くのは、Orca が bot のフォルダーから読むものだけです。Orca 自身のファイルは置き換えず、既存の記憶は残します。既存の Soul を置き換えるのは `--replace-soul` を付けたときだけで、その前に元の Soul を保存します。各手順は [bots.md](bots.md)、Orca がフォルダーに期待する形は [bot のレイアウト](harness/orca-bot-layout.md)を見てください。
 - 別のアプリで使っている bot を移すには、Orca 自身の bot インポートを使います（`orca skills get orca-cli --reference bot-import`）。
 
@@ -149,7 +149,7 @@ Orca の automation は、人が入力しなくても bot の実行を始める�
 
 <!-- /generated:upstream -->
 
-`vendor/` にはこれらのファイルをそのまま置き、中の 2 つの lock ファイルが各ファイルの Git blob ハッシュを記録しています。上流の変更は、`vendor/` や lock を手で編集せず、同期スクリプトで取り込みます。
+`vendor/` にはこれらのファイルをそのまま置き、中の 出典ごとの lock ファイルが各ファイルの Git blob ハッシュを記録しています。上流の変更は、`vendor/` や lock を手で編集せず、同期スクリプトで取り込みます。
 
 ```sh
 python3 scripts/sync_upstream.py --source all                # すべての上流を最新のコミットにする
@@ -172,15 +172,15 @@ python3 scripts/sync_upstream.py --source pstack --ref "<sha>"  # 1 つの上流
 | パス | 中身 | 変更のしかた |
 | --- | --- | --- |
 | `vendor/` | 上流の原本（Benny は `pstack/automations/benny/`）、2 つの lock ファイル、出典の調査記録 `research.json` | `scripts/sync_upstream.py` で更新（`research.json` は手で編集） |
-| `skills/`、`agents/`、`bots/`、`docs/guide/` | 生成物。ただし `scripts/build.py` の `HAND_WRITTEN` に載っている Orca 用の skill と Dr. EggBot は手書き。インストールされるのは `skills/` | `scripts/build.py` が生成（手書きのファイルは手で編集） |
+| `skills/`、`agents/`、`bots/`、`docs/guide/` | 生成物。ただし `scripts/build.py` の `HAND_WRITTEN` に載っている Orca 用の skill は手書き。インストールされるのは `skills/` | `scripts/build.py` が生成（手書きのファイルは手で編集） |
 | `docs/` | このパッケージの文書。`docs/harness/` はホストごとのアダプターと bot のレイアウト資料 | 手で編集する（生成物の `docs/guide/` と `generated` マーカーの間の表を除く） |
-| `scripts/` | `build.py` と `readme_tables.py` とその入力（用語の置き換え表 `host-terms.json`、bot の要約 `lauren-bots.json`）、`sync_upstream.py`、インストーラーの `pstack.py`、`snapshot.py` | 手で編集する |
+| `scripts/` | `build.py`、`bot_templates.ts`（Deno 2）、`readme_tables.py` とその入力（用語の置き換え表 `host-terms.json`、Benny の設定 `benny.json`）、`sync_upstream.py`、インストーラーの `pstack.py`、`snapshot.py` | 手で編集する |
 | `tests/`、`.github/` | テストと、テストと `build.py --check` を実行する CI | 手で編集する |
 | `.claude-plugin/plugin.json` | パッケージ名・バージョン・説明・作者 | 手で編集する |
 | `.claude-plugin/marketplace.json`、`.cursor-plugin/plugin.json`、`gemini-extension.json` | `.claude-plugin/plugin.json` から作るホスト用マニフェスト | `scripts/build.py` が生成 |
 | `GEMINI.md` | Gemini 拡張が読み込む指示 | 手で編集する |
 
-手書きの skill や bot、スクリプト、その入力、ホストの対応表を変更したら、ビルドとチェックを実行します。3 つのコマンドは [maintaining.md](maintaining.md) の冒頭にあります。
+手書きのアダプター、スクリプト、その入力、ホストの対応表を変更したら、ビルドとチェックを実行します。3 つのコマンドは [maintaining.md](maintaining.md) の冒頭にあります。
 
 `build.py` が `scripts/readme_tables.py` を呼び、`<!-- generated:… -->` マーカーに挟まれた表を書きます。そのスクリプトか入力を変更して再ビルドしてください。それ以外の文章と表は直接編集します。このリポジトリで作業するときの規則は [AGENTS.md](../AGENTS.md) にあります。
 

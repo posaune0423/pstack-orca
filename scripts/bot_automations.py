@@ -59,7 +59,8 @@ def automations(args):
             if placeholders:
                 raise ValueError(f"Automation {name!r}: replace {placeholders[0]} in {value!r} with a real place")
             source = value.split(".", 1)[0]
-            sources.add(source)
+            if value != "webhook.call":
+                sources.add(source)
             command += ["--on", value]
             # Orca answers in the event's thread only for a Slack, GitHub or Linear event.
             if automation.results_to and (automation.results_to != "thread" or source in THREAD_SOURCES):
@@ -81,7 +82,7 @@ def automations(args):
             # An event reaches a bot only through a connector its owner set up, so ask Orca before creating the rule.
             options = json.loads(subprocess.run(check, check=True, capture_output=True, text=True).stdout)["result"]
             for command in todo:
-                if "--on" not in command:
+                if "--on" not in command or command[command.index("--on") + 1] == "webhook.call":
                     continue
                 source, _, event = command[command.index("--on") + 1].split()[0].partition(".")
                 if event not in options.get("events", {}).get(source, []):

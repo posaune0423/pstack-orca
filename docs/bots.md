@@ -26,7 +26,7 @@ Replace the path with the existing bot folder containing `bot.json`, and keep th
 | `bot.json`, `AGENTS.md`, `CLAUDE.md` | Never touched. They are Orca's. |
 | `.pstack-orca/install.json` | What was installed, so a later run can tell its own copies from edited ones. |
 
-The Soul and every automation prompt name each skill by its file path, so a run that nobody types into still finds it. A coding template's Soul also names this package's `poteto-mode` by absolute path, so keep the checkout where it is.
+Orca discovers a bot’s skills in its own folder. Benny’s adapter also links to upstream pstack files, so keep the package checkout available.
 
 Run `install-bot` again after updating or moving the checkout. It refreshes the skills it installed and refuses one that was edited in the bot's folder. When the template's Soul changed too, or the checkout moved, the Soul differs and the run needs `--replace-soul`. Links made by an earlier version of the installer are removed. Automation prompts are not copied; they stay in this package and reach Orca through the next command.
 
@@ -45,16 +45,14 @@ python3 scripts/pstack.py automations --template benny --bot benny \
   --choose "Triage issue reports=on:slack.message in=#bugs"
 ```
 
-For an event rule, `--apply` first asks Orca (`orca automations trigger-options --bot <name>`) whether the event exists and the bot has that connector. Without the connector it stops and names the command that offers it, `orca bot connectors --offer <service>` (`google` for Gmail and Calendar events).
+For a connector event rule, `--apply` first asks Orca (`orca automations trigger-options --bot <name>`) whether the event exists and the bot has that connector. Without the connector it stops and names the command that offers it, `orca bot connectors --offer <service>` (`google` for Gmail and Calendar events).
+
+Loom uses Orca’s built-in `webhook.call` event. The owner configures the webhook on its automation card.
 
 ## Benny
 
 The full upstream [Benny sources](../vendor/pstack/automations/benny/README.md) are included, unchanged: Slack issue triage, reproduction, existing-fix verification, configuration examples and automation prompts. Read [Benny on Orca](benny-orca.md) for what changes when it runs in Orca. The engineering rubrics and the draft-fix policy are upstream's.
 
-## The templates based on public listings
+## Grok Bot templates
 
-Samwise, Engineering Lead, Tinkabot, Loom, Bond, Den, Wing, Jobs, Koala, Porshe, Stank, 떡이 and Foreman are summaries, not the original bots. Each was written for Orca from the public listing of one of Lauren Tan's Grok bots: its name, its description and the behavior it advertises (Foreman's attribution to her is provisional). The original Souls, skills, memory and automation prompts were not obtained and are not included, so a template's skills and Soul are this package's own wording of that job. The listing each one is based on is the `source.url` in its `template.json`. Dr. EggBot's template is likewise written for Orca. Benny is different: its upstream sources are kept unchanged in [`vendor/pstack/automations/benny/`](../vendor/pstack/automations/benny/README.md).
-
-## Bringing over a bot from another app
-
-Orca does this itself: see `orca skills get orca-cli --reference references/bot-import.md`. This package has no importer of its own.
+The build reads each [original JSON file](../vendor/grok-bots/) after checking its SHA-256 against the lock. Each bot gets its original profile description, memory facts, skills and routines. Its manifest records the original apps. The owner connects any required apps in Orca.

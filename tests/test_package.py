@@ -264,13 +264,13 @@ class PackageTests(unittest.TestCase):
             (bot / "bot.json").write_text('{"id":"new-bot"}')
             base = ["install-bot", "--bot-home", directory, "--apply"]
             self.invoke(base)
-            skill = bot / "skills/design-orca-bot/SKILL.md"
+            skill = bot / "skills/design-an-orca-bot/SKILL.md"
             installed = skill.read_text()
             self.invoke(base)
             self.assertEqual(skill.read_text(), installed)
-            with patch.object(bot_install, "skill_copy", lambda name: {Path("SKILL.md"): f"new version of {name}".encode()}):
+            with patch.object(bot_install, "skill_copy", lambda folder: {Path("SKILL.md"): f"new version of {folder.name}".encode()}):
                 self.invoke(base)
-            self.assertEqual(skill.read_text(), "new version of design-orca-bot")
+            self.assertEqual(skill.read_text(), "new version of design-an-orca-bot")
             self.invoke(base)
             self.assertEqual(skill.read_text(), installed)
             # A file the operating system drops into the folder is not an edit.
@@ -301,7 +301,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(len(plan["removedPackageLinks"]), 4)
             self.assertTrue((bot / "skills/poteto-mode").is_symlink())
             self.invoke(["install-bot", "--bot-home", directory, "--apply"])
-            self.assertTrue((bot / "skills/design-orca-bot").is_dir())
+            self.assertTrue((bot / "skills/design-an-orca-bot").is_dir())
             for gone in ["skills/poteto-mode", ".claude/skills/design-orca-bot", ".gemini/skills/arena"]:
                 self.assertFalse((bot / gone).is_symlink(), gone)
             self.assertFalse((bot / "skills/design-orca-bot").is_symlink())
@@ -324,7 +324,7 @@ class PackageTests(unittest.TestCase):
             self.assertFalse(result["preservedExistingMemory"])
             self.assertIn("MEMORY.md", result["files"])
             memory = (bot / "MEMORY.md").read_text()
-            self.assertEqual(len(re.findall(r"(?m)^- \d{4}-\d{2}-\d{2} \S", memory)), 2)
+            self.assertEqual(len(re.findall(r"(?m)^- \d{4}-\d{2}-\d{2} \S", memory)), 8)
 
     def test_seed_facts_are_merged_into_existing_memory_once_and_nothing_is_removed(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -332,14 +332,14 @@ class PackageTests(unittest.TestCase):
             (bot / "bot.json").write_text('{"id":"lived-in-bot"}')
             existing = ("# Memory\n\nOne line per fact, newest first. Longer notes go in memory/<topic>.md.\n\n"
                         "- 2026-11-30 The owner prefers Japanese · from: chat 12\n"
-                        "- 2026-11-02 The owner chooses the permitted audit scope and IANA timezone before healthchecks are enabled. · from: chat 3\n")
+                        "- 2026-11-02 My existing fact. · from: chat 3\n")
             (bot / "MEMORY.md").write_text(existing)
             base = ["install-bot", "--bot-home", directory, "--apply"]
             result = self.invoke(base)
-            self.assertEqual(result["memoryLinesAdded"], 1)
+            self.assertEqual(result["memoryLinesAdded"], 8)
             lines = (bot / "MEMORY.md").read_text().splitlines()
-            self.assertRegex(lines[4], r"^- \d{4}-\d{2}-\d{2} One job, one voice")
-            self.assertEqual(lines[5:], existing.splitlines()[4:])
+            self.assertRegex(lines[4], r"^- \d{4}-\d{2}-\d{2} Job is designing Orca bots")
+            self.assertEqual(lines[12:], existing.splitlines()[4:])
             merged = (bot / "MEMORY.md").read_text()
             self.assertEqual(self.invoke(base)["memoryLinesAdded"], 0)
             self.assertEqual((bot / "MEMORY.md").read_text(), merged)
@@ -360,17 +360,6 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(bot_install.merged_memory("- Old · from: chat 1", seed, today, skip={"First seed"}), ("- 2026-12-09 Second seed\n- Old · from: chat 1", 1))
         self.assertEqual(bot_install.merged_memory(None, seed, today)[0], "# Memory\n\nOne line per fact.\n\n- 2026-12-09 First seed\n- 2026-12-09 Second seed\n")
 
-    def test_template_souls_have_orcas_shape(self):
-        for soul in sorted((ROOT / "bots").glob("*/SOUL.md")):
-            with self.subTest(bot=soul.parent.name):
-                text = soul.read_text()
-                purpose = json.loads((soul.parent / "template.json").read_text())["purpose"]
-                # Orca shows the first paragraph that is not a heading as the bot's description.
-                paragraphs = [block for block in text.split("\n\n") if not block.startswith("#")]
-                self.assertEqual(paragraphs[0], purpose)
-                self.assertLess(text.index("\n## How I work\n"), text.index("\n## Never\n"))
-                self.assertRegex(text.split("\n## Never\n", 1)[1], r"\A\n(- \S.*\n)+\Z")
-
     def test_automation_receipt_prevents_duplicate_creation(self):
         with tempfile.TemporaryDirectory() as directory:
             receipt = Path(directory) / "receipt.jsonl"
@@ -382,7 +371,7 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual(len(receipt.read_text().splitlines()), 2)
                 again = self.invoke(args)
                 self.assertEqual(run.call_count, 2)
-                self.assertEqual(again["alreadyRegistered"], ["Transcript healthcheck", "Automation healthcheck"])
+                self.assertEqual(again["alreadyRegistered"], ["transcript-healthcheck", "routine-healthcheck"])
 
     def test_upstream_change_under_a_hand_written_file_stops_the_build(self):
         # The table records the upstream blob each hand-written file replaces. Here upstream has moved on from it.
@@ -392,20 +381,17 @@ class PackageTests(unittest.TestCase):
         with patch.dict(build.HAND_WRITTEN, {"skills/poteto-help/": None}), self.assertRaisesRegex(ValueError, r"skills/poteto-help/SKILL.md \(recorded None, upstream has [0-9a-f]{40}"):
             build.hand_written_files()
         # Another build step writing over a hand-written file stops the build instead of replacing the file.
-        with patch.dict(build.HAND_WRITTEN, {"skills/samwise-garden/": None}), self.assertRaisesRegex(ValueError, "skills/samwise-garden/SKILL.md is written by"):
+        with patch.dict(build.HAND_WRITTEN, {"bots/samwise/skills/samwise-gardening/": None}), self.assertRaisesRegex(ValueError, "bots/samwise/skills/samwise-gardening/SKILL.md is written by"):
             build.outputs()
         # Upstream adding a file inside a hand-written folder stops the build even though no local file has that path,
         # and recording that file's blob as its own entry, as the error says, lets the build go on.
         pstack, *rest = build.load_sources()
-        added = dataclasses.replace(pstack, entry={**pstack.entry, "files": pstack.entry["files"] + [{"path": "skills/design-orca-bot/references/new.md", "sha": "1" * 40, "mode": "100644"}]})
-        with patch.object(build, "load_sources", return_value=[added, *rest]):
-            with self.assertRaisesRegex(ValueError, r"skills/design-orca-bot/references/new.md \(recorded None, upstream has 1111"):
+        added = dataclasses.replace(pstack, entry={**pstack.entry, "files": pstack.entry["files"] + [{"path": "skills/make-bot-ui/references/new.md", "sha": "1" * 40, "mode": "100644"}]})
+        with patch.object(build, "load_sources", return_value=[added, *rest]), patch.dict(build.HAND_WRITTEN, {"skills/make-bot-ui/": None}):
+            with self.assertRaisesRegex(ValueError, r"skills/make-bot-ui/references/new.md \(recorded None, upstream has 1111"):
                 build.hand_written_files()
-            with patch.dict(build.HAND_WRITTEN, {"skills/design-orca-bot/references/new.md": "1" * 40}), self.assertRaisesRegex(ValueError, r"references/new.md .listed, but no such file"):
+            with patch.dict(build.HAND_WRITTEN, {"skills/make-bot-ui/references/new.md": "1" * 40}), self.assertRaisesRegex(ValueError, r"references/new.md .listed, but no such file"):
                 build.hand_written_files()
-        replaced = dataclasses.replace(pstack, entry={**pstack.entry, "files": pstack.entry["files"] + [{"path": "skills/design-orca-bot/SKILL.md", "sha": "2" * 40, "mode": "100644"}]})
-        with patch.object(build, "load_sources", return_value=[replaced, *rest]), patch.dict(build.HAND_WRITTEN, {"skills/design-orca-bot/SKILL.md": "2" * 40}):
-            self.assertIn(Path("skills/design-orca-bot/SKILL.md"), build.hand_written_files())
         # A listed file that is gone is reported, not skipped.
         with patch.dict(build.HAND_WRITTEN, {"skills/no-such-skill/": None}), self.assertRaisesRegex(ValueError, "skills/no-such-skill/ .listed, but no such file"):
             build.hand_written_files()

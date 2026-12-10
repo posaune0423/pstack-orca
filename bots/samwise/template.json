@@ -1,24 +1,22 @@
 {
   "name": "samwise",
-  "purpose": "Improve a scoped codebase and encode each verified recurring defect in a lasting check.",
+  "purpose": "A codebase gardener. It notices weeds in incoming PRs, or in a codebase you ask it to run on, and turns every weed it pulls into a rule so it can't grow back.",
   "source": {
     "url": "https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP",
-    "creator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory"
+    "creator": "Lauren Tan",
+    "path": "vendor/grok-bots/samwise.json"
   },
-  "includePstack": true,
   "skills": [
-    "samwise-garden"
+    "samwise-getting-started",
+    "samwise-gardening"
   ],
-  "automations": [
+  "automations": [],
+  "memory": [],
+  "plugins": [
     {
-      "name": "Garden the codebase",
-      "prompt": "automations/samwise-garden.md",
-      "ownerChooses": "owner-selected PR event or schedule",
-      "suggest": [
-        "on:github.pr_merged in=<owner/repo>",
-        "trigger:0 9 * * 1"
-      ]
+      "name": "pstack",
+      "pluginId": "9717366",
+      "description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence."
     }
   ]
 }

@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 
 import bot_templates
 import readme_tables
@@ -25,10 +26,6 @@ GENERATED = ("skills", "agents", "bots", "docs/guide")
 # path that the file replaces, or None where upstream has no file. When upstream changes, adds or drops a file at a
 # listed path, the build stops until a person reviews the hand-written file against upstream and records the new value.
 HAND_WRITTEN = {
-    "bots/dr-eggbot/": None,
-    "skills/automation-healthcheck/": None,
-    "skills/design-orca-bot/": None,
-    "skills/transcript-healthcheck/": None,
     "skills/make-bot-ui/SKILL.md": "446342ca35a46af771271e0cd901354a61997589",
     "skills/poteto-mode/scripts/worktree-audit.sh": "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
     "skills/setup-pstack/SKILL.md": "7358536071ed21b257da26adc1aec452c3d46466",
@@ -266,12 +263,18 @@ class Step:
     make: object  # () -> {generated path: bytes}
 
 
+def grok_templates():
+    data = subprocess.check_output(["deno", "run", "--allow-read", "scripts/bot_templates.ts"], cwd=ROOT)
+    return {Path(path): text.encode() for path, text in json.loads(data).items()}
+
+
 # Everything the build writes, and what it is made from. outputs() runs the steps in this order.
 STEPS = (
     Step("vendor/pstack/skills/, agents/, docs/guide/", "skills/, agents/, docs/guide/", upstream_copies),
     Step("vendor/pstack/skills/setup-pstack/SKILL.md, vendor/pstack/docs/harness/claude-code.md", str(MODEL_DEFAULTS), model_defaults_file),
     Step("vendor/lauren/<collection>/**/SKILL.md", "skills/<collection>-<name>/SKILL.md", collection_wrappers),
-    Step("scripts/lauren-bots.json", "bots/<id>/, skills/<bot skill>/SKILL.md, skills/benny-*/SKILL.md", bot_templates.outputs),
+    Step("scripts/benny.json", "bots/benny/, skills/benny-*/SKILL.md", bot_templates.outputs),
+    Step("vendor/grok-bots/*.json", "bots/<id>/", grok_templates),
     Step(str(MANIFEST), ".claude-plugin/marketplace.json, .cursor-plugin/plugin.json, gemini-extension.json", host_manifests),
 )
 # One more step runs after these, in build(): readme_tables.documents() fills the marked tables in README.md,
@@ -296,7 +299,7 @@ def outputs():
                 raise ValueError(f"{path} is written by two build steps, or by a build step and by hand; the step reads {step.reads}")
             result[path] = data
     for path, data in result.items():
-        if path.name in {"SKILL.md", "worker.md"} or path.parts[0] == "agents":
+        if path.parts[0] != "bots" and (path.name in {"SKILL.md", "worker.md"} or path.parts[0] == "agents"):
             result[path] = with_adapter(path, data)
     return result
 

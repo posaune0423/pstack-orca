@@ -108,7 +108,7 @@ A template is a folder under `bots/`: a Soul, seed memory, the names of the skil
 
 <!-- /generated:bots -->
 
-- The templates based on a public listing are summaries, not the original bots. Each was written for Orca from the name, description and advertised behavior of one of Lauren Tan's Grok bots; the original Souls, skills and prompts were not obtained. Benny is different: its upstream sources are kept unchanged in [`vendor/pstack/automations/benny/`](vendor/pstack/automations/benny/README.md), and [Benny on Orca](docs/benny-orca.md) maps its settings.
+- The 14 Grok Bot templates come from [the original JSON](vendor/grok-bots/). Each supplies its persona, memory, skills, automations and apps. Benny comes from [upstream pstack](vendor/pstack/automations/benny/README.md).
 - `install-bot` writes only what Orca reads from a bot's folder. It never replaces Orca's own files, keeps existing memory, and replaces an existing Soul only with `--replace-soul`, after saving it. See [bots.md](docs/bots.md) for each step, and [the bot layout](docs/harness/orca-bot-layout.md) for what Orca expects in the folder.
 - To bring over a bot you have in another app, use Orca's own bot import (`orca skills get orca-cli --reference bot-import`).
 
@@ -149,7 +149,7 @@ In Orca an automation is anything that starts a bot's run without a person typin
 
 <!-- /generated:upstream -->
 
-`vendor/` holds these files byte for byte, and the two lock files in it record the Git blob hash of each. Take in upstream changes with the sync script, never by editing `vendor/` or a lock:
+`vendor/` holds these files byte for byte, and the source locks in it record the Git blob hash of each. Take in upstream changes with the sync script, never by editing `vendor/` or a lock:
 
 ```sh
 python3 scripts/sync_upstream.py --source all                # the latest commit of every upstream
@@ -172,15 +172,15 @@ How the build adapts upstream, and what the checks do not cover: [maintaining.md
 | Path | What it holds | Changed by |
 | --- | --- | --- |
 | `vendor/` | Upstream originals (including Benny in `pstack/automations/benny/`), two lock files, and the provenance notes in `research.json` | `scripts/sync_upstream.py`; people for `research.json` |
-| `skills/`, `agents/`, `bots/`, `docs/guide/` | Generated, except the hand-written Orca skills and Dr. EggBot that `HAND_WRITTEN` in `scripts/build.py` lists. `skills/` is what gets installed | `scripts/build.py`; people for the hand-written files |
+| `skills/`, `agents/`, `bots/`, `docs/guide/` | Generated, except the hand-written Orca skills that `HAND_WRITTEN` in `scripts/build.py` lists. `skills/` is what gets installed | `scripts/build.py`; people for the hand-written files |
 | `docs/` | This package's documents; `docs/harness/` holds the host adapters and bot layout reference | People, except generated `docs/guide/` and tables between `generated` markers |
-| `scripts/` | `build.py` and `readme_tables.py` with their inputs (`host-terms.json`, the wording table; `lauren-bots.json`, the bot summaries), `sync_upstream.py`, the installer `pstack.py`, `snapshot.py` | People |
+| `scripts/` | `build.py`, `bot_templates.ts` (Deno 2) and `readme_tables.py` with their inputs (`host-terms.json`, the wording table; `benny.json`, the Benny adapter), `sync_upstream.py`, the installer `pstack.py`, `snapshot.py` | People |
 | `tests/`, `.github/` | The tests and the CI that runs them with `build.py --check` | People |
 | `.claude-plugin/plugin.json` | The package name, version, description and author | People |
 | `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` | Host manifests derived from `.claude-plugin/plugin.json` | `scripts/build.py` |
 | `GEMINI.md` | Instructions loaded by the Gemini extension | People |
 
-After changing a hand-written skill or bot, a script, its input or a host mapping, run the build and the checks: the three commands are at the top of [maintaining.md](docs/maintaining.md).
+After changing a hand-written adapter, a script, its input or a host mapping, run the build and the checks: the three commands are at the top of [maintaining.md](docs/maintaining.md).
 
 `build.py` calls `scripts/readme_tables.py` to write the tables between `<!-- generated:… -->` markers. Change that script or its inputs, then rebuild; edit other prose and tables directly. Rules for working on this repository are in [AGENTS.md](AGENTS.md).
 

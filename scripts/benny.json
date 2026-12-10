@@ -1,0 +1,67 @@
+{
+  "id": "benny",
+  "name": "benny",
+  "sourcePath": "automations/benny",
+  "purpose": "Triage scoped issue reports and coordinate verified reproduction or a reviewable draft fix.",
+  "includePstack": true,
+  "howIWork": [
+    "Read `skills/benny-orca-dispatch/SKILL.md` before the first run. It leads to the complete upstream Benny rubrics and their Orca mapping.",
+    "Use the named repository.",
+    "Open a fix as a draft pull request."
+  ],
+  "never": [
+    "Merge or publish a fix.",
+    "Post a root message in the source channel."
+  ],
+  "skills": [
+    {
+      "name": "benny-orca-dispatch",
+      "description": "Coordinate the original Benny triage/reproduce workflows through Orca.",
+      "steps": [
+        "Read `skills/benny-setup/SKILL.md`, `skills/benny-triage-issue-reports/SKILL.md` and `skills/benny-reproduce-and-fix-issues/SKILL.md` in the bot folder. Each leads to Benny on Orca and to the complete upstream skill.",
+        "Use only the authorized source channels, repo and verification entry point.",
+        "Track actual event/worker/PR IDs and keep new automations disabled until activated by the owner."
+      ]
+    }
+  ],
+  "upstreamSkills": [
+    {
+      "name": "benny-setup",
+      "original": "vendor/pstack/automations/benny/skills/setup-benny/SKILL.md",
+      "use": "Install Benny or change its Slack, tracker, repository, routing or budget settings."
+    },
+    {
+      "name": "benny-triage-issue-reports",
+      "original": "vendor/pstack/automations/benny/skills/triage-issue-reports/SKILL.md",
+      "use": "Triage incoming issue reports, including every run of the \"Triage issue reports\" automation."
+    },
+    {
+      "name": "benny-reproduce-and-fix-issues",
+      "original": "vendor/pstack/automations/benny/skills/reproduce-and-fix-issues/SKILL.md",
+      "use": "Reproduce and fix a triaged issue, including every run of the \"Reproduce confirmed bugs\" automation."
+    }
+  ],
+  "automations": [
+    {
+      "id": "benny-triage",
+      "name": "Triage issue reports",
+      "ownerChooses": "owner-approved report event",
+      "suggest": [
+        "on:slack.message in=<#channel>"
+      ],
+      "skill": "benny-triage-issue-reports",
+      "resultsTo": "thread"
+    },
+    {
+      "id": "benny-reproduce",
+      "name": "Reproduce confirmed bugs",
+      "ownerChooses": "owner-approved confirmed-bug event",
+      "suggest": [
+        "on:slack.message in=<#channel>"
+      ],
+      "skill": "benny-reproduce-and-fix-issues",
+      "resultsTo": "thread"
+    }
+  ],
+  "attribution": "primary-share-and-creator-directory"
+}

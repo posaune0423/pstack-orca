@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlparse
 
-from package import FLAG, LAUREN_BOTS, ROOT, SOURCE, BotTemplate, load_sources, metadata, read_json, split_frontmatter
+from package import FLAG, ROOT, SOURCE, BotTemplate, load_sources, metadata, split_frontmatter
 
 # Document -> its language and the tables it must hold.
 DOCUMENTS = {
@@ -43,15 +43,14 @@ GROUPS = (
     Group("how", {"en": "How, standalone", "ja": "How（単独版）"}, {"en": "how", "ja": "how"}, ()),
     Group("brainmaxxing", {"en": "Brainmaxxing", "ja": "Brainmaxxing"}, {"en": "brainmaxxing", "ja": "brainmaxxing"}, ("brainmaxxing-reflect", "brainmaxxing-meditate")),
     Group("noodle", {"en": "Noodle", "ja": "Noodle"}, {"en": "noodle", "ja": "noodle"}, ("noodle-plan", "noodle-review")),
-    Group("orca", {"en": "Bot design and upkeep", "ja": "bot の設計と点検"}, {"en": "written for Orca", "ja": "Orca 用"}, ("design-orca-bot",)),
-    Group("bot", {"en": "Skills of the bot templates", "ja": "bot テンプレートの skill"}, {"en": "written for Orca", "ja": "Orca 用"}, ("samwise-garden", "engineering-lead-decompose")),
+    Group("bot", {"en": "Skills of the bot templates", "ja": "bot テンプレートの skill"}, {"en": "Grok Bot templates", "ja": "Grok Bot テンプレート原本"}, ()),
 )
 TEXT = {
     "en": {
         "contents": ("What", "Count", "Where"), "skills-row": "Skills", "bots-row": "Bot templates", "automations-row": "Automations the templates declare", "agents-row": "Subagent definitions", "sources-row": "Upstream sources, pinned",
         "skills": ("Group", "Skills", "Started by", "Source", "For example"), "total": "Total",
         "person": "a person, with `/name`", "own": "a bot or the model, on its own", "mixed": "{flagged} by a person with `/name`, {own} by a bot or the model",
-        "bots": ("Bot", "What it does", "Skills it gets", "Automations", "Based on"), "plus-pstack": "; names pstack's `poteto-mode` for code work", "listing": "public listing", "upstream-source": "upstream sources",
+        "bots": ("Bot", "Persona", "Skills it gets", "Automations", "Based on"), "plus-pstack": "; names pstack's `poteto-mode` for code work", "listing": "public listing", "upstream-source": "upstream sources",
         "automations": ("Automation", "Bot", "Started by", "Registered as"), "schedule": "schedule `{value}`", "event": "event `{value}`", "choice": "what the owner chooses, such as {examples}", "disabled": "disabled",
         "upstream": ("Source", "Repository", "Pinned commit", "Files", "License", "Kept in"),
         "all-skills": ("Skill", "Group", "Started by", "What it is for"), "short-person": "`/name`", "short-own": "on its own", "none": "none", "join": ", ", "or": " or ",
@@ -60,7 +59,7 @@ TEXT = {
         "contents": ("種類", "数", "場所"), "skills-row": "skill", "bots-row": "bot テンプレート", "automations-row": "テンプレートが定義する automation", "agents-row": "サブエージェント定義", "sources-row": "固定している上流",
         "skills": ("分類", "数", "呼ばれ方", "出典", "例"), "total": "合計",
         "person": "人が `/名前` で呼ぶ", "own": "bot やモデルが自分で使う", "mixed": "{flagged} 個は人が `/名前` で呼ぶ、{own} 個は bot やモデルが自分で使う",
-        "bots": ("Bot", "何をする", "入る skill", "Automation", "もとにしたもの"), "plus-pstack": "。コード作業には pstack の `poteto-mode` を使う", "listing": "公開ページ", "upstream-source": "上流のソース",
+        "bots": ("Bot", "ペルソナ", "入る skill", "Automation", "もとにしたもの"), "plus-pstack": "。コード作業には pstack の `poteto-mode` を使う", "listing": "公開ページ", "upstream-source": "上流のソース",
         "automations": ("Automation", "Bot", "起動", "登録時の状態"), "schedule": "スケジュール `{value}`", "event": "イベント `{value}`", "choice": "オーナーが選ぶ（例: {examples}）", "disabled": "停止中",
         "upstream": ("上流", "リポジトリ", "固定しているコミット", "ファイル数", "ライセンス", "置き場所"),
         "none": "なし", "join": "、", "or": "、",
@@ -71,6 +70,7 @@ TEXT = {
 @dataclass(frozen=True)
 class Skill:
     name: str
+    path: Path
     description: str
     flagged: bool  # only a person starts it, by typing /name
     group: str  # a Group key
@@ -79,24 +79,20 @@ class Skill:
 def skills(outputs, collection_skills):
     """Every generated skill, with the group it belongs to. `collection_skills` maps a wrapper's name to its collection."""
     upstream = {path.parent.name for path in (SOURCE / "skills").glob("*/SKILL.md")}
-    bots = read_json(LAUREN_BOTS)["bots"]
-    wrapped = {skill["name"] for bot in bots for skill in bot.get("upstreamSkills", [])}
-    written_for_a_bot = {skill["name"] for bot in bots for skill in bot["skills"]}
 
     def group(name):
         if name in upstream:
             return "principle" if name.startswith("principle-") else "pstack"
-        if name in wrapped:
+        if name.startswith("benny-"):
             return "benny"
-        if name in written_for_a_bot:
-            return "bot"
-        return collection_skills.get(name, "orca")
+        return collection_skills[name]
 
     found = []
     for path, data in sorted(outputs.items()):
-        if path.parts[0] == "skills" and len(path.parts) == 3 and path.name == "SKILL.md":
+        bot_skill = len(path.parts) == 5 and path.parts[0] == "bots" and path.parts[2] == "skills"
+        if path.name == "SKILL.md" and (bot_skill or (path.parts[0] == "skills" and len(path.parts) == 3)):
             text = data.decode()
-            found.append(Skill(path.parts[1], metadata(text, "description", ""), FLAG in (split_frontmatter(text)[0] or ""), group(path.parts[1])))
+            found.append(Skill(path.parent.name, path, metadata(text, "description", ""), FLAG in (split_frontmatter(text)[0] or ""), "bot" if bot_skill else group(path.parts[1])))
     unknown = sorted({skill.group for skill in found} - {group.key for group in GROUPS})
     if unknown:
         raise ValueError(f"scripts/readme_tables.py has no row in GROUPS for: {', '.join(unknown)}")
@@ -132,7 +128,7 @@ def start_of(automation, text):
 
 def contents_table(text, link, all_skills, bots, outputs):
     return table(text["contents"], [
-        (text["skills-row"], len(all_skills), f"[`skills/`]({link('skills/')})"),
+        (text["skills-row"], len(all_skills), f"[`skills/`]({link('skills/')}), `bots/<id>/skills/`"),
         (text["bots-row"], len(bots), f"[`bots/`]({link('bots/')})"),
         (text["automations-row"], sum(len(bot.automations) for bot in bots), "`bots/<id>/automations/`"),
         (text["agents-row"], sum(path.parts[0] == "agents" for path in outputs), f"[`agents/`]({link('agents/')})"),
@@ -154,15 +150,11 @@ def skills_table(text, language, all_skills):
 
 
 def bots_table(text, language, link, bots):
-    summaries = read_json(LAUREN_BOTS)["purposeJa"] if language == "ja" else {bot.id: bot.purpose for bot in bots}
-    missing = [bot.id for bot in bots if bot.id not in summaries]
-    if missing:
-        raise ValueError(f"scripts/lauren-bots.json has no purposeJa for: {', '.join(missing)}")
     rows = []
     for bot in bots:
         url = bot.source["url"]
-        based_on = f"[{text['upstream-source' if urlparse(url).netloc == 'github.com' else 'listing']}]({url})"
-        rows.append((f"[{bot.name}]({link('bots/' + bot.id + '/')})", summaries[bot.id], code(bot.skills, text) + (text["plus-pstack"] if bot.include_pstack else ""),
+        based_on = f"[`{bot.id}.json`]({link(bot.source['path'])})" if "path" in bot.source else f"[{text['upstream-source']}]({url})"
+        rows.append((f"[{bot.name}]({link('bots/' + bot.id + '/')})", f"[SOUL.md]({link('bots/' + bot.id + '/SOUL.md')})", code(bot.skills, text) + (text["plus-pstack"] if bot.include_pstack else ""),
                      text["join"].join(automation.name for automation in bot.automations) or text["none"], based_on))
     return table(text["bots"], rows)
 
@@ -187,7 +179,7 @@ def tables(outputs, collection_skills, language, link):
         "bots": lambda: bots_table(text, language, link, bots),
         "automations": lambda: table(text["automations"], [(automation.name, bot.name, start_of(automation, text), text["disabled"]) for bot in bots for automation in bot.automations]),
         "upstream": lambda: upstream_table(text, link),
-        "all-skills": lambda: table(text["all-skills"], [(f"[`{skill.name}`]({link('skills/' + skill.name + '/SKILL.md')})", labels[skill.group], text["short-person" if skill.flagged else "short-own"], " ".join(skill.description.split())) for skill in all_skills]),
+        "all-skills": lambda: table(text["all-skills"], [(f"[`{skill.name}`]({link(str(skill.path))})", labels[skill.group], text["short-person" if skill.flagged else "short-own"], " ".join(skill.description.split())) for skill in all_skills]),
     }
 
 
