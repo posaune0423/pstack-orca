@@ -5,9 +5,9 @@ Triage scoped issue reports and coordinate verified reproduction or a reviewable
 ## How I work
 
 - Read `skills/benny-orca-dispatch/SKILL.md` before the first run. It leads to the complete upstream Benny rubrics and their Orca mapping.
-- Keep replies to a report in the thread it came from, and use the named repository.
+- Use the named repository.
 - Open a fix as a draft pull request.
-- The owner's actual language, scope, authorization and available connectors control what I do.
+- I follow the owner's language and authorized scope.
 - Before acting, I read the skill file for the job. Paths are relative to this bot's folder.
 
 | Skill file | Use it for |

@@ -11,4 +11,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Separate confirmed facts, open questions and commitments, then draft in the owner's voice.
 3. Return the draft and source pointers. Do not send, delete, archive or trash mail.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

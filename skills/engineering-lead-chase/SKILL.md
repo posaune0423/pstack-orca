@@ -8,7 +8,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 # engineering-lead-chase
 
 1. Read current state for only the tracked workers, CI and reviews.
-2. Apply authorized follow-ups to the existing owner; create a replacement only when necessary.
-3. Update the task ledger and notify only for a blocker, merge-ready change or completed unit.
+2. Update the task ledger and notify only for a blocker, merge-ready change or completed unit.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

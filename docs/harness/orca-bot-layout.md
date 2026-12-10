@@ -12,6 +12,10 @@ Checked on 2026-12-09. Sources, in order of authority:
 
 Statements marked **not verified** were not confirmed by any of the three.
 
+## Outside a bot home
+
+A project agent has no bot preamble. For setup, see the [template file mapping](#how-pstack-orca-templates-map-onto-this). The installed CLI documents chat inventory (`orca bot chats --help`) and model selection (`orca agent models --help`). Two commands hidden from the bot command list have their own help: `orca bot item --help` for work and ownership, and `orca bot memory forget --help` for correcting saved facts.
+
 ## The bot home
 
 A bot's home is `~/.orca/bots/<folder>/`. A profile with a non-standard data folder uses `<that data folder>/bots/` instead (`src/main/bots/bot-home.ts`, `botsRootFolder`). Every chat and automation run of the bot starts in this folder.
@@ -61,9 +65,9 @@ Because Orca seeds both at creation, a bot that was created through Orca always 
 
 ### SOUL.md
 
-- Orca loads the whole file into every session, under a `## SOUL.md` heading, after its own tools and rules (`bot-preamble.ts`).
+- Orca loads the whole file into every session, under a `## SOUL.md` heading, between its tools and its memory (`bot-preamble.ts`).
 - The first paragraph that is not a heading is the bot's description, shown in the roster and in `orca bot list` (`src/shared/bot-soul.ts`, `soulDescription`). While that paragraph is still the starter line, the bot has no description and Orca treats the bot as not set up.
-- Orca does not parse any other heading. The shape Orca itself asks a bot to write is: what the bot is for in one sentence, then `## How I work` (where it looks and where it reports), and a `## Never` section that is kept as it is. The first-run rules and the bot-import guide both use this shape.
+- Orca does not parse any other heading. For the Soul structure, see `orca skills get orca-cli --reference bot-import`, step 4.
 - Orca tells the bot its current name after SOUL.md, so a name written in SOUL.md does not win over a rename.
 - The bot is told to change SOUL.md only when its owner asks.
 
@@ -94,7 +98,7 @@ Because Orca seeds both at creation, a bot that was created through Orca always 
 - **When**: before every launch of a bot chat session, and when the bot's agent is changed.
 - **What it skips**: a name that is already taken in the agent's folder, whatever is there. It also skips an agent folder that exists but is not a real folder inside the home.
 - **Removal**: the 1.4.214 source says Orca "never removes, replaces or rewrites anything in an agent's folder", so a skill taken out of `skills/` leaves a dangling link. The 1.4.298 bundle adds bookkeeping for skill copies under `.agents/skills` (used where links cannot be made) and removes only copies it recorded itself. No code that deletes `.claude/skills` was found.
-- A skill that sits only in `.claude/skills` or `.agents/skills` (an older bot) keeps working for that one agent. Orca tells bots to put skills in `skills/<name>/SKILL.md`, "never in .claude/skills or .agents/skills".
+- A skill that sits only in `.claude/skills` or `.agents/skills` (an older bot) keeps working for that one agent.
 
 On the machine that was checked, every bot with real folders under `skills/` had matching links in both agent folders. The one bot whose `skills/` held only links into a package checkout had no `.claude/skills` and no `.agents/skills` at all.
 
@@ -111,22 +115,18 @@ A second route, separate from the home (`src/main/bots/bot-skill-projects.ts`):
 
 None of these is a file a template can drop into the home. Each is created by a command or in the app.
 
-| Thing | Created with | Where it lives |
-| --- | --- | --- |
-| The bot itself | `orca bot create --offer …` proposes a card; the owner accepts it | Orca's bot records; `bot.json` is a copy Orca writes |
-| Automations: schedules, one-time waits, event rules, webhooks | `orca automations create --bot <name> …`, `edit`, `remove`, `watch-pr`; check `orca automations trigger-options --bot <name>` first | Orca's own store, read with `orca automations list` / `show` / `runs`. The file was **not identified**. No file in the home defines an automation. |
-| Webhook URL and key | Made with the `webhook.call` automation; the owner copies the URL from the automation's card | Orca; no command prints them. Calls are read with `orca webhooks calls --hook <id>`. |
-| Items (the bot's tracked work) | `orca bot item add` / `set` / `comment` / `done` (hidden from `orca bot --help`) | `bot-items.sqlite` in the Orca data folder |
-| Connectors: Slack, GitHub, Linear, Google, Composio | `orca bot connectors --offer <slack\|linear\|github\|google>` shows a Connect card; `orca bot composio setup --app <slug>` | Orca; sign-ins are never copied or stored in the home |
-| The bot's own tools (MCP servers) | `orca bot tools add <url or command> --name <name>`, `orca bot tools connect <name>` | `<home>/.orca/bot-tools.json` for the list; credentials are sealed outside the home |
-| Linked project skills | The bot's settings in the app | `skillProjects` in the bot record and `bot.json`; links under `bot-linked-skills/` |
-| Chats and their history | The app, mail, automations | Orca; `orca bot chats --bot <name>` lists them |
+The `bots` and `automations` references in `orca skills get orca-cli` cover the commands. Orca keeps these records outside the template:
+
+- Bot records and linked project settings are reflected in `bot.json`. Shared skills live under `bot-linked-skills/`.
+- Automations, webhook calls and chats live in Orca. The automation store's file was **not identified**.
+- Items live in `bot-items.sqlite` in the Orca data folder.
+- Sign-ins stay outside the home. The bot's MCP server list lives in `<home>/.orca/bot-tools.json`, with credentials sealed separately.
 
 Orca also has its own format for a shared bot (`src/shared/bots/bot-package.ts`): `dev.orca.bot-sharing/bot.json`, `SOUL.md`, `memory/<topic>.md` and `skills/<name>/…`. The manifest carries `schedules` (name, prompt, RRULE, optional timezone), `eventSuggestions`, `tools`, `connectors` and a `setupNote`. A bot made from such a package gets its schedules as paused automations. How a package is applied from the CLI was **not verified**.
 
 ## Orca's terms and names
 
-Orca's guides use these words. The bot-import guide states two of them as rules: "Say \"abilities\" for what the old app calls skills, everywhere your owner reads. Say \"automations\" for its schedules, routines, cron jobs and heartbeats."
+Use the owner-facing terminology in `orca skills get orca-cli --reference bot-import`.
 
 | Orca's term | What it is | Not called |
 | --- | --- | --- |
@@ -142,13 +142,7 @@ Orca's guides use these words. The bot-import guide states two of them as rules:
 | **worker** | An agent the bot starts for code work through `orca orchestration` | subagent, cloud agent |
 | **owner**, **Who can ask** | The person the bot works for, and the people allowed to talk to it | user, admin, members |
 
-How Orca names automations, from the examples in `orca automations create --help` and the automations and bot-import guides:
-
-- `--name` is a short title a person reads on the automation's card, written as words with spaces: `"Daily review"`, `"Weekday triage"`, `"Deploy pings"`, `"Stretch break"`. It is not a slug.
-- A wait is named after what it waits for: `"Nora's reply in #orca"`, `"Deploy run"`.
-- A schedule brought over from another app is named with its time ("name each with its time").
-- A name is the duplicate check: "Never create one whose name you already have."
-- A bot and a skill folder are named differently. A skill folder uses lowercase letters, digits and dashes. A bot's name is free text (`Dr. EggBot`); its folder under `~/.orca/bots/` is a slug Orca derives.
+Templates use a short title with spaces for an automation. Bot names can also contain spaces (`Dr. EggBot`). Orca derives the bot's folder slug. Shared skill folder names use lowercase letters, digits and dashes.
 
 ### Catching the wrong word with a test, not with a reminder
 
@@ -196,9 +190,9 @@ Run these and compare with the sections above. When something differs, update th
 | Compare | With |
 | --- | --- |
 | `orca --version` | The version at the top |
-| `orca skills get orca-cli --reference references/bots.md` | The command table and "What Orca keeps outside the home" |
+| `orca skills get orca-cli --reference references/bots.md` | The records listed under "What Orca keeps outside the home" |
 | `orca skills get orca-cli --reference references/bot-import.md`, step 4 | SOUL shape, memory format, `skills/<name>/` and "Orca links it for every agent" |
-| `orca skills get orca-cli --reference references/automations.md` | The automations row and the `pstack.py automations` mapping |
+| `orca skills get orca-cli --reference references/automations.md` | The automation records and the `pstack.py automations` mapping |
 | `orca bot --help`, `orca bot create --help`, `orca automations create --help` | Flags used by `offer-bot` in `scripts/pstack.py` and by `automations` in `scripts/bot_automations.py` |
 | `AGENTS.md` in any bot home | "Files Orca owns and rewrites" and the memory rule |
 | In the Orca source: `src/main/bots/bot-home.ts`, `bot-own-skills.ts`, `bot-skill-projects.ts`, `bot-preamble.ts`, `src/shared/bot-soul.ts`, `src/shared/bot-memory-lines.ts`, `src/shared/bots/bot-package.ts` | The file lists, the link rules and the formats |

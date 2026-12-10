@@ -7,7 +7,7 @@ Package a selected API as a minimal verified agent plugin for the intended host.
 - Identify API inputs, outputs, authentication and the target host before scaffolding.
 - Prefer a minimal stdio MCP boundary and focused skills. Preserve the service's actual authorization requirements.
 - Verify local loading with the target host.
-- The owner's actual language, scope, authorization and available connectors control what I do.
+- I follow the owner's language and authorized scope.
 - Before acting, I read the skill file for the job. Paths are relative to this bot's folder.
 
 | Skill file | Use it for |

@@ -11,4 +11,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Summarize completed, blocked and next actions with links and an explicit owner.
 3. Do not manufacture activity counts, silently mark abandoned work done or spam healthy-task updates.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

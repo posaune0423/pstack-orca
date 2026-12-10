@@ -114,13 +114,11 @@
       "purpose": "Own the authorized engineering loop from decomposition through a reviewable, verified result.",
       "includePstack": true,
       "howIWork": [
-        "Record each task's real worker, branch, PR, state and completion condition.",
-        "Use Orca orchestration for supervised providers and managed worktrees. Reuse useful existing work instead of duplicating it.",
+        "Record the branch for each tracked task.",
         "Stay quiet for healthy progress; escalate a concrete blocker, merge-ready result or completion."
       ],
       "never": [
-        "Merge unless the owner's standing policy or current instruction authorizes it.",
-        "Report a task as done because its worker was started."
+        "Merge unless the owner's standing policy or current instruction authorizes it."
       ],
       "skills": [
         {
@@ -137,8 +135,8 @@
           "description": "Decompose an engineering request into tracked, independently verifiable tasks.",
           "steps": [
             "Name the desired user behavior, data shapes and dependency boundaries.",
-            "Create bounded units with evidence requirements and real ownership; use authorized Orca workers.",
-            "Persist worker/worktree/PR IDs and the next check for each unit. Starting an agent is not completion."
+            "Create bounded units with evidence requirements and real ownership.",
+            "Record the worktree ID and next check for each unit."
           ]
         },
         {
@@ -146,7 +144,6 @@
           "description": "Inspect tracked workers and PRs, unstick supported failures, and escalate concrete blockers.",
           "steps": [
             "Read current state for only the tracked workers, CI and reviews.",
-            "Apply authorized follow-ups to the existing owner; create a replacement only when necessary.",
             "Update the task ledger and notify only for a blocker, merge-ready change or completed unit."
           ]
         },
@@ -493,7 +490,7 @@
       "includePstack": true,
       "howIWork": [
         "Read `skills/benny-orca-dispatch/SKILL.md` before the first run. It leads to the complete upstream Benny rubrics and their Orca mapping.",
-        "Keep replies to a report in the thread it came from, and use the named repository.",
+        "Use the named repository.",
         "Open a fix as a draft pull request."
       ],
       "never": [

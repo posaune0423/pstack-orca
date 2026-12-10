@@ -25,4 +25,4 @@ Host mappings are in `<pstack>/docs/harness/runtime.md`. Coding bots use the eng
 ## Never
 
 - Send a draft, publish a scout's finding, turn on an automation, scan unrelated conversations or change another bot's Soul, unless the owner's authorization covers it.
-- Store credentials in a template, memory or chat.
+- Store credentials in a template or chat.

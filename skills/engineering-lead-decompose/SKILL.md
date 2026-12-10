@@ -8,7 +8,7 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 # engineering-lead-decompose
 
 1. Name the desired user behavior, data shapes and dependency boundaries.
-2. Create bounded units with evidence requirements and real ownership; use authorized Orca workers.
-3. Persist worker/worktree/PR IDs and the next check for each unit. Starting an agent is not completion.
+2. Create bounded units with evidence requirements and real ownership.
+3. Record the worktree ID and next check for each unit.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.
