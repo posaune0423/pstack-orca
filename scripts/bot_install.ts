@@ -19,6 +19,7 @@ import {
   ROOT,
   save,
   SKILL_FOLDERS,
+  skillFolder,
   template,
 } from "./package.ts";
 function folderFiles(folder: string, rewrite = false) {
@@ -86,12 +87,19 @@ export function mergedMemory(
   today: string,
   skip: string[] = [],
 ): [string, number] {
-  const seeds = facts(seed);
+  const seeds = facts(seed), linesOfSeed = seed.split("\n");
+  const seedLine = (index: number) => {
+    const original = linesOfSeed[index].slice(2);
+    return "- " +
+      (/^\d{4}-\d{2}-\d{2} /.test(original) || original.includes(" · from: ")
+        ? original
+        : today + " " + original);
+  };
   if (existing === null) {
     return [
       (seeds.length
-        ? seed.split("\n").slice(0, seeds[0].i).map((l) => l + "\n").join("")
-        : seed) + seeds.map((s) => "- " + today + " " + s.fact + "\n").join(""),
+        ? linesOfSeed.slice(0, seeds[0].i).map((l) => l + "\n").join("")
+        : seed) + seeds.map((s) => seedLine(s.i) + "\n").join(""),
       seeds.length,
     ];
   }
@@ -99,7 +107,7 @@ export function mergedMemory(
     known = new Set([...skip, ...found.map((s) => s.fact)]),
     end = existing.includes("\r\n") ? "\r" : "",
     added = seeds.filter((s) => !known.has(s.fact)).map((s) =>
-      "- " + today + " " + s.fact + end
+      seedLine(s.i) + end
     );
   if (!added.length) return [existing, 0];
   const lines = existing.split("\n");
@@ -120,9 +128,10 @@ export function installBot(
   const t = template(id),
     source = join(ROOT, "bots", id),
     dest = resolve(home),
-    names = [...t.skills].sort();
+    names = [...t.skills].sort(),
+    folders = Object.fromEntries(names.map((n) => [n, skillFolder(id, n)]));
   for (const n of names) {
-    if (!exists(join(ROOT, "skills", n, "SKILL.md"))) {
+    if (!exists(join(folders[n], "SKILL.md"))) {
       throw Error("Template refers to missing skills: " + n);
     }
   }
@@ -196,7 +205,7 @@ export function installBot(
     written = { ...previous.skills };
   for (const n of names) {
     const target = join(dest, "skills", n);
-    copies[n] = folderFiles(join(ROOT, "skills", n), true);
+    copies[n] = folderFiles(folders[n], true);
     written[n] = digest(copies[n]);
     const stat = info(target);
     if (!stat || packageLink(target)) continue;
@@ -243,7 +252,7 @@ export function installBot(
           save(f, data);
           Deno.chmodSync(
             f,
-            Deno.statSync(join(ROOT, "skills", name, p)).mode! & 0o777,
+            Deno.statSync(join(folders[name], p)).mode! & 0o777,
           );
         }
         if (exists(target)) Deno.removeSync(target, { recursive: true });

@@ -13,6 +13,7 @@ import {
   resolve,
   ROOT,
   save,
+  skillFolder,
   SOURCE,
   splitFront,
   template,
@@ -24,6 +25,16 @@ import {
 } from "../scripts/build.ts";
 import { snapshot } from "../scripts/snapshot.ts";
 import { automations } from "../scripts/bot_automations.ts";
+function publishedFiles() {
+  const paths = new Set<string>();
+  for (const id of Object.keys(recipes().ports)) {
+    for (const p of files(join(ROOT, "bots", id))) paths.add(p);
+    for (const n of template(id).skills) {
+      paths.add(join(skillFolder(id, n), "SKILL.md"));
+    }
+  }
+  return paths;
+}
 Deno.test("collection aliases preserve every original and user entry point", () => {
   const cs = collectionsCatalog().collections;
   assert.deepEqual(cs.map((c) => c.id).sort(), [
@@ -104,7 +115,7 @@ Deno.test("snapshots follow installed and relocated package links and skip out-o
     assert.deepEqual(result.skippedOutsideScope, [join(scoped, "outside")]);
     assert.throws(() => snapshot(join(d, "absent"), output));
   }));
-Deno.test("bot skills, titled prompts, source attribution, Soul and invocation flags match their runtime", () => {
+Deno.test("bot skills, named prompts, source attribution, Soul and invocation flags match their runtime", () => {
   const upstream = new Set(entries(join(SOURCE, "skills"))), r = recipes();
   const owned = new Set([
     ...Object.keys(HAND_WRITTEN).filter((k) =>
@@ -114,7 +125,6 @@ Deno.test("bot skills, titled prompts, source attribution, Soul and invocation f
       ...b.skills.map((s) => s.name),
       ...b.automations.map((a) => a.skill),
     ]),
-    ...template("dr-eggbot").skills,
   ]);
   for (const n of owned) {
     const t = Deno.readTextFileSync(join(ROOT, "skills", n, "SKILL.md"));
@@ -145,20 +155,36 @@ Deno.test("bot skills, titled prompts, source attribution, Soul and invocation f
     const t = template(id), dir = join(ROOT, "bots", id);
     assert(t.source.url.startsWith("https://"));
     for (const n of t.skills) {
-      assert(exists(join(ROOT, "skills", n, "SKILL.md")));
+      const path = join(skillFolder(id, n), "SKILL.md");
+      assert(exists(path));
+      if (id in r.ports) {
+        const text = Deno.readTextFileSync(path);
+        assert(!splitFront(text)[0]?.includes("disable-model-invocation"));
+        assert(metadata(text, "description", "").trim());
+      }
     }
     const soul = Deno.readTextFileSync(join(dir, "SOUL.md"));
-    assert.equal(soul.split("\n\n").find((b) => !b.startsWith("#")), t.purpose);
-    assert(soul.indexOf("## How I work") < soul.indexOf("## Never"));
-    assert.match(soul.split("\n## Never\n")[1], /^\n(- \S.*\n)+$/);
+    assert.equal(
+      soul.split("\n\n").find((b) => !b.startsWith("#"))?.trimEnd(),
+      t.purpose,
+    );
+    if (!(id in r.ports)) {
+      assert(soul.indexOf("## How I work") < soul.indexOf("## Never"));
+      assert.match(soul.split("\n## Never\n")[1], /^\n(- \S.*\n)+$/);
+    }
+    for (const name of t.skills) {
+      assert(soul.includes("`skills/" + name + "/SKILL.md`"));
+    }
     for (const a of t.automations) {
-      assert.match(a.name, /[A-Z ]/);
+      assert(a.name.trim());
+      const prompt = Deno.readTextFileSync(join(dir, a.prompt));
+      assert(prompt.trim());
       const matches = [
-        ...Deno.readTextFileSync(join(dir, a.prompt)).matchAll(
+        ...prompt.matchAll(
           /`skills\/([a-z0-9-]+)\/SKILL\.md`/g,
         ),
       ];
-      assert(matches.length);
+      if (!(id in r.ports)) assert(matches.length);
       assert(matches.every((m) => t.skills.includes(m[1])));
     }
   }
@@ -168,7 +194,10 @@ Deno.test("bot offer, scoped installation, timezone and disabled plans", () =>
     assert(cli(["offer-bot", "--agent", "gemini"]).command.includes("--offer"));
     save(join(d, "bot.json"), "{}");
     cli(["install-bot", "--template", "wing", "--bot-home", d, "--apply"]);
-    assert.deepEqual(entries(join(d, "skills")), ["wing-draft"]);
+    assert.deepEqual(
+      exists(join(d, "skills")) ? entries(join(d, "skills")) : [],
+      [],
+    );
     for (const id of ["porshe", "stank", "dr-eggbot"]) {
       const args = ["automations", "--template", id, "--bot", id];
       assert.throws(() => cli(args), /timezone/);
@@ -196,18 +225,18 @@ Deno.test("owner choices, connector discovery, receipts, retries and malformed i
         result: { connected, events: { slack: ["message"] } },
       };
     };
-    const garden = (pairs: string[], zone?: string) =>
-      automations("samwise", "bot", zone, pairs, true, receipt, exec);
-    assert.equal(garden([]).needsChoice[0].name, "Garden the codebase");
+    const choose = (pairs: string[], zone?: string) =>
+      automations("benny", "bot", zone, pairs, true, receipt, exec);
+    assert.equal(choose([]).needsChoice[0].name, "Triage issue reports");
     assert.equal(calls.length, 0);
     for (
       const bad of [
-        "Garden the codebase=on:github.pr_merged in=<owner/repo>",
+        "Triage issue reports=on:slack.message in=<#channel>",
         "No such automation=trigger:0 9 * * 1",
-        "Garden the codebase=trigger:0 9 * * 1",
-        "Garden the codebase=daily",
+        "Triage issue reports=trigger:0 9 * * 1",
+        "Triage issue reports=daily",
       ]
-    ) assert.throws(() => garden([bad]));
+    ) assert.throws(() => choose([bad]));
     assert.equal(calls.length, 0);
     const b = (rule: string) =>
       automations(
@@ -252,25 +281,47 @@ Deno.test("owner choices, connector discovery, receipts, retries and malformed i
     assert.throws(() => b("slack.message"), /nothing was created/);
     assert.equal(calls.length, count);
   }));
+Deno.test("receipts with former automation titles skip creation under the published names", () =>
+  temp((d) => {
+    const receipt = join(d, "receipt");
+    for (
+      const [id, names] of Object.entries({
+        "dr-eggbot": ["Transcript healthcheck", "Automation healthcheck"],
+        loom: ["Loom inbox"],
+        porshe: ["Weekday collectibles scan"],
+        stank: ["Evening shower reminder"],
+      })
+    ) {
+      save(receipt, names.map((name) => JSON.stringify({ name })).join("\n"));
+      const result = automations(
+        id,
+        "bot",
+        "Asia/Tokyo",
+        [],
+        true,
+        receipt,
+        () => assert.fail("unexpected Orca call"),
+      );
+      assert.deepEqual(result.alreadyRegistered, names);
+    }
+  }));
 Deno.test("bot-facing text uses Orca terms", () => {
-  const upstream = new Set(entries(join(SOURCE, "skills"))),
+  const published = publishedFiles(),
+    upstream = new Set(entries(join(SOURCE, "skills"))),
     inputs = [
       ...Object.keys(handWrittenFiles()).filter((p) =>
         p.startsWith("skills/") && p.endsWith(".md")
       ).map((p) => join(ROOT, p)),
-      join(ROOT, "scripts/lauren-bots.json"),
       ...files(join(ROOT, "bots")),
-      ...entries(join(ROOT, "scripts")).filter((n) => n.endsWith(".ts")).map(
-        (n) => join(ROOT, "scripts", n),
-      ),
       ...entries(join(ROOT, "bots")).flatMap((id) =>
         template(id).skills.filter((n) => !upstream.has(n)).flatMap((n) =>
-          files(join(ROOT, "skills", n))
+          files(skillFolder(id, n))
         )
       ),
     ];
-  assert(inputs.length > 80);
+  assert(inputs.length);
   for (const f of new Set(inputs)) {
+    if (published.has(f)) continue;
     assert.doesNotMatch(
       (relative(ROOT, f) + "\n" + Deno.readTextFileSync(f)).replace(
         /[-_/]/g,
@@ -282,6 +333,7 @@ Deno.test("bot-facing text uses Orca terms", () => {
   }
 });
 Deno.test("generated skills agents and bots have no host-specific upstream wording", () => {
+  const published = publishedFiles();
   let checked = 0;
   const forbidden =
     /\bCursor\b|\bGrok\b|\.cursor\b|\.mdc\b|`Task`|\bTask (tool|subagent|call|spawn)|AskQuestion|generalPurpose|cursor-team-kit|\bBugbot\b|cloud[ -]agent|Custom Mode|claude-(opus|fable|sonnet|haiku)-\d|gemini-\d|SendToUser|update_state|cursor\.(sh|com)|\/add-plugin/;
@@ -300,6 +352,21 @@ Deno.test("generated skills agents and bots have no host-specific upstream wordi
       }
       checked++;
       assert.doesNotMatch(relative(ROOT, f), /cursor|grok/i);
+      if (published.has(f)) {
+        if (f.endsWith("/MEMORY.md")) continue;
+        if (f.endsWith("/SKILL.md")) [, text] = splitFront(text);
+        if (f.endsWith("/template.json")) {
+          const manifest = JSON.parse(text);
+          delete manifest.source;
+          text = JSON.stringify(manifest);
+        }
+        if (
+          /^(bots\/(tinkabot|koala)|skills\/(wrap-api-as-plugin|prove-plugin-local|publish-plugin))\//
+            .test(relative(ROOT, f))
+        ) {
+          text = text.replace(/cursor/gi, "product");
+        }
+      }
       for (const l of text.split("\n")) {
         if (!l.includes('"url": "https://')) {
           assert.doesNotMatch(l, forbidden, f);

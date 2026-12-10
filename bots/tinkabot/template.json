@@ -1,10 +1,23 @@
 {
   "name": "tinkabot",
-  "purpose": "Package a selected API as a minimal verified agent plugin for the intended host.",
+  "purpose": "Wraps an API into a Cursor/Agent Plugin (MCP + skills). Data shape first, smallest scaffold that works, prove locally, then ask once for affiliation and publish to Marketplace or cursor.directory.",
   "source": {
     "url": "https://grok.com/marketplace/bots/tinkabot",
-    "creator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory"
+    "creator": "Lauren Tan",
+    "title": "plugin wizard",
+    "avatarShape": "hex",
+    "avatarColor": "blue",
+    "plugins": [
+      {
+        "name": "pstack",
+        "pluginId": "9717366",
+        "description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence."
+      }
+    ],
+    "gettingStarted": {
+      "skill": "wrap-api-as-plugin"
+    },
+    "routines": []
   },
   "includePstack": true,
   "skills": [

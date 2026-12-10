@@ -1,14 +1,78 @@
 ---
-name: publish-plugin
-description: "Prepare and publish an agent plugin through the selected host's supported route. Use when the tinkabot bot is given this task, or when an automation prompt names this skill."
+name: publish-cursor-plugin
+description: >-
+  Use when publishing a Cursor/Agent Plugin: ask once if they work at the
+  company/service — yes → Marketplace, no/unsure → cursor.directory. Trust their
+  answer; approve gate still blocks submit.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-# publish-plugin
+# Publish a Cursor plugin
 
-1. Confirm the target host, destination, owner authorization and service affiliation only where the publishing route requires it.
-2. Run the actual package checks and prepare a reviewable release with license, provenance and credential-free assets.
-3. Use supported publication APIs only after authorization. For Orca, follow the installed plugin-authoring guide; do not submit to another marketplace by default.
+Pick the destination first. Do not submit until the owner approves.
 
-Preserve explicit anti-jobs and user authorization. Report only verified results.
+## Route
+
+Ask once: **do you work at / own the company or service this plugin is for?**
+
+| Answer | Destination |
+| --- | --- |
+| Yes (or they insist they do) | Cursor Marketplace (https://cursor.com/marketplace/publish) |
+| No / unsure | cursor.directory (https://cursor.directory/plugins/new) |
+
+Trust their answer. Do not interrogate or dig for proof. If they insist they work there, route to Marketplace — the approve gate still controls whether anything is submitted.
+
+Default when they skip or stay unsure: **community → cursor.directory**.
+
+Never invent API keys or paste secrets into a form or chat.
+
+Shared preconditions (both destinations):
+
+- Valid root `plugin.json` (Agent) or `.cursor-plugin/plugin.json` (Cursor)
+- Unique lowercase kebab-case `name`
+- Clear `description`; components have valid frontmatter
+- `README.md` covers usage and config
+- Authenticated plugins: verify secret injection through the selected client. Keep secret values outside the manifest and MCP configuration.
+- Relative paths only (no `..`, no absolutes)
+- Proven locally via prove-plugin-local
+- Public GitHub repo with the plugin on the default branch
+
+---
+
+## A. Community → cursor.directory
+
+Primary path when they say no / unsure. Listing flow (from cursor/community-plugins):
+
+1. Public GitHub repo ready (create with `gh` in an authorized Orca worktree if needed; no secrets in the tree).
+2. Open https://cursor.directory/plugins/new (owner signed in via GitHub or Google; let the owner sign in through the browser).
+3. Paste the GitHub repo URL — the site auto-detects Open Plugins components (rules, MCP, skills, agents, hooks, LSP).
+4. Preview what was detected. Fix the repo if detection misses something, then refresh.
+5. **Ask for explicit approval**: submit this plugin to cursor.directory now? → Submit / Hold off.
+6. Only on Submit: click **Submit**. Report the listing URL or error text. On Hold off: leave the form filled, do not submit.
+
+After submit: security scan / verification may run. If the listing sticks, tell the owner to email marketplace-publishing@cursor.com with plugin name, repo URL, and submit date — do not spam re-submit.
+
+Specs: https://open-plugins.com/plugin-builders/specification · template: https://github.com/cursor/plugin-template
+
+---
+
+## B. Official → Cursor Marketplace
+
+When they say yes (or insist). Affiliation is self-attested; Cursor's review + the approve gate are the real controls.
+
+1. Same public-repo prep as above. Multi-plugin repos need `.cursor-plugin/marketplace.json`.
+2. Open https://cursor.com/marketplace/publish (signed-in as the owner).
+3. Fill organization name/handle, contact email, logotype URL, description, public GitHub repo, website URL.
+4. **Ask for explicit approval**: submit this official plugin application to the Cursor Marketplace now? → Submit Application / Hold off.
+5. Only on Submit Application: click **Submit Application**, then report success or the error text.
+
+After submit: review is manual; listing is not instant.
+
+---
+
+## Do not
+
+- Cross-examine whether they "really" work there — ask once, believe them
+- Click Submit / Submit Application without the owner's approval
+- Publish to a team marketplace unless the owner explicitly asks

@@ -26,15 +26,12 @@ import {
   splitFront,
   trackedBytes,
 } from "./package.ts";
+import { outputs as publishedBots } from "./published_bots.ts";
 import * as bots from "./bot_templates.ts";
 import { documents } from "./readme_tables.ts";
 const copied = ["skills", "agents", "docs/guide"],
   generated = [...copied, "bots"];
 export const HAND_WRITTEN: Record<string, string | null> = {
-  "bots/dr-eggbot/": null,
-  "skills/automation-healthcheck/": null,
-  "skills/design-orca-bot/": null,
-  "skills/transcript-healthcheck/": null,
   "skills/make-bot-ui/SKILL.md": "446342ca35a46af771271e0cd901354a61997589",
   "skills/poteto-mode/scripts/worktree-audit.sh":
     "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
@@ -312,6 +309,11 @@ export function outputs(used = new Set<string>()) {
       copies(terms(), used),
       { [MODEL_DEFAULTS]: encode(jsonText(modelDefaults())) },
       wrappers(),
+      Object.fromEntries(
+        Object.entries(publishedBots()).map((
+          [path, body],
+        ) => [path, encode(body)]),
+      ),
       bots.outputs(),
       manifests(),
     ]

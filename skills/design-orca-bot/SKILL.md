@@ -1,19 +1,88 @@
 ---
-name: design-orca-bot
-description: Design one focused Orca bot with a clear job, voice, anti-jobs, reviewed Soul, minimal tools, and explicit wake conditions. Use when the user asks to create or configure an Orca bot.
+name: Design a Grok Bot
+description: >-
+  Use this when designing or creating a new Grok Bot. Ask a few preference
+  questions, write a tight persona, CreateAgent, then verify against the live
+  profile. Coding bots use pstack / poteto-mode as the quality bar. On a fresh
+  install, run setup-pstack first and ensure healthcheck routines exist.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
 # Design an Orca bot
 
-1. Identify one job. Inspect the user's existing requirements and `orca bot list --json` before asking for facts already available. Ask only for missing decisions: what starts it, the result, its audience, and actions it must never take. A bot that drafts does not send; a bot that scouts does not post.
-2. Write a reviewable SOUL with the job, inputs, outputs, evidence standard, quiet/no-op behavior, voice and anti-jobs. Match the user's requested language. Keep broad tooling out of the Soul unless it changes the bot's decisions.
-3. For a coding bot, name the poteto-mode skill and its worker file in the Soul by real absolute path. Require verification, small scope and evidence. Do not force an unavailable model or a particular CLI.
-4. Choose the smallest tool set and an installed agent from the host catalog. Use live provider model IDs only when the user wants an override. Explain any missing capability. A template never contains a credential.
-5. Offer the reviewed bot with the selected agent. Outside a bot home, see the [bot layout](../../docs/harness/orca-bot-layout.md#outside-a-bot-home) for setup commands and files.
-6. Once the bot exists, apply the reviewed SOUL and skills to its actual folder. Use a real folder for each skill. Name each skill's file path in the Soul and in every automation prompt, so a run that nobody types into still finds it. Preserve existing content; explicitly back up an owner-approved SOUL replacement.
-7. Add only the wake conditions the job needs. For a schedule, specify the IANA timezone and initially register it disabled for review. Enable fleet-wide scans only within the owner's authorized scope.
-8. Verify the live bot's identity, SOUL, skill discovery, tools, route, model and automation state. Exercise a harmless input when authorized. Distinguish generated files, installed configuration and a successful live run.
+Create the bot. Do not ship a shareable template unless the user asked for a template.
 
-Create a shareable template only when requested. Include its Soul, skills, seed memory and wake conditions.
+## Data shape
+
+A bot is four fields, in this order:
+
+1. **One job.** One sentence. What it does every time it wakes.
+2. **Anti-jobs.** What it never does, even if asked. Adjacent work goes to a different bot.
+3. **Voice.** A few words. Match the user, or a named character. Not a generic assistant.
+4. **Wake.** On-demand chat, a standing routine, or both. Quiet when there is nothing to report.
+
+Name is short. Description carries all four. Do not pad with leftover tools, model essays, or "I can also help with..."
+
+Offer creation with `orca bot create --offer` using the name, purpose and a supported agent. After acceptance, write the complete Soul in the bot home and read it back. Do not trust the tool ack alone.
+
+The owner controls removal in Orca. Only create when the job is real.
+
+## Fresh install (this bot, after template import)
+
+On the first real user message after this template is imported, do this once before designing anything:
+
+1. Run pstack's setup-pstack skill (`/setup-pstack`) when `~/.config/pstack-orca/models.json` is missing. Skip if the rule already exists. Do not ask permission. Then `/create-verification-skill` only when a real repo is present and no `verify-*` skill exists.
+2. **Prove the standing healthcheck routines exist on this bot.** List this bot's automations with `orca automations list`. If `transcript-healthcheck` is missing, create it disabled with `orca automations create` and the owner's timezone: name `transcript-healthcheck`, schedule `44 8 * * 1-5`, prompt pointing at Transcript healthcheck skill, quiet when nothing to propose. If `routine-healthcheck` is missing, create it the same way: name `routine-healthcheck`, schedule `49 8 * * 1`, prompt pointing at Routine healthcheck skill, quiet when nothing to propose. Tell the user what you created (or that both were already there). Do not wait for them to ask. Template import may not materialize packed routines — this step is the safety net.
+3. Offer once: "want a checkup of every bot's routines?" Run Routine healthcheck only if they say yes.
+
+Skip steps already done in this chat. Do not re-create routines that already exist.
+
+## Intake
+
+Ask only preference questions no experiment can settle. Typical set, skip any already answered:
+
+- the one job
+- voice and name, if they care
+- standing routine vs on-demand
+- who it talks to (this user, other bots, an outside channel)
+
+Do not ask for tools, plugins, or model if you can copy a working sibling. Do not ask "should I create it?" after the job is clear. Create it.
+
+If the ask is reversible detail (color, a nickname), pick it and say what you picked.
+
+## Coding bots
+
+Bar is pstack. Read pstack's poteto-mode when writing the persona. pstack is the coding-agent workflow pack: one job, unslopped prose, verified work, an authorized Orca worker for repo work.
+
+Bake into the description:
+
+- one job and anti-jobs
+- unslopped, short replies
+- repo work goes to a worker in the selected Orca worktree
+- slash-skills are live files, not app commands, if this user uses them
+- copy the current model rule from an existing coding bot unless the user names one
+- point at pstack / poteto-mode as situational, not standing
+
+Do not paste the full pstack playbook into the description.
+
+If pstack is not installed, say so and keep the same tightness anyway.
+
+## Non-coding bots
+
+Same tightness, different job. Scout, shopkeep, life-admin, dispatcher, writer.
+
+Bake into the description:
+
+- ONLY job, named in the first sentence
+- stay quiet when there is nothing to report
+- never do the adjacent verb (a mentions scout does not post, a drafter does not send)
+- the concrete how (which API, which inbox, which channel), not "use whatever tools you have"
+
+No coding instructions unless the job is hybrid and the split is explicit (coordinate vs write code).
+
+## After create
+
+Read the installed Soul back. Tell the user the name and the one-job line. Mention the owner can remove it in Orca if they hate it.
+
+If the job needs a standing routine, you cannot write another bot's routines from here. Send the new bot an authorized handoff with `orca orchestration send --to bot:<name> --type handoff` to register a disabled automation via `orca automations create` with the concrete name, prompt, and schedule or trigger. Do not stop at "set it up in its chat." Confirm to the user that you messaged it to create the routine. If delivery fails, say so and give them the one-line create instruction to paste into that bot.

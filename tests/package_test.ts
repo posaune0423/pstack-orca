@@ -99,6 +99,7 @@ Deno.test("repository entry points, agent metadata, top level and hand-written l
       ".github",
       ".gitignore",
       "AGENTS.md",
+      "CLAUDE.md",
       "GEMINI.md",
       "LICENSE",
       "README.md",
@@ -337,7 +338,7 @@ Deno.test("bot install preserves reviewed content, memory, archives and skill ow
     assert.throws(() => cli([...args, "--apply"]), /Existing bot content/);
     const result = cli([...args, "--apply", "--replace-soul"]);
     assert(result.preservedExistingMemory);
-    assert.equal(result.memoryLinesAdded, 2);
+    assert.equal(result.memoryLinesAdded, 8);
     assert.equal(
       Deno.readTextFileSync(join(d, ".pstack-orca/SOUL.original.md")),
       "mine",
@@ -488,23 +489,23 @@ Deno.test("new lock files inside a hand-written folder require an explicit revie
     mode: "100644",
     size: 0,
   });
-  assert.throws(
-    () => handWrittenFiles([...tracked, file(newPath)]),
-    /references\/new.md \(recorded/,
-  );
+  HAND_WRITTEN["skills/design-orca-bot/"] = null;
   try {
+    assert.throws(
+      () => handWrittenFiles([...tracked, file(newPath)]),
+      /references\/new.md \(recorded/,
+    );
     HAND_WRITTEN[newPath] = file(newPath).sha;
     assert.throws(
       () => handWrittenFiles([...tracked, file(newPath)]),
       /listed, but no such file/,
     );
-  } finally {
     delete HAND_WRITTEN[newPath];
-  }
-  try {
     HAND_WRITTEN[existing] = file(existing).sha;
     assert(existing in handWrittenFiles([...tracked, file(existing)]));
   } finally {
+    delete HAND_WRITTEN[newPath];
     delete HAND_WRITTEN[existing];
+    delete HAND_WRITTEN["skills/design-orca-bot/"];
   }
 });

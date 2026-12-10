@@ -1,1 +1,0 @@
-Read `skills/automation-healthcheck/SKILL.md` in your bot folder and follow it. Inspect only the owner-approved automations and their recent run evidence. Find duplicate wakes, repeated no-ops, overlap and failures. Propose the smallest justified edit, with IDs and evidence. Do not change schedules without authorization. State any access limit.

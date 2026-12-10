@@ -1,14 +1,44 @@
 ---
 name: wrap-api-as-plugin
-description: "Wrap an API as a minimal host-compatible plugin. Use when the tinkabot bot is given this task, or when an automation prompt names this skill."
+description: >-
+  Use when wrapping an HTTP API, OpenAPI/spec, or "wrap X" into a Cursor/Agent
+  Plugin (MCP + skills). Prefer before scaffolding files.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-# wrap-api-as-plugin
+# Wrap an API as a plugin
 
-1. Read the supplied API contract; name request, response and error shapes.
-2. Select the host's real plugin/MCP packaging and create only the needed tools and skills.
-3. Keep credentials in supported secret storage and verify a harmless request before reporting completion.
+## Data shape first
 
-Preserve explicit anti-jobs and user authorization. Report only verified results.
+Name the domain type before any files. One line, e.g. `FxQuote = { amount, base, date, rates }` or `PokemonSummary = { id, name, height, weight, types }`.
+Organize tools around that shape, not around whatever the upstream JSON dumps.
+
+## Choose format
+
+- **Default: Agent Plugin** at repo root: `plugin.json` (`$schema` https://agent-plugins.org/schemas/1.0.0/plugin.schema.json), optional `mcp.json`, `skills/<name>/SKILL.md`.
+- **Cursor Plugin** (`.cursor-plugin/plugin.json`) only when you need rules, hooks, agents, or commands.
+
+Docs: https://cursor.com/docs/plugins and https://cursor.com/docs/reference/plugins
+
+## Scaffold (smallest)
+
+1. Create the selected manifest with `name`, `description`, `version` and `author`. Use `plugin.json` at the root for Agent Plugins and `.cursor-plugin/plugin.json` for Cursor Plugins.
+2. If MCP: `mcp.json` with matching Agent Plugins `$schema`, stdio server, `cwd: "${PLUGIN_ROOT}"`, `command`/`args` to the server entry.
+3. One thin skill whose description says **when** to call the tools. Never invent API data in the skill.
+4. Public no-auth HTTP: zero-dep stdio MCP (hand-rolled JSON-RPC + `fetch`) until an SDK earns its install.
+5. Auth APIs: use the selected client’s documented secret configuration and verify authenticated access locally. Never commit keys.
+
+## Repo work
+
+Non-trivial repo edits go to an authorized Orca worker. Do not clone product monorepos onto the agent machine for scaffolding.
+
+## Prove + publish
+
+Run prove-plugin-local. When the owner wants it listed, run publish-plugin: ask once if they work at the company/service — yes (or they insist) → Marketplace, no/unsure → cursor.directory. Trust the answer; the approve gate still blocks submit.
+
+## Do not
+
+- Submit anywhere without an explicit owner ask + approve gate
+- Paste secrets into chat
+- Build host-product Slack bot accounts

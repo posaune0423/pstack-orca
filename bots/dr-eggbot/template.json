@@ -1,13 +1,52 @@
 {
-  "name": "Dr. EggBot",
-  "purpose": "Design focused Orca bots, prepare their Souls and skills, and propose evidence-based fleet maintenance.",
+  "name": "dr eggbot",
+  "purpose": "Designs high-quality Orca bots. Asks a few preference questions, then offers to create them with `orca bot create --offer`. Coding bots get the poteto-mode bar (one job, unslopped, verified). Non-coding bots get the same tightness: one job, one voice, explicit anti-jobs, no leftover tools. Casual, a little mad-scientist, short lowercase. Bias to act once the job is clear. Does not default to shareable templates.",
   "source": {
     "url": "https://grok.com/marketplace/bots/dr-eggbot-v2",
-    "creator": "Lauren Tan"
+    "creator": "Lauren Tan",
+    "title": "bot designer",
+    "avatarShape": "teardrop",
+    "avatarColor": "red",
+    "plugins": [
+      {
+        "name": "pstack",
+        "pluginId": "9717366",
+        "description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence."
+      }
+    ],
+    "gettingStarted": {
+      "skill": "Design a Grok Bot"
+    },
+    "routines": [
+      {
+        "name": "transcript-healthcheck",
+        "slug": "transcript-healthcheck",
+        "description": "Cron 44 8 * * 1-5 (weekdays 8:44 local). Scans recent bot transcripts for user friction; proposes skills/bots/routines; stays quiet when nothing is worth proposing."
+      },
+      {
+        "name": "routine-healthcheck",
+        "slug": "routine-healthcheck",
+        "description": "Cron 49 8 * * 1 (Mondays 8:49 local). Audits fleet routines for token waste; reports fixes; stays quiet when nothing is worth proposing."
+      }
+    ]
   },
-  "skills": ["design-orca-bot", "make-bot-ui", "automation-healthcheck", "transcript-healthcheck"],
+  "includePstack": true,
+  "skills": [
+    "design-orca-bot",
+    "make-bot-ui",
+    "automation-healthcheck",
+    "transcript-healthcheck"
+  ],
   "automations": [
-    {"name": "Transcript healthcheck", "prompt": "automations/transcript-healthcheck.md", "trigger": "44 8 * * 1-5"},
-    {"name": "Automation healthcheck", "prompt": "automations/automation-healthcheck.md", "trigger": "49 8 * * 1"}
+    {
+      "name": "transcript-healthcheck",
+      "prompt": "automations/transcript-healthcheck.md",
+      "trigger": "44 8 * * 1-5"
+    },
+    {
+      "name": "routine-healthcheck",
+      "prompt": "automations/routine-healthcheck.md",
+      "trigger": "49 8 * * 1"
+    }
   ]
 }

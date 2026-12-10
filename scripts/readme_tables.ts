@@ -54,14 +54,17 @@ const groups = [{
   "key": "orca",
   "label": { "en": "Bot design and upkeep", "ja": "bot の設計と点検" },
   "source": { "en": "written for Orca", "ja": "Orca 用" },
-  "examples": ["design-orca-bot"],
+  "examples": [],
 }, {
   "key": "bot",
   "label": {
     "en": "Skills of the bot templates",
     "ja": "bot テンプレートの skill",
   },
-  "source": { "en": "written for Orca", "ja": "Orca 用" },
+  "source": {
+    "en": "Published bot recipes and Benny",
+    "ja": "公開 bot 原本と Benny",
+  },
   "examples": ["samwise-garden", "engineering-lead-decompose"],
 }] as const;
 const locales = {
@@ -152,10 +155,17 @@ function tables(
   const t = locales[lang],
     upstream = new Set(entries(join(SOURCE, "skills"))),
     r = recipes();
+  const paths = Object.keys(outputs).sort(pathOrder);
+  const bots = paths.filter((p) => /^bots\/[^/]+\/template\.json$/.test(p)).map(
+    (p) => ({
+      id: basename(dirname(p)),
+      ...JSON.parse(decode(outputs[p])) as Template,
+    }),
+  );
   const wrapped = new Set(
       r.bots.flatMap((b) => (b.upstreamSkills ?? []).map((s) => s.name)),
     ),
-    botSkills = new Set(r.bots.flatMap((b) => b.skills.map((s) => s.name)));
+    botSkills = new Set(bots.flatMap((b) => b.skills));
   const group = (n: string) =>
     upstream.has(n)
       ? n.startsWith("principle-") ? "principle" : "pstack"
@@ -164,23 +174,16 @@ function tables(
       : botSkills.has(n)
       ? "bot"
       : collections[n] ?? "orca";
-  const paths = Object.keys(outputs).sort(pathOrder),
-    skills = paths.filter((p) => /^skills\/[^/]+\/SKILL\.md$/.test(p)).map(
-      (p) => {
-        const n = basename(dirname(p)), text = decode(outputs[p]);
-        return {
-          n,
-          g: group(n),
-          desc: metadata(text, "description", ""),
-          flag: splitFront(text)[0]?.includes(FLAG),
-        };
-      },
-    );
-  const bots = paths.filter((p) => /^bots\/[^/]+\/template\.json$/.test(p)).map(
-    (p) => ({
-      id: basename(dirname(p)),
-      ...JSON.parse(decode(outputs[p])) as Template,
-    }),
+  const skills = paths.filter((p) => /^skills\/[^/]+\/SKILL\.md$/.test(p)).map(
+    (p) => {
+      const n = basename(dirname(p)), text = decode(outputs[p]);
+      return {
+        n,
+        g: group(n),
+        desc: metadata(text, "description", ""),
+        flag: splitFront(text)[0]?.includes(FLAG),
+      };
+    },
   );
   const link = (path: string) =>
     relative(dirname(document), path) + (path.endsWith("/") ? "/" : "");
@@ -252,11 +255,14 @@ function tables(
             lang === "ja" ? r.purposeJa[b.id] : b.purpose,
             code(b.skills) + (b.includePstack ? t["plus-pstack"] : ""),
             b.automations.map((a) => a.name).join(t.join) || t.none,
-            "[" + t[
-              new URL(b.source.url).host === "github.com"
-                ? "upstream-source"
-                : "listing"
-            ] + "](" + b.source.url + ")",
+            b.id in r.ports
+              ? "[" + t["upstream-source"] + "](" +
+                link("vendor/grok-bots/" + b.id + ".json") + ")"
+              : "[" + t[
+                new URL(b.source.url).host === "github.com"
+                  ? "upstream-source"
+                  : "listing"
+              ] + "](" + b.source.url + ")",
           ];
         }),
       ),
@@ -299,11 +305,26 @@ function tables(
     "all-skills": () =>
       table(
         locales.en["all-skills"],
-        skills.map((s) => {
+        [
+          ...skills.map((s) => ({ ...s, path: "skills/" + s.n + "/SKILL.md" })),
+          ...paths.filter((p) =>
+            /^bots\/[^/]+\/skills\/[^/]+\/SKILL\.md$/.test(p)
+          ).map((path) => {
+            const [, bot, , name] = path.split("/"),
+              text = decode(outputs[path]);
+            return {
+              n: bot + "/" + name,
+              path,
+              g: "bot",
+              flag: splitFront(text)[0]?.includes(FLAG),
+              desc: metadata(text, "description", ""),
+            };
+          }),
+        ].map((s) => {
           const g = groups.find((g) => s.g === g.key);
           if (!g) throw Error("Unknown group " + s.g);
           return [
-            "[`" + s.n + "`](" + link("skills/" + s.n + "/SKILL.md") + ")",
+            "[`" + s.n + "`](" + link(s.path) + ")",
             g.label[lang],
             locales.en[s.flag ? "short-person" : "short-own"],
             s.desc.trim().replace(/\s+/g, " "),

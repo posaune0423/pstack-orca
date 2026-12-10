@@ -186,6 +186,12 @@ export interface Template {
   skills: string[];
   automations: Automation[];
 }
+export function skillFolder(id: string, name: string) {
+  const scoped = join(ROOT, "bots", id, "skills", name);
+  return existsSync(join(scoped, "SKILL.md"))
+    ? scoped
+    : join(ROOT, "skills", name);
+}
 export function template(id: string) {
   if (!SLUG.test(id)) throw Error("Invalid template slug");
   const path = join(ROOT, "bots", id, "template.json");
@@ -209,7 +215,13 @@ export interface Recipe {
   attribution: string;
 }
 export const recipes = () =>
-  readJson<{ bots: Recipe[]; purposeJa: Record<string, string> }>(
+  readJson<
+    {
+      ports: Record<string, { skills?: Record<string, string> }>;
+      bots: Recipe[];
+      purposeJa: Record<string, string>;
+    }
+  >(
     join(ROOT, "scripts/lauren-bots.json"),
   );
 export function fail(e: unknown, code = 1): never {

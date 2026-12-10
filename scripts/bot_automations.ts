@@ -1,4 +1,14 @@
 import { dirname, exists, join, ROOT, template } from "./package.ts";
+// Older install receipts use the display titles that preceded the published names.
+const publishedNames: Record<string, Record<string, string>> = {
+  "dr-eggbot": {
+    "Transcript healthcheck": "transcript-healthcheck",
+    "Automation healthcheck": "routine-healthcheck",
+  },
+  loom: { "Loom inbox": "Email inbox wake" },
+  porshe: { "Weekday collectibles scan": "Inbox money scan" },
+  stank: { "Evening shower reminder": "Shower reminder" },
+};
 export function shell(cmd: string[]) {
   return cmd.map((s) =>
     /^[\w@%+=:,./-]+$/.test(s) ? s : "'" + s.replaceAll("'", "'\"'\"'") + "'"
@@ -131,8 +141,11 @@ export function automations(
         );
       }
     }
+    const registered = new Set(
+      alreadyRegistered.map((name) => publishedNames[id]?.[name] ?? name),
+    );
     const todo = commands.filter((c) =>
-      !alreadyRegistered.includes(c[c.indexOf("--name") + 1])
+      !registered.has(c[c.indexOf("--name") + 1])
     );
     if (connectorCheck && todo.some((c) => c.includes("--on"))) {
       const options = exec(connectorCheck).result;
