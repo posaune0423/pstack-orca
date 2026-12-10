@@ -110,6 +110,8 @@ def sync(root=ROOT):
     folder = vendor / "grok-bots"
     with tempfile.TemporaryDirectory(dir=vendor) as tmp:
         stage = Path(tmp)
+        snapshots = stage / "snapshots"
+        snapshots.mkdir()
         for source in sources:
             name = source["name"]
             if not SLUG.fullmatch(name):
@@ -128,19 +130,28 @@ def sync(root=ROOT):
                     ):
                         raise ValueError(f"{name}: cannot verify the previous snapshot")
                     print(f"{name}: retaining the previous verified snapshot")
+                    os.link(target, snapshots / target.name)
                     entry = old
             else:
                 entry["fetchedAt"] = old["fetchedAt"] if old.get("sha256") == entry["sha256"] else now
-                (stage / target.name).write_bytes(raw)
+                (snapshots / target.name).write_bytes(raw)
                 print(f"{name}: {entry['sha256']}")
             entries.append(entry)
 
-        folder.mkdir(exist_ok=True)
-        for snapshot in stage.iterdir():
-            snapshot.replace(folder / snapshot.name)
         staged_lock = stage / lock.name
         staged_lock.write_text(json_text(entries), encoding="utf-8")
-        staged_lock.replace(lock)
+        backup = stage / "previous"
+        if folder.exists():
+            folder.replace(backup)
+        try:
+            snapshots.replace(folder)
+            staged_lock.replace(lock)
+        except OSError:
+            if folder.exists():
+                folder.replace(snapshots)
+            if backup.exists():
+                backup.replace(folder)
+            raise
 
 
 if __name__ == "__main__":
