@@ -28,6 +28,13 @@ Deno.test("published output matches the distributed files and preserves distinct
     /automation card in Orca/,
   );
   assert.match(files["skills/publish-plugin/SKILL.md"], /cursor\.directory/);
+  for (const action of ["ping", "gather", "draft", "refresh"]) {
+    assert(files["bots/loom/automations/loom-inbox.md"].includes(action));
+  }
+  assert.match(
+    files["skills/samwise-getting-started/SKILL.md"],
+    /weekly offer/,
+  );
 });
 
 Deno.test("installer and automation plans work for every published recipe in fresh homes", async () => {

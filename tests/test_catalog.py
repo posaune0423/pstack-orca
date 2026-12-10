@@ -160,14 +160,14 @@ class CatalogTests(unittest.TestCase):
             self.assertFalse((bot / "skills/poteto-mode").exists())
             self.assertFalse((bot / "skills/engineering-lead-chase").exists())
 
-    def test_onboarding_cadences_are_configured_by_the_skill_after_owner_input(self):
-        for bot, skill, cadence in [("samwise", "samwise-getting-started", "weekly"),
-                                    ("engineering-lead", "engineering-lead-onboard", "every 30 minutes")]:
-            with self.subTest(bot=bot):
-                plan = self.invoke(["automations", "--template", bot, "--bot", bot])
+    def test_unspecified_cadence_is_left_to_the_owner_instead_of_guessed(self):
+        with tempfile.TemporaryDirectory() as directory, patch("pstack.subprocess.run") as run:
+            base = ["automations", "--template", "benny", "--bot", "benny", "--timezone", "Asia/Tokyo"]
+            for arguments in (base, base + ["--apply", "--receipt", str(Path(directory) / "receipt.jsonl")]):
+                plan = self.invoke(arguments)
                 self.assertEqual(plan["commands"], [])
-                self.assertIn(skill, (ROOT / "bots" / bot / "SOUL.md").read_text())
-                self.assertIn(cadence, (ROOT / "skills" / skill / "SKILL.md").read_text())
+                self.assertEqual([choice["name"] for choice in plan["needsChoice"]], ["Triage issue reports", "Reproduce confirmed bugs"])
+            run.assert_not_called()
 
     def test_owner_chosen_event_rule_is_created_only_when_the_bot_has_that_connector(self):
         def orca(connected):
@@ -212,13 +212,6 @@ class CatalogTests(unittest.TestCase):
         scheduled = self.invoke(base + ["--timezone", "Asia/Tokyo", "--choose", "Triage issue reports=trigger:0 9 * * 1"])
         self.assertNotIn("--results-to", scheduled["commands"][0])
 
-    def test_published_schedules_and_webhook_start_disabled(self):
-        webhook, = self.invoke(["automations", "--template", "loom", "--bot", "loom"])["commands"]
-        self.assertEqual(webhook[webhook.index("--on") + 1], "webhook.call")
-        self.assertIn("--disabled", webhook)
-        prompt = webhook[webhook.index("--prompt") + 1]
-        for action in ("ping", "gather", "draft", "refresh"):
-            self.assertIn(action, prompt)
         for bot, expected, title in [("porshe", "0 8 * * 1-5", "Weekday collectibles scan"), ("stank", "0 20 * * *", "Evening shower reminder")]:
             plan = self.invoke(["automations", "--template", bot, "--bot", bot, "--timezone", "Asia/Tokyo"])
             command = plan["commands"][0]
