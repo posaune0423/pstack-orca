@@ -29,6 +29,12 @@ Only read the relevant reference. For supervised or cross-provider workers, read
 | A sign-in to Slack, GitHub, Linear or Google | `orca bot connectors` to see what is connected; `orca bot connectors --offer <service>` shows the owner a Connect card. A bot never handles the credentials. |
 | Take back a remembered fact | `orca bot memory forget --fact '<its words>'`, then add the new line. A line deleted by hand is put back by Orca. |
 
+## Route work before starting a worker
+
+1. Check the request against your bot's job and permissions.
+2. If the work falls outside that job or requires permission your bot lacks, find the owning bot with `orca bot list`. This list is the source of truth for each reachable bot's job and address. Use the listed address to hand over the work with `orca orchestration send --to bot:<name> --type handoff --subject <text> --body <text>`. Use `--type question` when you only need an answer.
+3. Use `orca orchestration worker-start` only for code work that your bot owns and has permission to do.
+
 ## Bot files
 
 [Orca bot layout](orca-bot-layout.md) lists every file Orca reads in a bot's folder, Orca's terms, and what it keeps outside the folder. `bot.json`, `AGENTS.md` and `CLAUDE.md` are Orca's: never generate or replace them.
