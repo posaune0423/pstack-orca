@@ -43,4 +43,4 @@
 
 - [ ] 変更内容、理由、戻し方を書いた。
 - [ ] 変更前後の証跡を添付したか、対象外の理由を書いた。
-- [ ] 該当する検証（`deno task fmt --check`、`deno task lint`、`deno task check`、`deno task test`）を実施したか、CI で確認する項目を書いた。
+- [ ] 該当する検証（`deno task fmt --check`、`deno task lint`、`deno task check`、`deno task test`。生成元を変更した場合は `deno task check` の前に `deno task build`）を実施したか、CI で確認する項目を書いた。
