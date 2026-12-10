@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: denoland/setup-deno@v2
         with:
-          python-version: '3.11'
-      - run: python3 scripts/build.py --check
-      - run: python3 -m unittest discover -s tests -v
+          deno-version: 'v2.9.x'
+      - run: deno task check
+      - run: deno task test

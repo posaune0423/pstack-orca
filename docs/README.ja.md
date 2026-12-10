@@ -21,18 +21,18 @@ Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（�
 
 ## インストール
 
-Python 3.9 以上と、使うエージェントの CLI が必要です。コマンドはこのチェックアウトで実行し、例のパスを自分のものに置き換えてください。インストーラーは clone した場所へのリンクを作るので、clone 後に場所を動かさないでください。
+Deno 2.9 以上と、使うエージェントの CLI が必要です。コマンドはこのチェックアウトで実行し、例のパスを自分のものに置き換えてください。インストーラーは clone した場所へのリンクを作るので、clone 後に場所を動かさないでください。
 
 ```sh
 git clone https://github.com/posaune0423/pstack-orca.git
 cd pstack-orca
-python3 scripts/pstack.py install --target claude --project /absolute/path/to/project
+deno run -A scripts/pstack.ts install --target claude --project /absolute/path/to/project
 ```
 
 | 使う場所 | インストール | 最初に呼ぶもの | 詳細 |
 | --- | --- | --- | --- |
-| Claude Code | `python3 scripts/pstack.py install --target claude --project <project>` で、全 skill を `<project>/.claude/skills/` にリンクします。plugin として使う場合は `claude --plugin-dir <checkout>`、または `/plugin marketplace add posaune0423/pstack-orca` と `/plugin install pstack-orca@pstack-orca`。 | `/poteto-mode`（plugin の場合は `/pstack-orca:poteto-mode`） | [claude-code.md](harness/claude-code.md) |
-| Codex | `python3 scripts/pstack.py install --target codex --project <project>` で `<project>/.agents/skills/` にリンクします。 | `$poteto-mode`、または skill の選択画面 | [codex.md](harness/codex.md) |
+| Claude Code | `deno run -A scripts/pstack.ts install --target claude --project <project>` で、全 skill を `<project>/.claude/skills/` にリンクします。plugin として使う場合は `claude --plugin-dir <checkout>`、または `/plugin marketplace add posaune0423/pstack-orca` と `/plugin install pstack-orca@pstack-orca`。 | `/poteto-mode`（plugin の場合は `/pstack-orca:poteto-mode`） | [claude-code.md](harness/claude-code.md) |
+| Codex | `deno run -A scripts/pstack.ts install --target codex --project <project>` で `<project>/.agents/skills/` にリンクします。 | `$poteto-mode`、または skill の選択画面 | [codex.md](harness/codex.md) |
 | Orca | Orca の中で動かすエージェントに、上と同じ方法で入れます。worker・bot・automation は Orca の CLI が足します。 | エージェントと同じ | [orca.md](harness/orca.md) |
 | Orca の bot | `offer-bot`、`install-bot`、`automations` の 3 コマンド。どれも `--apply` を付けるまでは計画を表示するだけです（下記）。 | bot のチャット | [bots.md](bots.md) |
 | Cursor | `--target cursor`、または `.cursor-plugin/` の plugin。 | `/poteto-mode` | [cursor.md](harness/cursor.md) |
@@ -47,16 +47,16 @@ python3 scripts/pstack.py install --target claude --project /absolute/path/to/pr
 
 ```sh
 # 1. `orca bot create --offer` のコマンドを表示する。Orca の bot チャットから --apply を付けると、オーナーに Create bot カードを出す。
-python3 scripts/pstack.py offer-bot --template dr-eggbot --agent codex
+deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
 # 2. オーナーが承認したあと、bot.json がある既存フォルダーへのインストール計画を表示する。
-python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
+deno run -A scripts/pstack.ts install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
 # 3. 停止中で登録する automation の計画を表示する。
-python3 scripts/pstack.py automations --template dr-eggbot --bot "<bot の名前>" --timezone Asia/Tokyo
+deno run -A scripts/pstack.ts automations --template dr-eggbot --bot "<bot の名前>" --timezone Asia/Tokyo
 ```
 
 各計画を確認したら、`offer-bot` に `--apply`、`install-bot` に `--apply --replace-soul`、`automations` に `--apply --receipt "/absolute/path/to/bot/.pstack-orca/automations.jsonl"` を付けて再実行します。Orca は bot の作成時に Soul を用意するため、置き換える前にバックアップを保存します。詳しくは [bots.md](bots.md) を見てください。
 
-pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup --output /absolute/path/to/project/.pstack/models.json` で決めます。詳しくは [models.md](models.md) を見てください。`--output` を省くと、現在のフォルダーに設定を書きます。
+pstack の役割ごとに使うモデルは `deno run -A scripts/pstack.ts setup --output /absolute/path/to/project/.pstack/models.json` で決めます。詳しくは [models.md](models.md) を見てください。`--output` を省くと、現在のフォルダーに設定を書きます。
 
 ## Skills
 
@@ -78,8 +78,8 @@ pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup --o
 
 <!-- /generated:skills -->
 
-- 全 skill の一覧と用途は [INVENTORY.md](INVENTORY.md) にあります。`python3 scripts/pstack.py list --kind skills` は名前とパスを表示します。
-- How・Brainmaxxing・Noodle には pstack と同じ名前の skill があります（`how`、`reflect`、`plan`）。こちらは `how-standalone`、`brainmaxxing-<名前>`、`noodle-<名前>` として入り、それぞれ `vendor/lauren/` にある元のワークフロー全体にリンクします。詳しくは [collections.md](harness/collections.md) を見てください。Brainmaxxing の最初の vault をプロジェクトにコピーする `pstack.py init-brain` もそこで説明しています。
+- 全 skill の一覧と用途は [INVENTORY.md](INVENTORY.md) にあります。`deno run -A scripts/pstack.ts list --kind skills` は名前とパスを表示します。
+- How・Brainmaxxing・Noodle には pstack と同じ名前の skill があります（`how`、`reflect`、`plan`）。こちらは `how-standalone`、`brainmaxxing-<名前>`、`noodle-<名前>` として入り、それぞれ `vendor/lauren/` にある元のワークフロー全体にリンクします。詳しくは [collections.md](harness/collections.md) を見てください。Brainmaxxing の最初の vault をプロジェクトにコピーする `pstack.ts init-brain` もそこで説明しています。
 - pstack が初めてなら、`poteto-mode` と上流の[ユーザーガイド](guide/README.md)から始めてください。
 
 ## Bots
@@ -114,7 +114,7 @@ pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup --o
 
 ## Automations
 
-Orca の automation は、人が入力しなくても bot の実行を始めるもの、つまりスケジュールかイベントのルールです。テンプレートが automation を定義し、`pstack.py automations` が登録します。
+Orca の automation は、人が入力しなくても bot の実行を始めるもの、つまりスケジュールかイベントのルールです。テンプレートが automation を定義し、`pstack.ts automations` が登録します。
 
 <!-- generated:automations -->
 
@@ -152,8 +152,8 @@ Orca の automation は、人が入力しなくても bot の実行を始める�
 `vendor/` にはこれらのファイルをそのまま置き、中の 2 つの lock ファイルが各ファイルの Git blob ハッシュを記録しています。上流の変更は、`vendor/` や lock を手で編集せず、同期スクリプトで取り込みます。
 
 ```sh
-python3 scripts/sync_upstream.py --source all                # すべての上流を最新のコミットにする
-python3 scripts/sync_upstream.py --source pstack --ref "<sha>"  # 1 つの上流を指定のコミットに固定する
+deno run -A scripts/sync_upstream.ts --source all                # すべての上流を最新のコミットにする
+deno run -A scripts/sync_upstream.ts --source pstack --ref "<sha>"  # 1 つの上流を指定のコミットに固定する
 ```
 
 スクリプトは vendor のファイルを置き換え、lock を書き直し、ビルドとテストを実行して、結果を 1 つの JSON で出力します。終了コードで、次にすることがわかります。
@@ -171,18 +171,18 @@ python3 scripts/sync_upstream.py --source pstack --ref "<sha>"  # 1 つの上流
 
 | パス | 中身 | 変更のしかた |
 | --- | --- | --- |
-| `vendor/` | 上流の原本（Benny は `pstack/automations/benny/`）、2 つの lock ファイル、出典の調査記録 `research.json` | `scripts/sync_upstream.py` で更新（`research.json` は手で編集） |
-| `skills/`、`agents/`、`bots/`、`docs/guide/` | 生成物。ただし `scripts/build.py` の `HAND_WRITTEN` に載っている Orca 用の skill と Dr. EggBot は手書き。インストールされるのは `skills/` | `scripts/build.py` が生成（手書きのファイルは手で編集） |
+| `vendor/` | 上流の原本（Benny は `pstack/automations/benny/`）、2 つの lock ファイル、出典の調査記録 `research.json` | `scripts/sync_upstream.ts` で更新（`research.json` は手で編集） |
+| `skills/`、`agents/`、`bots/`、`docs/guide/` | 生成物。ただし `scripts/build.ts` の `HAND_WRITTEN` に載っている Orca 用の skill と Dr. EggBot は手書き。インストールされるのは `skills/` | `scripts/build.ts` が生成（手書きのファイルは手で編集） |
 | `docs/` | このパッケージの文書。`docs/harness/` はホストごとのアダプターと bot のレイアウト資料 | 手で編集する（生成物の `docs/guide/` と `generated` マーカーの間の表を除く） |
-| `scripts/` | `build.py` と `readme_tables.py` とその入力（用語の置き換え表 `host-terms.json`、bot の要約 `lauren-bots.json`）、`sync_upstream.py`、インストーラーの `pstack.py`、`snapshot.py` | 手で編集する |
-| `tests/`、`.github/` | テストと、テストと `build.py --check` を実行する CI | 手で編集する |
+| `scripts/` | `build.ts` と `readme_tables.ts` とその入力（用語の置き換え表 `host-terms.json`、bot の要約 `lauren-bots.json`）、`sync_upstream.ts`、インストーラーの `pstack.ts`、`snapshot.ts` | 手で編集する |
+| `tests/`、`.github/` | テストと、テストと `build.ts --check` を実行する CI | 手で編集する |
 | `.claude-plugin/plugin.json` | パッケージ名・バージョン・説明・作者 | 手で編集する |
-| `.claude-plugin/marketplace.json`、`.cursor-plugin/plugin.json`、`gemini-extension.json` | `.claude-plugin/plugin.json` から作るホスト用マニフェスト | `scripts/build.py` が生成 |
+| `.claude-plugin/marketplace.json`、`.cursor-plugin/plugin.json`、`gemini-extension.json` | `.claude-plugin/plugin.json` から作るホスト用マニフェスト | `scripts/build.ts` が生成 |
 | `GEMINI.md` | Gemini 拡張が読み込む指示 | 手で編集する |
 
 手書きの skill や bot、スクリプト、その入力、ホストの対応表を変更したら、ビルドとチェックを実行します。3 つのコマンドは [maintaining.md](maintaining.md) の冒頭にあります。
 
-`build.py` が `scripts/readme_tables.py` を呼び、`<!-- generated:… -->` マーカーに挟まれた表を書きます。そのスクリプトか入力を変更して再ビルドしてください。それ以外の文章と表は直接編集します。このリポジトリで作業するときの規則は [AGENTS.md](../AGENTS.md) にあります。
+`build.ts` が `scripts/readme_tables.ts` を呼び、`<!-- generated:… -->` マーカーに挟まれた表を書きます。そのスクリプトか入力を変更して再ビルドしてください。それ以外の文章と表は直接編集します。このリポジトリで作業するときの規則は [AGENTS.md](../AGENTS.md) にあります。
 
 ## ライセンス
 

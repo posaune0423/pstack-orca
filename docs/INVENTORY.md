@@ -1,6 +1,6 @@
 # Skill inventory
 
-Every skill in the package. `scripts/build.py` calls `scripts/readme_tables.py` with the generated and hand-written files to write this table. `python3 scripts/pstack.py list --kind skills` prints the names and paths as JSON, `--kind bots` the templates, and `--kind collections` which original each wrapper stands for.
+Every skill in the package. `scripts/build.ts` calls `scripts/readme_tables.ts` with the generated and hand-written files to write this table. `deno run -A scripts/pstack.ts list --kind skills` prints the names and paths as JSON, `--kind bots` the templates, and `--kind collections` which original each wrapper stands for.
 
 ## Skills
 
@@ -143,7 +143,7 @@ Every skill in the package. `scripts/build.py` calls `scripts/readme_tables.py` 
 
 <!-- /generated:all-skills -->
 
-How, Brainmaxxing and Noodle skills are wrappers: each links to the whole original workflow in `vendor/lauren/`, and `pstack.py list --kind collections` prints which original each name stands for. That Noodle's repository bundles a skill does not make its owner the author of it; the license files beside those skills are kept.
+How, Brainmaxxing and Noodle skills are wrappers: each links to the whole original workflow in `vendor/lauren/`, and `pstack.ts list --kind collections` prints which original each name stands for. That Noodle's repository bundles a skill does not make its owner the author of it; the license files beside those skills are kept.
 
 ## Bot templates and automations
 

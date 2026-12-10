@@ -3,7 +3,7 @@
 Install through `.cursor-plugin/plugin.json`, or link the skills into a project:
 
 ```sh
-python3 scripts/pstack.py install --target cursor --project /absolute/project
+deno run -A scripts/pstack.ts install --target cursor --project /absolute/project
 ```
 
 Invoke `/poteto-mode`. The plugin's name here is `pstack-orca`; do not enable it together with an upstream `pstack` install, since the skill names are the same.

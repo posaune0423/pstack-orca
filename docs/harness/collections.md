@@ -1,6 +1,6 @@
 # Supplemental Lauren collections
 
-Read the shared runtime adapter first. `python3 <pstack>/scripts/pstack.py list --kind collections` prints the map from public activation names to complete original files and their pinned sources. These are retained workflows, not shortened replacements. Wrapper names avoid replacing pstack's existing `how`, `reflect`, `review`, `plan` and other skills.
+Read the shared runtime adapter first. `deno run -A <pstack>/scripts/pstack.ts list --kind collections` prints the map from public activation names to complete original files and their pinned sources. These are retained workflows, not shortened replacements. Wrapper names avoid replacing pstack's existing `how`, `reflect`, `review`, `plan` and other skills.
 
 | Collection | Public names | Full source | Runtime |
 | --- | --- | --- | --- |
@@ -12,19 +12,19 @@ Read the shared runtime adapter first. `python3 <pstack>/scripts/pstack.py list 
 
 Within a collection, an original `Skill(brain)` or sibling-skill instruction means the corresponding namespaced wrapper in that same collection. Select the mapping with the closest source directory when an example repeats a production skill name. File references remain relative to the complete original source, not the wrapper. Do not resolve `reflect` to pstack's different workflow merely because its name matches.
 
-Original project-root resource paths such as `.agents/skills/meditate/scripts/snapshot.sh` refer to the retained source skill directory for the current collection, not to an unprefixed skill in the installed project. Resolve that directory through the `sourcePath` in `pstack.py list --kind collections`. Project-owned `brain/`, code, configuration and current transcripts remain in the target project; they are not redirected into the package.
+Original project-root resource paths such as `.agents/skills/meditate/scripts/snapshot.sh` refer to the retained source skill directory for the current collection, not to an unprefixed skill in the installed project. Resolve that directory through the `sourcePath` in `pstack.ts list --kind collections`. Project-owned `brain/`, code, configuration and current transcripts remain in the target project; they are not redirected into the package.
 
 ## Brainmaxxing
 
-The six original workflows and starter vault, hooks, settings examples and documentation are preserved. `python3 <pstack>/scripts/pstack.py init-brain --project /absolute/project` previews the vault copy; `--apply` copies only missing files and refuses conflicting content. Existing project instructions, memory and hooks are not replaced. Hook installation is separate, explicit work and must use the actual host's supported mechanism.
+The six original workflows and starter vault, hooks, settings examples and documentation are preserved. `deno run -A <pstack>/scripts/pstack.ts init-brain --project /absolute/project` previews the vault copy; `--apply` copies only missing files and refuses conflicting content. Existing project instructions, memory and hooks are not replaced. Hook installation is separate, explicit work and must use the actual host's supported mechanism.
 
 Use the current conversation for reflect. For ruminate/meditate, read only the user-authorized workspace transcript scope. Claude transcript paths in the original text are host-specific and are mapped through the runtime adapter. A missing history API is reported as a coverage limit, not worked around by scanning other projects.
 
 For meditate's two snapshot commands, use the portable helper instead of the original shell snippet. The original `find -type f` skips linked skill directories. The helper follows this package's installed links, includes the complete source behind namespaced wrappers, avoids loops and reports out-of-scope links it skipped:
 
 ```sh
-python3 <pstack>/scripts/snapshot.py /absolute/project/brain /tmp/brain-snapshot.md
-python3 <pstack>/scripts/snapshot.py /absolute/project/.agents/skills /tmp/skills-snapshot.md
+deno run -A <pstack>/scripts/snapshot.ts /absolute/project/brain /tmp/brain-snapshot.md
+deno run -A <pstack>/scripts/snapshot.ts /absolute/project/.agents/skills /tmp/skills-snapshot.md
 ```
 
 For another host, select that project's actual `.claude/skills`, `.cursor/skills` or `.gemini/skills` directory. Do not snapshot a user's global skill/history tree by default. A missing or empty input must be reported as a coverage limit.
@@ -39,4 +39,19 @@ If a task requires Noodle's actual scheduler, resolver or generated skill API, r
 
 ## Source changes
 
-`vendor/lauren/` retains exact source bytes, including applicable MIT and bundled third-party licenses. There is no second copy. Each namespaced wrapper starts with the runtime adapter line and links to the original file in `vendor/lauren/`. An original opened directly, not through its wrapper, does not carry that line; enter through the wrapper named by `pstack.py list --kind collections`. No hook, scheduler, global rule or connector is activated by the build or skill installation.
+`vendor/lauren/` retains exact source bytes, including applicable MIT and bundled third-party licenses. There is no second copy. Each namespaced wrapper starts with the runtime adapter line and links to the original file in `vendor/lauren/`. An original opened directly, not through its wrapper, does not carry that line; enter through the wrapper named by `pstack.ts list --kind collections`. No hook, scheduler, global rule or connector is activated by the build or skill installation.
+
+## Running collection helpers
+
+Use `deno run -A <pstack>/scripts/collections/<entry>` with the arguments in the original workflow. The original filenames in the pinned instructions map to these entry points.
+
+| Workflow | Original helper | Deno entry |
+| --- | --- | --- |
+| Brainmaxxing ruminate | extract-conversations | `brainmaxxing_extract.ts` |
+| Noodle ruminate | extract-conversations | `extract_conversations.ts` |
+| Noodle skill-creator | init_skill, quick_validate, package_skill | `init_skill.ts`, `quick_validate.ts`, `package_authored_skill.ts` |
+| Noodle runtime skill-creator | quick_validate, package_skill | `quick_validate.ts`, `package_skill.ts` |
+| Noodle runtime skill-creator | aggregate_benchmark, generate_review, generate_report | `aggregate_benchmark.ts`, `generate_review.ts`, `generate_report.ts` |
+| Noodle runtime skill-creator | run_eval, improve_description, run_loop | `run_eval.ts`, `improve_description.ts`, `run_loop.ts` |
+
+The two ruminate commands take explicit input folders. Use only transcript folders authorized for the current task. The evaluation loop uses the owner's Claude CLI and Anthropic API when invoked. The review viewer serves on loopback or writes a standalone file with `--static`.

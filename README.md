@@ -21,18 +21,18 @@ Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) engine
 
 ## Install
 
-Requires Python 3.9 or later and the agent's own CLI. Run the commands from this checkout and replace example paths with your own. Keep the checkout where you cloned it: the installer makes links into it.
+Requires Deno 2.9 or later and the agent's own CLI. Run the commands from this checkout and replace example paths with your own. Keep the checkout where you cloned it: the installer makes links into it.
 
 ```sh
 git clone https://github.com/posaune0423/pstack-orca.git
 cd pstack-orca
-python3 scripts/pstack.py install --target claude --project /absolute/path/to/project
+deno run -A scripts/pstack.ts install --target claude --project /absolute/path/to/project
 ```
 
 | Where | Install | Start with | Details |
 | --- | --- | --- | --- |
-| Claude Code | `python3 scripts/pstack.py install --target claude --project <project>` links every skill into `<project>/.claude/skills/`. As a plugin instead: `claude --plugin-dir <checkout>`, or `/plugin marketplace add posaune0423/pstack-orca` and `/plugin install pstack-orca@pstack-orca`. | `/poteto-mode`, or `/pstack-orca:poteto-mode` as a plugin | [claude-code.md](docs/harness/claude-code.md) |
-| Codex | `python3 scripts/pstack.py install --target codex --project <project>` links into `<project>/.agents/skills/`. | `$poteto-mode` or the skill picker | [codex.md](docs/harness/codex.md) |
+| Claude Code | `deno run -A scripts/pstack.ts install --target claude --project <project>` links every skill into `<project>/.claude/skills/`. As a plugin instead: `claude --plugin-dir <checkout>`, or `/plugin marketplace add posaune0423/pstack-orca` and `/plugin install pstack-orca@pstack-orca`. | `/poteto-mode`, or `/pstack-orca:poteto-mode` as a plugin | [claude-code.md](docs/harness/claude-code.md) |
+| Codex | `deno run -A scripts/pstack.ts install --target codex --project <project>` links into `<project>/.agents/skills/`. | `$poteto-mode` or the skill picker | [codex.md](docs/harness/codex.md) |
 | Orca | Install for the agent you run inside Orca, as above. Orca adds workers, bots and automations through its CLI. | The same as the agent | [orca.md](docs/harness/orca.md) |
 | An Orca bot | Three commands, each printing a plan until you add `--apply`: `offer-bot`, `install-bot`, `automations`. See below. | The bot's chat | [bots.md](docs/bots.md) |
 | Cursor | `--target cursor`, or the plugin in `.cursor-plugin/`. | `/poteto-mode` | [cursor.md](docs/harness/cursor.md) |
@@ -47,16 +47,16 @@ To set up a bot from a template, preview each step first:
 
 ```sh
 # 1. Print the `orca bot create --offer` command. From an Orca bot chat, add --apply to show the owner the Create bot card.
-python3 scripts/pstack.py offer-bot --template dr-eggbot --agent codex
+deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
 # 2. After the owner accepts: preview the install into the existing folder containing bot.json.
-python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
+deno run -A scripts/pstack.ts install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
 # 3. Preview the template's disabled automations.
-python3 scripts/pstack.py automations --template dr-eggbot --bot "<bot name>" --timezone Asia/Tokyo
+deno run -A scripts/pstack.ts automations --template dr-eggbot --bot "<bot name>" --timezone Asia/Tokyo
 ```
 
 After reviewing each plan, repeat `offer-bot` with `--apply`, `install-bot` with `--apply --replace-soul`, and `automations` with `--apply --receipt "/absolute/path/to/bot/.pstack-orca/automations.jsonl"`. Orca seeds a Soul when it creates a bot; replacing it saves a backup first. See [bots.md](docs/bots.md).
 
-Set each pstack role's model with `python3 scripts/pstack.py setup --output /absolute/path/to/project/.pstack/models.json`; see [models.md](docs/models.md). Without `--output`, setup writes into the current folder.
+Set each pstack role's model with `deno run -A scripts/pstack.ts setup --output /absolute/path/to/project/.pstack/models.json`; see [models.md](docs/models.md). Without `--output`, setup writes into the current folder.
 
 ## Skills
 
@@ -78,8 +78,8 @@ Human entry points keep `disable-model-invocation: true`; skills intended for bo
 
 <!-- /generated:skills -->
 
-- Every skill, with what it is for: [docs/INVENTORY.md](docs/INVENTORY.md). `python3 scripts/pstack.py list --kind skills` prints the names and paths.
-- How, Brainmaxxing and Noodle have skills with the same names as pstack's (`how`, `reflect`, `plan`). Theirs are installed as `how-standalone`, `brainmaxxing-<name>` and `noodle-<name>`, and each links to the whole original workflow in `vendor/lauren/`. See [collections.md](docs/harness/collections.md), which also covers `pstack.py init-brain`, the command that copies Brainmaxxing's starter vault into a project.
+- Every skill, with what it is for: [docs/INVENTORY.md](docs/INVENTORY.md). `deno run -A scripts/pstack.ts list --kind skills` prints the names and paths.
+- How, Brainmaxxing and Noodle have skills with the same names as pstack's (`how`, `reflect`, `plan`). Theirs are installed as `how-standalone`, `brainmaxxing-<name>` and `noodle-<name>`, and each links to the whole original workflow in `vendor/lauren/`. See [collections.md](docs/harness/collections.md), which also covers `pstack.ts init-brain`, the command that copies Brainmaxxing's starter vault into a project.
 - New to pstack? Start with `poteto-mode` and upstream's [user guide](docs/guide/README.md).
 
 ## Bots
@@ -114,7 +114,7 @@ A template is a folder under `bots/`: a Soul, seed memory, the names of the skil
 
 ## Automations
 
-In Orca an automation is anything that starts a bot's run without a person typing: a schedule or an event rule. A template declares its automations, and `pstack.py automations` registers them.
+In Orca an automation is anything that starts a bot's run without a person typing: a schedule or an event rule. A template declares its automations, and `pstack.ts automations` registers them.
 
 <!-- generated:automations -->
 
@@ -152,8 +152,8 @@ In Orca an automation is anything that starts a bot's run without a person typin
 `vendor/` holds these files byte for byte, and the two lock files in it record the Git blob hash of each. Take in upstream changes with the sync script, never by editing `vendor/` or a lock:
 
 ```sh
-python3 scripts/sync_upstream.py --source all                # the latest commit of every upstream
-python3 scripts/sync_upstream.py --source pstack --ref "<sha>"  # pin one upstream to a commit
+deno run -A scripts/sync_upstream.ts --source all                # the latest commit of every upstream
+deno run -A scripts/sync_upstream.ts --source pstack --ref "<sha>"  # pin one upstream to a commit
 ```
 
 It replaces the vendored files, rewrites the locks, rebuilds, runs the tests and prints one JSON report. The exit code says what is left to do:
@@ -171,18 +171,18 @@ How the build adapts upstream, and what the checks do not cover: [maintaining.md
 
 | Path | What it holds | Changed by |
 | --- | --- | --- |
-| `vendor/` | Upstream originals (including Benny in `pstack/automations/benny/`), two lock files, and the provenance notes in `research.json` | `scripts/sync_upstream.py`; people for `research.json` |
-| `skills/`, `agents/`, `bots/`, `docs/guide/` | Generated, except the hand-written Orca skills and Dr. EggBot that `HAND_WRITTEN` in `scripts/build.py` lists. `skills/` is what gets installed | `scripts/build.py`; people for the hand-written files |
+| `vendor/` | Upstream originals (including Benny in `pstack/automations/benny/`), two lock files, and the provenance notes in `research.json` | `scripts/sync_upstream.ts`; people for `research.json` |
+| `skills/`, `agents/`, `bots/`, `docs/guide/` | Generated, except the hand-written Orca skills and Dr. EggBot that `HAND_WRITTEN` in `scripts/build.ts` lists. `skills/` is what gets installed | `scripts/build.ts`; people for the hand-written files |
 | `docs/` | This package's documents; `docs/harness/` holds the host adapters and bot layout reference | People, except generated `docs/guide/` and tables between `generated` markers |
-| `scripts/` | `build.py` and `readme_tables.py` with their inputs (`host-terms.json`, the wording table; `lauren-bots.json`, the bot summaries), `sync_upstream.py`, the installer `pstack.py`, `snapshot.py` | People |
-| `tests/`, `.github/` | The tests and the CI that runs them with `build.py --check` | People |
+| `scripts/` | `build.ts` and `readme_tables.ts` with their inputs (`host-terms.json`, the wording table; `lauren-bots.json`, the bot summaries), `sync_upstream.ts`, the installer `pstack.ts`, `snapshot.ts` | People |
+| `tests/`, `.github/` | The tests and the CI that runs them with `build.ts --check` | People |
 | `.claude-plugin/plugin.json` | The package name, version, description and author | People |
-| `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` | Host manifests derived from `.claude-plugin/plugin.json` | `scripts/build.py` |
+| `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` | Host manifests derived from `.claude-plugin/plugin.json` | `scripts/build.ts` |
 | `GEMINI.md` | Instructions loaded by the Gemini extension | People |
 
 After changing a hand-written skill or bot, a script, its input or a host mapping, run the build and the checks: the three commands are at the top of [maintaining.md](docs/maintaining.md).
 
-`build.py` calls `scripts/readme_tables.py` to write the tables between `<!-- generated:… -->` markers. Change that script or its inputs, then rebuild; edit other prose and tables directly. Rules for working on this repository are in [AGENTS.md](AGENTS.md).
+`build.ts` calls `scripts/readme_tables.ts` to write the tables between `<!-- generated:… -->` markers. Change that script or its inputs, then rebuild; edit other prose and tables directly. Rules for working on this repository are in [AGENTS.md](AGENTS.md).
 
 ## License
 
