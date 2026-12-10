@@ -1,0 +1,170 @@
+[
+  {
+    "name": "dr-eggbot",
+    "slug": "dr-eggbot-v2",
+    "sourceMethod": "GetPublicGrokBotMarketplaceListing",
+    "creator": {
+      "name": "Lauren Tan",
+      "x": "poteto"
+    },
+    "storageKey": "templates/76-8417",
+    "sha256": "505a741432c1291e3efc6d571544c45e74bdd20fc4f846a3f04987664257203a",
+    "fetchedAt": "2026-12-10T12:58:40+00:00"
+  },
+  {
+    "name": "tinkabot",
+    "slug": "tinkabot",
+    "sourceMethod": "GetPublicGrokBotMarketplaceListing",
+    "creator": {
+      "name": "Lauren Tan",
+      "x": "poteto"
+    },
+    "storageKey": "templates/5507-7959",
+    "sha256": "75e56bb304c1d61c28afd9c78f34d4d4e84330f69fe9b3468b1e7aef9b242c05",
+    "fetchedAt": "2026-12-10T12:58:40+00:00"
+  },
+  {
+    "name": "engineering-lead",
+    "slug": "engineering-lead",
+    "sourceMethod": "GetPublicGrokBotMarketplaceListing",
+    "creator": {
+      "name": "Lauren Tan",
+      "x": "poteto"
+    },
+    "storageKey": "templates/39189-55987",
+    "sha256": "f606e8d99a82a83a6276bc4135ea719a0ed6c28a8ea40d40f9a91b096bc9d298",
+    "fetchedAt": "2026-12-10T12:58:40+00:00"
+  },
+  {
+    "name": "samwise",
+    "shareId": "XVhPCRTLUKviN4Lr4-AlP",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 3,
+    "creator": {
+      "name": "Lauren Tan"
+    },
+    "storageKey": "templates/XVhPCRTLUKviN4Lr4-AlP_v3.json",
+    "sha256": "554d8a72746d4b6a7f73944e4b41c477ce959932c6f647a1416f60d81542613c",
+    "fetchedAt": "2026-12-10T12:58:40+00:00"
+  },
+  {
+    "name": "loom",
+    "shareId": "cElGnAaR55iPHK2DGdPdu",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 2,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/cElGnAaR55iPHK2DGdPdu_v2.json",
+    "sha256": "0f4ea75334d5806b4a8f4589ac064cd8aef55b48331f5c7b48fd441bbe3865e4",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  },
+  {
+    "name": "bond",
+    "shareId": "iZvo8_lHfF0csZ-YmcZpv",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 1,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/iZvo8_lHfF0csZ-YmcZpv_v1.json",
+    "sha256": "19e78d6c9c487f09a88fb33a0b043f3cabac272926178f6bc95dca5bbd6bf76d",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  },
+  {
+    "name": "den",
+    "shareId": "0aEcF7mtG_zsDWXEUeOGx",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 1,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/0aEcF7mtG_zsDWXEUeOGx_v1.json",
+    "sha256": "39a0a705adb60211bdced967efff42e40e66286a684ca1870c98fe6a7e01dd52",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  },
+  {
+    "name": "wing",
+    "shareId": "7tQzGIL3WcHG8_Nt7CVwv",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 1,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/7tQzGIL3WcHG8_Nt7CVwv_v1.json",
+    "sha256": "03e585d71f46fa08d99fbc1a8f7310491499dfaa797fbbee9ae5dd82e8ca3f04",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  },
+  {
+    "name": "koala",
+    "shareId": "55VuCAFXxFDHyaGPU3Bxt",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 2,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/55VuCAFXxFDHyaGPU3Bxt_v2.json",
+    "sha256": "918b108ee935ef665c0a3c9dc50d78df21d8aea831a505fa9c88cd81a090accf",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  },
+  {
+    "name": "porshe",
+    "shareId": "BXDRX1jaURkI4Tx70zLg6",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 2,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/BXDRX1jaURkI4Tx70zLg6_v2.json",
+    "sha256": "86c2577e1af3864ef169da279aef6b77789d454b1d7a0a2b414414ab562ba7ca",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  },
+  {
+    "name": "stank",
+    "shareId": "FuUabKAg1U5Hyi39TvpTi",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 2,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/FuUabKAg1U5Hyi39TvpTi_v2.json",
+    "sha256": "275daf48ca228f400820ab53bfc4d0b9471c48b0c877107b73e3fbde8191cc2c",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  },
+  {
+    "name": "tteoki",
+    "shareId": "WWh_DzFT09A2-d12tUvj1",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 5,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/WWh_DzFT09A2-d12tUvj1_v5.json",
+    "sha256": "2d3db6685f459904fbdf53c5f07532b7e8b887f2d0f644c6d3706ab2d5169d13",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  },
+  {
+    "name": "foreman",
+    "shareId": "cArvDM6FaDzcOxPn6BLfS",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 3,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/cArvDM6FaDzcOxPn6BLfS_v3.json",
+    "sha256": "ca7275f6e676943d8c20e9d21a40f5d15bd905729641bc1dad9842368c9a8198",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  },
+  {
+    "name": "jobs",
+    "shareId": "LqFDQ8zlNLQqlFP_vvzs_",
+    "sourceMethod": "GetGrokBotTemplateImportDetails",
+    "activeVersion": 1,
+    "creator": {
+      "name": "lauren 🎀"
+    },
+    "storageKey": "templates/LqFDQ8zlNLQqlFP_vvzs__v1.json",
+    "sha256": "6da8eac869bf68c7987c9fd107616ff02e0d33cff642c9016a9926396e8f2fc2",
+    "fetchedAt": "2026-12-10T13:00:03+00:00"
+  }
+]
