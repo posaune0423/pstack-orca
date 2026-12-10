@@ -1,7 +1,23 @@
 # pstack-orca development
 
-Keep `vendor/pstack/` byte-for-byte identical to `vendor/upstream.lock.json` and `vendor/lauren/` identical to `vendor/collections.lock.json`. Change portable adapters, the hand-written files, scripts and their inputs (`scripts/host-terms.json`, `scripts/lauren-bots.json`) and package metadata, then run `deno run -A scripts/build.ts`. A file under `skills/` or `bots/` is hand-written exactly when `HAND_WRITTEN` in `scripts/build.ts` lists it or its folder; write it in its final form, adapter line included, and list it there before adding it. Do not hand-edit any other file in `skills/`, `agents/`, `bots/`, `docs/guide/`, or a table between `<!-- generated:… -->` markers in `README.md`, `docs/README.ja.md` and `docs/INVENTORY.md`; `scripts/readme_tables.ts` writes those. `.claude-plugin/plugin.json` is the one hand-written manifest; the build writes `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json` and `gemini-extension.json` from it. Keep `docs/README.ja.md` section for section with `README.md`. Keep the top level to what a host or GitHub reads from there; documents go in `docs/`. The original license and attribution must remain.
+[CLAUDE.md](CLAUDE.md) imports this hand-written repository guide. Orca manages the [instructions in each bot home](docs/harness/orca-bot-layout.md#files-orca-owns-and-rewrites).
 
-Keep platform-independent engineering rules unchanged. Upstream's Cursor and Grok wording is replaced by the build from `scripts/host-terms.json`: add a term there, never a hand edit to a generated file. When upstream changes, adds or drops a file at a hand-written path, the build stops; review the hand-written file against the new upstream and record the new value in `HAND_WRITTEN`. Upstream originals, and `vendor/research.json` recording where they came from, live only in `vendor/`. Add only the host-specific mappings required by real tool schemas. Never invent a model, tool, successful installation or live test. Describe bots and skills by their Orca tasks and usage; keep migration history out of runtime instructions and descriptions. A template is not permission to read chats, send messages, start workers or enable schedules.
+## What to edit
 
-Verify with `deno task test` and `deno run -A scripts/build.ts --check`. Use temporary project/bot folders for install tests. Do not install into a user's global skills, modify a real bot, activate an automation or start a paid model session merely to test this repo.
+- **Generated files.** For `skills/`, `agents/`, `bots/` and `docs/guide/`, edit the input in the [build map](docs/maintaining.md#what-the-build-does).
+- **Hand-written exceptions.** Register paths in `HAND_WRITTEN` in [scripts/build.ts](scripts/build.ts). Include the runtime adapter line in hand-written skills. When upstream changes, [review the affected files before updating their pins](docs/maintaining.md#taking-in-upstream).
+- **Host wording and bots.** Edit `scripts/host-terms.json` or `scripts/lauren-bots.json`. Preserve upstream engineering rules. Match host mappings to actual tool schemas and describe bots by their Orca tasks. Report only observed model availability, installs and live tests.
+- **Upstream sources.** Keep originals, locks and provenance in `vendor/`. Use `scripts/sync_upstream.ts` for Git sources and `scripts/sync_grok_bots.ts` for published recipes. Preserve licensing and attribution.
+- **Manifests and docs.** Edit package metadata in `.claude-plugin/plugin.json`. Put docs in `docs/` and match the Japanese README's sections to the English README. For tables inside `generated` markers, edit [scripts/readme_tables.ts](scripts/readme_tables.ts) or its inputs.
+
+## Regenerate and verify
+
+```sh
+deno task fmt
+deno task build
+deno task lint
+deno task check
+deno task test
+```
+
+Use temporary project and bot folders for install tests. Leave global skills, real bots, schedules and paid sessions alone. Reading chats, sending messages, starting workers or enabling schedules requires separate authorization.
