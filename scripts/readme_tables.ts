@@ -305,11 +305,26 @@ function tables(
     "all-skills": () =>
       table(
         locales.en["all-skills"],
-        skills.map((s) => {
+        [
+          ...skills.map((s) => ({ ...s, path: "skills/" + s.n + "/SKILL.md" })),
+          ...paths.filter((p) =>
+            /^bots\/[^/]+\/skills\/[^/]+\/SKILL\.md$/.test(p)
+          ).map((path) => {
+            const [, bot, , name] = path.split("/"),
+              text = decode(outputs[path]);
+            return {
+              n: bot + "/" + name,
+              path,
+              g: "bot",
+              flag: splitFront(text)[0]?.includes(FLAG),
+              desc: metadata(text, "description", ""),
+            };
+          }),
+        ].map((s) => {
           const g = groups.find((g) => s.g === g.key);
           if (!g) throw Error("Unknown group " + s.g);
           return [
-            "[`" + s.n + "`](" + link("skills/" + s.n + "/SKILL.md") + ")",
+            "[`" + s.n + "`](" + link(s.path) + ")",
             g.label[lang],
             locales.en[s.flag ? "short-person" : "short-own"],
             s.desc.trim().replace(/\s+/g, " "),

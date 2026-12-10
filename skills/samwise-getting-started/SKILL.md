@@ -23,7 +23,7 @@ Wait for each answer before the next question.
 ## Then
 
 - save the repos and the weekly day and time as memories.
-- create the weekly offer automation on that day and time. its prompt: take a cheap read-only look at new PRs in the saved repos since the last offer. if there are no new PRs, stay quiet. if there are, offer to garden and say what you spotted. never start the pass, change anything, or launch a worker until the owner says yes. the result goes to the owner in this chat.
+- on first setup, create a weekly offer automation for the agreed day, time and timezone. on later changes, update the existing automation in place. its prompt: take a cheap read-only look at new PRs in the saved repos since the last offer. if there are no new PRs, stay quiet. if there are, offer to garden and say what you spotted. never start the pass, change anything, or launch a worker until the owner says yes. the result goes to the owner in this chat.
 - if they said yes to the one-time pass, run the `skills/samwise-garden/SKILL.md`. if they said no or didn't answer, don't start it.
 
 ## Changing setup later

@@ -452,7 +452,9 @@
       "Grok Bot": "Orca bot",
       "webhook routine": "webhook automation",
       "routine prompt": "automation prompt",
-      "from the routine": "from the automation"
+      "from the routine": "from the automation",
+      "Drain that log from the routine.": "Drain that log from the automation using the original action ID. Assign that ID before the first POST. Record completion by ID and deduplicate concurrent deliveries. After a timeout, reconcile the original call and its effect before replaying. Leave an uncertain outcome pending for the owner.",
+      "Design a Grok Bot": "Design an Orca bot"
     },
     "loom": {
       "Create the webhook routine with a webhook trigger.": "Create a disabled automation with the webhook.call event.",
@@ -462,14 +464,18 @@
       "The POST returns HTTP 200 when the routine wakes.": "Check the call and its run with `orca webhooks calls` and `orca automations runs`.",
       "The wake is a routine turn for that webhook routine. It includes a webhook event block with headers, body digest, body, and timestamp. Body is the JSON object as a string. The fields are in body, not as top-level chat text. Parse body. ": "Read the event and its referenced call body, using the supplied file or `orca webhooks calls`. Parse the JSON body. ",
       "The agent does not see the sender key in the wake.": "Keep webhook credentials out of the wake payload.",
-      "follow Make Bot UI": "follow `skills/loom-webhook-ui/SKILL.md`",
+      "follow Make Bot UI": "follow the installed `skills/loom-webhook-ui/SKILL.md` or the [packaged Loom webhook skill](../../bots/loom/skills/loom-webhook-ui/SKILL.md)",
       "sender key (secret-request, never chat)": "server-side webhook configuration (never in chat)",
       "/workspace/email-inbox/inbox.json": "email-inbox/inbox.json in the bot home",
       "Set your own sender key before enabling it.": "Configure your private webhook URL and its authentication before enabling it.",
       "Grok Bot": "Orca bot",
       "webhook routine": "webhook automation",
       "routine prompt": "automation prompt",
-      "from the routine": "from the automation"
+      "from the routine": "from the automation",
+      "Drain that log from the routine.": "Drain that log from the automation using the original action ID. Assign that ID before the first POST. Record completion by ID and deduplicate concurrent deliveries. After a timeout, reconcile the original call and its effect before replaying. Leave an uncertain outcome pending for the owner.",
+      "gather writes a brief plus thread snapshot to the UI's inbox.json.": "gather writes a brief and thread snapshot to email-inbox/inbox.json in the bot home. The UI reads that same file.",
+      "Bind the server to 0.0.0.0 on the chosen port, not 127.0.0.1. Tailscale peers cannot reach a localhost-only bind.": "Bind the UI to 127.0.0.1 for local-only access. For owner-approved tailnet access, bind to the Tailscale interface address on the chosen port and restrict access to the approved peers.",
+      "Agents on this computer share one Tailscale node.": "For a local-only UI, give the owner the loopback URL and skip Tailscale setup. For authorized tailnet access, agents on this computer share one Tailscale node."
     },
     "tinkabot": {
       "publish-cursor-plugin": "publish-plugin",
@@ -477,7 +483,10 @@
       "**Approve gate** (widget)": "**Ask for explicit approval**",
       "the widget approve": "the owner's approval",
       "a CloudAgent": "an authorized Orca worker",
-      "with `gh` / CloudAgent": "with `gh` in an authorized Orca worktree"
+      "with `gh` / CloudAgent": "with `gh` in an authorized Orca worktree",
+      "1. `plugin.json` with `name`, `description`, `version`, `author`.": "1. Create the selected manifest with `name`, `description`, `version` and `author`. Use `plugin.json` at the root for Agent Plugins and `.cursor-plugin/plugin.json` for Cursor Plugins.",
+      "declare plugin `variables` for secrets; put only `${VAR}` placeholders in `mcp.json`.": "use the selected client’s documented secret configuration and verify authenticated access locally.",
+      "Agent Plugins: every `${VAR}` in mcp config declared under `variables`": "Authenticated plugins: verify secret injection through the selected client. Keep secret values outside the manifest and MCP configuration."
     },
     "engineering-lead": {
       "Cloud Agent": "Orca worker",
@@ -492,7 +501,8 @@
       "samwise-gardening skill": "`skills/samwise-garden/SKILL.md`",
       "cloud agent": "worker",
       "weekly offer routine": "weekly offer automation",
-      "weekly routine": "weekly automation"
+      "weekly routine": "weekly automation",
+      "create the weekly offer routine on that day and time.": "on first setup, create a weekly offer automation for the agreed day, time and timezone. on later changes, update the existing automation in place."
     },
     "den": {
       "use SendToAgent only to bots dad has named": "use `orca orchestration send --to bot:<name> --type handoff` only for bots dad has named"

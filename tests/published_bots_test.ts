@@ -206,7 +206,17 @@ for (const row of lock) {
             ),
           );
           const gotBody = withAdapter.slice(adapterEnd + 2);
-          assert.equal(gotBody, translated(id, body), path);
+          const packaged = "bots/loom/skills/loom-webhook-ui/SKILL.md";
+          let expectedBody = translated(id, body);
+          if (id === "loom" && skill.name === "Custom Gmail thread UI") {
+            const absolute = resolve(packaged);
+            expectedBody = expectedBody.replace(
+              "../../" + packaged,
+              /[\s()]/.test(absolute) ? "<" + absolute + ">" : absolute,
+            );
+            assert(await exists(absolute));
+          }
+          assert.equal(gotBody, expectedBody, path);
           if (skill.name === "Make Bot UI") {
             assert(gotBody.includes("append the same JSON to a local log"));
             assert(gotBody.includes("Drain that log from the automation"));

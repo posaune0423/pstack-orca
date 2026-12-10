@@ -36,7 +36,7 @@ Run `install-bot` again after updating or moving the checkout. It refreshes the 
 deno run -A scripts/pstack.ts automations --template dr-eggbot --bot "<bot name>" --timezone Asia/Tokyo
 ```
 
-Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **disabled** and records the returned ids. An existing receipt also recognizes the five former display names. Inspect the recorded IDs to update an existing automation's prompt or title. Choose the audit scope and enable each automation in Orca only when you want it to run.
+Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **disabled** and records the returned ids. An existing receipt also recognizes the five former display names. Inspect the recorded IDs to update an existing automation's prompt or title. To migrate Loom from an earlier trigger, disable the old automation in Orca, back up the receipt and remove only its `Loom inbox` entry. Rerun registration and verify that the new, disabled `Email inbox wake` uses `webhook.call` before enabling it. Choose the audit scope and enable each automation in Orca only when you want it to run.
 
 Some templates leave what starts an automation to the owner. The plan lists those under `needsChoice`, with suggestions, and creates nothing for them. Choose a schedule or an event rule for each:
 
@@ -53,7 +53,7 @@ The full upstream [Benny sources](../vendor/pstack/automations/benny/README.md) 
 
 ## Published bot recipes
 
-The [recipe lock](../vendor/grok-bots.lock.json) records the source and SHA-256 for each of the [14 original JSON files](../vendor/grok-bots/). Profiles supply the Soul, published memory supplies its seed facts, and a getting-started skill becomes the first-use entry point. Five recipes contain skills. Each keeps its published frontmatter. EggBot and Loom each install their own version of Make Bot UI from the template's skills folder. The other nine recipes install zero skills. The [port mapping](../scripts/lauren-bots.json) lists the installed folder names.
+The [recipe lock](../vendor/grok-bots.lock.json) records the source and SHA-256 for each of the [14 original JSON files](../vendor/grok-bots/). Profiles supply the Soul, published memory supplies its seed facts, and a getting-started skill becomes the first-use entry point. Five recipes contain skills. Each keeps its published frontmatter. Some published names differ from their installed directory names. Hosts that enforce the [Agent Skills naming rules](https://agentskills.io/specification#name-field) can skip these entries during discovery. The Soul includes the installed file paths so the bot can read them directly. EggBot and Loom each install their own version of Make Bot UI from the template's skills folder. The other nine recipes install zero skills. The [port mapping](../scripts/lauren-bots.json) lists the installed folder names.
 
 Dr. EggBot has two scheduled healthchecks. Porshe and Stank each have one schedule. Loom wakes on a webhook and needs the owner's Gmail connection and server-side webhook configuration. The four schedules need an explicit timezone. EggBot's memory mentions Pacific time, while the packed triggers request the importing owner's timezone. Samwise offers a weekly read-only PR scan at a time chosen during onboarding. Engineering Lead proposes a half-hourly weekday chase during the owner's working hours. Neither publishes a configured trigger.
 

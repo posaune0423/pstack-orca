@@ -39,7 +39,7 @@ Check the accepted call and corresponding automation run with `orca webhooks cal
 Before you tell the user that the UI is live, probe once with a harmless payload.
 Use an action that the prompt ignores.
 
-If a POST can fail, append the same JSON to a local log. Drain that log from the automation. Do not poll as the primary path. Do not send media bytes on the webhook.
+If a POST can fail, append the same JSON to a local log. Drain that log from the automation using the original action ID. Assign that ID before the first POST. Record completion by ID and deduplicate concurrent deliveries. After a timeout, reconcile the original call and its effect before replaying. Leave an uncertain outcome pending for the owner. Do not poll as the primary path. Do not send media bytes on the webhook.
 
 ## Put the page on the tailnet
 

@@ -23,11 +23,11 @@ Docs: https://cursor.com/docs/plugins and https://cursor.com/docs/reference/plug
 
 ## Scaffold (smallest)
 
-1. `plugin.json` with `name`, `description`, `version`, `author`.
+1. Create the selected manifest with `name`, `description`, `version` and `author`. Use `plugin.json` at the root for Agent Plugins and `.cursor-plugin/plugin.json` for Cursor Plugins.
 2. If MCP: `mcp.json` with matching Agent Plugins `$schema`, stdio server, `cwd: "${PLUGIN_ROOT}"`, `command`/`args` to the server entry.
 3. One thin skill whose description says **when** to call the tools. Never invent API data in the skill.
 4. Public no-auth HTTP: zero-dep stdio MCP (hand-rolled JSON-RPC + `fetch`) until an SDK earns its install.
-5. Auth APIs: declare plugin `variables` for secrets; put only `${VAR}` placeholders in `mcp.json`. Never commit keys.
+5. Auth APIs: use the selected client’s documented secret configuration and verify authenticated access locally. Never commit keys.
 
 ## Repo work
 

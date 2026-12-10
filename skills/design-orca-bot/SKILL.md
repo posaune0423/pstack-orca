@@ -9,7 +9,7 @@ description: >-
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-# Design a Orca bot
+# Design an Orca bot
 
 Create the bot. Do not ship a shareable template unless the user asked for a template.
 

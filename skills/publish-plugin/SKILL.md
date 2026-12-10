@@ -33,7 +33,7 @@ Shared preconditions (both destinations):
 - Unique lowercase kebab-case `name`
 - Clear `description`; components have valid frontmatter
 - `README.md` covers usage and config
-- Agent Plugins: every `${VAR}` in mcp config declared under `variables`
+- Authenticated plugins: verify secret injection through the selected client. Keep secret values outside the manifest and MCP configuration.
 - Relative paths only (no `..`, no absolutes)
 - Proven locally via prove-plugin-local
 - Public GitHub repo with the plugin on the default branch

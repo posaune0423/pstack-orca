@@ -131,6 +131,8 @@ Every skill in the package. `scripts/build.ts` calls `scripts/readme_tables.ts` 
 | [`unslop`](../skills/unslop/SKILL.md) | pstack workflows | `/name` | Cut AI tells from any writing. |
 | [`why`](../skills/why/SKILL.md) | pstack workflows | `/name` | Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. Returns a cited read on decisions and tradeoffs. Use how for runtime behavior. |
 | [`wrap-api-as-plugin`](../skills/wrap-api-as-plugin/SKILL.md) | Skills of the bot templates | on its own | Use when wrapping an HTTP API, OpenAPI/spec, or "wrap X" into a Cursor/Agent Plugin (MCP + skills). Prefer before scaffolding files. |
+| [`dr-eggbot/make-bot-ui`](../bots/dr-eggbot/skills/make-bot-ui/SKILL.md) | Skills of the bot templates | on its own | Use when building a custom UI (page, dashboard, buttons) that should wake a Grok Bot over a webhook, when the user must provide a webhook sender key, or when exposing that UI on Tailscale. |
+| [`loom/loom-webhook-ui`](../bots/loom/skills/loom-webhook-ui/SKILL.md) | Skills of the bot templates | on its own | Use when building a custom UI (page, dashboard, buttons) that should wake a Grok Bot over a webhook, when the user must provide a webhook sender key, or when exposing that UI on Tailscale. |
 
 <!-- /generated:all-skills -->
 
