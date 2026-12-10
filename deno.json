@@ -1,0 +1,9 @@
+{
+  "tasks": {
+    "build": "deno run --allow-read --allow-write scripts/build.ts",
+    "check": "deno check scripts/*.ts scripts/collections/*.ts tests/*.ts && deno run --allow-read scripts/build.ts --check",
+    "test": "deno test -A tests"
+  },
+  "fmt": { "include": ["scripts/**/*.ts", "tests/**/*.ts", "deno.json"] },
+  "lint": { "include": ["scripts/**/*.ts", "tests/**/*.ts"] }
+}

@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { cli as invoke } from "./helpers.ts";
 import { join, resolve } from "node:path";
 import lock from "../vendor/grok-bots.lock.json" with { type: "json" };
 import terms from "../scripts/host-terms.json" with { type: "json" };
@@ -40,11 +41,7 @@ const paths: Record<string, Record<string, string>> = {
 };
 
 function cli(...args: string[]) {
-  const run = new Deno.Command("python3", {
-    args: ["scripts/pstack.py", ...args],
-  }).outputSync();
-  assert.equal(run.code, 0, new TextDecoder().decode(run.stderr));
-  return JSON.parse(new TextDecoder().decode(run.stdout));
+  return invoke(args);
 }
 
 // Only spans explicitly mapped in host-terms may differ. Protect replacement

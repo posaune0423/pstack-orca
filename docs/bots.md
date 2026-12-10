@@ -5,7 +5,7 @@ The templates and their automations are listed in the [README](../README.md#bots
 ## 1. Propose the bot
 
 ```sh
-python3 scripts/pstack.py offer-bot --template dr-eggbot --agent codex
+deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
 ```
 
 This prints the `orca bot create --offer` command. From an authorized Orca bot chat, add `--apply` to show the owner the Create bot card. The bot exists once the owner accepts it.
@@ -13,7 +13,7 @@ This prints the `orca bot create --offer` command. From an authorized Orca bot c
 ## 2. Install the template into the bot's folder
 
 ```sh
-python3 scripts/pstack.py install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
+deno run -A scripts/pstack.ts install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
 ```
 
 Replace the path with the existing bot folder containing `bot.json`, and keep the bot idle. The preview's `requiredFlags` lists `--replace-soul` when the Soul differs. Orca seeds a Soul at creation, so after reviewing it, repeat the command with `--apply --replace-soul`. What it writes:
@@ -33,7 +33,7 @@ Run `install-bot` again after updating or moving the checkout. It refreshes the 
 ## 3. Register the automations
 
 ```sh
-python3 scripts/pstack.py automations --template dr-eggbot --bot "<bot name>" --timezone Asia/Tokyo
+deno run -A scripts/pstack.ts automations --template dr-eggbot --bot "<bot name>" --timezone Asia/Tokyo
 ```
 
 Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **disabled** and records the returned ids. An existing receipt also recognizes the five former display names. Inspect the recorded IDs to update an existing automation's prompt or title. Choose the audit scope and enable each automation in Orca only when you want it to run.
@@ -41,7 +41,7 @@ Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **
 Some templates leave what starts an automation to the owner. The plan lists those under `needsChoice`, with suggestions, and creates nothing for them. Choose a schedule or an event rule for each:
 
 ```sh
-python3 scripts/pstack.py automations --template benny --bot benny \
+deno run -A scripts/pstack.ts automations --template benny --bot benny \
   --choose "Triage issue reports=on:slack.message in=#bugs"
 ```
 

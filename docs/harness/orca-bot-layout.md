@@ -1,6 +1,6 @@
 # Orca bot layout
 
-What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates map onto that. The repository's own folders are in the [README](../../README.md#repository-layout). Read this before changing `install-bot` (`scripts/bot_install.py`), a file under `bots/`, or anything that writes into a bot home.
+What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates map onto that. The repository's own folders are in the [README](../../README.md#repository-layout). Read this before changing `install-bot` (`scripts/bot_install.ts`), a file under `bots/`, or anything that writes into a bot home.
 
 ## What this was checked against
 
@@ -150,22 +150,22 @@ The catalog tests check hand-written Orca terminology and references to unavaila
 
 ## How pstack-orca templates map onto this
 
-Each template lives in `bots/<slug>/`. The build invokes `scripts/published_bots.ts` for the 14 published recipes. Benny uses its own pstack source and `scripts/bot_templates.py`.
+Each template lives in `bots/<slug>/`. The build invokes `scripts/published_bots.ts` for the 14 published recipes. Benny uses its own pstack source and `scripts/bot_templates.ts`.
 
 | Template file | What puts it into Orca | Where it ends up | Does Orca read it? |
 | --- | --- | --- | --- |
-| `template.json` → `name`, `purpose` | `pstack.py offer-bot` builds `orca bot create --offer --name … --purpose … --agent …` | The owner's Create bot card; the purpose becomes the first line of the seeded SOUL.md | Yes, through the command. The file itself is never copied. |
-| `template.json` → `skills` | `pstack.py install-bot` | A real folder per skill at `<home>/skills/<name>/`, copied from the template's skills folder when present, otherwise from the package's shared skills folder. A relative link that leaves the skill folder (the adapter line, the Benny originals in `vendor/`) is written as an absolute path into the package. `<home>/.pstack-orca/install.json` records a hash of each copy. | Yes. They are the bot's own skills, and Orca links them into `.claude/skills` and `.agents/skills`. |
-| `template.json` → `includePstack` | `bot_templates.py`, when it writes the template's SOUL | A line in SOUL.md that names `<pstack>/skills/poteto-mode/SKILL.md`. `install-bot` writes the package's absolute path in place of `<pstack>`. The upstream pstack skills are not copied into the home. | Through SOUL.md |
-| `template.json` → `automations[].trigger` | `pstack.py automations --bot <name> --timezone <zone>` builds one `orca automations create --bot … --name <title> --trigger <cron> --timezone … --prompt … --disabled` per automation | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
+| `template.json` → `name`, `purpose` | `pstack.ts offer-bot` builds `orca bot create --offer --name … --purpose … --agent …` | The owner's Create bot card; the purpose becomes the first line of the seeded SOUL.md | Yes, through the command. The file itself is never copied. |
+| `template.json` → `skills` | `pstack.ts install-bot` | A real folder per skill at `<home>/skills/<name>/`, copied from the template's skills folder when present, otherwise from the package's shared skills folder. A relative link that leaves the skill folder (the adapter line, the Benny originals in `vendor/`) is written as an absolute path into the package. `<home>/.pstack-orca/install.json` records a hash of each copy. | Yes. They are the bot's own skills, and Orca links them into `.claude/skills` and `.agents/skills`. |
+| `template.json` → `includePstack` | `published_bots.ts` or `bot_templates.ts`, when rendering SOUL.md | The Soul names the package skills directory or Benny's `poteto-mode` entry point. `install-bot` writes the package's absolute path in place of `<pstack>`. The upstream pstack skills are not copied into the home. | Through SOUL.md |
+| `template.json` → `automations[].trigger` | `pstack.ts automations --bot <name> --timezone <zone>` builds one `orca automations create --bot … --name <title> --trigger <cron> --timezone … --prompt … --disabled` per automation | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
 | `template.json` → `automations[].on` | The same command with `--on "<source>.<event> …"` in place of `--trigger`. With `--apply` it first runs `orca automations trigger-options --bot <name> --json` and stops when the event is unknown or the bot has no connector for its source. | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
 | `template.json` → `automations[]` with `ownerChooses` | Nothing until the owner passes `--choose "<name>=trigger:<cron>"` or `--choose "<name>=on:<rule>"`. Until then the plan lists it under `needsChoice`. | Nowhere, then as the two rows above | No, then yes |
-| `automations/<name>.md` | `pstack.py automations` reads it from the package and passes its text as `--prompt`. `install-bot` does not copy it. | The automation's prompt | Yes, as the prompt |
-| `SOUL.md` | `install-bot` copies it, with `<pstack>` replaced by the package's absolute path. It holds a table of the bot's skill files, relative to the home. A bot created through Orca already has a different SOUL.md, so this needs `--replace-soul`; the old one is saved at `<home>/.pstack-orca/SOUL.original.md`. | `<home>/SOUL.md` | Yes |
-| `MEMORY.md` | `install-bot` adds each of its facts that the home's `MEMORY.md` lacks, as a dated line above the existing facts. It changes and removes nothing. A fact found in `memory/archive.md`, or one an earlier install already added (recorded in `.pstack-orca/install.json`), is not added again, so a fact the owner had the bot forget stays gone. With no `MEMORY.md` it writes the file. | `<home>/MEMORY.md` | Yes |
+| `automations/<name>.md` | `pstack.ts automations` reads it from the package and passes its text as `--prompt`. `install-bot` does not copy it. | The automation's prompt | Yes, as the prompt |
+| `SOUL.md` | `install-bot` copies it, with `<pstack>` replaced by the package's absolute path. It names the bot's skill files, relative to the home. A bot created through Orca already has a different SOUL.md, so this needs `--replace-soul`; the old one is saved at `<home>/.pstack-orca/SOUL.original.md`. | `<home>/SOUL.md` | Yes |
+| `MEMORY.md` | `install-bot` adds each of its facts that the home's `MEMORY.md` lacks, above the existing facts. Published facts keep their original dates and source labels, including entries published without a date. It changes and removes nothing. A fact found in `memory/archive.md`, or one an earlier install already added (recorded in `.pstack-orca/install.json`), is not added again, so a fact the owner had the bot forget stays gone. It creates the file when the template supplies facts. | `<home>/MEMORY.md` | Yes |
 | `source` and other `template.json` keys | Nothing | Stay in the package | No |
 
-**A template's `automations/` folder is not an Orca folder**, and it is not copied into a home. A prompt in it does something only after `pstack.py automations --apply` (or a hand-written `orca automations create`) has registered it as an automation. Installing a template with `install-bot` alone creates no schedule and no event rule.
+**A template's `automations/` folder is not an Orca folder**, and it is not copied into a home. A prompt in it does something only after `pstack.ts automations --apply` (or a hand-written `orca automations create`) has registered it as an automation. Installing a template with `install-bot` alone creates no schedule and no event rule.
 
 `.pstack-orca/` in a home is pstack-orca's own folder: the SOUL backup, `install.json` (which template was installed, from which checkout, and a hash of each copied skill) and, when the owner passes it as `--receipt`, the list of created automation ids. A name in that list is not created again. Orca ignores it.
 
@@ -186,8 +186,8 @@ Run these and compare with the sections above. When something differs, update th
 | `orca --version` | The version at the top |
 | `orca skills get orca-cli --reference references/bots.md` | The records listed under "What Orca keeps outside the home" |
 | `orca skills get orca-cli --reference references/bot-import.md`, step 4 | SOUL shape, memory format, `skills/<name>/` and "Orca links it for every agent" |
-| `orca skills get orca-cli --reference references/automations.md` | The automation records and the `pstack.py automations` mapping |
-| `orca bot --help`, `orca bot create --help`, `orca automations create --help` | Flags used by `offer-bot` in `scripts/pstack.py` and by `automations` in `scripts/bot_automations.py` |
+| `orca skills get orca-cli --reference references/automations.md` | The automation records and the `pstack.ts automations` mapping |
+| `orca bot --help`, `orca bot create --help`, `orca automations create --help` | Flags used by `offer-bot` in `scripts/pstack.ts` and by `automations` in `scripts/bot_automations.ts` |
 | `AGENTS.md` in any bot home | "Files Orca owns and rewrites" and the memory rule |
 | In the Orca source: `src/main/bots/bot-home.ts`, `bot-own-skills.ts`, `bot-skill-projects.ts`, `bot-preamble.ts`, `src/shared/bot-soul.ts`, `src/shared/bot-memory-lines.ts`, `src/shared/bots/bot-package.ts` | The file lists, the link rules and the formats |
 | A bot home with real `skills/<name>/` folders: `ls -la skills .claude/skills .agents/skills` | "Links Orca makes for the bot's own skills" |

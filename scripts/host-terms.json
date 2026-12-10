@@ -27,7 +27,7 @@
     },
     {
       "find": "```text\n/add-plugin pstack\n```",
-      "replace": "```sh\npython3 scripts/pstack.py install --target all --project /absolute/path/to/project\n```"
+      "replace": "```sh\ndeno run -A scripts/pstack.ts install --target all --project /absolute/path/to/project\n```"
     },
     {
       "find": " To keep `/poteto-mode` on for the whole chat, pick it from the `/` menu with Option+Enter (Mac) or Alt+Enter (Windows) instead of Enter. That makes it a [Custom Mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which stays in context on every turn until you exit it. Custom Modes are available in the Agents Window and the CLI. Plain Enter attaches the skill to one message, and it fades as the chat moves on.",
@@ -136,7 +136,7 @@
     },
     {
       "find": "claude-(opus|fable|sonnet|haiku)-\\d+-\\d+-(low|medium|high|xhigh|max)(?:-fast)?",
-      "replace": "\\1 \\2",
+      "replace": "$1 $2",
       "regex": true,
       "note": "Upstream's Models table: a Cursor slug becomes `<model> <effort>`."
     },
@@ -346,7 +346,7 @@
     },
     {
       "find": "Bugbot (thread|comment|reply|pass|passes)\\b",
-      "replace": "review-bot \\1",
+      "replace": "review-bot $1",
       "regex": true
     },
     {

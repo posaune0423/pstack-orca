@@ -3,7 +3,7 @@
 Install as an extension with `gemini extensions link /absolute/pstack-orca`, or link the skills into a project:
 
 ```sh
-python3 scripts/pstack.py install --target gemini --project /absolute/project
+deno run -A scripts/pstack.ts install --target gemini --project /absolute/project
 ```
 
 Gemini discovers `skills/` in an extension and `.gemini/skills/` in a project. Use `/skills list`, then ask Gemini to activate `poteto-mode`, or use its `activate_skill` tool.

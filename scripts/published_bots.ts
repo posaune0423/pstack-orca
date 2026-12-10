@@ -1,4 +1,4 @@
-// Render hash-verified recipes. build.py adds the package adapter to each skill.
+import { sha256 } from "./sync_grok_bots.ts";
 import lock from "../vendor/grok-bots.lock.json" with { type: "json" };
 import catalog from "./lauren-bots.json" with { type: "json" };
 import terms from "./host-terms.json" with { type: "json" };
@@ -52,28 +52,22 @@ function startRule(content: string) {
   return { trigger: match[1] };
 }
 
-async function digest(bytes: Uint8Array<ArrayBuffer>) {
-  const sha = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(sha), (b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
 function sameInventory(left: string[], right: string[], label: string) {
   if (JSON.stringify(left.toSorted()) !== JSON.stringify(right.toSorted())) {
     throw Error(`Inventory differs from published recipes: ${label}`);
   }
 }
 
-export async function outputs() {
+export function outputs() {
   const files: Record<string, string> = {};
   const skillNames = new Set<string>();
   sameInventory(Object.keys(ports), lock.map((row) => row.name), "bots");
   for (const row of lock) {
     const id = slug(row.name);
-    const bytes = await Deno.readFile(
+    const bytes = Deno.readFileSync(
       new URL(`vendor/grok-bots/${id}.json`, root),
     );
-    if (await digest(bytes) !== row.sha256) {
+    if (sha256(bytes) !== row.sha256) {
       throw Error(`${id}: recipe differs from its lock`);
     }
     const recipe: Recipe = JSON.parse(new TextDecoder().decode(bytes));
@@ -175,4 +169,4 @@ export async function outputs() {
   return files;
 }
 
-if (import.meta.main) console.log(JSON.stringify(await outputs()));
+if (import.meta.main) console.log(JSON.stringify(outputs()));
