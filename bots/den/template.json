@@ -1,10 +1,9 @@
 {
   "name": "den",
-  "purpose": "Relay the parent's authorized requests to an explicit allowlist of family bots.",
+  "purpose": "Adam's family-bot relay (from @Adamdesgns). ONLY job: sit between dad and the family's bots — wife plus the kids' bots — so he can stay consistent on academics, money habits, and the rest of raising them while he is on the road 6 days a week.",
   "source": {
     "url": "https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx",
-    "creator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory"
+    "creator": "lauren 🎀"
   },
   "includePstack": false,
   "skills": [

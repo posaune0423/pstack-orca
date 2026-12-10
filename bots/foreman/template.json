@@ -1,10 +1,9 @@
 {
   "name": "foreman",
-  "purpose": "Turn one construction business's operational backlog into a few concrete next actions.",
+  "purpose": "Matt Whitney's construction ops starter (from @MattWhitneyReal). ONLY job: get a growing construction business unstuck, two or three moves at a time. Books and expense reports are behind. Estimating and scheduling are a mess. His own calendar is too. There are not enough hours.",
   "source": {
     "url": "https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS",
-    "creator": "Lauren Tan (poteto)",
-    "attribution": "primary-display-name-and-secondary-directory"
+    "creator": "lauren 🎀"
   },
   "includePstack": false,
   "skills": [

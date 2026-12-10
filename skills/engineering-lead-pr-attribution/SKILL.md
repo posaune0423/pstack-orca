@@ -1,14 +1,14 @@
 ---
 name: engineering-lead-pr-attribution
-description: "Prepare PR identity and attribution using verified account information. Use when the engineering-lead bot is given this task, or when an automation prompt names this skill."
+description: "Open and update PRs correctly when working as a bot identity, including co-author trailers for the requesting human."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-# engineering-lead-pr-attribution
+Use whenever you, or an agent you launched, opens or pushes to a PR on the user's behalf.
 
-1. Read repository contribution rules and the actual authenticated forge identity.
-2. Keep the requesting human's attribution accurate; add a co-author only with a verified name/email and appropriate consent.
-3. Never spoof an identity, guess an email or claim a bot account exists.
-
-Preserve explicit anti-jobs and user authorization. Report only verified results.
+- If PRs open under a bot identity, every commit the bot authors for a human's request carries a trailer on its own line at the end of the message: Co-authored-by: <Human Name> <human-commit-email>. Use the name and email saved during onboarding. If you do not have them, ask once; never invent or guess an email.
+- Put the requesting human in the PR description (Requested by ...) and link the task or issue it resolves, following the repo's PR template if it has one.
+- Open as a draft unless the user's norms say otherwise; mark ready only when the ready-to-merge rule is met.
+- Tell launched agents these rules in their brief so their commits are attributed the same way.
+- Do not add co-author trailers for people who did not ask for or contribute to the change.

@@ -10,25 +10,25 @@ python3 -m unittest discover -s tests -v
 
 ## What the build does
 
-`STEPS` in `scripts/build.py` is the list of what is read and what is written from it. `HAND_WRITTEN` in the same file lists the files under `skills/` and `bots/` that people write in their final form, adapter line included: the Orca skills (`design-orca-bot`, `automation-healthcheck`, `transcript-healthcheck`), the Orca versions of upstream files (`make-bot-ui`, `setup-pstack`, `worktree-audit.sh`) and Dr. EggBot. The build never writes them, and removes any other file in its folders that no step writes.
+`STEPS` in `scripts/build.py` lists the build inputs and outputs. The published recipe step needs Deno 2. The `HAND_WRITTEN` table records the Orca adapters for `make-bot-ui`, `setup-pstack` and `worktree-audit.sh`.
 
 | Input | Output | What changes on the way |
 | --- | --- | --- |
 | `vendor/pstack/skills/`, `agents/`, `docs/guide/` | `skills/`, `agents/`, `docs/guide/`, except the hand-written paths | Markdown is reworded with `scripts/host-terms.json`, which turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. A guide link to upstream's Benny points at `vendor/pstack/automations/benny/`. Agent frontmatter loses its fixed model. Files that are not Markdown are copied byte for byte. |
 | Upstream's `setup-pstack` skill and Claude Code adapter | `skills/setup-pstack/model-defaults.json` | The default model per role, in Claude Code's names. |
 | `vendor/lauren/<collection>/**/SKILL.md` | `skills/<collection>-<name>/SKILL.md` | One wrapper per skill, linking to the whole original. |
-| `scripts/lauren-bots.json`, `vendor/upstream.lock.json` | `bots/<id>/`, the bot skills, `skills/benny-*/` | Template, Soul, seed memory, automation prompts and skills for each bot except hand-written Dr. EggBot. The `benny-*` skills link to `vendor/pstack/automations/benny/`; Benny's source URL uses the lock's repository, commit and subdirectory. |
+| `vendor/grok-bots/`, recipe lock, `scripts/lauren-bots.json`, `scripts/host-terms.json` | Published bot templates, skills and wake prompts | Deno checks SHA-256 before rendering. Benny uses its separate pstack sources and `bot_templates.py`. |
 | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` | The name, version, description and author are typed once. Change the version there. |
 | All of the above, and the lock files | The tables between `<!-- generated:… -->` markers in `README.md`, `docs/README.ja.md` and `docs/INVENTORY.md` | `scripts/readme_tables.py`. The hand-written files count too. The Japanese bot summaries come from `purposeJa` in `scripts/lauren-bots.json`: add a line there when you add a bot. |
 
 Every generated `SKILL.md`, `worker.md` and agent file starts with a line that sends its reader to the [runtime adapter](harness/runtime.md). Before anything is generated, the build checks that `vendor/` holds exactly the files the two locks list, with the Git blob hash each records.
 
-The wording table, `scripts/host-terms.json`, has two lists:
+The pstack wording table in `scripts/host-terms.json` has two lists. Its separate `botRecipes` section scopes literal and whole-line host mappings to individual published recipes.
 
 - `terms`: text to find and its replacement, in order, specific phrases first. A term that no longer matches upstream changes nothing; `build.py` prints it as unused.
 - `dropBlocks`: a paragraph or list item to remove, named by the file and the words it starts with. Used where Orca has no counterpart, such as Cursor's Custom Modes.
 
-`test_generated_skills_agents_and_bots_have_no_cursor_or_grok_wording` fails when the generated `skills/`, `agents/`, `bots/` or `docs/guide/` still contain such wording. Allowed: the `watch-pr` source code, which names GitHub's review bot in identifiers, and the `url` line that credits where a bot came from. The Benny pack is not copied: the `benny-*` skills link to it in `vendor/pstack/automations/benny/`, where it still describes its Cursor deployment, and [Benny on Orca](benny-orca.md) maps that to Orca.
+The wording check allows Cursor references where Tinkabot builds a Cursor plugin or Koala lists the hosts that use Kody. Other exceptions cover source attribution and GitHub review-bot identifiers.
 
 ## Taking in upstream
 

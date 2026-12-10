@@ -43,8 +43,8 @@ GROUPS = (
     Group("how", {"en": "How, standalone", "ja": "How（単独版）"}, {"en": "how", "ja": "how"}, ()),
     Group("brainmaxxing", {"en": "Brainmaxxing", "ja": "Brainmaxxing"}, {"en": "brainmaxxing", "ja": "brainmaxxing"}, ("brainmaxxing-reflect", "brainmaxxing-meditate")),
     Group("noodle", {"en": "Noodle", "ja": "Noodle"}, {"en": "noodle", "ja": "noodle"}, ("noodle-plan", "noodle-review")),
-    Group("orca", {"en": "Bot design and upkeep", "ja": "bot の設計と点検"}, {"en": "written for Orca", "ja": "Orca 用"}, ("design-orca-bot",)),
-    Group("bot", {"en": "Skills of the bot templates", "ja": "bot テンプレートの skill"}, {"en": "written for Orca", "ja": "Orca 用"}, ("samwise-garden", "engineering-lead-decompose")),
+    Group("orca", {"en": "Bot design and upkeep", "ja": "bot の設計と点検"}, {"en": "written for Orca", "ja": "Orca 用"}, ()),
+    Group("bot", {"en": "Skills of the bot templates", "ja": "bot テンプレートの skill"}, {"en": "Published bot recipes and Benny", "ja": "公開 bot 原本と Benny"}, ("samwise-garden", "engineering-lead-decompose")),
 )
 TEXT = {
     "en": {
@@ -81,7 +81,7 @@ def skills(outputs, collection_skills):
     upstream = {path.parent.name for path in (SOURCE / "skills").glob("*/SKILL.md")}
     bots = read_json(LAUREN_BOTS)["bots"]
     wrapped = {skill["name"] for bot in bots for skill in bot.get("upstreamSkills", [])}
-    written_for_a_bot = {skill["name"] for bot in bots for skill in bot["skills"]}
+    written_for_a_bot = {name for template in templates(outputs) for name in template.skills} - {"make-bot-ui"}
 
     def group(name):
         if name in upstream:
@@ -162,6 +162,8 @@ def bots_table(text, language, link, bots):
     for bot in bots:
         url = bot.source["url"]
         based_on = f"[{text['upstream-source' if urlparse(url).netloc == 'github.com' else 'listing']}]({url})"
+        if bot.id in read_json(LAUREN_BOTS)["ports"]:
+            based_on = f"[{text['upstream-source']}]({link('vendor/grok-bots/' + bot.id + '.json')})"
         rows.append((f"[{bot.name}]({link('bots/' + bot.id + '/')})", summaries[bot.id], code(bot.skills, text) + (text["plus-pstack"] if bot.include_pstack else ""),
                      text["join"].join(automation.name for automation in bot.automations) or text["none"], based_on))
     return table(text["bots"], rows)

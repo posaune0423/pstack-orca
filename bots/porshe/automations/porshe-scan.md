@@ -1,1 +1,1 @@
-Follow `skills/porshe-collectibles/SKILL.md` within the owner's recorded scope. Do not enable other automations or send messages beyond that scope. Report blocked access. Stay quiet when there is no actionable result.
+Weekday 8am local, scan the user's Gmail for money they can collect now: unpaid invoices, pending payments, inbound paid asks, uncollected work. Report only collectible items. For each, one next action. Never send or pay. Stay quiet if nothing collectible. Fill-in: mailbox, time of day.

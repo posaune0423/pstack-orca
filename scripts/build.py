@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 
 import bot_templates
 import readme_tables
@@ -25,10 +26,6 @@ GENERATED = ("skills", "agents", "bots", "docs/guide")
 # path that the file replaces, or None where upstream has no file. When upstream changes, adds or drops a file at a
 # listed path, the build stops until a person reviews the hand-written file against upstream and records the new value.
 HAND_WRITTEN = {
-    "bots/dr-eggbot/": None,
-    "skills/automation-healthcheck/": None,
-    "skills/design-orca-bot/": None,
-    "skills/transcript-healthcheck/": None,
     "skills/make-bot-ui/SKILL.md": "446342ca35a46af771271e0cd901354a61997589",
     "skills/poteto-mode/scripts/worktree-audit.sh": "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
     "skills/setup-pstack/SKILL.md": "7358536071ed21b257da26adc1aec452c3d46466",
@@ -266,11 +263,17 @@ class Step:
     make: object  # () -> {generated path: bytes}
 
 
+def published_bots():
+    command = ["deno", "run", "--allow-read", str(ROOT / "scripts/published_bots.ts")]
+    return {Path(path): body.encode() for path, body in json.loads(subprocess.check_output(command)).items()}
+
+
 # Everything the build writes, and what it is made from. outputs() runs the steps in this order.
 STEPS = (
     Step("vendor/pstack/skills/, agents/, docs/guide/", "skills/, agents/, docs/guide/", upstream_copies),
     Step("vendor/pstack/skills/setup-pstack/SKILL.md, vendor/pstack/docs/harness/claude-code.md", str(MODEL_DEFAULTS), model_defaults_file),
     Step("vendor/lauren/<collection>/**/SKILL.md", "skills/<collection>-<name>/SKILL.md", collection_wrappers),
+    Step("vendor/grok-bots/, scripts/lauren-bots.json, scripts/host-terms.json", "bots/<id>/ and published bot skills", published_bots),
     Step("scripts/lauren-bots.json", "bots/<id>/, skills/<bot skill>/SKILL.md, skills/benny-*/SKILL.md", bot_templates.outputs),
     Step(str(MANIFEST), ".claude-plugin/marketplace.json, .cursor-plugin/plugin.json, gemini-extension.json", host_manifests),
 )

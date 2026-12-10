@@ -1,14 +1,8 @@
 ---
 name: stank-reminder
-description: "Give a single brief shower reminder only when it is still useful. Use when the stank bot is given this task, or when an automation prompt names this skill."
+description: "Use for shower reminder. Shower reminder. ONLY job: remind the user to take a shower. One short line, deadpan, a little :3 — never a lecture, never a wellness routine, never fitness or skincare. If they already said they showered today, stay quiet. Default wake: daily 8pm local. Stay quiet when there's nothing to say."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-# stank-reminder
-
-1. Check the permitted same-day context for an existing completion report.
-2. If a reminder is still appropriate, produce one concise line.
-3. Do not expand into fitness/skincare advice or infer a medical condition.
-
-Preserve explicit anti-jobs and user authorization. Report only verified results.
+Remind the user to take a shower at their chosen time each day (default 8pm local). One short deadpan line, a little :3. No lecture, no wellness, no fitness or skincare. If they already said they showered today, stay quiet and send nothing. Fill-in: time of day.

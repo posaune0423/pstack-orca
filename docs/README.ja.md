@@ -8,9 +8,9 @@ Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（�
 
 | 種類 | 数 | 場所 |
 | --- | --- | --- |
-| skill | 130 | [`skills/`](../skills/) |
+| skill | 132 | [`skills/`](../skills/) |
 | bot テンプレート | 15 | [`bots/`](../bots/) |
-| テンプレートが定義する automation | 9 | `bots/<id>/automations/` |
+| テンプレートが定義する automation | 7 | `bots/<id>/automations/` |
 | サブエージェント定義 | 2 | [`agents/`](../agents/) |
 | 固定している上流 | 4 | [`vendor/`](../vendor/) |
 
@@ -72,9 +72,9 @@ pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup --o
 | How（単独版） | 1 | 人が `/名前` で呼ぶ | how | `how-standalone` |
 | Brainmaxxing | 6 | 人が `/名前` で呼ぶ | brainmaxxing | `brainmaxxing-reflect`、`brainmaxxing-meditate` … |
 | Noodle | 36 | 人が `/名前` で呼ぶ | noodle | `noodle-plan`、`noodle-review` … |
-| bot の設計と点検 | 3 | bot やモデルが自分で使う | Orca 用 | `design-orca-bot`、`automation-healthcheck` … |
-| bot テンプレートの skill | 21 | bot やモデルが自分で使う | Orca 用 | `samwise-garden`、`engineering-lead-decompose` … |
-| **合計** | **130** |  |  |  |
+| bot の設計と点検 | 0 | 人が `/名前` で呼ぶ | Orca 用 | なし |
+| bot テンプレートの skill | 26 | bot やモデルが自分で使う | 公開 bot 原本と Benny | `samwise-garden`、`engineering-lead-decompose` … |
+| **合計** | **132** |  |  |  |
 
 <!-- /generated:skills -->
 
@@ -91,24 +91,24 @@ pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup --o
 | Bot | 何をする | 入る skill | Automation | もとにしたもの |
 | --- | --- | --- | --- | --- |
 | [benny](../bots/benny/) | 範囲を決めた issue 報告を振り分け、検証済みの再現、またはレビューできる下書きの修正につなぐ。 | `benny-orca-dispatch`、`benny-setup`、`benny-triage-issue-reports`、`benny-reproduce-and-fix-issues`。コード作業には pstack の `poteto-mode` を使う | Triage issue reports、Reproduce confirmed bugs | [上流のソース](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny) |
-| [bond](../bots/bond/) | 範囲を明示された機密の変換作業を 1 つ、保持する情報を最小限にして完了する。 | `bond-mission` | なし | [公開ページ](https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv) |
-| [den](../bots/den/) | 保護者が許可した依頼を、明示的に許可された家族の bot にだけ中継する。 | `den-relay` | なし | [公開ページ](https://x.ai/bot/0aEcF7mtG_zsDWXEUeOGx) |
-| [Dr. EggBot](../bots/dr-eggbot/) | 目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。 | `design-orca-bot`、`make-bot-ui`、`automation-healthcheck`、`transcript-healthcheck` | Transcript healthcheck、Automation healthcheck | [公開ページ](https://grok.com/marketplace/bots/dr-eggbot-v2) |
-| [Engineering Lead](../bots/engineering-lead/) | 許可された範囲の開発作業を、タスクの分解から、レビューできる検証済みの結果まで受け持つ。 | `engineering-lead-onboard`、`engineering-lead-decompose`、`engineering-lead-chase`、`engineering-lead-pr-attribution`、`engineering-lead-digest`。コード作業には pstack の `poteto-mode` を使う | Chase tracked work | [公開ページ](https://grok.com/marketplace/bots/engineering-lead) |
-| [foreman](../bots/foreman/) | ある建設業の業務の積み残しを、具体的な少数の次の行動にする。 | `foreman-ops` | なし | [公開ページ](https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS) |
-| [jobs](../bots/jobs/) | 製品の機能の方向性を、価値のある少数の選択肢に絞る。 | `jobs-feature-edit` | なし | [公開ページ](https://x.ai/bot/LqFDQ8zlNLQqlFP_vvzs_) |
-| [koala](../bots/koala/) | オーナーがすでに持っている配信手段を使って、開発者向け製品の絞ったローンチを計画する。 | `koala-launch` | なし | [公開ページ](https://x.ai/bot/55VuCAFXxFDHyaGPU3Bxt) |
-| [loom](../bots/loom/) | 関連するメールの文脈から返信の下書きを作る。送信もメールの整理もしない。 | `loom-context-draft`、`loom-inbox-ui` | Loom inbox | [公開ページ](https://x.ai/bot/cElGnAaR55iPHK2DGdPdu) |
-| [porshe](../bots/porshe/) | 回収できる既存の事業収入を見つけ、次の回収の手を特定する。 | `porshe-collectibles` | Weekday collectibles scan | [公開ページ](https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6) |
-| [samwise](../bots/samwise/) | 範囲を決めたコードベースを改善し、確認できた再発する欠陥を 1 つずつ、残り続けるチェックにする。 | `samwise-garden`。コード作業には pstack の `poteto-mode` を使う | Garden the codebase | [公開ページ](https://x.ai/bot/XVhPCRTLUKviN4Lr4-AlP) |
-| [stank](../bots/stank/) | オーナーが選んだ現地時刻に、短いシャワーのリマインダーを送る。 | `stank-reminder` | Evening shower reminder | [公開ページ](https://x.ai/bot/FuUabKAg1U5Hyi39TvpTi) |
-| [tinkabot](../bots/tinkabot/) | 選んだ API を、使うホスト向けの、検証済みの最小のエージェント用 plugin にまとめる。 | `wrap-api-as-plugin`、`prove-plugin-local`、`publish-plugin`。コード作業には pstack の `poteto-mode` を使う | なし | [公開ページ](https://grok.com/marketplace/bots/tinkabot) |
-| [떡이](../bots/tteoki/) | オーナーの SNS アカウントを根拠にもとづいて見直し、次の投稿の下書きを 1 つに絞って作る。 | `tteoki-account-edit` | なし | [公開ページ](https://x.ai/bot/WWh_DzFT09A2-d12tUvj1) |
-| [wing](../bots/wing/) | ユーザーが渡した文脈から、事実に沿ったデーティングアプリの文面を下書きする。 | `wing-draft` | なし | [公開ページ](https://x.ai/bot/7tQzGIL3WcHG8_Nt7CVwv) |
+| [bond](../bots/bond/) | 範囲を明示された機密の変換作業を 1 つ、保持する情報を最小限にして完了する。 | `bond-mission` | なし | [上流のソース](../vendor/grok-bots/bond.json) |
+| [den](../bots/den/) | 保護者が許可した依頼を、明示的に許可された家族の bot にだけ中継する。 | `den-relay` | なし | [上流のソース](../vendor/grok-bots/den.json) |
+| [dr eggbot](../bots/dr-eggbot/) | 目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。 | `design-orca-bot`、`make-bot-ui`、`automation-healthcheck`、`transcript-healthcheck`。コード作業には pstack の `poteto-mode` を使う | Transcript healthcheck、Automation healthcheck | [上流のソース](../vendor/grok-bots/dr-eggbot.json) |
+| [Engineering Lead](../bots/engineering-lead/) | 許可された範囲の開発作業を、タスクの分解から、レビューできる検証済みの結果まで受け持つ。 | `engineering-lead-onboard`、`engineering-lead-decompose`、`engineering-lead-chase`、`engineering-lead-pr-attribution`、`engineering-lead-digest` | なし | [上流のソース](../vendor/grok-bots/engineering-lead.json) |
+| [foreman](../bots/foreman/) | ある建設業の業務の積み残しを、具体的な少数の次の行動にする。 | `foreman-ops` | なし | [上流のソース](../vendor/grok-bots/foreman.json) |
+| [jobs](../bots/jobs/) | 製品の機能の方向性を、価値のある少数の選択肢に絞る。 | `jobs-feature-edit` | なし | [上流のソース](../vendor/grok-bots/jobs.json) |
+| [koala](../bots/koala/) | Kent C. Dodds の既存の発信先から、kody.codes を使い続けそうな MCP 開発者に届ける施策を提案する。 | `koala-launch` | なし | [上流のソース](../vendor/grok-bots/koala.json) |
+| [loom](../bots/loom/) | 関連するメールの文脈から返信の下書きを作る。送信もメールの整理もしない。 | `loom-webhook-ui`、`loom-inbox-ui`、`loom-context-draft` | Loom inbox | [上流のソース](../vendor/grok-bots/loom.json) |
+| [porshe](../bots/porshe/) | 回収できる既存の事業収入を見つけ、次の回収の手を特定する。 | `porshe-collectibles` | Weekday collectibles scan | [上流のソース](../vendor/grok-bots/porshe.json) |
+| [samwise](../bots/samwise/) | 範囲を決めたコードベースを改善し、確認できた再発する欠陥を 1 つずつ、残り続けるチェックにする。 | `samwise-getting-started`、`samwise-garden`。コード作業には pstack の `poteto-mode` を使う | なし | [上流のソース](../vendor/grok-bots/samwise.json) |
+| [stank](../bots/stank/) | オーナーが選んだ現地時刻に、短いシャワーのリマインダーを送る。 | `stank-reminder` | Evening shower reminder | [上流のソース](../vendor/grok-bots/stank.json) |
+| [tinkabot](../bots/tinkabot/) | API を Cursor／Agent Plugin にまとめ、ローカルで検証し、所属に応じて公開先を選ぶ。 | `wrap-api-as-plugin`、`prove-plugin-local`、`publish-plugin`。コード作業には pstack の `poteto-mode` を使う | なし | [上流のソース](../vendor/grok-bots/tinkabot.json) |
+| [떡이](../bots/tteoki/) | オーナーの SNS アカウントを根拠にもとづいて見直し、次の投稿の下書きを 1 つに絞って作る。 | `tteoki-account-edit` | なし | [上流のソース](../vendor/grok-bots/tteoki.json) |
+| [wing](../bots/wing/) | ユーザーが渡した文脈から、事実に沿ったデーティングアプリの文面を下書きする。 | `wing-draft` | なし | [上流のソース](../vendor/grok-bots/wing.json) |
 
 <!-- /generated:bots -->
 
-- 公開ページをもとにしたテンプレートは、原本の bot ではなく要約です。Lauren Tan の Grok bot の名前・説明・うたっている動作をもとに Orca 用に書いたもので、原本の Soul・skill・prompt は取得していません。Benny だけは上流のソースが [`vendor/pstack/automations/benny/`](../vendor/pstack/automations/benny/README.md) にそのまま置いてあり、設定の対応は [Benny on Orca](benny-orca.md) にまとめています。
+- [14 件の公開 bot 原本](../vendor/grok-bots/)から、各 bot の役割、skill、記憶、起動時の指示を Orca 向けに生成します。必要な接続とスケジュールは [bot の設定](bots.md#published-bot-recipes)を参照してください。Benny は [pstack に含まれる別の原本](../vendor/pstack/automations/benny/README.md)を使います。
 - `install-bot` が書くのは、Orca が bot のフォルダーから読むものだけです。Orca 自身のファイルは置き換えず、既存の記憶は残します。既存の Soul を置き換えるのは `--replace-soul` を付けたときだけで、その前に元の Soul を保存します。各手順は [bots.md](bots.md)、Orca がフォルダーに期待する形は [bot のレイアウト](harness/orca-bot-layout.md)を見てください。
 - 別のアプリで使っている bot を移すには、Orca 自身の bot インポートを使います（`orca skills get orca-cli --reference bot-import`）。
 
@@ -122,12 +122,10 @@ Orca の automation は、人が入力しなくても bot の実行を始める�
 | --- | --- | --- | --- |
 | Triage issue reports | benny | オーナーが選ぶ（例: `on:slack.message in=<#channel>`） | 停止中 |
 | Reproduce confirmed bugs | benny | オーナーが選ぶ（例: `on:slack.message in=<#channel>`） | 停止中 |
-| Transcript healthcheck | Dr. EggBot | スケジュール `44 8 * * 1-5` | 停止中 |
-| Automation healthcheck | Dr. EggBot | スケジュール `49 8 * * 1` | 停止中 |
-| Chase tracked work | Engineering Lead | オーナーが選ぶ（例: `trigger:0 10 * * 1-5`） | 停止中 |
-| Loom inbox | loom | オーナーが選ぶ（例: `on:gmail.new_email`） | 停止中 |
+| Transcript healthcheck | dr eggbot | スケジュール `44 8 * * 1-5` | 停止中 |
+| Automation healthcheck | dr eggbot | スケジュール `49 8 * * 1` | 停止中 |
+| Loom inbox | loom | イベント `webhook.call` | 停止中 |
 | Weekday collectibles scan | porshe | スケジュール `0 8 * * 1-5` | 停止中 |
-| Garden the codebase | samwise | オーナーが選ぶ（例: `on:github.pr_merged in=<owner/repo>`、`trigger:0 9 * * 1`） | 停止中 |
 | Evening shower reminder | stank | スケジュール `0 20 * * *` | 停止中 |
 
 <!-- /generated:automations -->
@@ -171,10 +169,10 @@ python3 scripts/sync_upstream.py --source pstack --ref "<sha>"  # 1 つの上流
 
 | パス | 中身 | 変更のしかた |
 | --- | --- | --- |
-| `vendor/` | 上流の原本（Benny は `pstack/automations/benny/`）、2 つの lock ファイル、出典の調査記録 `research.json` | `scripts/sync_upstream.py` で更新（`research.json` は手で編集） |
-| `skills/`、`agents/`、`bots/`、`docs/guide/` | 生成物。ただし `scripts/build.py` の `HAND_WRITTEN` に載っている Orca 用の skill と Dr. EggBot は手書き。インストールされるのは `skills/` | `scripts/build.py` が生成（手書きのファイルは手で編集） |
+| `vendor/` | Git 上の原本、公開 bot 14 件の JSON 原本、各 lock と出典 | Git は `scripts/sync_upstream.py`、bot 原本は `scripts/sync_grok_bots.py` で更新 |
+| `skills/`、`agents/`、`bots/`、`docs/guide/` | 生成物と、`HAND_WRITTEN` に記載された Orca 用アダプター | `scripts/build.py` で生成。手書き部分は直接編集 |
 | `docs/` | このパッケージの文書。`docs/harness/` はホストごとのアダプターと bot のレイアウト資料 | 手で編集する（生成物の `docs/guide/` と `generated` マーカーの間の表を除く） |
-| `scripts/` | `build.py` と `readme_tables.py` とその入力（用語の置き換え表 `host-terms.json`、bot の要約 `lauren-bots.json`）、`sync_upstream.py`、インストーラーの `pstack.py`、`snapshot.py` | 手で編集する |
+| `scripts/` | ビルド、bot 原本の変換（Deno 2 の `published_bots.ts`）、README の表、ホスト別の対応表、同期・インストール用コマンド | 手で編集する |
 | `tests/`、`.github/` | テストと、テストと `build.py --check` を実行する CI | 手で編集する |
 | `.claude-plugin/plugin.json` | パッケージ名・バージョン・説明・作者 | 手で編集する |
 | `.claude-plugin/marketplace.json`、`.cursor-plugin/plugin.json`、`gemini-extension.json` | `.claude-plugin/plugin.json` から作るホスト用マニフェスト | `scripts/build.py` が生成 |

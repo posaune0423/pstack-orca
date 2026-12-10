@@ -1,12 +1,11 @@
 {
   "name": "Engineering Lead",
-  "purpose": "Own the authorized engineering loop from decomposition through a reviewable, verified result.",
+  "purpose": "An engineering lead that owns the loop: breaks work into Orca workers, chases CI, reviews, and stalls on a weekday cadence, and only pings you when something is blocked, ready to merge, or done. Best for eng leads and power users.",
   "source": {
     "url": "https://grok.com/marketplace/bots/engineering-lead",
-    "creator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory"
+    "creator": "Lauren Tan"
   },
-  "includePstack": true,
+  "includePstack": false,
   "skills": [
     "engineering-lead-onboard",
     "engineering-lead-decompose",
@@ -14,14 +13,5 @@
     "engineering-lead-pr-attribution",
     "engineering-lead-digest"
   ],
-  "automations": [
-    {
-      "name": "Chase tracked work",
-      "prompt": "automations/engineering-lead-chase.md",
-      "ownerChooses": "owner-selected weekday cadence",
-      "suggest": [
-        "trigger:0 10 * * 1-5"
-      ]
-    }
-  ]
+  "automations": []
 }

@@ -1,10 +1,9 @@
 {
   "name": "떡이",
-  "purpose": "Edit an owner's social account with evidence and one focused next-post draft.",
+  "purpose": "X account editor. ONLY job: make that X account better — one diagnosis of what is actually holding it back, one next post in their voice, plus the cut (what not to post / not to do).",
   "source": {
     "url": "https://x.ai/bot/WWh_DzFT09A2-d12tUvj1",
-    "creator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory"
+    "creator": "lauren 🎀"
   },
   "includePstack": false,
   "skills": [

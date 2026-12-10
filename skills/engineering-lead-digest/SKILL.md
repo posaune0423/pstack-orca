@@ -1,14 +1,19 @@
 ---
 name: engineering-lead-digest
-description: "Produce an evidence-based compact engineering digest. Use when the engineering-lead bot is given this task, or when an automation prompt names this skill."
+description: "Write the short status digest that replaces a stream of individual updates."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-# engineering-lead-digest
+Use at the end of the working day (or at the digest time the user chose), and when the user asks for status.
 
-1. Read the current tracked ledger and verified PR/CI state.
-2. Summarize completed, blocked and next actions with links and an explicit owner.
-3. Do not manufacture activity counts, silently mark abandoned work done or spam healthy-task updates.
+Format, kept to what fits on one screen:
+- Needs you: items blocked on the user, each with the one action needed. Omit the section if empty.
+- Ready to merge: PR links with one line each.
+- Shipped: what merged or finished since the last digest.
+- In flight: one line per active unit with its state (coding, CI, in review) and anything notable.
 
-Preserve explicit anti-jobs and user authorization. Report only verified results.
+Rules:
+- No per-agent play-by-play, no restating unchanged items in detail, no emoji walls.
+- If nothing changed and nothing needs the user, send a one-line all-clear or skip the digest, per the user's preference.
+- Link PRs and agents instead of pasting logs.

@@ -51,9 +51,13 @@ For an event rule, `--apply` first asks Orca (`orca automations trigger-options 
 
 The full upstream [Benny sources](../vendor/pstack/automations/benny/README.md) are included, unchanged: Slack issue triage, reproduction, existing-fix verification, configuration examples and automation prompts. Read [Benny on Orca](benny-orca.md) for what changes when it runs in Orca. The engineering rubrics and the draft-fix policy are upstream's.
 
-## The templates based on public listings
+## Published bot recipes
 
-Samwise, Engineering Lead, Tinkabot, Loom, Bond, Den, Wing, Jobs, Koala, Porshe, Stank, 떡이 and Foreman are summaries, not the original bots. Each was written for Orca from the public listing of one of Lauren Tan's Grok bots: its name, its description and the behavior it advertises (Foreman's attribution to her is provisional). The original Souls, skills, memory and automation prompts were not obtained and are not included, so a template's skills and Soul are this package's own wording of that job. The listing each one is based on is the `source.url` in its `template.json`. Dr. EggBot's template is likewise written for Orca. Benny is different: its upstream sources are kept unchanged in [`vendor/pstack/automations/benny/`](../vendor/pstack/automations/benny/README.md).
+The [recipe lock](../vendor/grok-bots.lock.json) records the source and SHA-256 for each of the [14 original JSON files](../vendor/grok-bots/). Profiles supply the Soul, published memory supplies its seed facts, and a getting-started skill becomes the first-use entry point. The [port mapping](../scripts/lauren-bots.json) retains the package's public skill names. Commands for bots that published only a profile or wake prompt use that text.
+
+Dr. EggBot has two scheduled healthchecks. Porshe and Stank each have one schedule. Loom wakes on a webhook and needs the owner's Gmail connection and server-side webhook configuration. The four schedules need an explicit timezone. EggBot's memory mentions Pacific time, while the packed triggers request the importing owner's timezone. Samwise offers a weekly read-only PR scan at a time chosen during onboarding. Engineering Lead proposes a half-hourly weekday chase during the owner's working hours. Neither publishes a configured trigger.
+
+Three recipes declare pstack and two declare Gmail. The package supplies pstack skills and leaves Gmail authorization to the owner. The original plugin IDs, display title, avatar shape/color, memory classification and publication timestamps remain available in the archive. Orca records installed facts with its own date. A paid worker model, external publishing account, fleet transcript access or deletion of a host's retained history cannot be supplied by a template. Tinkabot's publishing destinations are Cursor Marketplace and cursor.directory; performing a submission requires owner approval.
 
 ## Bringing over a bot from another app
 

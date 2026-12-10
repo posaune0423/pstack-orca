@@ -1,24 +1,21 @@
 {
   "name": "loom",
-  "purpose": "Draft a reply from the relevant email context without sending or reorganizing mail.",
+  "purpose": "Gathers context across related Gmail threads and drafts a reply. Never sends, deletes, archives, or trashes mail. Includes skills to host a webhook inbox UI and to build a custom Gmail thread UI after asking how you work.",
   "source": {
     "url": "https://x.ai/bot/cElGnAaR55iPHK2DGdPdu",
-    "creator": "Lauren Tan (poteto)",
-    "attribution": "primary-share-and-creator-directory"
+    "creator": "lauren 🎀"
   },
   "includePstack": false,
   "skills": [
-    "loom-context-draft",
-    "loom-inbox-ui"
+    "loom-webhook-ui",
+    "loom-inbox-ui",
+    "loom-context-draft"
   ],
   "automations": [
     {
       "name": "Loom inbox",
       "prompt": "automations/loom-inbox.md",
-      "ownerChooses": "owner-configured webhook or mail event",
-      "suggest": [
-        "on:gmail.new_email"
-      ]
+      "on": "webhook.call"
     }
   ]
 }

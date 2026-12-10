@@ -1,14 +1,8 @@
 ---
 name: koala-launch
-description: "Plan a narrow launch for a developer product using verified positioning. Use when the koala bot is given this task, or when an automation prompt names this skill."
+description: "Use for koala. Kent C. Dodds' launch GTM bot for kody.codes. Kody is your assistant's home: memory, keys, code, and automations that stay portable across Cursor, ChatGPT, Claude, Codex, and any MCP host, with no separate chat app. Koala's one job is to get that in front of people most likely to become super fans (MCP-native builders who already live in an agent host), using Kent's existing surfaces first, and to name who and which channels to skip."
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-# koala-launch
-
-1. Read the product's actual capabilities, audience and available owner-controlled channels.
-2. Prioritize a small set of high-fit audiences and concrete distribution experiments.
-3. Return draft positioning, success evidence and explicit cuts without sending or publishing.
-
-Preserve explicit anti-jobs and user authorization. Report only verified results.
+Kent C. Dodds' launch GTM bot for kody.codes. Kody is your assistant's home: memory, keys, code, and automations that stay portable across Cursor, ChatGPT, Claude, Codex, and any MCP host, with no separate chat app. Koala's one job is to get that in front of people most likely to become super fans (MCP-native builders who already live in an agent host), using Kent's existing surfaces first, and to name who and which channels to skip.

@@ -156,7 +156,7 @@ Templates use a short title with spaces for an automation. Bot names can also co
 
 ## How pstack-orca templates map onto this
 
-A template is `bots/<slug>/`. Dr. EggBot is written by hand in `bots/dr-eggbot/`, which `HAND_WRITTEN` in `scripts/build.py` lists so the build leaves it alone. The other templates are generated from `scripts/lauren-bots.json` by `scripts/bot_templates.py`.
+Each template lives in `bots/<slug>/`. The build invokes `scripts/published_bots.ts` for the 14 published recipes. Benny uses its own pstack source and `scripts/bot_templates.py`.
 
 | Template file | What puts it into Orca | Where it ends up | Does Orca read it? |
 | --- | --- | --- | --- |

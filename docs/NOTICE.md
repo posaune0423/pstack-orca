@@ -6,8 +6,8 @@ The upstream pstack code, agent definitions, workflows, principles and Benny aut
 - Snapshot: `vendor/pstack/`; every included file is verified against its upstream Git blob SHA in `vendor/upstream.lock.json`.
 - The upstream brand image `assets/logo.png` is omitted. Plugin metadata for this distribution does not reference it.
 
-Orca bot templates, host integration, packaging and build/install tools are by Asuma Yamada, under MIT.
+Orca adaptations, packaging and build/install tools are by Asuma Yamada, under MIT.
 
 The additional pinned How, Brainmaxxing and Noodle collections come from Lauren Tan's public repositories under their included licenses. Their source files and links are preserved in `vendor/lauren/` and verified by `vendor/collections.lock.json`. Some Noodle skills are bundled third-party dependencies; their adjacent license notices are retained, and repository ownership is not presented as original authorship of every such file. Namespaced wrappers load the full originals without overwriting pstack's same-name workflows.
 
-Bot references and author attribution are recorded in each template manifest and [vendor/research.json](../vendor/research.json). Foreman's attribution remains provisional. Benny includes Lauren Tan's MIT-licensed automation workflows.
+The [bot recipe lock](../vendor/grok-bots.lock.json) records the publisher returned by the source service for each archived recipe. The recipes preserve credits in the published profiles, including Matt Whitney for Foreman's construction workflow. The source payloads declare no license. Benny includes Lauren Tan's MIT-licensed pstack workflows.

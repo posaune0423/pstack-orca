@@ -324,7 +324,7 @@ class PackageTests(unittest.TestCase):
             self.assertFalse(result["preservedExistingMemory"])
             self.assertIn("MEMORY.md", result["files"])
             memory = (bot / "MEMORY.md").read_text()
-            self.assertEqual(len(re.findall(r"(?m)^- \d{4}-\d{2}-\d{2} \S", memory)), 2)
+            self.assertEqual(len(re.findall(r"(?m)^- \d{4}-\d{2}-\d{2} \S", memory)), 8)
 
     def test_seed_facts_are_merged_into_existing_memory_once_and_nothing_is_removed(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -332,14 +332,14 @@ class PackageTests(unittest.TestCase):
             (bot / "bot.json").write_text('{"id":"lived-in-bot"}')
             existing = ("# Memory\n\nOne line per fact, newest first. Longer notes go in memory/<topic>.md.\n\n"
                         "- 2026-11-30 The owner prefers Japanese · from: chat 12\n"
-                        "- 2026-11-02 The owner chooses the permitted audit scope and IANA timezone before healthchecks are enabled. · from: chat 3\n")
+                        "- 2026-11-02 For non-coding bots, explicit anti-jobs mean they do not perform certain actions; for example, a mentions scout does not post, a drafter does not send, and they remain quiet when there's nothing to say. · from: chat 3\n")
             (bot / "MEMORY.md").write_text(existing)
             base = ["install-bot", "--bot-home", directory, "--apply"]
             result = self.invoke(base)
-            self.assertEqual(result["memoryLinesAdded"], 1)
+            self.assertEqual(result["memoryLinesAdded"], 7)
             lines = (bot / "MEMORY.md").read_text().splitlines()
-            self.assertRegex(lines[4], r"^- \d{4}-\d{2}-\d{2} One job, one voice")
-            self.assertEqual(lines[5:], existing.splitlines()[4:])
+            self.assertRegex(lines[4], r"^- \d{4}-\d{2}-\d{2} Job is designing Orca bots directly")
+            self.assertEqual(lines[11:], existing.splitlines()[4:])
             merged = (bot / "MEMORY.md").read_text()
             self.assertEqual(self.invoke(base)["memoryLinesAdded"], 0)
             self.assertEqual((bot / "MEMORY.md").read_text(), merged)
@@ -368,8 +368,8 @@ class PackageTests(unittest.TestCase):
                 # Orca shows the first paragraph that is not a heading as the bot's description.
                 paragraphs = [block for block in text.split("\n\n") if not block.startswith("#")]
                 self.assertEqual(paragraphs[0], purpose)
-                self.assertLess(text.index("\n## How I work\n"), text.index("\n## Never\n"))
-                self.assertRegex(text.split("\n## Never\n", 1)[1], r"\A\n(- \S.*\n)+\Z")
+                for name in json.loads((soul.parent / "template.json").read_text())["skills"]:
+                    self.assertIn(f"`skills/{name}/SKILL.md`", text)
 
     def test_automation_receipt_prevents_duplicate_creation(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -397,15 +397,15 @@ class PackageTests(unittest.TestCase):
         # Upstream adding a file inside a hand-written folder stops the build even though no local file has that path,
         # and recording that file's blob as its own entry, as the error says, lets the build go on.
         pstack, *rest = build.load_sources()
-        added = dataclasses.replace(pstack, entry={**pstack.entry, "files": pstack.entry["files"] + [{"path": "skills/design-orca-bot/references/new.md", "sha": "1" * 40, "mode": "100644"}]})
-        with patch.object(build, "load_sources", return_value=[added, *rest]):
-            with self.assertRaisesRegex(ValueError, r"skills/design-orca-bot/references/new.md \(recorded None, upstream has 1111"):
+        added = dataclasses.replace(pstack, entry={**pstack.entry, "files": pstack.entry["files"] + [{"path": "skills/setup-pstack/references/new.md", "sha": "1" * 40, "mode": "100644"}]})
+        with patch.object(build, "load_sources", return_value=[added, *rest]), patch.dict(build.HAND_WRITTEN, {"skills/setup-pstack/": None}):
+            with self.assertRaisesRegex(ValueError, r"skills/setup-pstack/references/new.md \(recorded None, upstream has 1111"):
                 build.hand_written_files()
-            with patch.dict(build.HAND_WRITTEN, {"skills/design-orca-bot/references/new.md": "1" * 40}), self.assertRaisesRegex(ValueError, r"references/new.md .listed, but no such file"):
+            with patch.dict(build.HAND_WRITTEN, {"skills/setup-pstack/references/new.md": "1" * 40}), self.assertRaisesRegex(ValueError, r"references/new.md .listed, but no such file"):
                 build.hand_written_files()
-        replaced = dataclasses.replace(pstack, entry={**pstack.entry, "files": pstack.entry["files"] + [{"path": "skills/design-orca-bot/SKILL.md", "sha": "2" * 40, "mode": "100644"}]})
-        with patch.object(build, "load_sources", return_value=[replaced, *rest]), patch.dict(build.HAND_WRITTEN, {"skills/design-orca-bot/SKILL.md": "2" * 40}):
-            self.assertIn(Path("skills/design-orca-bot/SKILL.md"), build.hand_written_files())
+        replaced = dataclasses.replace(pstack, entry={**pstack.entry, "files": pstack.entry["files"] + [{"path": "skills/setup-pstack/SKILL.md", "sha": "2" * 40, "mode": "100644"}]})
+        with patch.object(build, "load_sources", return_value=[replaced, *rest]), patch.dict(build.HAND_WRITTEN, {"skills/setup-pstack/SKILL.md": "2" * 40}):
+            self.assertIn(Path("skills/setup-pstack/SKILL.md"), build.hand_written_files())
         # A listed file that is gone is reported, not skipped.
         with patch.dict(build.HAND_WRITTEN, {"skills/no-such-skill/": None}), self.assertRaisesRegex(ValueError, "skills/no-such-skill/ .listed, but no such file"):
             build.hand_written_files()
