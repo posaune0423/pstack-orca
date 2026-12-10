@@ -1,3 +1,4 @@
+import { closeSync, openSync, writeFileSync } from "node:fs";
 import {
   dirname,
   entries,
@@ -7,9 +8,9 @@ import {
   join,
   jsonText,
   linkedOriginal,
+  pathOrder,
   resolve,
   ROOT,
-  save,
 } from "./package.ts";
 export function snapshot(directory: string, output: string) {
   if (!exists(directory) || !Deno.statSync(directory).isDirectory) {
@@ -56,13 +57,17 @@ export function snapshot(directory: string, output: string) {
     }
   }
   walk(directory);
-  save(
-    output,
-    paths.sort().map((p) =>
-      "=== " + p + " ===\n" + Deno.readTextFileSync(p).replace(/\r\n?/g, "\n") +
-      "\n\n"
-    ).join(""),
-  );
+  Deno.mkdirSync(dirname(output), { recursive: true });
+  const fd = openSync(output, "w");
+  try {
+    for (const p of paths.sort(pathOrder)) {
+      writeFileSync(fd, "=== " + p + " ===\n");
+      writeFileSync(fd, Deno.readTextFileSync(p).replace(/\r\n?/g, "\n"));
+      writeFileSync(fd, "\n\n");
+    }
+  } finally {
+    closeSync(fd);
+  }
   return {
     output,
     files: paths.length,

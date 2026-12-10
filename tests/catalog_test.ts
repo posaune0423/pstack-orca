@@ -309,3 +309,16 @@ Deno.test("generated skills agents and bots have no host-specific upstream wordi
   }
   assert(checked > 500);
 });
+Deno.test("snapshot bytes sort directory components and normalize CRLF", () =>
+  temp((root) => {
+    const source = join(root, "selected"), output = join(root, "out");
+    const first = join(source, "how", "SKILL.md"),
+      second = join(source, "how-standalone", "SKILL.md");
+    save(second, "b\n");
+    save(first, "a\r\n");
+    snapshot(source, output);
+    assert.equal(
+      Deno.readTextFileSync(output),
+      "=== " + first + " ===\na\n\n\n=== " + second + " ===\nb\n\n\n",
+    );
+  }));

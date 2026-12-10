@@ -12,6 +12,7 @@ import {
   inside,
   join,
   jsonText,
+  pathOrder,
   readJson,
   relative,
   resolve,
@@ -51,16 +52,10 @@ function folderFiles(folder: string, rewrite = false) {
 function digest(files: Files) {
   const h = createHash("sha256");
   for (
-    const key of Object.keys(files).sort((a, b) =>
-      Buffer.compare(
-        Buffer.from(a.replaceAll("/", "\0")),
-        Buffer.from(b.replaceAll("/", "\0")),
-      )
-    )
+    const key of Object.keys(files).sort(pathOrder)
   ) h.update(key).update("\0").update(files[key]).update("\0");
   return h.digest("hex");
 }
-import { Buffer } from "node:buffer";
 function packageLink(path: string) {
   if (!info(path)?.isSymlink) return false;
   const target = resolve(dirname(path), Deno.readLinkSync(path));

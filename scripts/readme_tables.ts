@@ -9,6 +9,7 @@ import {
   join,
   loadSources,
   metadata,
+  pathOrder,
   recipes,
   relative,
   ROOT,
@@ -163,13 +164,7 @@ function tables(
       : botSkills.has(n)
       ? "bot"
       : collections[n] ?? "orca";
-  const paths = Object.keys(outputs).sort((a, b) => {
-      const x = a.split("/"), y = b.split("/");
-      for (let i = 0; i < Math.min(x.length, y.length); i++) {
-        if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1;
-      }
-      return x.length - y.length;
-    }),
+  const paths = Object.keys(outputs).sort(pathOrder),
     skills = paths.filter((p) => /^skills\/[^/]+\/SKILL\.md$/.test(p)).map(
       (p) => {
         const n = basename(dirname(p)), text = decode(outputs[p]);

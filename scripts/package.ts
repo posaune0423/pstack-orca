@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { existsSync } from "node:fs";
@@ -30,11 +31,19 @@ export function save(path: string, data: string | Uint8Array) {
   Deno.mkdirSync(dirname(path), { recursive: true });
   Deno.writeFileSync(path, typeof data === "string" ? encode(data) : data);
 }
+// Compare path components, including shorter names before longer siblings.
+// On POSIX a NUL cannot occur in a filename and sorts before every filename byte.
+export function pathOrder(a: string, b: string) {
+  return Buffer.compare(
+    Buffer.from(a.replaceAll("/", "\0")),
+    Buffer.from(b.replaceAll("/", "\0")),
+  );
+}
 export function files(dir: string): string[] {
   return Array.from(Deno.readDirSync(dir)).filter((d) => !junk.has(d.name))
     .flatMap((d) =>
       d.isDirectory ? files(join(dir, d.name)) : [join(dir, d.name)]
-    ).sort();
+    ).sort(pathOrder);
 }
 export function entries(dir: string) {
   return Array.from(Deno.readDirSync(dir), (e) => e.name).sort();
