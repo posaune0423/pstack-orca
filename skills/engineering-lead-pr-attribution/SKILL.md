@@ -11,4 +11,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Keep the requesting human's attribution accurate; add a co-author only with a verified name/email and appropriate consent.
 3. Never spoof an identity, guess an email or claim a bot account exists.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

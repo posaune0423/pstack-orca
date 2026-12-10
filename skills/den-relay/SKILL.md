@@ -11,4 +11,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Prepare one concise ask per permitted bot; send only when the owner's authorization covers it.
 3. Brief the parent with actual replies, missing replies and open decisions without inventing family facts.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

@@ -11,4 +11,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Perform only that transformation without persisting payload facts in memory or recaps.
 3. Verify the output, record a payload-free audit and remove only authorized task-owned temporary files.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

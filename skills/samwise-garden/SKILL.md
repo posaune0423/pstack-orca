@@ -11,4 +11,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Choose a bounded correction, implement its prevention mechanism and verify observable behavior.
 3. Produce a reviewable change with evidence. Use authorized Orca workers for independent slices.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

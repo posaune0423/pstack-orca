@@ -278,7 +278,7 @@
     },
     {
       "find": "using Cursor's `/loop` command (a built-in, not a pstack skill)",
-      "replace": "with a one-time Orca automation (`orca automations create --name <name> --bot <bot> --once --by <ISO time> --prompt <text>`), or the host's `/loop` where it has one"
+      "replace": "with a one-time Orca automation, or the host's `/loop` where it has one"
     },
     {
       "find": "- `/loop` and `/create-skill` are Cursor built-ins.",
@@ -298,7 +298,7 @@
     },
     {
       "find": "Each owner is a Cursor cloud agent that",
-      "replace": "Each owner is an Orca worker in its own worktree (`orca orchestration worker-start --worktree new-child --agent <agent> --spec <task>`) that"
+      "replace": "Each owner is an Orca worker in its own worktree that"
     },
     {
       "find": "a cloud-agent URL",

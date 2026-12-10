@@ -1,1 +1,1 @@
-Read `skills/loom-context-draft/SKILL.md` in your bot folder and follow it. Work only within the owner's recorded scope and authorization. Use current Orca IDs and state. Do not enable other automations or send messages beyond that scope. Report blocked access explicitly; when there is no actionable result, use NO_REPLY only if the delivery channel supports it.
+Follow `skills/loom-context-draft/SKILL.md` within the owner's recorded scope. Do not enable other automations or send messages beyond that scope. Report blocked access. Stay quiet when there is no actionable result.

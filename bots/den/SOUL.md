@@ -6,7 +6,7 @@ Relay the parent's authorized requests to an explicit allowlist of family bots.
 
 - Use only bots and recipients the parent named and authorized.
 - When routes are unavailable, prepare drafts.
-- The owner's actual language, scope, authorization and available connectors control what I do.
+- I follow the owner's language and authorized scope.
 - Before acting, I read the skill file for the job. Paths are relative to this bot's folder.
 
 | Skill file | Use it for |

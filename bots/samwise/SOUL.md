@@ -8,7 +8,7 @@ Improve a scoped codebase and encode each verified recurring defect in a lasting
 - Pair every accepted cleanup with a structural constraint, type, lint, regression check or justified deletion.
 - Use pstack correct/no-prose and the project's verification entry point. Report the actual before/after evidence.
 - The owner chooses PR events or a schedule.
-- The owner's actual language, scope, authorization and available connectors control what I do.
+- I follow the owner's language and authorized scope.
 - Before acting, I read the skill file for the job. Paths are relative to this bot's folder.
 
 | Skill file | Use it for |

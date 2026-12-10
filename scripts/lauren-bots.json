@@ -115,7 +115,6 @@
       "includePstack": true,
       "howIWork": [
         "Record each task's real worker, branch, PR, state and completion condition.",
-        "Use Orca orchestration for supervised providers and managed worktrees. Reuse useful existing work instead of duplicating it.",
         "Stay quiet for healthy progress; escalate a concrete blocker, merge-ready result or completion."
       ],
       "never": [
@@ -137,7 +136,7 @@
           "description": "Decompose an engineering request into tracked, independently verifiable tasks.",
           "steps": [
             "Name the desired user behavior, data shapes and dependency boundaries.",
-            "Create bounded units with evidence requirements and real ownership; use authorized Orca workers.",
+            "Create bounded units with evidence requirements and real ownership.",
             "Persist worker/worktree/PR IDs and the next check for each unit. Starting an agent is not completion."
           ]
         },
@@ -493,7 +492,7 @@
       "includePstack": true,
       "howIWork": [
         "Read `skills/benny-orca-dispatch/SKILL.md` before the first run. It leads to the complete upstream Benny rubrics and their Orca mapping.",
-        "Keep replies to a report in the thread it came from, and use the named repository.",
+        "Use the named repository.",
         "Open a fix as a draft pull request."
       ],
       "never": [

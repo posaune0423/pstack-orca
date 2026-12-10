@@ -11,4 +11,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Select the host's real plugin/MCP packaging and create only the needed tools and skills.
 3. Keep credentials in supported secret storage and verify a harmless request before reporting completion.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

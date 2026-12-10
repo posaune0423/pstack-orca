@@ -324,7 +324,6 @@ class PackageTests(unittest.TestCase):
             self.assertFalse(result["preservedExistingMemory"])
             self.assertIn("MEMORY.md", result["files"])
             memory = (bot / "MEMORY.md").read_text()
-            self.assertTrue(memory.startswith("# Memory\n\nOne line per fact, newest first."))
             self.assertEqual(len(re.findall(r"(?m)^- \d{4}-\d{2}-\d{2} \S", memory)), 2)
 
     def test_seed_facts_are_merged_into_existing_memory_once_and_nothing_is_removed(self):

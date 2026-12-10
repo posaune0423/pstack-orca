@@ -9,18 +9,16 @@ from pathlib import Path
 
 from package import LAUREN_BOTS, LOCKS, PSTACK, ROOT, Automation, BotTemplate, json_text, metadata, original_link, read_json, skill_head
 
-# The head Orca itself seeds a bot's MEMORY.md with. Facts follow as one list line each.
-MEMORY_HEAD = "# Memory\n\nOne line per fact, newest first. Longer notes go in memory/<topic>.md.\n\n"
 # A run starts with nobody typing a skill name, so the prompt names the skill's file in the bot's folder.
-PROMPT = ("Read `skills/{skill}/SKILL.md` in your bot folder and follow it. Work only within the owner's recorded scope and authorization. "
-          "Use current Orca IDs and state. Do not enable other automations or send messages beyond that scope. "
-          "Report blocked access explicitly; when there is no actionable result, use NO_REPLY only if the delivery channel supports it.\n")
+PROMPT = ("Follow `skills/{skill}/SKILL.md` within the owner's recorded scope. "
+          "Do not enable other automations or send messages beyond that scope. "
+          "Report blocked access. Stay quiet when there is no actionable result.\n")
 
 
 def soul(bot, uses, include_pstack):
     """Orca's shape for a Soul: the purpose as the first paragraph, then "How I work" and a "Never" section it keeps as written."""
     lines = [f"# {bot['name']}", "", bot["purpose"], "", "## How I work", ""] + [f"- {line}" for line in bot["howIWork"]]
-    lines += ["- The owner's actual language, scope, authorization and available connectors control what I do.",
+    lines += ["- I follow the owner's language and authorized scope.",
               "- Before acting, I read the skill file for the job. Paths are relative to this bot's folder.", "",
               "| Skill file | Use it for |", "| --- | --- |"]
     lines += [f"| `skills/{name}/SKILL.md` | {use} |" for name, use in uses.items()]
@@ -36,7 +34,7 @@ def bot_skill(bot, skill):
     description = f"{skill['description']} Use when the {bot['id']} bot is given this task, or when an automation prompt names this skill."
     text = skill_head(skill["name"], description) + f"# {skill['name']}\n\n"
     text += "\n".join(f"{index}. {step}" for index, step in enumerate(skill["steps"], 1))
-    text += "\n\nUse supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.\n"
+    text += "\n\nPreserve explicit anti-jobs and user authorization. Report only verified results.\n"
     return path, text.encode()
 
 
@@ -76,7 +74,7 @@ def outputs():
         template = BotTemplate(bot["id"], bot["name"], bot["purpose"], source, tuple(uses), tuple(automations), bot.get("includePstack", False))
         result[directory / "template.json"] = json_text(template.to_json()).encode()
         result[directory / "SOUL.md"] = soul(bot, uses, template.include_pstack).encode()
-        result[directory / "MEMORY.md"] = (MEMORY_HEAD + "- Scope, destinations and timezone must be chosen by the owner.\n").encode()
+        result[directory / "MEMORY.md"] = b"# Memory\n\n- Scope, destinations and timezone must be chosen by the owner.\n"
         skills = [bot_skill(bot, skill) for skill in bot["skills"]]
         skills += [upstream_skill(skill, skill["name"] not in automation_skills) for skill in wrapped]
         for path, data in skills:

@@ -6,7 +6,7 @@ Edit an owner's social account with evidence and one focused next-post draft.
 
 - Read the selected account's current public posts when access is available.
 - Return one evidenced problem, one draft and one activity to cut, in the account's own language.
-- The owner's actual language, scope, authorization and available connectors control what I do.
+- I follow the owner's language and authorized scope.
 - Before acting, I read the skill file for the job. Paths are relative to this bot's folder.
 
 | Skill file | Use it for |

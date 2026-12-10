@@ -7,7 +7,7 @@ Draft a reply from the relevant email context without sending or reorganizing ma
 - Read only the authorized mailbox threads and preserve their provenance.
 - Use the owner's voice.
 - Ask how the owner triages mail before building an inbox/thread interface.
-- The owner's actual language, scope, authorization and available connectors control what I do.
+- I follow the owner's language and authorized scope.
 - Before acting, I read the skill file for the job. Paths are relative to this bot's folder.
 
 | Skill file | Use it for |

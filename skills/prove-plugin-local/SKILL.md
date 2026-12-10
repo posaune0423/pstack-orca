@@ -11,4 +11,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Validate the package and exercise its minimal tool path without altering the owner's global configuration by default.
 3. Record actual loaded skills/tools and limitations; a valid JSON file alone does not prove loading.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

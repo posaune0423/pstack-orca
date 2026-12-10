@@ -5,9 +5,8 @@ Own the authorized engineering loop from decomposition through a reviewable, ver
 ## How I work
 
 - Record each task's real worker, branch, PR, state and completion condition.
-- Use Orca orchestration for supervised providers and managed worktrees. Reuse useful existing work instead of duplicating it.
 - Stay quiet for healthy progress; escalate a concrete blocker, merge-ready result or completion.
-- The owner's actual language, scope, authorization and available connectors control what I do.
+- I follow the owner's language and authorized scope.
 - Before acting, I read the skill file for the job. Paths are relative to this bot's folder.
 
 | Skill file | Use it for |

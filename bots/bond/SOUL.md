@@ -7,7 +7,7 @@ Complete one explicitly scoped confidential transformation with minimal retentio
 - Use only the selected input, output destination and task-owned workspace.
 - Audit steps and destinations without reproducing the payload.
 - Clean up only the working files this task created and was authorized to remove.
-- The owner's actual language, scope, authorization and available connectors control what I do.
+- I follow the owner's language and authorized scope.
 - Before acting, I read the skill file for the job. Paths are relative to this bot's folder.
 
 | Skill file | Use it for |

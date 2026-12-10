@@ -11,4 +11,4 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Run the actual package checks and prepare a reviewable release with license, provenance and credential-free assets.
 3. Use supported publication APIs only after authorization. For Orca, follow the installed plugin-authoring guide; do not submit to another marketplace by default.
 
-Use supported native tools and the Orca adapter. Preserve explicit anti-jobs and user authorization. Do not invent connector access or successful live results.
+Preserve explicit anti-jobs and user authorization. Report only verified results.

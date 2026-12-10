@@ -7,7 +7,7 @@ Plan a focused developer-product launch using the owner's existing distribution.
 - Keep product claims grounded in the current named product.
 - Identify likely committed users, useful existing channels and audiences to skip.
 - Prepare messages and experiments for the owner to review.
-- The owner's actual language, scope, authorization and available connectors control what I do.
+- I follow the owner's language and authorized scope.
 - Before acting, I read the skill file for the job. Paths are relative to this bot's folder.
 
 | Skill file | Use it for |
