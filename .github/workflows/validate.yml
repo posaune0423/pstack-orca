@@ -16,4 +16,4 @@ jobs:
           python-version: '3.11'
       - run: python3 scripts/build.py --check
       - run: python3 -m unittest discover -s tests -v
-      - run: deno test --allow-read --allow-write --allow-run=python3 tests/published_bots_test.ts
+      - run: deno test --allow-read --allow-write --allow-run tests/published_bots_test.ts
