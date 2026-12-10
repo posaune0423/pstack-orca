@@ -9,6 +9,6 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 1. Name the desired user behavior, data shapes and dependency boundaries.
 2. Create bounded units with evidence requirements and real ownership.
-3. Persist worker/worktree/PR IDs and the next check for each unit. Starting an agent is not completion.
+3. Record the worktree ID and next check for each unit.
 
 Preserve explicit anti-jobs and user authorization. Report only verified results.

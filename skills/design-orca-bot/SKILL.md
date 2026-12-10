@@ -11,7 +11,7 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 2. Write a reviewable SOUL with the job, inputs, outputs, evidence standard, quiet/no-op behavior, voice and anti-jobs. Match the user's requested language. Keep broad tooling out of the Soul unless it changes the bot's decisions.
 3. For a coding bot, name the poteto-mode skill and its worker file in the Soul by real absolute path. Require verification, small scope and evidence. Do not force an unavailable model or a particular CLI.
 4. Choose the smallest tool set and an installed agent from the host catalog. Use live provider model IDs only when the user wants an override. Explain any missing capability. A template never contains a credential.
-5. Offer the reviewed bot with the selected agent.
+5. Offer the reviewed bot with the selected agent. Outside a bot home, see the [bot layout](../../docs/harness/orca-bot-layout.md#outside-a-bot-home) for setup commands and files.
 6. Once the bot exists, apply the reviewed SOUL and skills to its actual folder. Use a real folder for each skill. Name each skill's file path in the Soul and in every automation prompt, so a run that nobody types into still finds it. Preserve existing content; explicitly back up an owner-approved SOUL replacement.
 7. Add only the wake conditions the job needs. For a schedule, specify the IANA timezone and initially register it disabled for review. Enable fleet-wide scans only within the owner's authorized scope.
 8. Verify the live bot's identity, SOUL, skill discovery, tools, route, model and automation state. Exercise a harmless input when authorized. Distinguish generated files, installed configuration and a successful live run.

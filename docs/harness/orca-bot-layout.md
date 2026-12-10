@@ -14,11 +14,8 @@ Statements marked **not verified** were not confirmed by any of the three.
 
 ## Outside a bot home
 
-A project agent has no bot preamble. For bot creation, see the [template file mapping](#how-pstack-orca-templates-map-onto-this). For the command to remove a memory line, see [MEMORY.md and memory/](#memorymd-and-memory).
+A project agent has no bot preamble. For setup, see the [template file mapping](#how-pstack-orca-templates-map-onto-this). The installed CLI documents chat inventory (`orca bot chats --help`) and model selection (`orca agent models --help`). Two commands hidden from the bot command list have their own help: `orca bot item --help` for work and ownership, and `orca bot memory forget --help` for correcting saved facts.
 
-- List a bot's chats with `orca bot chats --bot <name> --json`. This gives summaries. Read only authorized histories.
-- Resolve model IDs with `orca agent models --agent <id> --json` for each installed agent.
-- Track work in items (`orca bot item add`, `set`, `comment`, `done`). These commands were hidden from `orca bot --help` in the version checked. Hand ownership over with `orca bot item reassign`.
 ## The bot home
 
 A bot's home is `~/.orca/bots/<folder>/`. A profile with a non-standard data folder uses `<that data folder>/bots/` instead (`src/main/bots/bot-home.ts`, `botsRootFolder`). Every chat and automation run of the bot starts in this folder.
