@@ -1,4 +1,5 @@
-import { parseArgs, type ParseArgsConfig } from "node:util";
+import type { ParseArgsConfig } from "node:util";
+import { parseArgs } from "node:util";
 import { homedir } from "node:os";
 import { Buffer } from "node:buffer";
 import { collectionsCatalog } from "./build.ts";
@@ -23,6 +24,7 @@ import {
   template,
   UsageError,
 } from "./package.ts";
+
 const string = { type: "string" } as const;
 const boolean = { type: "boolean" } as const;
 const specs: Record<string, NonNullable<ParseArgsConfig["options"]>> = {
@@ -64,6 +66,15 @@ const specs: Record<string, NonNullable<ParseArgsConfig["options"]>> = {
 const expand = (p: string) =>
   p === "~" ? homedir() : p.startsWith("~/") ? join(homedir(), p.slice(2)) : p;
 
+function choice(key: string, value: string, allowed: string[]): string {
+  if (!allowed.includes(value)) {
+    throw new UsageError(
+      `Invalid --${key} '${value}'. Choose from ${allowed.join(", ")}`,
+    );
+  }
+  return value;
+}
+
 export function main(argv: string[]) {
   const [cmd, ...args] = argv;
   if (!cmd || !Object.hasOwn(specs, cmd)) {
@@ -78,20 +89,16 @@ export function main(argv: string[]) {
   } catch (e) {
     throw new UsageError((e as Error).message);
   }
-  const str = (key: string) => values[key] as string | undefined,
-    flag = (key: string) => values[key] === true,
-    required = (k: string) => {
-      if (!str(k)) throw new UsageError("--" + k + " is required");
-      return str(k)!;
-    },
-    choice = (k: string, v: string, allowed: string[]) => {
-      if (!allowed.includes(v)) {
-        throw new UsageError(
-          "Invalid --" + k + " '" + v + "'. Choose from " + allowed.join(", "),
-        );
-      }
-      return v;
-    };
+  const str = (key: string): string | undefined => {
+    const value = values[key];
+    return typeof value === "string" ? value : undefined;
+  };
+  const flag = (key: string): boolean => values[key] === true;
+  const required = (key: string): string => {
+    const value = str(key);
+    if (!value) throw new UsageError("--" + key + " is required");
+    return value;
+  };
   const id = str("template") ?? "dr-eggbot",
     apply = flag("apply"),
     project = resolve(str("project") ?? ".");
@@ -119,24 +126,25 @@ export function main(argv: string[]) {
       });
     }
     case "install": {
-      const base = flag("user") ? homedir() : project,
-        target = choice("target", required("target"), [
-          ...Object.keys(SKILL_FOLDERS),
-          "all",
-        ]),
-        targets =
-          (target === "all"
-            ? Object.keys(SKILL_FOLDERS)
-            : [target]) as (keyof typeof SKILL_FOLDERS)[];
-      const names = entries(join(ROOT, "skills")).filter((n) =>
-          exists(join(ROOT, "skills", n, "SKILL.md"))
-        ),
-        plans = [];
-      for (const t of targets) {
-        for (const n of names) {
-          const src = join(ROOT, "skills", n),
-            dest = join(base, SKILL_FOLDERS[t], n),
-            stat = info(dest);
+      const base = flag("user") ? homedir() : project;
+      const dryRun = flag("dry-run");
+      const target = choice("target", required("target"), [
+        ...Object.keys(SKILL_FOLDERS),
+        "all",
+      ]);
+      const hosts = Object.entries(SKILL_FOLDERS).filter(([host]) =>
+        target === "all" || host === target
+      );
+      const skills = join(ROOT, "skills");
+      const names = entries(skills).filter((name) =>
+        exists(join(skills, name, "SKILL.md"))
+      );
+      const plans = [];
+      for (const [, folder] of hosts) {
+        for (const name of names) {
+          const src = join(skills, name);
+          const dest = join(base, folder, name);
+          const stat = info(dest);
           if (
             stat?.isSymlink && exists(dest) &&
             Deno.realPathSync(dest) === Deno.realPathSync(src)
@@ -147,18 +155,18 @@ export function main(argv: string[]) {
           plans.push({ src, dest });
         }
       }
-      if (!flag("dry-run")) {
+      if (!dryRun) {
         for (const { src, dest } of plans) {
           Deno.mkdirSync(dirname(dest), { recursive: true });
           Deno.symlinkSync(src, dest);
         }
       }
       return {
-        dryRun: flag("dry-run"),
-        targets,
+        dryRun,
+        targets: hosts.map(([host]) => host),
         skillsPerTarget: names.length,
         planned: plans.length,
-        created: flag("dry-run") ? 0 : plans.length,
+        created: dryRun ? 0 : plans.length,
         package: ROOT,
       };
     }
