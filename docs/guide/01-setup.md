@@ -7,7 +7,7 @@ In this page you install the plugin, pick which models pstack uses, and run your
 Install this package as the [README](../../README.md) describes. To link the skills into one project:
 
 ```sh
-python3 scripts/pstack.py install --target all --project /absolute/path/to/project
+deno run -A scripts/pstack.ts install --target all --project /absolute/path/to/project
 ```
 
 With the Claude Code plugin install, each command in this guide takes a `pstack-orca:` prefix, such as `/pstack-orca:setup-pstack`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.

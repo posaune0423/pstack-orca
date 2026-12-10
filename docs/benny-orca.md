@@ -6,7 +6,7 @@ Benny triages issue reports from a Slack channel and reproduces confirmed bugs. 
 
 | Upstream Benny (Cursor) | On Orca |
 | --- | --- |
-| Two Cursor automations, created through Cursor's `automate` skill | Two automations of the Benny bot, "Triage issue reports" and "Reproduce confirmed bugs", registered disabled with `pstack.py automations` (below) |
+| Two Cursor automations, created through Cursor's `automate` skill | Two automations of the Benny bot, "Triage issue reports" and "Reproduce confirmed bugs", registered disabled with `pstack.ts automations` (below) |
 | Trigger: each new top-level report in the source Slack channel | The event rule `slack.message in=<channel>`, which counts top-level posts only. Benny needs its Slack connector. |
 | Reply inside the triggering thread, never as a root message | `--results-to thread` on both automations (the template sets it). Use the final message for the verdict. |
 | The triage identity whose marker the reproduction run trusts (`slack.triage_identity_user_id`) | The Benny bot's own Slack user. Both automations run as that bot. |
@@ -28,15 +28,15 @@ Benny triages issue reports from a Slack channel and reproduces confirmed bugs. 
 2. Create the bot and install the template. Each command previews without `--apply`:
 
    ```sh
-   python3 scripts/pstack.py offer-bot --template benny --apply      # from an Orca bot chat; the owner accepts the card
-   python3 scripts/pstack.py install-bot --template benny --bot-home "/absolute/path/to/bot" --apply --replace-soul
+   deno run -A scripts/pstack.ts offer-bot --template benny --apply      # from an Orca bot chat; the owner accepts the card
+   deno run -A scripts/pstack.ts install-bot --template benny --bot-home "/absolute/path/to/bot" --apply --replace-soul
    ```
 3. Connect Slack and the tracker from the bot's chat with `orca bot connectors --offer <service>`. An event fires only in a channel the bot is in: `orca slack check <#channel> --join`.
 4. Put the project's configuration under `.pstack/benny/`, starting from `vendor/pstack/automations/benny/templates/configuration.example.yaml` and the two example maps. The example still names `.cursor/benny/` in `routing.map_path` and `control.feature_map_path`; set both to the `.pstack/benny/` paths.
 5. Register both automations, disabled:
 
    ```sh
-   python3 scripts/pstack.py automations --template benny --bot "<bot name>" \
+   deno run -A scripts/pstack.ts automations --template benny --bot "<bot name>" \
      --choose "Triage issue reports=on:slack.message in=#<channel>" \
      --choose "Reproduce confirmed bugs=on:slack.message in=#<channel>" \
      --apply --receipt "/absolute/path/to/bot/.pstack-orca/automations.jsonl"
