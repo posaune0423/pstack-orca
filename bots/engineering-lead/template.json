@@ -3,7 +3,15 @@
   "purpose": "An engineering lead that owns the loop: breaks work into Orca workers, chases CI, reviews, and stalls on a weekday cadence, and only pings you when something is blocked, ready to merge, or done. Best for eng leads and power users.",
   "source": {
     "url": "https://grok.com/marketplace/bots/engineering-lead",
-    "creator": "Lauren Tan"
+    "creator": "Lauren Tan",
+    "title": "Engineering Lead",
+    "avatarShape": "shield",
+    "avatarColor": "red",
+    "plugins": [],
+    "gettingStarted": {
+      "skill": "engineering-lead-onboard"
+    },
+    "routines": []
   },
   "includePstack": false,
   "skills": [

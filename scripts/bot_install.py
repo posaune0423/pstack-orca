@@ -15,12 +15,12 @@ from package import JUNK, PSTACK, ROOT, SKILL_FOLDERS, BotTemplate, inside, json
 LINK = re.compile(r"\]\(([^)#\s]+)(#[^)\s]*)?\)")
 
 
-def skill_copy(name):
+def skill_copy(folder):
     """The files of one package skill as they go into a bot home: path inside the skill folder -> bytes.
 
     A home's skill is a real folder, so a relative link that leaves the skill folder is written as an absolute path into this package.
     """
-    folder = (ROOT / "skills" / name).resolve()
+    folder = folder.resolve()
     files = {}
     for path in sorted(folder.rglob("*")):
         if not path.is_file() or JUNK & set(path.relative_to(folder).parts):
@@ -98,14 +98,17 @@ def merged_memory(existing, seed, today, skip=()):
     """
     seed_lines = seed.split("\n")
     seeds = fact_lines(seed_lines)
+    def dated(index):
+        line = seed_lines[index][2:]
+        return "- " + (line if " · from: " in line or re.match(r"\d{4}-\d{2}-\d{2} ", line) else f"{today} {line}")
     if existing is None:
         head = "".join(line + "\n" for line in seed_lines[:seeds[0][0]]) if seeds else seed
-        return head + "".join(f"- {today} {fact}\n" for _, fact in seeds), len(seeds)
+        return head + "".join(dated(index) + "\n" for index, _ in seeds), len(seeds)
     lines = existing.split("\n")
     found = fact_lines(lines)
     known = {fact for _, fact in found} | set(skip)
     end = "\r" if "\r\n" in existing else ""
-    new = [f"- {today} {fact}{end}" for _, fact in seeds if fact not in known]
+    new = [dated(index) + end for index, fact in seeds if fact not in known]
     if not new:
         return existing, 0
     if found:
@@ -126,7 +129,7 @@ def back_up_soul(soul, folder):
         handle.write(soul.read_bytes())
 
 
-def replace_skill(target, content):
+def replace_skill(target, content, source):
     """Write a skill_copy() as the folder `target`. The whole copy is written beside it first, so a failed write leaves the installed skill as it was."""
     fresh = target.with_name(f".{target.name}.pstack-new")
     if fresh.exists():
@@ -134,7 +137,7 @@ def replace_skill(target, content):
     for path, data in content.items():
         (fresh / path).parent.mkdir(parents=True, exist_ok=True)
         (fresh / path).write_bytes(data)
-        shutil.copymode(ROOT / "skills" / target.name / path, fresh / path)
+        shutil.copymode(source / path, fresh / path)
     if target.is_dir():
         shutil.rmtree(target)
     fresh.rename(target)
@@ -143,7 +146,8 @@ def replace_skill(target, content):
 def install_bot(args):
     template = BotTemplate.load(args.template)
     source, own_skills = template.folder, sorted(template.skills)
-    missing = [name for name in own_skills if not (ROOT / "skills" / name / "SKILL.md").is_file()]
+    folders = {name: template.skill_folder(name) for name in own_skills}
+    missing = [name for name, folder in folders.items() if not (folder / "SKILL.md").is_file()]
     if missing:
         raise ValueError("Template refers to missing skills: " + ", ".join(missing))
     destination = Path(args.bot_home).expanduser().resolve()
@@ -168,7 +172,7 @@ def install_bot(args):
     copies, written = {}, {}
     for name in own_skills:
         target = destination / "skills" / name
-        copies[name] = skill_copy(name)
+        copies[name] = skill_copy(folders[name])
         written[name] = digest(copies[name])
         if package_link(target) or not (target.exists() or target.is_symlink()):
             continue
@@ -187,7 +191,7 @@ def install_bot(args):
         for link in old_links:
             link.unlink()
         for name, content in copies.items():
-            replace_skill(destination / "skills" / name, content)
+            replace_skill(destination / "skills" / name, content, folders[name])
         record_path.parent.mkdir(parents=True, exist_ok=True)
         # Skills of a template installed here earlier stay recorded, so a later run can still refresh them.
         record_path.write_text(json_text({"template": args.template, "package": str(ROOT), "skills": {**recorded, **written}, "memory": sorted(seeded | {fact for _, fact in fact_lines(seed_memory.split("\n"))})}), encoding="utf-8")

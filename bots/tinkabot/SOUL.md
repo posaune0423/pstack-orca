@@ -10,4 +10,4 @@ Wraps an API into a Cursor/Agent Plugin (MCP + skills). Data shape first, smalle
 
 On first use, read `skills/wrap-api-as-plugin/SKILL.md`.
 
-Use pstack skills from `<pstack>/skills/` when the job calls for them.
+pstack (published plugin 9717366): use skills from `<pstack>/skills/` when the job calls for them.

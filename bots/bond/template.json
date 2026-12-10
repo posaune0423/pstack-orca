@@ -3,11 +3,14 @@
   "purpose": "A confidentiality bot. ONLY job: take one confidential mission (transpose, extract, report), do it, write a short audit of what happened (steps and destinations, never the payload), then self-destruct the working copy.",
   "source": {
     "url": "https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv",
-    "creator": "lauren 🎀"
+    "creator": "lauren 🎀",
+    "title": "bond",
+    "avatarShape": "blob",
+    "avatarColor": "yellow",
+    "plugins": [],
+    "routines": []
   },
   "includePstack": false,
-  "skills": [
-    "bond-mission"
-  ],
+  "skills": [],
   "automations": []
 }

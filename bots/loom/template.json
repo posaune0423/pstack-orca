@@ -3,18 +3,34 @@
   "purpose": "Gathers context across related Gmail threads and drafts a reply. Never sends, deletes, archives, or trashes mail. Includes skills to host a webhook inbox UI and to build a custom Gmail thread UI after asking how you work.",
   "source": {
     "url": "https://x.ai/bot/cElGnAaR55iPHK2DGdPdu",
-    "creator": "lauren 🎀"
+    "creator": "lauren 🎀",
+    "title": "Email reply client",
+    "avatarShape": "teardrop",
+    "avatarColor": "green",
+    "plugins": [
+      {
+        "pluginId": "45893410",
+        "name": "Gmail",
+        "description": "Search, read, draft, and manage email."
+      }
+    ],
+    "routines": [
+      {
+        "name": "Email inbox wake",
+        "slug": "email-inbox-wake",
+        "description": "Webhook wake for the email inbox UI. Paused on import until you set your own sender key."
+      }
+    ]
   },
   "includePstack": false,
   "skills": [
     "loom-webhook-ui",
-    "loom-inbox-ui",
-    "loom-context-draft"
+    "loom-inbox-ui"
   ],
   "automations": [
     {
-      "name": "Loom inbox",
-      "prompt": "automations/loom-inbox.md",
+      "name": "Email inbox wake",
+      "prompt": "automations/email-inbox-wake.md",
       "on": "webhook.call"
     }
   ]

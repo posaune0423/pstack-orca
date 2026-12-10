@@ -21,14 +21,14 @@ Replace the path with the existing bot folder containing `bot.json`, and keep th
 | In the bot's folder | What happens |
 | --- | --- |
 | `SOUL.md` | Written from the template. A Soul that differs is replaced only with `--replace-soul`; the first one replaced is saved as `.pstack-orca/SOUL.original.md`, a later one as `SOUL.replaced-<time>.md`. |
-| `MEMORY.md` | Kept. The template's facts that the bot lacks are added as dated lines in Orca's format. A fact the bot was told to forget, or that Orca archived, is not added again. |
+| `MEMORY.md` | Kept. The template's facts that the bot lacks are added in Orca's fact format. A fact the bot was told to forget, or that Orca archived, is not added again. |
 | `skills/<name>/` | The template's own skills, copied as real folders, which is where Orca looks for a bot's skills; Orca then links them for the agents. Only this template's skills are copied. |
 | `bot.json`, `AGENTS.md`, `CLAUDE.md` | Never touched. They are Orca's. |
 | `.pstack-orca/install.json` | What was installed, so a later run can tell its own copies from edited ones. |
 
 The Soul and every automation prompt name each skill by its file path, so a run that nobody types into still finds it. A coding template's Soul also names this package's `poteto-mode` by absolute path, so keep the checkout where it is.
 
-Run `install-bot` again after updating or moving the checkout. It refreshes the skills it installed and refuses one that was edited in the bot's folder. When the template's Soul changed too, or the checkout moved, the Soul differs and the run needs `--replace-soul`. Links made by an earlier version of the installer are removed. Automation prompts are not copied; they stay in this package and reach Orca through the next command.
+Run `install-bot` again after updating or moving the checkout. It refreshes the skills it installed and refuses one that was edited in the bot's folder. When the template's Soul changed too, or the checkout moved, the Soul differs and the run needs `--replace-soul`. Links made by an earlier version of the installer are removed. Previously copied skill folders outside the current template are kept so that an update preserves owner edits and skills from other templates. Automation prompts are not copied; they stay in this package and reach Orca through the next command.
 
 ## 3. Register the automations
 
@@ -36,7 +36,7 @@ Run `install-bot` again after updating or moving the checkout. It refreshes the 
 python3 scripts/pstack.py automations --template dr-eggbot --bot "<bot name>" --timezone Asia/Tokyo
 ```
 
-Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **disabled** and records the returned ids. A name already in the receipt is not created again; inspect or edit those ids for later changes. Choose the audit scope and enable each automation in Orca only when you want it to run.
+Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **disabled** and records the returned ids. An existing receipt also recognizes the five former display names. Inspect the recorded IDs to update an existing automation's prompt or title. Choose the audit scope and enable each automation in Orca only when you want it to run.
 
 Some templates leave what starts an automation to the owner. The plan lists those under `needsChoice`, with suggestions, and creates nothing for them. Choose a schedule or an event rule for each:
 
@@ -53,11 +53,11 @@ The full upstream [Benny sources](../vendor/pstack/automations/benny/README.md) 
 
 ## Published bot recipes
 
-The [recipe lock](../vendor/grok-bots.lock.json) records the source and SHA-256 for each of the [14 original JSON files](../vendor/grok-bots/). Profiles supply the Soul, published memory supplies its seed facts, and a getting-started skill becomes the first-use entry point. The [port mapping](../scripts/lauren-bots.json) retains the package's public skill names. Commands for bots that published only a profile or wake prompt use that text.
+The [recipe lock](../vendor/grok-bots.lock.json) records the source and SHA-256 for each of the [14 original JSON files](../vendor/grok-bots/). Profiles supply the Soul, published memory supplies its seed facts, and a getting-started skill becomes the first-use entry point. Five recipes contain skills. Each keeps its published frontmatter. EggBot and Loom each install their own version of Make Bot UI from the template's skills folder. The other nine recipes install zero skills. The [port mapping](../scripts/lauren-bots.json) lists the installed folder names.
 
 Dr. EggBot has two scheduled healthchecks. Porshe and Stank each have one schedule. Loom wakes on a webhook and needs the owner's Gmail connection and server-side webhook configuration. The four schedules need an explicit timezone. EggBot's memory mentions Pacific time, while the packed triggers request the importing owner's timezone. Samwise offers a weekly read-only PR scan at a time chosen during onboarding. Engineering Lead proposes a half-hourly weekday chase during the owner's working hours. Neither publishes a configured trigger.
 
-Three recipes declare pstack and two declare Gmail. The package supplies pstack skills and leaves Gmail authorization to the owner. The original plugin IDs, display title, avatar shape/color, memory classification and publication timestamps remain available in the archive. Orca records installed facts with its own date. A paid worker model, external publishing account, fleet transcript access or deletion of a host's retained history cannot be supplied by a template. Tinkabot's publishing destinations are Cursor Marketplace and cursor.directory; performing a submission requires owner approval.
+Three recipes declare pstack and two declare Gmail. The package supplies pstack skills and leaves Gmail authorization to the owner. The template's source metadata records the original plugin IDs, display title and avatar values. Each installed memory fact retains its published text and date, when present. Its source label records whether it was a profile entry or a log entry. Orca treats both as notes. A paid worker model, external publishing account, fleet transcript access or deletion of a host's retained history cannot be supplied by a template. Tinkabot's publishing destinations are Cursor Marketplace and cursor.directory; performing a submission requires owner approval.
 
 ## Bringing over a bot from another app
 

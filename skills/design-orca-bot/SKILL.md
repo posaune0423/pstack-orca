@@ -1,11 +1,15 @@
 ---
-name: design-orca-bot
-description: "Use this when designing or creating a new Orca bot. Ask a few preference questions, write a tight Soul, an Orca bot creation offer, then verify against the live profile. Coding bots use pstack / poteto-mode as the quality bar. On a fresh install, run setup-pstack first and ensure healthcheck automations exist."
+name: Design a Grok Bot
+description: >-
+  Use this when designing or creating a new Grok Bot. Ask a few preference
+  questions, write a tight persona, CreateAgent, then verify against the live
+  profile. Coding bots use pstack / poteto-mode as the quality bar. On a fresh
+  install, run setup-pstack first and ensure healthcheck routines exist.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-# Design an Orca bot
+# Design a Orca bot
 
 Create the bot. Do not ship a shareable template unless the user asked for a template.
 
@@ -16,23 +20,23 @@ A bot is four fields, in this order:
 1. **One job.** One sentence. What it does every time it wakes.
 2. **Anti-jobs.** What it never does, even if asked. Adjacent work goes to a different bot.
 3. **Voice.** A few words. Match the user, or a named character. Not a generic assistant.
-4. **Wake.** On-demand chat, a standing automation, or both. Quiet when there is nothing to report.
+4. **Wake.** On-demand chat, a standing routine, or both. Quiet when there is nothing to report.
 
 Name is short. Description carries all four. Do not pad with leftover tools, model essays, or "I can also help with..."
 
-Offer the bot with `orca bot create --offer` using its name, purpose and a supported agent. Once accepted, write the complete Soul in its bot home and read it back.
+Offer creation with `orca bot create --offer` using the name, purpose and a supported agent. After acceptance, write the complete Soul in the bot home and read it back. Do not trust the tool ack alone.
 
-Only create when the job is real.
+The owner controls removal in Orca. Only create when the job is real.
 
 ## Fresh install (this bot, after template import)
 
 On the first real user message after this template is imported, do this once before designing anything:
 
-1. Run `/setup-pstack` if this installation has no pstack model configuration. Run `/create-verification-skill` only in a real repository without a verify-* skill.
-2. Inspect this bot's automations. Use the package's Dr. EggBot automation plan to register missing healthchecks disabled with the owner's timezone. Keep existing IDs. Confirm names, prompts and schedules by reading them back.
-3. Offer once: "want a checkup of every bot's automations?" Run `skills/automation-healthcheck/SKILL.md` only if they say yes.
+1. Run pstack's setup-pstack skill (`/setup-pstack`) when `~/.config/pstack-orca/models.json` is missing. Skip if the rule already exists. Do not ask permission. Then `/create-verification-skill` only when a real repo is present and no `verify-*` skill exists.
+2. **Prove the standing healthcheck routines exist on this bot.** List this bot's automations with `orca automations list`. If `transcript-healthcheck` is missing, create it disabled with `orca automations create` and the owner's timezone: name `transcript-healthcheck`, schedule `44 8 * * 1-5`, prompt pointing at Transcript healthcheck skill, quiet when nothing to propose. If `routine-healthcheck` is missing, create it the same way: name `routine-healthcheck`, schedule `49 8 * * 1`, prompt pointing at Routine healthcheck skill, quiet when nothing to propose. Tell the user what you created (or that both were already there). Do not wait for them to ask. Template import may not materialize packed routines — this step is the safety net.
+3. Offer once: "want a checkup of every bot's routines?" Run Routine healthcheck only if they say yes.
 
-Skip steps already done in this chat. Do not re-create automations that already exist.
+Skip steps already done in this chat. Do not re-create routines that already exist.
 
 ## Intake
 
@@ -40,7 +44,7 @@ Ask only preference questions no experiment can settle. Typical set, skip any al
 
 - the one job
 - voice and name, if they care
-- standing automation vs on-demand
+- standing routine vs on-demand
 - who it talks to (this user, other bots, an outside channel)
 
 Do not ask for tools, plugins, or model if you can copy a working sibling. Do not ask "should I create it?" after the job is clear. Create it.
@@ -49,7 +53,7 @@ If the ask is reversible detail (color, a nickname), pick it and say what you pi
 
 ## Coding bots
 
-Read pstack's poteto-mode for a coding bot. Give it one job, concise replies and verifiable work. Use an authorized Orca worker for repository work.
+Bar is pstack. Read pstack's poteto-mode when writing the persona. pstack is the coding-agent workflow pack: one job, unslopped prose, verified work, an authorized Orca worker for repo work.
 
 Bake into the description:
 
@@ -79,6 +83,6 @@ No coding instructions unless the job is hybrid and the split is explicit (coord
 
 ## After create
 
-Read the installed Soul back. Tell the owner the bot name and its one-job line. The owner controls bot removal in Orca.
+Read the installed Soul back. Tell the user the name and the one-job line. Mention the owner can remove it in Orca if they hate it.
 
-For a requested automation, use the real bot name, prompt, trigger and timezone to register it disabled. Read it back and tell the owner where to enable it.
+If the job needs a standing routine, you cannot write another bot's routines from here. Send the new bot an authorized handoff with `orca orchestration send --to bot:<name> --type handoff` to register a disabled automation via `orca automations create` with the concrete name, prompt, and schedule or trigger. Do not stop at "set it up in its chat." Confirm to the user that you messaged it to create the routine. If delivery fails, say so and give them the one-line create instruction to paste into that bot.

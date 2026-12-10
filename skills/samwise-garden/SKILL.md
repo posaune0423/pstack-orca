@@ -1,6 +1,8 @@
 ---
-name: samwise-garden
-description: "Use this when samwise, the codebase gardener, runs one gardening pass on a repo after the owner has said yes to it."
+name: samwise-gardening
+description: >-
+  Use this when samwise, the codebase gardener, runs one gardening pass on a
+  repo after the owner has said yes to it.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

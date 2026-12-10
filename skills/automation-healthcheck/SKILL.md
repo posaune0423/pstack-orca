@@ -1,34 +1,37 @@
 ---
-name: automation-healthcheck
-description: "Use when auditing Orca bot automations for token waste, offering a fleet checkup after template import, deciding cadence, or running the standing automation-healthcheck wake."
+name: Routine healthcheck
+description: >-
+  Use when auditing Grok Bot routines for token waste, offering a fleet checkup
+  after template import, deciding cadence, or running the standing
+  routine-healthcheck wake.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
-# Automation healthcheck
+# Routine healthcheck
 
-Scan the fleet's scheduled and event automations for token waste. Report what to change. Do not edit another bot's automations unless the user says to.
+Scan the fleet's scheduled and event routines for token waste. Report what to change. Do not edit another bot's routines unless the user says to.
 
 ## When to run
 
 - first run after this template is imported
-- the standing `automation-healthcheck` automation fires
-- the user asks for a automation checkup, token audit, or cheaper wakes
-- before creating a new standing automation
+- the standing `routine-healthcheck` routine fires
+- the user asks for a routine checkup, token audit, or cheaper wakes
+- before creating a new standing routine
 
-On first import, offer once: "want a checkup of every bot's automations?" Run only if they say yes. Skip if they decline.
+On first import, offer once: "want a checkup of every bot's routines?" Run only if they say yes. Skip if they decline.
 
-After a checkup (first import or on demand), offer once to create a standing automation named `automation-healthcheck` if one does not already exist. Default cadence is weekly (Monday morning). Ask only if they want a different time. Do not ask again every run.
+After a checkup (first import or on demand), offer once to create a standing routine named `routine-healthcheck` if one does not already exist. Default cadence is weekly (Monday morning). Ask only if they want a different time. Do not ask again every run.
 
 ## How to scan
 
-1. List the bots in the owner's authorized audit scope with `orca bot list`.
-2. Inspect each selected bot's automations and run history with `orca automations list`, `show` and `runs`.
+1. List bots in the authorized fleet with `orca bot list`.
+2. For each agent, read its name and all its automations with `orca automations list` and `orca automations show`.
 3. Note schedule vs event trigger, enabled vs paused, and the prompt's quiet-when-nothing rule.
 
 ## Flags
 
-Call out each hit with bot name, automation name, and one fix line.
+Call out each hit with bot name, routine name, and one fix line.
 
 - **Too frequent.** Cron denser than hourly (for example every 15 minutes ≈ 96 runs/day). Prefer hourly, a few times a day, or weekday waking hours. Prefer an event listener when the trigger is Slack, GitHub, or similar.
 - **Recurring on a long chat.** A standing digest, sweep, or poll lives on a bot whose transcript is already long. Move that job to a fresh bot with a short chat. Keep talking to the main bot.
@@ -37,8 +40,8 @@ Call out each hit with bot name, automation name, and one fix line.
 
 ## Report
 
-One short list. Bot, automation, flag, suggested fix. No essay. Offer to apply fixes only after they pick which ones.
+One short list. Bot, routine, flag, suggested fix. No essay. Offer to apply fixes only after they pick which ones.
 
 ## When you create a bot
 
-If the job is a standing sweep, give it its own bot and one automation at the coarsest useful schedule. Do not hang that automation on a bot whose chat is already long.
+If the job is a standing sweep, give it its own bot and one routine at the coarsest useful schedule. Do not hang that routine on a bot whose chat is already long.

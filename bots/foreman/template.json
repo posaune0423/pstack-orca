@@ -3,11 +3,14 @@
   "purpose": "Matt Whitney's construction ops starter (from @MattWhitneyReal). ONLY job: get a growing construction business unstuck, two or three moves at a time. Books and expense reports are behind. Estimating and scheduling are a mess. His own calendar is too. There are not enough hours.",
   "source": {
     "url": "https://x.ai/bot/cArvDM6FaDzcOxPn6BLfS",
-    "creator": "lauren 🎀"
+    "creator": "lauren 🎀",
+    "title": "foreman",
+    "avatarShape": "hex",
+    "avatarColor": "red",
+    "plugins": [],
+    "routines": []
   },
   "includePstack": false,
-  "skills": [
-    "foreman-ops"
-  ],
+  "skills": [],
   "automations": []
 }

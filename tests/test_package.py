@@ -268,7 +268,7 @@ class PackageTests(unittest.TestCase):
             installed = skill.read_text()
             self.invoke(base)
             self.assertEqual(skill.read_text(), installed)
-            with patch.object(bot_install, "skill_copy", lambda name: {Path("SKILL.md"): f"new version of {name}".encode()}):
+            with patch.object(bot_install, "skill_copy", lambda folder: {Path("SKILL.md"): f"new version of {folder.name}".encode()}):
                 self.invoke(base)
             self.assertEqual(skill.read_text(), "new version of design-orca-bot")
             self.invoke(base)
@@ -338,7 +338,7 @@ class PackageTests(unittest.TestCase):
             result = self.invoke(base)
             self.assertEqual(result["memoryLinesAdded"], 7)
             lines = (bot / "MEMORY.md").read_text().splitlines()
-            self.assertRegex(lines[4], r"^- \d{4}-\d{2}-\d{2} Job is designing Orca bots directly")
+            self.assertRegex(lines[4], r"^- \d{4}-\d{2}-\d{2} Job is designing Grok Bots directly")
             self.assertEqual(lines[11:], existing.splitlines()[4:])
             merged = (bot / "MEMORY.md").read_text()
             self.assertEqual(self.invoke(base)["memoryLinesAdded"], 0)
@@ -367,7 +367,7 @@ class PackageTests(unittest.TestCase):
                 purpose = json.loads((soul.parent / "template.json").read_text())["purpose"]
                 # Orca shows the first paragraph that is not a heading as the bot's description.
                 paragraphs = [block for block in text.split("\n\n") if not block.startswith("#")]
-                self.assertEqual(paragraphs[0], purpose)
+                self.assertEqual(paragraphs[0].rstrip(), purpose)
                 for name in json.loads((soul.parent / "template.json").read_text())["skills"]:
                     self.assertIn(f"`skills/{name}/SKILL.md`", text)
 
@@ -382,7 +382,10 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual(len(receipt.read_text().splitlines()), 2)
                 again = self.invoke(args)
                 self.assertEqual(run.call_count, 2)
-                self.assertEqual(again["alreadyRegistered"], ["Transcript healthcheck", "Automation healthcheck"])
+                self.assertEqual(again["alreadyRegistered"], ["transcript-healthcheck", "routine-healthcheck"])
+                receipt.write_text('{"name":"Transcript healthcheck"}\n{"name":"Automation healthcheck"}\n')
+                self.invoke(args)
+                self.assertEqual(run.call_count, 2)
 
     def test_upstream_change_under_a_hand_written_file_stops_the_build(self):
         # The table records the upstream blob each hand-written file replaces. Here upstream has moved on from it.

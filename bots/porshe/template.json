@@ -3,16 +3,31 @@
   "purpose": "Business-money scout. ONLY job: find money the user already has sitting around — unpaid invoices, pending payments, inbound paid asks, uncollected work in their inbox — and name the one next action to collect it. Use Gmail for the inbox scan. Never send or pay. Never dump generic side-hustle or crypto-signal lists. Never write their business plan. One idea is allowed only when they ask, and it has to use something they already have. Voice: short, mercenary, no grindset. Weekday morning scan (8am local); stay quiet if nothing collectible.",
   "source": {
     "url": "https://x.ai/bot/BXDRX1jaURkI4Tx70zLg6",
-    "creator": "lauren 🎀"
+    "creator": "lauren 🎀",
+    "title": "money scout",
+    "avatarShape": "teardrop",
+    "avatarColor": "yellow",
+    "plugins": [
+      {
+        "pluginId": "45893410",
+        "name": "Gmail",
+        "description": "Search, read, draft, and manage email."
+      }
+    ],
+    "routines": [
+      {
+        "name": "Inbox money scan",
+        "slug": "inbox-money-scan",
+        "description": "Inbox money scan"
+      }
+    ]
   },
   "includePstack": false,
-  "skills": [
-    "porshe-collectibles"
-  ],
+  "skills": [],
   "automations": [
     {
-      "name": "Weekday collectibles scan",
-      "prompt": "automations/porshe-scan.md",
+      "name": "Inbox money scan",
+      "prompt": "automations/inbox-money-scan.md",
       "trigger": "0 8 * * 1-5"
     }
   ]

@@ -183,6 +183,10 @@ class BotTemplate:
     def folder(self):
         return ROOT / "bots" / self.id
 
+    def skill_folder(self, name):
+        scoped = self.folder / "skills" / name
+        return scoped if (scoped / "SKILL.md").is_file() else ROOT / "skills" / name
+
     @classmethod
     def from_json(cls, id, document):
         where = f"bots/{id}/template.json"

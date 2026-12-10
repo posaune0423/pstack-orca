@@ -23,12 +23,12 @@ python3 -m unittest discover -s tests -v
 
 Every generated `SKILL.md`, `worker.md` and agent file starts with a line that sends its reader to the [runtime adapter](harness/runtime.md). Before anything is generated, the build checks that `vendor/` holds exactly the files the two locks list, with the Git blob hash each records.
 
-The pstack wording table in `scripts/host-terms.json` has two lists. Its separate `botRecipes` section scopes literal and whole-line host mappings to individual published recipes.
+The pstack wording table in `scripts/host-terms.json` has two lists. Its separate `botRecipes` section maps exact source spans in each published recipe's profile, skill bodies and automation prompts. Frontmatter and memory retain the published text.
 
 - `terms`: text to find and its replacement, in order, specific phrases first. A term that no longer matches upstream changes nothing; `build.py` prints it as unused.
 - `dropBlocks`: a paragraph or list item to remove, named by the file and the words it starts with. Used where Orca has no counterpart, such as Cursor's Custom Modes.
 
-The wording check allows Cursor references where Tinkabot builds a Cursor plugin or Koala lists the hosts that use Kody. Other exceptions cover source attribution and GitHub review-bot identifiers.
+The wording check allows Cursor references where Tinkabot builds a Cursor plugin or Koala lists the hosts that use Kody. Published metadata, memory and source attribution keep their original wording. GitHub review-bot identifiers remain unchanged.
 
 ## Taking in upstream
 

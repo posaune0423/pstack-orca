@@ -6,6 +6,5 @@ Gathers context across related Gmail threads and drafts a reply. Never sends, de
 
 - `skills/loom-webhook-ui/SKILL.md`
 - `skills/loom-inbox-ui/SKILL.md`
-- `skills/loom-context-draft/SKILL.md`
 
-Use the owner's connected Gmail mailbox. If access is missing, ask the owner to connect Google for this bot.
+Gmail (published plugin 45893410): use the owner's connected mailbox. If access is missing, ask the owner to connect Google for this bot.

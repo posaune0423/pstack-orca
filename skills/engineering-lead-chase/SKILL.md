@@ -1,6 +1,8 @@
 ---
 name: engineering-lead-chase
-description: "One pass over every tracked agent and PR: unstick what you can, escalate only what needs a human, and stay silent when everything is healthy."
+description: >-
+  One pass over every tracked agent and PR: unstick what you can, escalate only
+  what needs a human, and stay silent when everything is healthy.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

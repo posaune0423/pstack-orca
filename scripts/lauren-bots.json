@@ -93,17 +93,6 @@
         "Make Bot UI": "make-bot-ui",
         "Routine healthcheck": "automation-healthcheck",
         "Transcript healthcheck": "transcript-healthcheck"
-      },
-      "webhookSkillSha256": "19570abe130a9659f5238a78cabd2768beba448cdfa49bfb14156e08f04813e3",
-      "automations": {
-        "transcript-healthcheck": {
-          "name": "Transcript healthcheck",
-          "file": "transcript-healthcheck"
-        },
-        "routine-healthcheck": {
-          "name": "Automation healthcheck",
-          "file": "automation-healthcheck"
-        }
       }
     },
     "tinkabot": {
@@ -121,73 +110,16 @@
       "skills": {
         "Make Bot UI": "loom-webhook-ui",
         "Custom Gmail thread UI": "loom-inbox-ui"
-      },
-      "commands": {
-        "loom-context-draft": "email-inbox-wake"
-      },
-      "automations": {
-        "email-inbox-wake": {
-          "name": "Loom inbox",
-          "file": "loom-inbox"
-        }
       }
     },
-    "bond": {
-      "commands": {
-        "bond-mission": null
-      }
-    },
-    "den": {
-      "commands": {
-        "den-relay": null
-      }
-    },
-    "wing": {
-      "commands": {
-        "wing-draft": null
-      }
-    },
-    "koala": {
-      "commands": {
-        "koala-launch": null
-      }
-    },
-    "porshe": {
-      "commands": {
-        "porshe-collectibles": "inbox-money-scan"
-      },
-      "automations": {
-        "inbox-money-scan": {
-          "name": "Weekday collectibles scan",
-          "file": "porshe-scan"
-        }
-      }
-    },
-    "stank": {
-      "commands": {
-        "stank-reminder": "shower-reminder"
-      },
-      "automations": {
-        "shower-reminder": {
-          "name": "Evening shower reminder",
-          "file": "stank-reminder"
-        }
-      }
-    },
-    "tteoki": {
-      "commands": {
-        "tteoki-account-edit": null
-      }
-    },
-    "foreman": {
-      "commands": {
-        "foreman-ops": null
-      }
-    },
-    "jobs": {
-      "commands": {
-        "jobs-feature-edit": null
-      }
-    }
+    "bond": {},
+    "den": {},
+    "wing": {},
+    "koala": {},
+    "porshe": {},
+    "stank": {},
+    "tteoki": {},
+    "foreman": {},
+    "jobs": {}
   }
 }

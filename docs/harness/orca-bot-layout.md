@@ -142,17 +142,11 @@ Use the owner-facing terminology in `orca skills get orca-cli --reference bot-im
 | **worker** | An agent the bot starts for code work through `orca orchestration` | subagent, cloud agent |
 | **owner**, **Who can ask** | The person the bot works for, and the people allowed to talk to it | user, admin, members |
 
-Templates use a short title with spaces for an automation. Bot names can also contain spaces (`Dr. EggBot`). Orca derives the bot's folder slug. Shared skill folder names use lowercase letters, digits and dashes.
+Published templates use the automation name from the recipe, including EggBot’s lowercase names. Bot names can also contain spaces (`Dr. EggBot`). Orca derives the bot's folder slug. Shared skill folder names use lowercase letters, digits and dashes.
 
-### Catching the wrong word with a test, not with a reminder
+### Checking runtime vocabulary and published names
 
-`test_bot_facing_text_uses_orca_terms` in `tests/test_catalog.py` fails when a word Orca does not use appears in what a bot or its owner reads.
-
-- **Scanned**: the hand-written skills, `scripts/lauren-bots.json`, every `scripts/*.py`, the generated `bots/`, and the bot skills under `skills/` (the names listed in each `template.json` that do not come from `vendor/pstack/`).
-- **Forbidden**: `routine`, `routines`, `heartbeat`, `cron job`, `persona` as whole words, case-insensitive, in file names, JSON keys and text. A dash or an underscore counts as a word break, so `routine-healthcheck` is caught; a camelCase key such as `routineName` is not.
-- **Not scanned by this terminology test**: `vendor/` and the adapted upstream skills, except hand-written skill files listed in `HAND_WRITTEN`. The Benny sources stay in `vendor/`. A separate test checks the generated files for remaining Cursor and Grok wording.
-
-`test_every_template_declares_existing_skills_and_titled_automations` checks that every automation name in a template is a title with a space or an uppercase letter, so a slug cannot be passed as `--name`.
+The catalog tests check hand-written Orca terminology and references to unavailable host tools in executable instructions. Published frontmatter, historical memory and attribution retain their source wording. The Deno recipe tests compare each installed skill and memory fact, the Soul, onboarding, plugin identity and each disabled automation plan with its published recipe.
 
 ## How pstack-orca templates map onto this
 
@@ -161,7 +155,7 @@ Each template lives in `bots/<slug>/`. The build invokes `scripts/published_bots
 | Template file | What puts it into Orca | Where it ends up | Does Orca read it? |
 | --- | --- | --- | --- |
 | `template.json` → `name`, `purpose` | `pstack.py offer-bot` builds `orca bot create --offer --name … --purpose … --agent …` | The owner's Create bot card; the purpose becomes the first line of the seeded SOUL.md | Yes, through the command. The file itself is never copied. |
-| `template.json` → `skills` | `pstack.py install-bot` | A real folder per skill at `<home>/skills/<name>/`, copied from the package. A relative link that leaves the skill folder (the adapter line, the Benny originals in `vendor/`) is written as an absolute path into the package. `<home>/.pstack-orca/install.json` records a hash of each copy. | Yes. They are the bot's own skills, and Orca links them into `.claude/skills` and `.agents/skills`. |
+| `template.json` → `skills` | `pstack.py install-bot` | A real folder per skill at `<home>/skills/<name>/`, copied from the template's skills folder when present, otherwise from the package's shared skills folder. A relative link that leaves the skill folder (the adapter line, the Benny originals in `vendor/`) is written as an absolute path into the package. `<home>/.pstack-orca/install.json` records a hash of each copy. | Yes. They are the bot's own skills, and Orca links them into `.claude/skills` and `.agents/skills`. |
 | `template.json` → `includePstack` | `bot_templates.py`, when it writes the template's SOUL | A line in SOUL.md that names `<pstack>/skills/poteto-mode/SKILL.md`. `install-bot` writes the package's absolute path in place of `<pstack>`. The upstream pstack skills are not copied into the home. | Through SOUL.md |
 | `template.json` → `automations[].trigger` | `pstack.py automations --bot <name> --timezone <zone>` builds one `orca automations create --bot … --name <title> --trigger <cron> --timezone … --prompt … --disabled` per automation | An automation in Orca, disabled | Yes, once the command has run with `--apply` |
 | `template.json` → `automations[].on` | The same command with `--on "<source>.<event> …"` in place of `--trigger`. With `--apply` it first runs `orca automations trigger-options --bot <name> --json` and stops when the event is unknown or the bot has no connector for its source. | An automation in Orca, disabled | Yes, once the command has run with `--apply` |

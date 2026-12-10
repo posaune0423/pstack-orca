@@ -1,6 +1,6 @@
 ---
 name: engineering-lead-digest
-description: "Write the short status digest that replaces a stream of individual updates."
+description: Write the short status digest that replaces a stream of individual updates.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

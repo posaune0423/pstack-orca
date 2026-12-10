@@ -8,7 +8,7 @@ Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（�
 
 | 種類 | 数 | 場所 |
 | --- | --- | --- |
-| skill | 132 | [`skills/`](../skills/) |
+| skill | 121 | [`skills/`](../skills/) |
 | bot テンプレート | 15 | [`bots/`](../bots/) |
 | テンプレートが定義する automation | 7 | `bots/<id>/automations/` |
 | サブエージェント定義 | 2 | [`agents/`](../agents/) |
@@ -73,8 +73,8 @@ pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup --o
 | Brainmaxxing | 6 | 人が `/名前` で呼ぶ | brainmaxxing | `brainmaxxing-reflect`、`brainmaxxing-meditate` … |
 | Noodle | 36 | 人が `/名前` で呼ぶ | noodle | `noodle-plan`、`noodle-review` … |
 | bot の設計と点検 | 0 | 人が `/名前` で呼ぶ | Orca 用 | なし |
-| bot テンプレートの skill | 26 | bot やモデルが自分で使う | 公開 bot 原本と Benny | `samwise-garden`、`engineering-lead-decompose` … |
-| **合計** | **132** |  |  |  |
+| bot テンプレートの skill | 15 | bot やモデルが自分で使う | 公開 bot 原本と Benny | `samwise-garden`、`engineering-lead-decompose` … |
+| **合計** | **121** |  |  |  |
 
 <!-- /generated:skills -->
 
@@ -91,20 +91,20 @@ pstack の役割ごとに使うモデルは `python3 scripts/pstack.py setup --o
 | Bot | 何をする | 入る skill | Automation | もとにしたもの |
 | --- | --- | --- | --- | --- |
 | [benny](../bots/benny/) | 範囲を決めた issue 報告を振り分け、検証済みの再現、またはレビューできる下書きの修正につなぐ。 | `benny-orca-dispatch`、`benny-setup`、`benny-triage-issue-reports`、`benny-reproduce-and-fix-issues`。コード作業には pstack の `poteto-mode` を使う | Triage issue reports、Reproduce confirmed bugs | [上流のソース](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny) |
-| [bond](../bots/bond/) | 範囲を明示された機密の変換作業を 1 つ、保持する情報を最小限にして完了する。 | `bond-mission` | なし | [上流のソース](../vendor/grok-bots/bond.json) |
-| [den](../bots/den/) | 保護者が許可した依頼を、明示的に許可された家族の bot にだけ中継する。 | `den-relay` | なし | [上流のソース](../vendor/grok-bots/den.json) |
-| [dr eggbot](../bots/dr-eggbot/) | 目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。 | `design-orca-bot`、`make-bot-ui`、`automation-healthcheck`、`transcript-healthcheck`。コード作業には pstack の `poteto-mode` を使う | Transcript healthcheck、Automation healthcheck | [上流のソース](../vendor/grok-bots/dr-eggbot.json) |
+| [bond](../bots/bond/) | 範囲を明示された機密の変換作業を 1 つ、保持する情報を最小限にして完了する。 | なし | なし | [上流のソース](../vendor/grok-bots/bond.json) |
+| [den](../bots/den/) | 保護者が許可した依頼を、明示的に許可された家族の bot にだけ中継する。 | なし | なし | [上流のソース](../vendor/grok-bots/den.json) |
+| [dr eggbot](../bots/dr-eggbot/) | 目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。 | `design-orca-bot`、`make-bot-ui`、`automation-healthcheck`、`transcript-healthcheck`。コード作業には pstack の `poteto-mode` を使う | transcript-healthcheck、routine-healthcheck | [上流のソース](../vendor/grok-bots/dr-eggbot.json) |
 | [Engineering Lead](../bots/engineering-lead/) | 許可された範囲の開発作業を、タスクの分解から、レビューできる検証済みの結果まで受け持つ。 | `engineering-lead-onboard`、`engineering-lead-decompose`、`engineering-lead-chase`、`engineering-lead-pr-attribution`、`engineering-lead-digest` | なし | [上流のソース](../vendor/grok-bots/engineering-lead.json) |
-| [foreman](../bots/foreman/) | ある建設業の業務の積み残しを、具体的な少数の次の行動にする。 | `foreman-ops` | なし | [上流のソース](../vendor/grok-bots/foreman.json) |
-| [jobs](../bots/jobs/) | 製品の機能の方向性を、価値のある少数の選択肢に絞る。 | `jobs-feature-edit` | なし | [上流のソース](../vendor/grok-bots/jobs.json) |
-| [koala](../bots/koala/) | Kent C. Dodds の既存の発信先から、kody.codes を使い続けそうな MCP 開発者に届ける施策を提案する。 | `koala-launch` | なし | [上流のソース](../vendor/grok-bots/koala.json) |
-| [loom](../bots/loom/) | 関連するメールの文脈から返信の下書きを作る。送信もメールの整理もしない。 | `loom-webhook-ui`、`loom-inbox-ui`、`loom-context-draft` | Loom inbox | [上流のソース](../vendor/grok-bots/loom.json) |
-| [porshe](../bots/porshe/) | 回収できる既存の事業収入を見つけ、次の回収の手を特定する。 | `porshe-collectibles` | Weekday collectibles scan | [上流のソース](../vendor/grok-bots/porshe.json) |
+| [foreman](../bots/foreman/) | ある建設業の業務の積み残しを、具体的な少数の次の行動にする。 | なし | なし | [上流のソース](../vendor/grok-bots/foreman.json) |
+| [jobs](../bots/jobs/) | 製品の機能の方向性を、価値のある少数の選択肢に絞る。 | なし | なし | [上流のソース](../vendor/grok-bots/jobs.json) |
+| [koala](../bots/koala/) | Kent C. Dodds の既存の発信先から、kody.codes を使い続けそうな MCP 開発者に届ける施策を提案する。 | なし | なし | [上流のソース](../vendor/grok-bots/koala.json) |
+| [loom](../bots/loom/) | 関連するメールの文脈から返信の下書きを作る。送信もメールの整理もしない。 | `loom-webhook-ui`、`loom-inbox-ui` | Email inbox wake | [上流のソース](../vendor/grok-bots/loom.json) |
+| [porshe](../bots/porshe/) | 回収できる既存の事業収入を見つけ、次の回収の手を特定する。 | なし | Inbox money scan | [上流のソース](../vendor/grok-bots/porshe.json) |
 | [samwise](../bots/samwise/) | 範囲を決めたコードベースを改善し、確認できた再発する欠陥を 1 つずつ、残り続けるチェックにする。 | `samwise-getting-started`、`samwise-garden`。コード作業には pstack の `poteto-mode` を使う | なし | [上流のソース](../vendor/grok-bots/samwise.json) |
-| [stank](../bots/stank/) | オーナーが選んだ現地時刻に、短いシャワーのリマインダーを送る。 | `stank-reminder` | Evening shower reminder | [上流のソース](../vendor/grok-bots/stank.json) |
+| [stank](../bots/stank/) | オーナーが選んだ現地時刻に、短いシャワーのリマインダーを送る。 | なし | Shower reminder | [上流のソース](../vendor/grok-bots/stank.json) |
 | [tinkabot](../bots/tinkabot/) | API を Cursor／Agent Plugin にまとめ、ローカルで検証し、所属に応じて公開先を選ぶ。 | `wrap-api-as-plugin`、`prove-plugin-local`、`publish-plugin`。コード作業には pstack の `poteto-mode` を使う | なし | [上流のソース](../vendor/grok-bots/tinkabot.json) |
-| [떡이](../bots/tteoki/) | オーナーの SNS アカウントを根拠にもとづいて見直し、次の投稿の下書きを 1 つに絞って作る。 | `tteoki-account-edit` | なし | [上流のソース](../vendor/grok-bots/tteoki.json) |
-| [wing](../bots/wing/) | ユーザーが渡した文脈から、事実に沿ったデーティングアプリの文面を下書きする。 | `wing-draft` | なし | [上流のソース](../vendor/grok-bots/wing.json) |
+| [떡이](../bots/tteoki/) | オーナーの SNS アカウントを根拠にもとづいて見直し、次の投稿の下書きを 1 つに絞って作る。 | なし | なし | [上流のソース](../vendor/grok-bots/tteoki.json) |
+| [wing](../bots/wing/) | ユーザーが渡した文脈から、事実に沿ったデーティングアプリの文面を下書きする。 | なし | なし | [上流のソース](../vendor/grok-bots/wing.json) |
 
 <!-- /generated:bots -->
 
@@ -122,11 +122,11 @@ Orca の automation は、人が入力しなくても bot の実行を始める�
 | --- | --- | --- | --- |
 | Triage issue reports | benny | オーナーが選ぶ（例: `on:slack.message in=<#channel>`） | 停止中 |
 | Reproduce confirmed bugs | benny | オーナーが選ぶ（例: `on:slack.message in=<#channel>`） | 停止中 |
-| Transcript healthcheck | dr eggbot | スケジュール `44 8 * * 1-5` | 停止中 |
-| Automation healthcheck | dr eggbot | スケジュール `49 8 * * 1` | 停止中 |
-| Loom inbox | loom | イベント `webhook.call` | 停止中 |
-| Weekday collectibles scan | porshe | スケジュール `0 8 * * 1-5` | 停止中 |
-| Evening shower reminder | stank | スケジュール `0 20 * * *` | 停止中 |
+| transcript-healthcheck | dr eggbot | スケジュール `44 8 * * 1-5` | 停止中 |
+| routine-healthcheck | dr eggbot | スケジュール `49 8 * * 1` | 停止中 |
+| Email inbox wake | loom | イベント `webhook.call` | 停止中 |
+| Inbox money scan | porshe | スケジュール `0 8 * * 1-5` | 停止中 |
+| Shower reminder | stank | スケジュール `0 20 * * *` | 停止中 |
 
 <!-- /generated:automations -->
 

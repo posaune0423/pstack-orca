@@ -1,6 +1,8 @@
 ---
 name: engineering-lead-onboard
-description: "First-run setup: learn which repos, work tracker, review norms, bot identity, and digest channel to use, then configure the weekday chase automation."
+description: >-
+  First-run setup: learn which repos, work tracker, review norms, bot identity,
+  and digest channel to use, then turn on the weekday chase routine.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

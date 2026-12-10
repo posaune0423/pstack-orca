@@ -1,6 +1,8 @@
 ---
 name: wrap-api-as-plugin
-description: "Use when wrapping an HTTP API, OpenAPI/spec, or \"wrap X\" into a Cursor/Agent Plugin (MCP + skills). Prefer before scaffolding files."
+description: >-
+  Use when wrapping an HTTP API, OpenAPI/spec, or "wrap X" into a Cursor/Agent
+  Plugin (MCP + skills). Prefer before scaffolding files.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

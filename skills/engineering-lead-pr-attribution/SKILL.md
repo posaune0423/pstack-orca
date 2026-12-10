@@ -1,6 +1,8 @@
 ---
 name: engineering-lead-pr-attribution
-description: "Open and update PRs correctly when working as a bot identity, including co-author trailers for the requesting human."
+description: >-
+  Open and update PRs correctly when working as a bot identity, including
+  co-author trailers for the requesting human.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

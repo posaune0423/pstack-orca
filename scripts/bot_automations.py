@@ -17,6 +17,13 @@ PLACEHOLDER = re.compile(r"<[^<>\s]+>")
 THREAD_SOURCES = {"slack", "github", "linear"}
 # The service `orca bot connectors --offer` takes for a source of events.
 OFFER = {"gmail": "google", "calendar": "google"}
+# Earlier releases recorded their display titles as the only identity in receipts.
+PUBLISHED_NAMES = {
+    "dr-eggbot": {"Transcript healthcheck": "transcript-healthcheck", "Automation healthcheck": "routine-healthcheck"},
+    "loom": {"Loom inbox": "Email inbox wake"},
+    "porshe": {"Weekday collectibles scan": "Inbox money scan"},
+    "stank": {"Evening shower reminder": "Shower reminder"},
+}
 
 
 def owner_choices(pairs):
@@ -76,7 +83,9 @@ def automations(args):
             done = [json.loads(line)["name"] for line in receipt.read_text().splitlines() if line.strip()] if receipt.exists() else []
         except (ValueError, KeyError, TypeError):
             raise ValueError(f"Receipt {receipt} has a line that is not an automation record. Fix or move the file; nothing was created.")
-        todo = [command for command in plan if command[command.index("--name") + 1] not in done]
+        aliases = PUBLISHED_NAMES.get(template.id, {})
+        registered = {aliases.get(name, name) for name in done}
+        todo = [command for command in plan if command[command.index("--name") + 1] not in registered]
         if check and any("--on" in command for command in todo):
             # An event reaches a bot only through a connector its owner set up, so ask Orca before creating the rule.
             options = json.loads(subprocess.run(check, check=True, capture_output=True, text=True).stdout)["result"]

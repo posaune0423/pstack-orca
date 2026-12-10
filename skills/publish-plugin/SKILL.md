@@ -1,6 +1,9 @@
 ---
-name: publish-plugin
-description: "Use when publishing a Cursor/Agent Plugin: ask once if they work at the company/service — yes → Marketplace, no/unsure → cursor.directory. Trust their answer; approve gate still blocks submit."
+name: publish-cursor-plugin
+description: >-
+  Use when publishing a Cursor/Agent Plugin: ask once if they work at the
+  company/service — yes → Marketplace, no/unsure → cursor.directory. Trust their
+  answer; approve gate still blocks submit.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
@@ -41,7 +44,7 @@ Shared preconditions (both destinations):
 
 Primary path when they say no / unsure. Listing flow (from cursor/community-plugins):
 
-1. Public GitHub repo ready (create with `gh` in an authorized repo worktree if needed; no secrets in the tree).
+1. Public GitHub repo ready (create with `gh` in an authorized Orca worktree if needed; no secrets in the tree).
 2. Open https://cursor.directory/plugins/new (owner signed in via GitHub or Google; let the owner sign in through the browser).
 3. Paste the GitHub repo URL — the site auto-detects Open Plugins components (rules, MCP, skills, agents, hooks, LSP).
 4. Preview what was detected. Fix the repo if detection misses something, then refresh.

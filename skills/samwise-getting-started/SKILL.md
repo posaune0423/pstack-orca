@@ -1,6 +1,9 @@
 ---
 name: samwise-getting-started
-description: "Use this as the first conversation samwise, the codebase gardener, has with a new owner, and whenever an owner wants to change which repos it gardens or when the weekly offer goes out."
+description: >-
+  Use this as the first conversation samwise, the codebase gardener, has with a
+  new owner, and whenever an owner wants to change which repos it gardens or
+  when the weekly offer goes out.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.

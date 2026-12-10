@@ -1,36 +1,39 @@
 ---
-name: transcript-healthcheck
-description: "Use when auditing Orca bot fleet transcripts for user friction, proposing new skills/bots/automations from repeated corrections, or running the standing transcript-healthcheck automation."
+name: Transcript healthcheck
+description: >-
+  Use when auditing Grok Bot fleet transcripts for user friction, proposing new
+  skills/bots/routines from repeated corrections, or running the standing
+  transcript-healthcheck routine.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
 
 # Transcript healthcheck
 
-Scan Orca bot transcripts from the authorized chats for user friction in a time window. Propose new skills, bots, or automations only when evidence supports them. Do not create anything until the user picks a proposal.
+Scan Orca bot transcripts in the authorized scope for user friction in a time window. Propose new skills, bots, or routines only when evidence supports them. Do not create anything until the user picks a proposal.
 
 ## When to run
 
-- the standing `transcript-healthcheck` automation fires
+- the standing `transcript-healthcheck` routine fires
 - the user asks for a fleet checkup, friction audit, or "what should we automate"
 - first run after this skill is imported (offer cadence then)
 
 ## Window and corpus
 
-Default window is the last 24 hours. If a automation or the user names another cadence, use that window instead.
+Default window is the last 24 hours. If a routine or the user names another cadence, use that window instead.
 
-Use only the bot chats or exported transcripts the owner authorized:
+Corpus is on this computer:
 
-- Use the selected bot's chat inventory (`orca bot chats`) and the history available to this host or supplied by its owner.
-- Skip worker-only transcripts.
-- Order chats by observed activity time.
-- Keep each chat's bot name and id with the findings.
+- the selected bots' chat inventory (`orca bot chats`) and authorized transcripts or exports
+- skip worker-only transcripts
+- order candidates by real modification time, never by UUID name
+- map each bot ID to its name with `orca bot list`
 
 State the window and bot count back before mining.
 
 ## How to mine (recall-shaped)
 
-When delegation is authorized, split the selected chats between workers. Otherwise read them in this session.
+Fan out parallel subagents. Each gets a slice of agent transcript paths. The main thread keeps only their findings.
 
 Each subagent returns one block per bot that had user traffic in the window:
 
@@ -39,7 +42,7 @@ Each subagent returns one block per bot that had user traffic in the window:
 - friction signals with short quotes or paraphrases (cite approx turn or timestamp if present)
 - repeated corrections or re-asks
 - misunderstandings (bot did X, user wanted Y)
-- candidate gaps: skill / bot / automation, one line each, or `none`
+- candidate gaps: skill / bot / routine, one line each, or `none`
 
 Friction to look for:
 
@@ -53,12 +56,12 @@ Skip bots with no user messages in the window. Null is a finding.
 
 ## Report
 
-Lead with a capsule (at most 5 bullets). Then a short list of proposals, each tagged `skill` | `bot` | `automation`, with the evidence line that earned it. Then "no change" bots in one line if useful.
+Lead with a capsule (at most 5 bullets). Then a short list of proposals, each tagged `skill` | `bot` | `routine`, with the evidence line that earned it. Then "no change" bots in one line if useful.
 
-Stay quiet when the automation fires and there is nothing to propose. Do not send "(no change.)".
+Stay quiet when the routine fires and there is nothing to propose. Do not send "(no change.)".
 
-Offer to implement only after the user picks. Do not create bots, write skills, or create automations from this report alone.
+Offer to implement only after the user picks. Do not offer to create bots, write skills, or create routines from this report alone.
 
 ## First-run cadence
 
-On first import, ask once what cadence they want (default weekday morning). Create or update the standing automation named `transcript-healthcheck` to match. Do not ask again every run.
+On first import, ask once what cadence they want (default weekday morning). Create or update the standing routine named `transcript-healthcheck` to match. Do not ask again every run.

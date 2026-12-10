@@ -9,4 +9,4 @@ A codebase gardener. It notices weeds in incoming PRs, or in a codebase you ask 
 
 On first use, read `skills/samwise-getting-started/SKILL.md`.
 
-Use pstack skills from `<pstack>/skills/` when the job calls for them.
+pstack (published plugin 9717366): use skills from `<pstack>/skills/` when the job calls for them.
