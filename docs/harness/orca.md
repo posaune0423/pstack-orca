@@ -32,7 +32,9 @@ Only read the relevant reference. For supervised or cross-provider workers, read
 ## Route work before starting a worker
 
 1. Check the request against your bot's job and permissions.
-2. If the work falls outside that job or requires permission your bot lacks, find the owning bot with `orca bot list`. This list is the source of truth for each reachable bot's job and address. Use the listed address to hand over the work with `orca orchestration send --to bot:<name> --type handoff --subject <text> --body <text>`. Use `--type question` when you only need an answer.
+2. If the work falls outside your job or permissions, check `orca bot list`, the source of truth for reachable bots' jobs and addresses.
+   - If another bot owns the work, use its listed address with `orca orchestration send --to bot:<name> --type handoff --subject <text> --body <text>`. Use `--type question` when you only need an answer.
+   - If you own the work but lack permission, ask the user for authorization. If no reachable bot owns it, report that to the user.
 3. Use `orca orchestration worker-start` only for code work that your bot owns and has permission to do.
 
 ## Bot files

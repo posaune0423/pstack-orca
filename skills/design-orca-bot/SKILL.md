@@ -9,8 +9,8 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 1. Identify one job. Inspect the user's existing requirements and `orca bot list --json` before asking for facts already available. Ask only for missing decisions: what starts it, the result, its audience, and actions it must never take. A bot that drafts does not send; a bot that scouts does not post.
 2. Write a reviewable SOUL with the job, inputs, outputs, evidence standard, quiet/no-op behavior, voice and anti-jobs. Match the user's requested language. Keep broad tooling out of the Soul unless it changes the bot's decisions.
-   State the job in the SOUL's first paragraph so other bots can find it with `orca bot list`. Tell the bot to check its job and permissions first. If either rules out the work, find the owning bot in that list and hand it the work, or send a question if only an answer is needed.
-   Reserve workers for code work the bot owns and has permission to do.
+   State the job in the SOUL's first paragraph so it appears in `orca bot list`. Tell the bot to check its job and permissions first. For work another listed bot owns, send a handoff, or a question if only an answer is needed.
+   If the bot owns the work but lacks permission, ask the user for authorization. If no reachable bot owns it, tell the user. Reserve workers for code work the bot owns and has permission to do.
 3. For a coding bot, name the poteto-mode skill and its worker file in the Soul by real absolute path. Require verification, small scope and evidence. Do not force an unavailable model or a particular CLI.
 4. Choose the smallest tool set and an installed agent from `orca agent installed --json`. Use live provider model IDs only when the user wants an override. Explain any missing capability. A template never contains a credential.
 5. Propose the new bot through `orca bot create --offer --name '<name>' --purpose '<one sentence>' --agent <detected-id> --json`. Creation occurs only when the owner accepts the Orca card. Do not manufacture a bot ID or runtime-owned bot.json.
