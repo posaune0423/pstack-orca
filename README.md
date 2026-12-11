@@ -7,11 +7,23 @@
 <img src="docs/assets/hero.svg" width="800" alt="An orca breaching above a stack of sea charts" />
 
 [![CI](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml/badge.svg)](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml)
-[![Package license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Package license: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](LICENSE)
 
 [Skills](#skills) · [Bots](#bots) · [日本語](docs/README.ja.md)
 
 </div>
+
+## Quick start
+
+Paste this prompt into your agent.
+
+```text
+Read https://raw.githubusercontent.com/posaune0423/pstack-orca/main/docs/setup.md
+and follow it step by step to set up pstack-orca for me.
+Ask me which skills and bots I want before installing anything.
+```
+
+## How it works
 
 Use Lauren Tan’s [pstack](https://github.com/cursor/plugins/tree/main/pstack) when you want your coding agent to follow a workflow, such as reviewing a PR. The skills work on their own. When you want an agent dedicated to one job, copy one of her published bots into [Orca](https://github.com/stablyai/orca). The collection also includes Benny, adapted from pstack’s bug-triage workflows.
 
@@ -47,7 +59,7 @@ npx skills add posaune0423/pstack-orca
 | Claude Code or Codex | Use the command above. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
 | Claude Code plugin | Run `/plugin marketplace add posaune0423/pstack-orca` once, then `/plugin install pstack-orca@pstack-orca`. | `/pstack-orca:poteto-mode` |
 | Google Antigravity | Run `npx skills add posaune0423/pstack-orca --agent antigravity` and select `poteto-mode`. | `/poteto-mode` |
-| Gemini CLI | Follow the [extension guide](docs/harness/gemini.md). | Ask Gemini to activate `poteto-mode`. |
+| Gemini CLI | Run `npx skills add posaune0423/pstack-orca --agent gemini-cli`. | Ask Gemini to activate `poteto-mode`. |
 
 Try asking your agent to use `poteto-mode` to review a pull request.
 
@@ -79,4 +91,4 @@ Choose **Copy in Orca** to install a bot with its instructions and skills. The t
 
 After installation, tell your agent to **follow [docs/setup.md](docs/setup.md)** to configure the bot’s connections and schedules.
 
-[Maintainer guide](docs/maintaining.md) · [Credits and licenses](docs/NOTICE.md)
+[Maintainer guide](docs/CONTRIBUTING.md) · [Credits and licenses](docs/NOTICE.md)

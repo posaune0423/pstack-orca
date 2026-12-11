@@ -1,20 +1,12 @@
-# Set up pstack-orca after installation
+# Set up pstack-orca
 
-Follow the steps for the skills or bot the owner installed. Work in the target workspace for skills and in the copied bot’s own Orca chat for its connections. Use the owner’s existing choices when available.
+Ask which skills and bots the owner wants and which coding agent they use. Install only their selections. Resolve relative links against the URL of this guide.
 
-## 1. Locate the installed files
+## 1. Install the selected skills and bots
 
-- **Skills only.** Confirm the host can find `poteto-mode`. With a Skills CLI install, use the revision in the project’s `skills-lock.json` to resolve shared files in a matching checkout or on GitHub. The Claude Code plugin includes the shared files. Read the [runtime adapter](harness/runtime.md). For custom role or model choices, follow [model setup](models.md). For Brainmaxxing’s starter vault or Noodle’s runtime, follow the [collection guide](harness/collections.md). Skills-only setup ends here.
-- **Copied bot.** Identify its template in the [bot table](../README.md#bots) and read its installed Soul and first-use skill, if specified. For Dr. EggBot, Samwise, Tinkabot and Benny, verify that the pstack paths referenced by the installed bot resolve. Portable copies use links pinned to a published revision.
-- **Bot from a checkout.** Use the [template installer](bots.md#1-propose-the-bot) if the owner chose a local install.
-
-If you need the registration script, use Deno 2.9 or later. Run the script from a separate pstack-orca checkout. Find the commit SHA in a pinned pstack-orca link in the copied Soul or a skill. Reuse a checkout at that SHA, or run the following in a temporary directory after replacing the placeholder. If the copy contains no pinned link, confirm the source revision with the publisher before registering missing entries.
-
-```sh
-git clone https://github.com/posaune0423/pstack-orca.git
-cd pstack-orca
-git switch --detach "<published commit SHA>"
-```
+- **Skills.** Use the [README install table](../README.md#install) in the owner’s target workspace. With the Skills CLI, pass the chosen names after `--skill` and `--agent <agent>` for their host. For the full Claude Code plugin, use the two marketplace commands in the table. Confirm the selected skills appear in the host. Resolve shared files on GitHub at the revision in `skills-lock.json` when the installed skill refers to them. The plugin includes those files.
+- **Bots.** Open the selected [Copy in Orca links](../README.md#bots) and have the owner accept each copy in Orca. Continue from that bot’s chat with its installed Soul and first-use skill. Dr. EggBot, Samwise, Tinkabot and Benny reference pstack. Follow the pinned links in the copy when loading their shared workflows.
+- For skills alone, setup is complete. If the owner wants custom models, include `setup-pstack` in their skill selection and invoke it in the host.
 
 ## 2. Set the inputs for this bot
 
@@ -46,10 +38,6 @@ git switch --detach "<published commit SHA>"
 <!-- /generated:automations -->
 
 1. Run `orca automations list --json` and look for these names on the **copied bot**. Inspect each match with `orca automations show <id> --json`. Reuse its ID. For an imported schedule, set the owner’s IANA timezone with `orca automations edit <id> --timezone <zone> --disabled`. For imported Benny events, run `orca automations edit <id> --on "slack.message in=<channel-id>" --results-to thread --disabled` with the approved channel ID. Leave existing owner-managed automations as configured unless the owner requested changes.
-2. For missing entries, preview the template’s commands. Substitute the actual template folder name, bot name and owner’s timezone. Omit `--timezone` for event-only templates. For Benny, pass both named `--choose` values from its guide with the agreed Slack channel.
-
-   ```sh
-   deno run -A scripts/pstack.ts automations --template <template> --bot "<bot name>" --timezone "<IANA zone>"
-   ```
-3. Inspect `commands` and `needsChoice` in the preview. If all planned entries are missing, repeat the command with `--apply --receipt "<bot-home>/.pstack-orca/automations.jsonl"`. Reuse that receipt on retries. If only some entries are missing, use the preview’s `connectorCheck` to verify availability and connection for any event trigger, then execute only the missing create commands from the preview, including `--disabled`. The receipt tracks script-created entries and cannot recognize imported copies by itself.
+2. If an entry is missing, fetch its recipe at `https://raw.githubusercontent.com/posaune0423/pstack-orca/<revision>/bots/<template>/template.json`. Use the revision linked from the copied bot, or `main` for the current published template. In its `automations` array, find the matching name and fetch the `prompt` file relative to the template URL. Use the fetched text as the prompt for the new automation.
+3. Register only the missing entry with `orca automations create --bot "<copied bot name>" --name "<recipe name>" --prompt "<fetched prompt text>" --trigger "<recipe cron>" --timezone "<owner’s IANA zone>" --disabled --json`. Pass the prompt as one literal argument. For events, use `--on "<recipe event>"` instead of the schedule and timezone options. Check that the event source is connected with `orca automations trigger-options --bot "<copied bot name>" --json`. For Benny’s Slack rules, use `--on "slack.message in=<approved channel ID>" --results-to thread`. After an interrupted registration, list the copied bot’s automations again before retrying.
 4. Read back each ID, trigger, destination, enabled state and timezone with `orca automations show <id> --json`. Summarize what is ready and any missing owner choices. Enable specific automations only when the owner requests it. Orca’s version-matched command reference is available with `orca skills get orca-cli --reference automations`.

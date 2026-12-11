@@ -7,11 +7,23 @@
 <img src="assets/hero.svg" width="800" alt="海図の束から飛び出すシャチ" />
 
 [![CI](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml/badge.svg)](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml)
-[![パッケージのライセンス: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE)
+[![パッケージのライセンス: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](../LICENSE)
 
 [スキル](#スキル) · [Bot](#bot) · [English](../README.md)
 
 </div>
+
+## クイックスタート
+
+次の文をエージェントに貼り付けてください。
+
+```text
+https://raw.githubusercontent.com/posaune0423/pstack-orca/main/docs/setup.md を読み、
+手順に沿って pstack-orca をセットアップしてください。
+インストールを始める前に、使いたいスキルと bot を私に確認してください。
+```
+
+## pstack-orca でできること
 
 普段のコーディングエージェントに PR レビューなどの手順を教えたいときは、Lauren Tan のスキル集 [pstack](https://github.com/cursor/plugins/tree/main/pstack) を使えます。スキルだけで動きます。ひとつの仕事を専任のエージェントに任せたいときは、Lauren が公開した bot を [Orca](https://github.com/stablyai/orca) にコピーできます。pstack の不具合調査ワークフローを移植した Benny も含まれています。
 
@@ -47,7 +59,7 @@ npx skills add posaune0423/pstack-orca
 | Claude Code または Codex | 上のコマンドを実行します。 | Claude Code は `/poteto-mode`、Codex は `$poteto-mode` |
 | Claude Code プラグイン | 初回に `/plugin marketplace add posaune0423/pstack-orca` を実行し、続けて `/plugin install pstack-orca@pstack-orca` を実行します。 | `/pstack-orca:poteto-mode` |
 | Google Antigravity | `npx skills add posaune0423/pstack-orca --agent antigravity` を実行し、`poteto-mode` を選びます。 | `/poteto-mode` |
-| Gemini CLI | [拡張機能の導入手順](harness/gemini.md)に従います。 | Gemini に `poteto-mode` を呼び出すよう頼みます。 |
+| Gemini CLI | `npx skills add posaune0423/pstack-orca --agent gemini-cli` を実行します。 | Gemini に `poteto-mode` を呼び出すよう頼みます。 |
 
 たとえば、エージェントに「`poteto-mode` を使ってこの PR をレビューして」と頼めます。
 
@@ -79,4 +91,4 @@ npx skills add posaune0423/pstack-orca
 
 導入後はエージェントに「**[docs/setup.md](setup.md) に従って設定して**」と頼むと、bot の接続先やスケジュールを設定できます。
 
-[メンテナーガイド](maintaining.md) · [クレジットとライセンス](NOTICE.md)
+[メンテナーガイド](CONTRIBUTING.md) · [クレジットとライセンス](NOTICE.md)

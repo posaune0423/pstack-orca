@@ -285,7 +285,7 @@ export function documents(outputs: Files, collections: Record<string, string>) {
     "docs/README.ja.md": ["skills", "bots"],
     "docs/INVENTORY.md": ["all-skills"],
     "docs/setup.md": ["automations"],
-    "docs/maintaining.md": ["upstream"],
+    "docs/CONTRIBUTING.md": ["upstream"],
   };
   for (const [doc, required] of Object.entries(sections)) {
     const seen: string[] = [];

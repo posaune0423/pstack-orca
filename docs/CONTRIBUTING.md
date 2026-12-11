@@ -8,6 +8,8 @@ deno task check  # type-check and verify generated files and tables
 deno task test
 ```
 
+To regenerate the README illustration, run the command at the top of [hero.ts](assets/hero.ts). It uses a pinned [Inter font under SIL OFL 1.1](https://github.com/google/fonts/blob/e1d6480102fed30739fead0faee463101f892c8f/ofl/inter/OFL.txt) and writes the lettering as SVG paths.
+
 ## Repository layout
 
 | Path | What it holds | Changed by |
@@ -83,9 +85,59 @@ When the build stops after a sync:
 | A test finds Cursor or Grok wording in a generated file | Add a term to `scripts/host-terms.json`. Never edit the generated file. The table rewords the files copied from `vendor/pstack/`. A wrapper skill's `description` is taken from the original as it is, so a hit there is fixed where the wrapper is made: `wrappers()` in `scripts/build.ts`, or `outputs()` in `scripts/bot_templates.ts`. |
 | `Unused entry in scripts/host-terms.json` | Upstream reworded that passage. Update or delete the entry. |
 
+## Prepare a publishing bot from a checkout
+
+Run these commands in the public revision of pstack-orca that you intend to share. Use Deno 2.9 or later. The commands preview their changes until you pass `--apply`.
+
+### 1. Propose the bot
+
+```sh
+deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
+```
+
+This prints the `orca bot create --offer` command. From an authorized Orca bot chat, add `--apply` to show the owner the Create bot card. The bot exists once the owner accepts it.
+
+### 2. Install the template into the bot's folder
+
+```sh
+deno run -A scripts/pstack.ts install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
+```
+
+Replace the path with the existing bot folder containing `bot.json`, and keep the bot idle. The preview's `requiredFlags` lists `--replace-soul` when the Soul differs. Orca seeds a Soul at creation, so after reviewing it, repeat the command with `--apply --replace-soul`. What it writes:
+
+| In the bot's folder | What happens |
+| --- | --- |
+| `SOUL.md` | Written from the template. A Soul that differs is replaced only with `--replace-soul`; the first one replaced is saved as `.pstack-orca/SOUL.original.md`, a later one as `SOUL.replaced-<time>.md`. |
+| `MEMORY.md` | Keeps the owner's facts and adds a pointer to the published notes when present. |
+| `memory/<template>.md` | Full published memory. Choose this topic under **Include memory** when sharing. An upgrade moves intact legacy entries out of `MEMORY.md`. If an entry was forgotten or edited, use a fresh bot home to publish the complete recipe. |
+| `skills/<name>/` | The template's own skills, copied as real folders, which is where Orca looks for a bot's skills; Orca then links them for the agents. Only this template's skills are copied. |
+| `bot.json`, `AGENTS.md`, `CLAUDE.md` | Never touched. They are Orca's. |
+| `.pstack-orca/install.json` | What was installed, so a later run can tell its own copies from edited ones. |
+
+The Soul and automation prompts name the installed skills relative to the bot folder. By default, references to the package point to your local checkout so the bot can read them offline.
+
+Run `install-bot` again to update the template, or after moving a checkout used in local mode. It refreshes the skills it installed and refuses one that was edited in the bot's folder. If the Soul changes, including when switching modes, use `--replace-soul` after reviewing the preview. Links made by an earlier version of the installer are removed. Previously copied skill folders outside the current template are kept so that an update preserves owner edits and skills from other templates. Automation prompts are not copied; they stay in this package and reach Orca through the next command.
+
+### 3. Register the automations
+
+```sh
+deno run -A scripts/pstack.ts automations --template dr-eggbot --bot "<bot name>" --timezone UTC
+```
+
+Adding `--apply --receipt /absolute/path/to/automations.jsonl` registers them **disabled** and records the returned ids. An existing receipt also recognizes the five former display names. Inspect the recorded IDs to update an existing automation's prompt or title. To migrate Loom from an earlier trigger, disable the old automation in Orca, back up the receipt and remove only its `Loom inbox` entry. Rerun registration and verify that the new, disabled `Email inbox wake` uses `webhook.call` before enabling it. Choose the audit scope and enable each automation in Orca only when you want it to run.
+
+Some templates leave what starts an automation to the owner. The plan lists those under `needsChoice`, with suggestions, and creates nothing for them. Choose a schedule or an event rule for each:
+
+```sh
+deno run -A scripts/pstack.ts automations --template benny --bot benny \
+  --choose "Triage issue reports=on:slack.message in=#bugs"
+```
+
+For an event rule, `--apply` first asks Orca (`orca automations trigger-options --bot <name>`) whether the event exists and the bot has that connector. Without the connector it stops and names the command that offers it, `orca bot connectors --offer <service>` (`google` for Gmail and Calendar events).
+
 ## Publishing bot share links
 
-1. Start with a fresh publishing bot home named for the template. Use the [checkout installer](bots.md) at the merged, public commit on `main`. Pass `--portable` on both the preview and apply commands. Verify the printed GitHub link resolves to that commit.
+1. Start with a fresh publishing bot home named for the template. Use the [checkout installer](#prepare-a-publishing-bot-from-a-checkout) at the merged, public commit on `main`. Pass `--portable` on both the preview and apply commands. Verify the printed GitHub link resolves to that commit.
 2. Register the template’s automations disabled. Pass `--timezone UTC` when registering schedules in the publishing copy. Recipients choose their own timezone during setup.
 3. In Orca, open **Settings → Sharing → Create copy link**. Select only the template’s skills and automations. Under **Include memory**, select only `memory/<template>.md` if present. Exclude personal notes and connections. Store the resulting URL under the template ID in `shareLinks` in `scripts/lauren-bots.json` and rebuild.
 4. After a template or vendor update reaches `main`, reinstall the publishing copy at the new revision. Preview the template’s automation commands again. Registration skips entries in the receipt, so compare the existing IDs with the preview and use `orca automations edit <id>` to update changed prompts, triggers and destinations in place. Register missing entries disabled. Read back each ID with `orca automations show <id> --json`. In **Settings → Sharing → Manage sharing**, select the current template entries and choose **Update link** to keep the existing URL.

@@ -1,6 +1,6 @@
 # Orca bot layout
 
-What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates map onto that. The repository's own folders are in the [maintainer guide](../maintaining.md#repository-layout). Read this before changing `install-bot` (`scripts/bot_install.ts`), a file under `bots/`, or anything that writes into a bot home.
+What Orca expects in a bot's home folder, which file names and terms it uses, what it keeps outside the folder, and how the pstack-orca templates map onto that. The repository's own folders are in the [maintainer guide](../CONTRIBUTING.md#repository-layout). Read this before changing `install-bot` (`scripts/bot_install.ts`), a file under `bots/`, or anything that writes into a bot home.
 
 ## What this was checked against
 
