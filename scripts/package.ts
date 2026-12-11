@@ -40,7 +40,9 @@ export function pathOrder(a: string, b: string) {
   );
 }
 export function files(dir: string): string[] {
-  return Array.from(Deno.readDirSync(dir)).filter((d) => !junk.has(d.name))
+  return Array.from(Deno.readDirSync(dir)).filter((d) =>
+    !junk.has(d.name) && !(d.isDirectory && d.name === "node_modules")
+  )
     .flatMap((d) =>
       d.isDirectory ? files(join(dir, d.name)) : [join(dir, d.name)]
     ).sort(pathOrder);
