@@ -58,6 +58,11 @@ function sameInventory(left: string[], right: string[], label: string) {
   }
 }
 
+// Gmail is carried by Orca's Google connector. The pstack plugin contributes skills.
+export function pluginConnector(name: string, pluginId: string) {
+  return name === "Gmail" && pluginId === "45893410" ? "google" : undefined;
+}
+
 export function outputs() {
   const files: Record<string, string> = {};
   const skillNames = new Set<string>();
@@ -135,7 +140,7 @@ export function outputs() {
     }
     const dependencies = recipe.plugins.map((plugin) => plugin.name);
     for (const { name, pluginId, description } of recipe.plugins) {
-      if (name === "Gmail" && pluginId === "45893410") {
+      if (pluginConnector(name, pluginId) === "google") {
         soul.push(
           `Gmail (published plugin ${pluginId}): ${
             adapt(description)

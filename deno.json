@@ -1,10 +1,15 @@
 {
+  "imports": {
+    "@std/tar/untar-stream": "jsr:@std/tar@0.1.8/untar-stream",
+    "yaml": "npm:yaml@2.8.3"
+  },
   "tasks": {
     "fmt": "deno fmt",
     "lint": "deno lint",
     "build": "deno run --allow-read --allow-write scripts/build.ts",
     "check": "deno check scripts/*.ts scripts/collections/*.ts tests/*.ts && deno run --allow-read scripts/build.ts --check",
-    "test": "deno test -A tests"
+    "test": "deno test -A tests",
+    "check-shares": "deno run --allow-read scripts/build.ts --check && deno run --allow-env=LOG_TOKENS,LOG_STREAM --allow-net --allow-read --allow-write --allow-run=git scripts/check_shares.ts"
   },
   "fmt": { "include": ["scripts/**/*.ts", "tests/**/*.ts", "deno.json"] },
   "lint": { "include": ["scripts/**/*.ts", "tests/**/*.ts"] }

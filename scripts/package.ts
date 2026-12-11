@@ -187,7 +187,12 @@ export function automation(a: Automation, where: string): Automation {
 export interface Template {
   name: string;
   purpose: string;
-  source: { url: string; creator: string; attribution: string };
+  source: {
+    url: string;
+    creator: string;
+    attribution: string;
+    plugins?: { name: string; pluginId: string }[];
+  };
   includePstack?: boolean;
   skills: string[];
   automations: Automation[];
