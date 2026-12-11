@@ -89,6 +89,6 @@ Choose **Copy in Orca** to install a bot with its instructions and skills. The t
 
 <!-- /generated:bots -->
 
-After installation, tell your agent to **follow [docs/setup.md](docs/setup.md)** to configure the bot’s connections and schedules.
+Ask your agent to **follow [docs/setup.md](docs/setup.md)** to check which bots you have, send the missing copy links together, and configure the bots you approve.
 
 [Maintainer guide](docs/CONTRIBUTING.md) · [Credits and licenses](docs/NOTICE.md)
