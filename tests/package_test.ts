@@ -358,6 +358,11 @@ Deno.test("bot install preserves reviewed content, memory, archives and skill ow
     assert.equal(cli([...args, "--apply"]).memoryLinesAdded, 0);
     const s = join(d, "skills", entries(join(d, "skills"))[0], "SKILL.md"),
       rec = join(d, ".pstack-orca/install.json");
+    const dependency = join(dirname(s), "node_modules/local/package.json");
+    save(dependency, "{}");
+    assert.throws(() => cli([...args, "--apply"]), /Existing skill differs/);
+    assert.equal(Deno.readTextFileSync(dependency), "{}");
+    Deno.removeSync(join(dirname(s), "node_modules"), { recursive: true });
     save(s, "owner edit");
     assert.throws(() => cli([...args, "--apply"]), /Existing skill differs/);
     assert.equal(Deno.readTextFileSync(s), "owner edit");

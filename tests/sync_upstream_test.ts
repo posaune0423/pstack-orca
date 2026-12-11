@@ -121,6 +121,12 @@ Deno.test("real Git sync pins commits, includes paths in rule order, repairs mod
     );
     const before = Deno.readTextFileSync(lockPath);
     assert(!all().changed);
+    save(join(folder, "node_modules/local/package.json"), "{}");
+    const removal = all();
+    assert(removal.changed);
+    assert.deepEqual(removal.sources[0].files.removed, [
+      "node_modules/local/package.json",
+    ]);
     assert.equal(Deno.readTextFileSync(lockPath), before);
     save(join(folder, "alpha"), "edit");
     assert.deepEqual(all().sources[0].files.modified, ["alpha"]);

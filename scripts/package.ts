@@ -39,12 +39,16 @@ export function pathOrder(a: string, b: string) {
     Buffer.from(b.replaceAll("/", "\0")),
   );
 }
-export function files(dir: string): string[] {
+export function files(
+  dir: string,
+  options: { includeNodeModules?: boolean } = {},
+): string[] {
   return Array.from(Deno.readDirSync(dir)).filter((d) =>
-    !junk.has(d.name) && !(d.isDirectory && d.name === "node_modules")
+    !junk.has(d.name) &&
+    (options.includeNodeModules || !d.isDirectory || d.name !== "node_modules")
   )
     .flatMap((d) =>
-      d.isDirectory ? files(join(dir, d.name)) : [join(dir, d.name)]
+      d.isDirectory ? files(join(dir, d.name), options) : [join(dir, d.name)]
     ).sort(pathOrder);
 }
 export function entries(dir: string) {
