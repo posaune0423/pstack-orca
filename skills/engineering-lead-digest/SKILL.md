@@ -3,7 +3,7 @@ name: engineering-lead-digest
 description: Write the short status digest that replaces a stream of individual updates.
 ---
 
-Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.
+Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
 
 Use at the end of the working day (or at the digest time the user chose), and when the user asks for status.
 
