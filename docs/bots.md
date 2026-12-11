@@ -26,9 +26,11 @@ Replace the path with the existing bot folder containing `bot.json`, and keep th
 | `bot.json`, `AGENTS.md`, `CLAUDE.md` | Never touched. They are Orca's. |
 | `.pstack-orca/install.json` | What was installed, so a later run can tell its own copies from edited ones. |
 
-The Soul and every automation prompt name each skill by its file path, so a run that nobody types into still finds it. A coding template's Soul also names this package's `poteto-mode` by absolute path, so keep the checkout where it is.
+The Soul and automation prompts name the installed skills relative to the bot folder. By default, references to the package point to your local checkout so the bot can read them offline.
 
-Run `install-bot` again after updating or moving the checkout. It refreshes the skills it installed and refuses one that was edited in the bot's folder. When the template's Soul changed too, or the checkout moved, the Soul differs and the run needs `--replace-soul`. Links made by an earlier version of the installer are removed. Previously copied skill folders outside the current template are kept so that an update preserves owner edits and skills from other templates. Automation prompts are not copied; they stay in this package and reach Orca through the next command.
+To prepare an Orca copy link, check out a commit published in `posaune0423/pstack-orca` and add `--portable` to both the preview and the apply command. Links to the runtime adapter, pstack skills and other package documents point to that commit on GitHub. Recipients can read them online without your checkout. In Orca, choose **Settings → Sharing → Create copy link** and review the selected content, including any skills or memory you added yourself.
+
+Run `install-bot` again to update the template, or after moving a checkout used in local mode. It refreshes the skills it installed and refuses one that was edited in the bot's folder. If the Soul changes, including when switching modes, use `--replace-soul` after reviewing the preview. Links made by an earlier version of the installer are removed. Previously copied skill folders outside the current template are kept so that an update preserves owner edits and skills from other templates. Automation prompts are not copied; they stay in this package and reach Orca through the next command.
 
 ## 3. Register the automations
 
