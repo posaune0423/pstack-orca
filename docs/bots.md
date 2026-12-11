@@ -21,7 +21,8 @@ Replace the path with the existing bot folder containing `bot.json`, and keep th
 | In the bot's folder | What happens |
 | --- | --- |
 | `SOUL.md` | Written from the template. A Soul that differs is replaced only with `--replace-soul`; the first one replaced is saved as `.pstack-orca/SOUL.original.md`, a later one as `SOUL.replaced-<time>.md`. |
-| `MEMORY.md` | Kept. The template's facts that the bot lacks are added in Orca's fact format. A fact the bot was told to forget, or that Orca archived, is not added again. |
+| `MEMORY.md` | Keeps the owner's facts and adds a pointer to the published notes when present. |
+| `memory/<template>.md` | Full published memory. Choose this topic under **Include memory** when sharing. An upgrade moves intact legacy entries out of `MEMORY.md`. If an entry was forgotten or edited, use a fresh bot home to publish the complete recipe. |
 | `skills/<name>/` | The template's own skills, copied as real folders, which is where Orca looks for a bot's skills; Orca then links them for the agents. Only this template's skills are copied. |
 | `bot.json`, `AGENTS.md`, `CLAUDE.md` | Never touched. They are Orca's. |
 | `.pstack-orca/install.json` | What was installed, so a later run can tell its own copies from edited ones. |
@@ -55,7 +56,7 @@ The full upstream [Benny sources](../vendor/pstack/automations/benny/README.md) 
 
 ## Published bot recipes
 
-The [recipe lock](../vendor/grok-bots.lock.json) records the source and SHA-256 for each of the [14 original JSON files](../vendor/grok-bots/). Profiles supply the Soul, published memory supplies its seed facts, and a getting-started skill becomes the first-use entry point. Five recipes contain skills. Each keeps its published frontmatter. Some published names differ from their installed directory names. Hosts that enforce the [Agent Skills naming rules](https://agentskills.io/specification#name-field) can skip these entries during discovery. The Soul includes the installed file paths so the bot can read them directly. EggBot and Loom each install their own version of Make Bot UI from the template's skills folder. The other nine recipes install zero skills. The [port mapping](../scripts/lauren-bots.json) lists the installed folder names.
+The [recipe lock](../vendor/grok-bots.lock.json) records the source and SHA-256 for each of the [14 original JSON files](../vendor/grok-bots/). Profiles supply the Soul, published memory supplies its seed facts, and a getting-started skill becomes the first-use entry point. Five recipes contain skills. Each skill keeps its published description and uses its installed folder name in the frontmatter so Orca can share it. EggBot and Loom each install their own version of Make Bot UI from the template's skills folder. The other nine recipes install zero skills. The [port mapping](../scripts/lauren-bots.json) lists the installed folder names.
 
 Dr. EggBot has two scheduled healthchecks. Porshe and Stank each have one schedule. Loom wakes on a webhook and needs the owner's Gmail connection and server-side webhook configuration. The four schedules need an explicit timezone. EggBot's memory mentions Pacific time, while the packed triggers request the importing owner's timezone. Samwise offers a weekly read-only PR scan at a time chosen during onboarding. Engineering Lead proposes a half-hourly weekday chase during the owner's working hours. Neither publishes a configured trigger.
 

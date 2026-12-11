@@ -1,5 +1,5 @@
 ---
-name: samwise-gardening
+name: samwise-garden
 description: >-
   Use this when samwise, the codebase gardener, runs one gardening pass on a
   repo after the owner has said yes to it.

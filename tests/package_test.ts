@@ -346,7 +346,7 @@ Deno.test("bot install preserves reviewed content, memory, archives and skill ow
     assert.throws(() => cli([...args, "--apply"]), /Existing bot content/);
     const result = cli([...args, "--apply", "--replace-soul"]);
     assert(result.preservedExistingMemory);
-    assert.equal(result.memoryLinesAdded, 8);
+    assert(result.files.includes("MEMORY.md"));
     assert.equal(
       Deno.readTextFileSync(join(d, ".pstack-orca/SOUL.original.md")),
       "mine",
@@ -368,6 +368,47 @@ Deno.test("bot install preserves reviewed content, memory, archives and skill ow
     assert.equal(Deno.readTextFileSync(s), "owner edit");
     save(rec, "[]");
     assert.throws(() => cli([...args, "--apply"]), /install record/);
+  }));
+Deno.test("upgrade moves intact published facts and keeps the owner's notes private", () =>
+  temp((home) => {
+    const id = "koala";
+    const { memory } = readJson<
+      { memory: { content: string; kind: string }[] }
+    >(
+      join(ROOT, "vendor/grok-bots", id + ".json"),
+    );
+    const lines = memory.map((m) =>
+      `- ${m.content} · from: published ${m.kind}`
+    );
+    const index = join(home, "MEMORY.md");
+    const topic = join(home, "memory", id + ".md");
+    const receipt = join(home, ".pstack-orca/install.json");
+    save(join(home, "bot.json"), "{}");
+    save(
+      receipt,
+      jsonText({ skills: {}, memory: memory.map((m) => m.content) }),
+    );
+    const args = [
+      "install-bot",
+      "--template",
+      id,
+      "--bot-home",
+      home,
+      "--apply",
+    ];
+    save(index, lines.slice(1).join("\r\n") + "\r\n- Private note\r\n");
+    assert.throws(() => cli(args), /archived, edited or forgotten/);
+    assert(!exists(topic));
+    save(index, lines.join("\r\n") + "\r\n- Private note\r\n");
+    cli(args);
+    const migrated = Deno.readTextFileSync(index);
+    assert(migrated.endsWith("- Private note\r\n"));
+    assert(migrated.includes("memory/koala.md"));
+    for (const line of lines) assert(!migrated.includes(line));
+    assert(!Deno.readTextFileSync(topic).includes("Private note"));
+    save(topic, "Owner edit");
+    assert.throws(() => cli(args), /Memory topic was edited/);
+    assert.equal(Deno.readTextFileSync(topic), "Owner edit");
   }));
 Deno.test("portable bot installs contain pinned references and no installer paths", () =>
   temp((dir) => {

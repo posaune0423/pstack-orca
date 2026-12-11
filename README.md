@@ -120,7 +120,7 @@ A template is a folder under `bots/`: a Soul, seed memory, the names of the skil
 
 - The build reads the [14 published bot recipes](vendor/grok-bots/) and maps their profiles, skills, memory and wake prompts to Orca. [Bot setup](docs/bots.md#published-bot-recipes) covers the connector and scheduling requirements. Benny uses its [separate pstack source](vendor/pstack/automations/benny/README.md).
 - `install-bot` writes only what Orca reads from a bot's folder. It never replaces Orca's own files, keeps existing memory, and replaces an existing Soul only with `--replace-soul`, after saving it. See [bots.md](docs/bots.md) for each step, and [the bot layout](docs/harness/orca-bot-layout.md) for what Orca expects in the folder.
-- To share a bot, run `install-bot` with `--portable` on both the preview and the apply command. Use a commit published in this repository. References to package files then use GitHub links pinned to that commit. In Orca, choose **Settings → Sharing → Create copy link**. Omit the flag for offline access through the local checkout.
+- To share a bot, run `install-bot` with `--portable` on both the preview and the apply command. Use a commit published in this repository. References to package files then use GitHub links pinned to that commit. In Orca, choose **Settings → Sharing → Create copy link**. For templates with published memory, select `memory/<template>.md` under **Include memory**. Omit the flag for offline access through the local checkout.
 - To bring over a bot you have in another app, use Orca's own bot import (`orca skills get orca-cli --reference bot-import`).
 
 ## Automations
