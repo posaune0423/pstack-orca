@@ -89,6 +89,6 @@ npx skills add posaune0423/pstack-orca
 
 <!-- /generated:bots -->
 
-導入後はエージェントに「**[docs/setup.md](setup.md) に従って設定して**」と頼むと、bot の接続先やスケジュールを設定できます。
+エージェントに「**[docs/setup.md](setup.md) に従って設定して**」と頼むと、希望した bot のうち未導入のものだけコピー用リンクが届きます。Orca でコピーを承認すると、エージェントが設定を進めます。
 
 [メンテナーガイド](CONTRIBUTING.md) · [クレジットとライセンス](NOTICE.md)
