@@ -1,4 +1,5 @@
 import { cpSync } from "node:fs";
+import { homedir } from "node:os";
 import { assert, cli, command, temp } from "./helpers.ts";
 import {
   dirname,
@@ -368,6 +369,82 @@ Deno.test("bot install preserves reviewed content, memory, archives and skill ow
     assert.equal(Deno.readTextFileSync(s), "owner edit");
     save(rec, "[]");
     assert.throws(() => cli([...args, "--apply"]), /install record/);
+  }));
+Deno.test("portable bot installs contain pinned references and no installer paths", () =>
+  temp((dir) => {
+    const head = command("git", ["rev-parse", "HEAD"]).out.trim();
+    const repo = "https://github.com/posaune0423/pstack-orca";
+    for (const id of entries(join(ROOT, "bots"))) {
+      const home = join(dir, id);
+      save(join(home, "bot.json"), "{}");
+      cli([
+        "install-bot",
+        "--portable",
+        "--template",
+        id,
+        "--bot-home",
+        home,
+        "--apply",
+      ]);
+      for (const file of files(home)) {
+        const content = Deno.readTextFileSync(file);
+        for (const path of [ROOT, homedir(), home, "<pstack>"]) {
+          assert(
+            !content.includes(path),
+            relative(home, file) + " contains " + path,
+          );
+        }
+        if (file.endsWith("/SKILL.md")) {
+          assert(
+            content.includes(
+              `[the runtime adapter](${repo}/blob/${head}/docs/harness/runtime.md)`,
+            ),
+          );
+        }
+      }
+      const soul = Deno.readTextFileSync(join(home, "SOUL.md"));
+      if (id === "dr-eggbot") {
+        assert(soul.includes(`${repo}/tree/${head}/skills/`));
+        assert(soul.includes("skills/design-orca-bot/SKILL.md"));
+      }
+      if (id === "benny") {
+        assert(
+          soul.includes(`${repo}/blob/${head}/skills/poteto-mode/SKILL.md`),
+        );
+        const setup = Deno.readTextFileSync(
+          join(home, "skills/benny-setup/SKILL.md"),
+        );
+        assert(
+          setup.includes(
+            `${repo}/blob/${head}/vendor/pstack/automations/benny/skills/setup-benny/SKILL.md`,
+          ),
+        );
+      }
+    }
+  }));
+Deno.test("converting a local bot keeps its old Soul only in the private backup", () =>
+  temp((home) => {
+    save(join(home, "bot.json"), "{}");
+    const args = ["install-bot", "--template", "benny", "--bot-home", home];
+    cli([...args, "--apply"]);
+    const soul = join(home, "SOUL.md");
+    const before = Deno.readTextFileSync(soul);
+    assert(before.includes(ROOT));
+    const preview = cli([...args, "--portable"]);
+    assert.deepEqual(preview.requiredFlags, ["--replace-soul"]);
+    assert(
+      preview.shareNotice.includes(
+        "https://github.com/posaune0423/pstack-orca/tree/",
+      ),
+    );
+    cli([...args, "--portable", "--apply", "--replace-soul"]);
+    assert.equal(
+      Deno.readTextFileSync(join(home, ".pstack-orca/SOUL.original.md")),
+      before,
+    );
+    for (const file of [soul, ...files(join(home, "skills"))]) {
+      assert(!Deno.readTextFileSync(file).includes(ROOT), relative(home, file));
+    }
   }));
 Deno.test("older installed hashes refresh untouched skills and preserve owner links", () =>
   temp((d) => {

@@ -51,6 +51,7 @@ const specs: Record<string, NonNullable<ParseArgsConfig["options"]>> = {
   "install-bot": {
     template: string,
     "bot-home": string,
+    portable: boolean,
     "replace-soul": boolean,
     apply: boolean,
   },
@@ -223,6 +224,7 @@ export function main(argv: string[]) {
         expand(required("bot-home")),
         apply,
         flag("replace-soul"),
+        flag("portable"),
       );
     case "setup":
       return setup({

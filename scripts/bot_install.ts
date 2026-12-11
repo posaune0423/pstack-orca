@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { sep } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
   decode,
@@ -22,7 +23,27 @@ import {
   skillFolder,
   template,
 } from "./package.ts";
-function folderFiles(folder: string, kind: "package" | "installed") {
+
+const repository = "https://github.com/posaune0423/pstack-orca";
+
+function checkoutCommit() {
+  const result = new Deno.Command("git", {
+    cwd: ROOT,
+    args: ["--git-dir=.git", "rev-parse", "--verify", "HEAD^{commit}"],
+  }).outputSync();
+  if (!result.success) {
+    throw Error(
+      "--portable requires a Git checkout of pstack-orca with a commit.",
+    );
+  }
+  return decode(result.stdout).trim();
+}
+
+function folderFiles(
+  folder: string,
+  kind: "package" | "installed",
+  commit?: string,
+) {
   const result: Files = {};
   for (const p of files(folder, { includeNodeModules: kind === "installed" })) {
     if (!Deno.statSync(p).isFile) continue;
@@ -37,11 +58,22 @@ function folderFiles(folder: string, kind: "package" | "installed") {
               target.startsWith("mailto:")
             ) return match;
             const path = resolve(dirname(p), target);
-            return inside(path, folder)
-              ? match
-              : /[\s()]/.test(path)
-              ? "](<" + path + hash + ">)"
-              : "](" + path + hash + ")";
+            if (inside(path, folder)) return match;
+            let destination = path + hash;
+            if (commit) {
+              if (!inside(path, ROOT)) {
+                throw Error("Skill link leaves pstack-orca: " + target);
+              }
+              const route = Deno.statSync(path).isDirectory ? "tree" : "blob";
+              const urlPath = relative(ROOT, path).split(sep).map(
+                encodeURIComponent,
+              ).join("/");
+              destination =
+                `${repository}/${route}/${commit}/${urlPath}${hash}`;
+            }
+            return /[\s()]/.test(destination)
+              ? "](<" + destination + ">)"
+              : "](" + destination + ")";
           },
         ),
       );
@@ -124,6 +156,7 @@ export function installBot(
   home: string,
   apply: boolean,
   replace: boolean,
+  portable = false,
 ) {
   const t = template(id),
     source = join(ROOT, "bots", id),
@@ -143,11 +176,17 @@ export function installBot(
       "--bot-home must be an existing Orca bot folder containing bot.json; create it through Orca first",
     );
   }
+  const commit = portable ? checkoutCommit() : undefined;
+  const packageSource = commit ? `${repository}/tree/${commit}` : ROOT;
   const soul = join(dest, "SOUL.md"),
     soulBytes = encode(
-      Deno.readTextFileSync(join(source, "SOUL.md")).replaceAll(
-        "<pstack>",
-        ROOT,
+      Deno.readTextFileSync(join(source, "SOUL.md")).replace(
+        /<pstack>(\/[^`\s]*)?/g,
+        (_, path = "") => {
+          if (!commit) return ROOT + path;
+          const route = !path || path.endsWith("/") ? "tree" : "blob";
+          return `${repository}/${route}/${commit}${path}`;
+        },
       ),
     ),
     replaceSoul = exists(soul) &&
@@ -205,7 +244,7 @@ export function installBot(
     written = { ...previous.skills };
   for (const n of names) {
     const target = join(dest, "skills", n);
-    copies[n] = folderFiles(folders[n], "package");
+    copies[n] = folderFiles(folders[n], "package", commit);
     written[n] = digest(copies[n]);
     const stat = info(target);
     if (!stat || packageLink(target)) continue;
@@ -267,7 +306,7 @@ export function installBot(
       record,
       jsonText({
         template: id,
-        package: ROOT,
+        package: packageSource,
         skills: written,
         memory: [
           ...new Set([
@@ -282,6 +321,9 @@ export function installBot(
     dryRun: !apply,
     template: id,
     botHome: dest,
+    shareNotice: commit
+      ? `Before sharing, confirm ${packageSource} is public. Links omit uncommitted edits, and unpublished commits cannot be opened by recipients.`
+      : undefined,
     files: changed,
     preservedExistingMemory: preserved,
     memoryLinesAdded: added,
