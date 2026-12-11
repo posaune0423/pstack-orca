@@ -6,7 +6,15 @@ Follow the steps for the skills or bot the owner installed. Work in the target w
 
 - **Skills only.** Confirm the host can find `poteto-mode`. With a Skills CLI install, use the revision in the project’s `skills-lock.json` to resolve shared files in a matching checkout or on GitHub. The Claude Code plugin includes the shared files. Read the [runtime adapter](harness/runtime.md). For custom role or model choices, follow [model setup](models.md). For Brainmaxxing’s starter vault or Noodle’s runtime, follow the [collection guide](harness/collections.md). Skills-only setup ends here.
 - **Copied bot.** Identify its template in the [bot table](../README.md#bots) and read its installed Soul and first-use skill, if specified. For Dr. EggBot, Samwise, Tinkabot and Benny, verify that the pstack paths referenced by the installed bot resolve. Portable copies use links pinned to a published revision.
-- **Bot from a checkout.** Use the [template installer](bots.md#1-propose-the-bot) if the owner chose a local install. For commands below, run from the matching pstack-orca checkout with Deno 2.9 or later.
+- **Bot from a checkout.** Use the [template installer](bots.md#1-propose-the-bot) if the owner chose a local install.
+
+If you need the registration script, use Deno 2.9 or later. Run the script from a separate pstack-orca checkout. Find the commit SHA in a pinned pstack-orca link in the copied Soul or a skill. Reuse a checkout at that SHA, or run the following in a temporary directory after replacing the placeholder. If the copy contains no pinned link, confirm the source revision with the publisher before registering missing entries.
+
+```sh
+git clone https://github.com/posaune0423/pstack-orca.git
+cd pstack-orca
+git switch --detach "<published commit SHA>"
+```
 
 ## 2. Set the inputs for this bot
 

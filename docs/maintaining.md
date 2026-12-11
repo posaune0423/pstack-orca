@@ -86,9 +86,9 @@ When the build stops after a sync:
 ## Publishing bot share links
 
 1. Start with a fresh publishing bot home named for the template. Use the [checkout installer](bots.md) at the merged, public commit on `main`. Pass `--portable` on both the preview and apply commands. Verify the printed GitHub link resolves to that commit.
-2. Register the template’s automations disabled. In the publishing copy, use UTC for schedules or leave their timezone unset. Recipients choose their own timezone during setup.
+2. Register the template’s automations disabled. Pass `--timezone UTC` when registering schedules in the publishing copy. Recipients choose their own timezone during setup.
 3. In Orca, open **Settings → Sharing → Create copy link**. Select only the template’s skills and automations. Under **Include memory**, select only `memory/<template>.md` if present. Exclude personal notes and connections. Store the resulting URL under the template ID in `shareLinks` in `scripts/lauren-bots.json` and rebuild.
-4. After a template or vendor update reaches `main`, reinstall the publishing copy at the new revision. In **Settings → Sharing → Manage sharing**, choose **Update link** with the same selection to keep the existing URL.
+4. After a template or vendor update reaches `main`, reinstall the publishing copy at the new revision. Preview the template’s automation commands again. Registration skips entries in the receipt, so compare the existing IDs with the preview and use `orca automations edit <id>` to update changed prompts, triggers and destinations in place. Register missing entries disabled. Read back each ID with `orca automations show <id> --json`. In **Settings → Sharing → Manage sharing**, select the current template entries and choose **Update link** to keep the existing URL.
 5. Run `deno task check-shares` to compare the published copies with the repository. CI also runs this check after pushes to `main` and daily.
 
 ## What the checks cover
