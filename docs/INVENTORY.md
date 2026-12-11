@@ -140,7 +140,7 @@ How, Brainmaxxing and Noodle skills are wrappers: each links to the whole origin
 
 ## Bot templates and automations
 
-The [README](../README.md#bots) maps each template to its source, skills and automations. [Published bot recipes](bots.md#published-bot-recipes) describes the runtime mappings.
+The [README](../README.md#bots) links to each template and lists its dependencies. [Published bot recipes](bots.md#published-bot-recipes) describes the runtime mappings.
 
 ## Sources
 

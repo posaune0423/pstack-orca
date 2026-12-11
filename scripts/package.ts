@@ -231,7 +231,7 @@ export const recipes = () =>
       ports: Record<string, { skills?: Record<string, string> }>;
       bots: Recipe[];
       shareLinks: Partial<Record<string, string>>;
-      purposeJa: Record<string, string>;
+      summaries: Record<string, { en: string; ja: string }>;
     }
   >(
     join(ROOT, "scripts/lauren-bots.json"),

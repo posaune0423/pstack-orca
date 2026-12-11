@@ -2,7 +2,7 @@
 
 The upstream pstack code, agent definitions, workflows, principles and Benny automation sources were authored by **Lauren Tan (poteto)** and are distributed under her MIT license. See [LICENSE](../LICENSE).
 
-- Source, version and pinned commit: the [upstream table in the README](../README.md#upstream), which the build writes from the lock files.
+- Source, version and pinned commit: the [upstream table](CONTRIBUTING.md#upstream), which the build writes from the lock files.
 - Snapshot: `vendor/pstack/`; every included file is verified against its upstream Git blob SHA in `vendor/upstream.lock.json`.
 - The upstream brand image `assets/logo.png` is omitted. Plugin metadata for this distribution does not reference it.
 

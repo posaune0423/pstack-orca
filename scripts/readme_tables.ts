@@ -17,147 +17,99 @@ import {
   splitFront,
   type Template,
 } from "./package.ts";
-const groups = [{
-  "key": "pstack",
-  "label": { "en": "pstack workflows", "ja": "pstack のワークフロー" },
-  "source": { "en": "pstack", "ja": "pstack" },
-  "examples": ["poteto-mode", "arena", "interrogate", "swarm"],
-}, {
-  "key": "principle",
-  "label": { "en": "pstack principles", "ja": "pstack の原則" },
-  "source": { "en": "pstack", "ja": "pstack" },
-  "examples": [
-    "principle-subtract-before-you-add",
-    "principle-test-behavior-not-implementation",
-  ],
-}, {
-  "key": "benny",
-  "label": { "en": "Benny's workflows", "ja": "Benny のワークフロー" },
-  "source": { "en": "pstack (Benny)", "ja": "pstack（Benny）" },
-  "examples": [],
-}, {
-  "key": "how",
-  "label": { "en": "How, standalone", "ja": "How（単独版）" },
-  "source": { "en": "how", "ja": "how" },
-  "examples": [],
-}, {
-  "key": "brainmaxxing",
-  "label": { "en": "Brainmaxxing", "ja": "Brainmaxxing" },
-  "source": { "en": "brainmaxxing", "ja": "brainmaxxing" },
-  "examples": ["brainmaxxing-reflect", "brainmaxxing-meditate"],
-}, {
-  "key": "noodle",
-  "label": { "en": "Noodle", "ja": "Noodle" },
-  "source": { "en": "noodle", "ja": "noodle" },
-  "examples": ["noodle-plan", "noodle-review"],
-}, {
-  "key": "orca",
-  "label": { "en": "Bot design and upkeep", "ja": "bot の設計と点検" },
-  "source": { "en": "written for Orca", "ja": "Orca 用" },
-  "examples": [],
-}, {
-  "key": "bot",
-  "label": {
-    "en": "Skills of the bot templates",
-    "ja": "bot テンプレートの skill",
+type Lang = "en" | "ja";
+const groups = [
+  {
+    "key": "pstack",
+    "label": { "en": "pstack workflows", "ja": "pstack のワークフロー" },
+    "description": {
+      "en": "Plan a change, compare implementations, or review a PR.",
+      "ja": "変更を計画し、実装案を比較し、PR をレビューする。",
+    },
+    "examples": ["poteto-mode", "arena"],
   },
-  "source": {
-    "en": "Published bot recipes and Benny",
-    "ja": "公開 bot 原本と Benny",
+  {
+    "key": "principle",
+    "label": { "en": "pstack principles", "ja": "pstack の開発原則" },
+    "description": {
+      "en": "Choose a design or decide what evidence a change needs.",
+      "ja": "設計の判断や、変更の検証方法を決める。",
+    },
+    "examples": ["principle-prove-it-works"],
   },
-  "examples": ["samwise-garden", "engineering-lead-decompose"],
-}] as const;
+  {
+    "key": "benny",
+    "label": { "en": "Benny's workflows", "ja": "Benny のワークフロー" },
+    "description": {
+      "en": "Triage and reproduce bug reports.",
+      "ja": "不具合報告を分類し、再現を試みる。",
+    },
+    "examples": ["benny-triage-issue-reports"],
+  },
+  {
+    "key": "how",
+    "label": { "en": "How, standalone", "ja": "How 単独版" },
+    "description": {
+      "en": "Trace how a part of a codebase works.",
+      "ja": "コードをたどり、機能の仕組みを説明する。",
+    },
+    "examples": ["how-standalone"],
+  },
+  {
+    "key": "brainmaxxing",
+    "label": { "en": "Brainmaxxing", "ja": "Brainmaxxing" },
+    "description": {
+      "en": "Turn project sessions into reusable notes.",
+      "ja": "作業記録を振り返り、次回に使えるノートにまとめる。",
+    },
+    "examples": ["brainmaxxing-reflect"],
+  },
+  {
+    "key": "noodle",
+    "label": { "en": "Noodle", "ja": "Noodle" },
+    "description": {
+      "en": "Plan and review work with Noodle’s workflows.",
+      "ja": "Noodle の手順で作業を計画し、成果をレビューする。",
+    },
+    "examples": ["noodle-plan"],
+  },
+  {
+    "key": "bot",
+    "label": { "en": "Skills of the bot templates", "ja": "bot 用スキル" },
+    "description": {
+      "en": "Run the individual workflows bundled with bots.",
+      "ja": "各 bot に含まれる個別の仕事を実行する。",
+    },
+    "examples": ["samwise-garden"],
+  },
+  {
+    "key": "orca",
+    "label": { "en": "Orca skills", "ja": "Orca 用スキル" },
+    "description": {
+      "en": "Work with Orca-specific tools.",
+      "ja": "Orca 固有のツールを操作する。",
+    },
+    "examples": [],
+  },
+] as const;
 const locales = {
-  "en": {
-    "contents": ["What", "Count", "Where"],
-    "skills-row": "Skills",
-    "bots-row": "Bot templates",
-    "automations-row": "Automations the templates declare",
-    "agents-row": "Subagent definitions",
-    "sources-row": "Upstream sources, pinned",
-    "skills": ["Group", "Skills", "Started by", "Source", "For example"],
-    "total": "Total",
-    "person": "a person, with `/name`",
-    "own": "a bot or the model, on its own",
-    "mixed": "{flagged} by a person with `/name`, {own} by a bot or the model",
-    "bots": [
-      "Bot",
-      "Install",
-      "What it does",
-      "Skills it gets",
-      "Automations",
-      "Based on",
-    ],
-    "copy-bot": "Copy in Orca",
-    "link-coming": "Link coming",
-    "plus-pstack": "; names pstack's `poteto-mode` for code work",
-    "listing": "public listing",
-    "upstream-source": "upstream sources",
-    "automations": ["Automation", "Bot", "Started by", "Registered as"],
-    "schedule": "schedule `{value}`",
-    "event": "event `{value}`",
-    "choice": "what the owner chooses, such as {examples}",
-    "disabled": "disabled",
-    "upstream": [
-      "Source",
-      "Repository",
-      "Pinned commit",
-      "Files",
-      "License",
-      "Kept in",
-    ],
-    "all-skills": ["Skill", "Group", "Started by", "What it is for"],
-    "short-person": "`/name`",
-    "short-own": "on its own",
-    "none": "none",
-    "join": ", ",
-    "or": " or ",
+  en: {
+    skills: ["Category", "Skills", "What you can do", "Try"],
+    bots: ["Bot", "What it does", "Needs", "Install"],
+    total: "Total",
+    none: "None",
+    copy: "Copy in Orca",
+    pending: "Link coming",
   },
-  "ja": {
-    "contents": ["種類", "数", "場所"],
-    "skills-row": "skill",
-    "bots-row": "bot テンプレート",
-    "automations-row": "テンプレートが定義する automation",
-    "agents-row": "サブエージェント定義",
-    "sources-row": "固定している上流",
-    "skills": ["分類", "数", "呼ばれ方", "出典", "例"],
-    "total": "合計",
-    "person": "人が `/名前` で呼ぶ",
-    "own": "bot やモデルが自分で使う",
-    "mixed":
-      "{flagged} 個は人が `/名前` で呼ぶ、{own} 個は bot やモデルが自分で使う",
-    "bots": [
-      "Bot",
-      "導入",
-      "何をする",
-      "入る skill",
-      "Automation",
-      "もとにしたもの",
-    ],
-    "copy-bot": "Orca でコピー",
-    "link-coming": "公開予定",
-    "plus-pstack": "。コード作業には pstack の `poteto-mode` を使う",
-    "listing": "公開ページ",
-    "upstream-source": "上流のソース",
-    "automations": ["Automation", "Bot", "起動", "登録時の状態"],
-    "schedule": "スケジュール `{value}`",
-    "event": "イベント `{value}`",
-    "choice": "オーナーが選ぶ（例: {examples}）",
-    "disabled": "停止中",
-    "upstream": [
-      "上流",
-      "リポジトリ",
-      "固定しているコミット",
-      "ファイル数",
-      "ライセンス",
-      "置き場所",
-    ],
-    "none": "なし",
-    "join": "、",
-    "or": "、",
+  ja: {
+    skills: ["分類", "数", "できること", "スキルの例"],
+    bots: ["Bot", "できること", "必要なもの", "導入"],
+    total: "合計",
+    none: "なし",
+    copy: "Orca でコピー",
+    pending: "公開予定",
   },
 } as const;
-type Lang = keyof typeof locales;
 function tables(
   outputs: Files,
   collections: Record<string, string>,
@@ -204,8 +156,6 @@ function tables(
   );
   const link = (path: string) =>
     relative(dirname(document), path) + (path.endsWith("/") ? "/" : "");
-  const code = (names: string[]) =>
-    names.length ? names.map((s) => "`" + s + "`").join(t.join) : t.none;
   const table = (header: readonly string[], rows: (string | number)[][]) =>
     [header, header.map(() => "---"), ...rows].map((row) =>
       "| " + row.map((c) =>
@@ -215,105 +165,84 @@ function tables(
   const src = loadSources(),
     dir = (s: string) => "[`" + s + "/`](" + link(s + "/") + ")";
   return {
-    contents: () =>
-      table(t.contents, [[t["skills-row"], skills.length, dir("skills")], [
-        t["bots-row"],
-        bots.length,
-        dir("bots"),
-      ], [
-        t["automations-row"],
-        bots.reduce((n, b) => n + b.automations.length, 0),
-        "`bots/<id>/automations/`",
-      ], [
-        t["agents-row"],
-        paths.filter((p) => p.startsWith("agents/")).length,
-        dir("agents"),
-      ], [t["sources-row"], src.length, dir("vendor")]]),
     skills: () =>
       table(t.skills, [
-        ...groups.map(({ key, label, source, examples }) => {
-          const members = skills.filter((s) => s.g === key),
-            names = members.map((s) => s.n),
-            flag = members.filter((s) => s.flag).length;
-          for (const n of examples) {
-            if (!names.includes(n)) {
-              throw Error("Missing example in " + key + ": " + n);
+        ...groups.flatMap(({ key, label, description, examples }) => {
+          const members = skills.filter((s) => s.g === key);
+          if (!members.length) return [];
+          const names: readonly string[] = examples.length
+            ? examples
+            : [members[0].n];
+          const links = names.map((name) => {
+            if (!members.some((s) => s.n === name)) {
+              throw Error("Missing example in " + key + ": " + name);
             }
-          }
-          const shown = [...new Set([...examples, ...names])];
-          return [
+            return "[`" + name + "`](" + link("skills/" + name + "/SKILL.md") +
+              ")";
+          });
+          return [[
             label[lang],
             members.length,
-            flag === members.length
-              ? t.person
-              : !flag
-              ? t.own
-              : t.mixed.replace("{flagged}", String(flag)).replace(
-                "{own}",
-                String(members.length - flag),
-              ),
-            source[lang],
-            code(shown.slice(0, 2)) + (shown.length > 2 ? " …" : ""),
-          ];
+            description[lang],
+            links.join(", "),
+          ]];
         }),
-        ["**" + t.total + "**", "**" + skills.length + "**", "", "", ""],
+        ["**" + t.total + "**", "**" + skills.length + "**", "", ""],
       ]),
     bots: () =>
       table(
         t.bots,
         bots.map((b) => {
-          if (lang === "ja" && !r.purposeJa[b.id]) {
-            throw Error(
-              "scripts/lauren-bots.json has no purposeJa for: " + b.id,
-            );
+          const summary = r.summaries[b.id]?.[lang];
+          if (!summary) {
+            throw Error("Missing " + lang + " bot summary: " + b.id);
           }
-          const shareLink = r.shareLinks[b.id];
+          const needs = new Set(
+            (b.source.plugins ?? []).map((plugin) => plugin.name),
+          );
+          if (b.includePstack) needs.add("pstack");
+          if (b.id === "benny") needs.add("Slack");
+          const share = r.shareLinks[b.id];
           return [
             "[" + b.name + "](" + link("bots/" + b.id + "/") + ")",
-            shareLink ? `[${t["copy-bot"]}](${shareLink})` : t["link-coming"],
-            lang === "ja" ? r.purposeJa[b.id] : b.purpose,
-            code(b.skills) + (b.includePstack ? t["plus-pstack"] : ""),
-            b.automations.map((a) => a.name).join(t.join) || t.none,
-            b.id in r.ports
-              ? "[" + t["upstream-source"] + "](" +
-                link("vendor/grok-bots/" + b.id + ".json") + ")"
-              : "[" + t[
-                new URL(b.source.url).host === "github.com"
-                  ? "upstream-source"
-                  : "listing"
-              ] + "](" + b.source.url + ")",
+            summary,
+            [...needs].join(", ") || t.none,
+            share ? "[" + t.copy + "](" + share + ")" : t.pending,
           ];
         }),
       ),
     automations: () =>
       table(
-        t.automations,
+        ["Automation", "Bot", "Trigger"],
         bots.flatMap((b) =>
           b.automations.map((a) => [
             a.name,
             b.name,
             a.trigger
-              ? t.schedule.replace("{value}", a.trigger)
+              ? `\`${a.trigger}\` (local time)`
               : a.on
-              ? t.event.replace("{value}", a.on)
-              : t.choice.replace(
-                "{examples}",
-                (a.suggest ?? []).map((s) => "`" + s + "`").join(t.or),
-              ),
-            t.disabled,
+              ? `\`${a.on}\``
+              : "Owner’s choice of channel or schedule",
           ])
         ),
       ),
     upstream: () =>
       table(
-        t.upstream,
+        [
+          "Source",
+          "Repository",
+          "Pinned commit",
+          "Files",
+          "License",
+          "Kept in",
+        ],
         src.map((
           { name, entry: e, folder },
         ) => [
           e.version ? "pstack " + e.version : name,
           "[" + new URL(e.repository).pathname.replace(/^\/+|\/+$/g, "") +
           "](" + e.repository + ")" +
-          (e.subdirectory ? t.join + "`" + e.subdirectory + "/`" : ""),
+          (e.subdirectory ? ", " + "`" + e.subdirectory + "/`" : ""),
           "[`" + e.commit.slice(0, 7) + "`](" + e.repository + "/commit/" +
           e.commit + ")",
           e.files.length,
@@ -323,7 +252,7 @@ function tables(
       ),
     "all-skills": () =>
       table(
-        locales.en["all-skills"],
+        ["Skill", "Group", "Started by", "What it is for"],
         [
           ...skills.map((s) => ({ ...s, path: "skills/" + s.n + "/SKILL.md" })),
           ...paths.filter((p) =>
@@ -345,7 +274,7 @@ function tables(
           return [
             "[`" + s.n + "`](" + link(s.path) + ")",
             g.label[lang],
-            locales.en[s.flag ? "short-person" : "short-own"],
+            s.flag ? "`/name`" : "on its own",
             s.desc.trim().replace(/\s+/g, " "),
           ];
         }),
@@ -354,12 +283,15 @@ function tables(
 }
 export function documents(outputs: Files, collections: Record<string, string>) {
   const result: Files = {};
-  for (const doc of ["README.md", "docs/README.ja.md", "docs/INVENTORY.md"]) {
-    const inventory = doc.endsWith("INVENTORY.md"),
-      required = inventory
-        ? ["all-skills"]
-        : ["contents", "skills", "bots", "automations", "upstream"],
-      seen: string[] = [];
+  const sections: Record<string, string[]> = {
+    "README.md": ["skills", "bots"],
+    "docs/README.ja.md": ["skills", "bots"],
+    "docs/INVENTORY.md": ["all-skills"],
+    "docs/setup.md": ["automations"],
+    "docs/CONTRIBUTING.md": ["upstream"],
+  };
+  for (const [doc, required] of Object.entries(sections)) {
+    const seen: string[] = [];
     const made = tables(
       outputs,
       collections,
