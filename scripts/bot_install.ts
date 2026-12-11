@@ -22,12 +22,12 @@ import {
   skillFolder,
   template,
 } from "./package.ts";
-function folderFiles(folder: string, rewrite = false) {
+function folderFiles(folder: string, kind: "package" | "installed") {
   const result: Files = {};
-  for (const p of files(folder)) {
+  for (const p of files(folder, { includeNodeModules: kind === "installed" })) {
     if (!Deno.statSync(p).isFile) continue;
     let data: Uint8Array = Deno.readFileSync(p);
-    if (rewrite && p.endsWith(".md")) {
+    if (kind === "package" && p.endsWith(".md")) {
       data = encode(
         decode(data).replace(
           /\]\(([^)#\s]+)(#[^)\s]*)?\)/g,
@@ -205,13 +205,15 @@ export function installBot(
     written = { ...previous.skills };
   for (const n of names) {
     const target = join(dest, "skills", n);
-    copies[n] = folderFiles(folders[n], true);
+    copies[n] = folderFiles(folders[n], "package");
     written[n] = digest(copies[n]);
     const stat = info(target);
     if (!stat || packageLink(target)) continue;
     if (
       !stat.isDirectory ||
-      ![written[n], previous.skills[n]].includes(digest(folderFiles(target)))
+      ![written[n], previous.skills[n]].includes(
+        digest(folderFiles(target, "installed")),
+      )
     ) {
       throw Error(
         "Existing skill differs: " + target +

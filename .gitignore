@@ -3,3 +3,4 @@ __pycache__/
 .pstack/
 .DS_Store
 .sync-upstream-*/
+node_modules/

@@ -162,18 +162,22 @@ function prepare(
       Deno.chmodSync(path, f.mode === "100755" ? 0o755 : 0o644);
     }
   }
-  const before = new Map((exists(vendor) ? files(vendor) : []).map((p) => {
-    const stat = Deno.lstatSync(p);
-    return [
-      relative(vendor, p),
-      blobSha(trackedBytes(p)) + ":" +
-      (stat.isSymlink
-        ? "120000"
-        : (stat.mode ?? 0) & 0o111
-        ? "100755"
-        : "100644"),
-    ];
-  }));
+  const before = new Map(
+    (exists(vendor) ? files(vendor, { includeNodeModules: true }) : []).map(
+      (p) => {
+        const stat = Deno.lstatSync(p);
+        return [
+          relative(vendor, p),
+          blobSha(trackedBytes(p)) + ":" +
+          (stat.isSymlink
+            ? "120000"
+            : (stat.mode ?? 0) & 0o111
+            ? "100755"
+            : "100644"),
+        ];
+      },
+    ),
+  );
   const after = new Map(listing.map((f) => [f.path, f.sha + ":" + f.mode]));
   const changes = {
     added: [...after.keys()].filter((k) => !before.has(k)).sort(),

@@ -26,6 +26,14 @@ import {
   validateVendor,
 } from "../scripts/build.ts";
 import { mergedMemory } from "../scripts/bot_install.ts";
+Deno.test("package traversal excludes installed dependencies and keeps similarly named directories", () =>
+  temp((d) => {
+    const scripts = join(d, "skills/poteto-mode/scripts");
+    const sibling = join(scripts, "node_modules_backup/stale.ts");
+    save(join(scripts, "node_modules/commander/package.json"), "{}");
+    save(sibling, "");
+    assert.deepEqual(files(d), [sibling]);
+  }));
 Deno.test("vendor tree locks cover every file and exact upstream bytes", () =>
   temp((d) => {
     cpSync(join(ROOT, "vendor"), join(d, "vendor"), {
@@ -350,6 +358,11 @@ Deno.test("bot install preserves reviewed content, memory, archives and skill ow
     assert.equal(cli([...args, "--apply"]).memoryLinesAdded, 0);
     const s = join(d, "skills", entries(join(d, "skills"))[0], "SKILL.md"),
       rec = join(d, ".pstack-orca/install.json");
+    const dependency = join(dirname(s), "node_modules/local/package.json");
+    save(dependency, "{}");
+    assert.throws(() => cli([...args, "--apply"]), /Existing skill differs/);
+    assert.equal(Deno.readTextFileSync(dependency), "{}");
+    Deno.removeSync(join(dirname(s), "node_modules"), { recursive: true });
     save(s, "owner edit");
     assert.throws(() => cli([...args, "--apply"]), /Existing skill differs/);
     assert.equal(Deno.readTextFileSync(s), "owner edit");
