@@ -1,6 +1,6 @@
 # pstack-orca
 
-Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（コーディングエージェント向けの開発ワークフロー集）を、**Orca**・**Claude Code**・**Codex** で使えるようにしたものです。Orca の bot テンプレートも入っています。Cursor と Gemini CLI も同じ skill を読み込めます。English: [README.md](../README.md)
+Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（コーディングエージェント向けの開発ワークフロー集）を、**Orca**・**Claude Code**・**Codex** で使えるようにしたものです。Orca の bot テンプレートも入っています。Gemini CLI では[拡張機能](harness/gemini.md)としても利用できます。English: [README.md](../README.md)
 
 ## 何が入っているか
 
@@ -21,46 +21,56 @@ Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（�
 
 ## インストール
 
-Deno 2.9 以上と、使うエージェントの CLI が必要です。コマンドはこのチェックアウトで実行し、例のパスを自分のものに置き換えてください。インストーラーは clone した場所へのリンクを作るので、clone 後に場所を動かさないでください。
+skill を使いたいプロジェクトで、次のコマンドを実行します。
 
 ```sh
-git clone https://github.com/posaune0423/pstack-orca.git
-cd pstack-orca
-deno run -A scripts/pstack.ts install --target claude --project /absolute/path/to/project
+npx skills add posaune0423/pstack-orca
 ```
 
-| 使う場所 | インストール | 最初に呼ぶもの | 詳細 |
-| --- | --- | --- | --- |
-| Claude Code | `deno run -A scripts/pstack.ts install --target claude --project <project>` で、全 skill を `<project>/.claude/skills/` にリンクします。plugin として使う場合は `claude --plugin-dir <checkout>`、または `/plugin marketplace add posaune0423/pstack-orca` と `/plugin install pstack-orca@pstack-orca`。 | `/poteto-mode`（plugin の場合は `/pstack-orca:poteto-mode`） | [claude-code.md](harness/claude-code.md) |
-| Codex | `deno run -A scripts/pstack.ts install --target codex --project <project>` で `<project>/.agents/skills/` にリンクします。 | `$poteto-mode`、または skill の選択画面 | [codex.md](harness/codex.md) |
-| Orca | Orca の中で動かすエージェントに、上と同じ方法で入れます。worker・bot・automation は Orca の CLI が足します。 | エージェントと同じ | [orca.md](harness/orca.md) |
-| Orca の bot | `offer-bot`、`install-bot`、`automations` の 3 コマンド。どれも `--apply` を付けるまでは計画を表示するだけです（下記）。 | bot のチャット | [bots.md](bots.md) |
-| Cursor | `--target cursor`、または `.cursor-plugin/` の plugin。 | `/poteto-mode` | [cursor.md](harness/cursor.md) |
-| Gemini CLI | `--target gemini`、または `gemini extensions link <checkout>`。 | `/skills list` のあと `poteto-mode` を有効にする | [gemini.md](harness/gemini.md) |
-
-`--target all` で 4 つすべてに入れます。`--user` はプロジェクトではなくホームフォルダーに入れ、`--dry-run` は計画だけを表示します。同じ名前の別の skill がすでにある場合は、何も作らずにインストールを止めます。pstack は一度に 1 つだけ読み込んでください。同じ skill 名の別の pstack があると衝突します。
-
-- 各ワークフローが使うツール（`git`、`gh`、`jq`、`rg`、Node など）は、このインストールでは入りません。コネクターへのアクセスも付きません。
-- Windows では、ディレクトリのシンボリックリンクを作れるシェルとアカウントを使うか、Claude Code か Gemini の plugin としてインストールしてください。
-
-テンプレートから bot を作るときは、各手順の計画を先に確認します。
+インストーラーで skill とエージェントを選びます。`--list` を付けると、選べる skill 名が表示されます。skill とエージェントを直接指定することもできます。
 
 ```sh
-# 1. `orca bot create --offer` のコマンドを表示する。Orca の bot チャットから --apply を付けると、オーナーに Create bot カードを出す。
+npx skills add posaune0423/pstack-orca --skill poteto-mode --agent codex
+```
+
+Codex では `$poteto-mode` で呼び出します。Claude Code の場合は `--agent claude-code` でインストールし、`/poteto-mode` で呼び出します。Orca では、そのワークスペースで使うエージェントを選びます。
+
+Skills CLI がコピーするのは、選んだ各 skill のフォルダーです。ランタイムアダプター、各コレクションの元のワークフロー、リポジトリのスクリプトなどの共有ファイルは、プロジェクトの `skills-lock.json` に記録されたバージョンを参照します。読み込むには GitHub へのアクセスか、同じバージョンのチェックアウトが必要です。
+
+### Google Antigravity
+
+Antigravity のワークスペースで次のコマンドを実行します。
+
+```sh
+npx skills add posaune0423/pstack-orca --agent antigravity
+```
+
+Antigravity はワークスペースの `.agents/skills/` を読み込みます。インストール時に `poteto-mode` を選ぶと、`/poteto-mode` で呼び出せます。[Antigravity の skill の配置と呼び出し方](https://antigravity.google/docs/skills/)
+
+### Claude Code プラグイン
+
+すべての skill、2 つのエージェント定義、共有ファイルをまとめて入れる場合は、Claude Code の中で次の 2 行を実行します。
+
+```text
+/plugin marketplace add posaune0423/pstack-orca
+/plugin install pstack-orca@pstack-orca
+```
+
+プラグインの読み込み後は `/pstack-orca:poteto-mode` で呼び出せます。[Claude Code プラグインの使い方](harness/claude-code.md)
+
+### Orca の bot と automation
+
+bot を作る場合は、このリポジトリを clone し、チェックアウト内で Deno 2.9 以降を使います。次のコマンドで Create bot の提案内容を確認できます。
+
+```sh
 deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
-# 2. オーナーが承認したあと、bot.json がある既存フォルダーへのインストール計画を表示する。
-deno run -A scripts/pstack.ts install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
-# 3. 停止中で登録する automation の計画を表示する。
-deno run -A scripts/pstack.ts automations --template dr-eggbot --bot "<bot の名前>" --timezone Asia/Tokyo
 ```
 
-各計画を確認したら、`offer-bot` に `--apply`、`install-bot` に `--apply --replace-soul`、`automations` に `--apply --receipt "/absolute/path/to/bot/.pstack-orca/automations.jsonl"` を付けて再実行します。Orca は bot の作成時に Soul を用意するため、置き換える前にバックアップを保存します。詳しくは [bots.md](bots.md) を見てください。
-
-pstack の役割ごとに使うモデルは `deno run -A scripts/pstack.ts setup --output /absolute/path/to/project/.pstack/models.json` で決めます。詳しくは [models.md](models.md) を見てください。`--output` を省くと、現在のフォルダーに設定を書きます。
+オーナーが提案を承認したら、`install-bot` でテンプレートを適用し、`automations` でスケジュールを停止状態で登録します。[bot のセットアップと各手順のプレビュー](bots.md)
 
 ## Skills
 
-人が呼ぶ入口には `disable-model-invocation: true` を残し、bot やモデルが自分で選ぶ skill には付けていません。表はこのフラグの意図を示します。すべてのホストが同じ制限を実施するわけではありません。呼び出し方は上のインストール表を見てください。
+人が呼ぶ入口には `disable-model-invocation: true` を残し、bot やモデルが自分で選ぶ skill には付けていません。表はこのフラグの意図を示します。すべてのホストが同じ制限を実施するわけではありません。
 
 <!-- generated:skills -->
 
@@ -176,7 +186,7 @@ deno run -A scripts/sync_upstream.ts --source pstack --ref "<sha>"  # 1 つの�
 | `scripts/` | ビルド、bot 原本の変換（Deno 2 の `published_bots.ts`）、README の表、ホスト別の対応表、同期・インストール用コマンド | 手で編集する |
 | `tests/`、`.github/` | テストと、テストと `build.ts --check` を実行する CI | 手で編集する |
 | `.claude-plugin/plugin.json` | パッケージ名・バージョン・説明・作者 | 手で編集する |
-| `.claude-plugin/marketplace.json`、`.cursor-plugin/plugin.json`、`gemini-extension.json` | `.claude-plugin/plugin.json` から作るホスト用マニフェスト | `scripts/build.ts` が生成 |
+| `.claude-plugin/marketplace.json`、`gemini-extension.json` | `.claude-plugin/plugin.json` から作るホスト用マニフェスト | `scripts/build.ts` が生成 |
 | `GEMINI.md` | Gemini 拡張が読み込む指示 | 手で編集する |
 
 手書きの skill や bot、スクリプト、その入力、ホストの対応表を変更したら、ビルドとチェックを実行します。3 つのコマンドは [maintaining.md](maintaining.md) の冒頭にあります。

@@ -104,7 +104,6 @@ Deno.test("repository entry points, agent metadata, top level and hand-written l
     [...top].sort(),
     [
       ".claude-plugin",
-      ".cursor-plugin",
       ".github",
       ".gitignore",
       "AGENTS.md",

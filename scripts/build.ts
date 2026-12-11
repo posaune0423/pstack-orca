@@ -288,15 +288,6 @@ function manifests() {
         plugins: [Object.assign({ name: p.name, source: "./" }, shared)],
       }),
     ),
-    ".cursor-plugin/plugin.json": encode(
-      jsonText(
-        Object.assign({ name: p.name, displayName: "pstack for Orca" }, p, {
-          skills: "./skills/",
-          agents: "./agents/",
-          category: "developer-tools",
-        }),
-      ),
-    ),
     "gemini-extension.json": encode(
       jsonText({ ...shared, contextFileName: "GEMINI.md" }),
     ),
@@ -333,7 +324,11 @@ export function outputs(used = new Set<string>()) {
         const adapter = relative(dirname(path), "docs/harness/runtime.md"),
           line = "Before following this file, read [the runtime adapter](" +
             adapter +
-            "). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow.\n\n";
+            "). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow." +
+            (path.startsWith("skills/")
+              ? " If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`."
+              : "") +
+            "\n\n";
         const [f, b] = splitFront(decode(data), path);
         result[path] = encode(
           f === null

@@ -1,6 +1,6 @@
 # pstack-orca
 
-Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) engineering workflows, adapted to run in **Orca**, **Claude Code** and **Codex**, together with bot templates for Orca. Cursor and Gemini CLI load the same skills. 日本語版は [docs/README.ja.md](docs/README.ja.md)。
+Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) engineering workflows, adapted to run in **Orca**, **Claude Code** and **Codex**, together with bot templates for Orca. Gemini CLI also loads the skills as an [extension](docs/harness/gemini.md). 日本語版は [docs/README.ja.md](docs/README.ja.md)。
 
 ## What is in it
 
@@ -21,46 +21,56 @@ Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) engine
 
 ## Install
 
-Requires Deno 2.9 or later and the agent's own CLI. Run the commands from this checkout and replace example paths with your own. Keep the checkout where you cloned it: the installer makes links into it.
+Run the Skills CLI from the project where you want to use the skills.
 
 ```sh
-git clone https://github.com/posaune0423/pstack-orca.git
-cd pstack-orca
-deno run -A scripts/pstack.ts install --target claude --project /absolute/path/to/project
+npx skills add posaune0423/pstack-orca
 ```
 
-| Where | Install | Start with | Details |
-| --- | --- | --- | --- |
-| Claude Code | `deno run -A scripts/pstack.ts install --target claude --project <project>` links every skill into `<project>/.claude/skills/`. As a plugin instead: `claude --plugin-dir <checkout>`, or `/plugin marketplace add posaune0423/pstack-orca` and `/plugin install pstack-orca@pstack-orca`. | `/poteto-mode`, or `/pstack-orca:poteto-mode` as a plugin | [claude-code.md](docs/harness/claude-code.md) |
-| Codex | `deno run -A scripts/pstack.ts install --target codex --project <project>` links into `<project>/.agents/skills/`. | `$poteto-mode` or the skill picker | [codex.md](docs/harness/codex.md) |
-| Orca | Install for the agent you run inside Orca, as above. Orca adds workers, bots and automations through its CLI. | The same as the agent | [orca.md](docs/harness/orca.md) |
-| An Orca bot | Three commands, each printing a plan until you add `--apply`: `offer-bot`, `install-bot`, `automations`. See below. | The bot's chat | [bots.md](docs/bots.md) |
-| Cursor | `--target cursor`, or the plugin in `.cursor-plugin/`. | `/poteto-mode` | [cursor.md](docs/harness/cursor.md) |
-| Gemini CLI | `--target gemini`, or `gemini extensions link <checkout>`. | `/skills list`, then activate `poteto-mode` | [gemini.md](docs/harness/gemini.md) |
-
-`--target all` installs for all four agents, `--user` installs into your home folder instead of a project, and `--dry-run` prints the plan. When a different skill of the same name is already there, the install stops before creating anything. Load only one pstack at a time: a second copy with the same skill names collides.
-
-- Installing does not install what a workflow itself needs, such as `git`, `gh`, `jq`, `rg` or Node, and it grants no connector access.
-- On Windows, use a shell and an account that can create directory symlinks, or the Claude Code or Gemini plugin install.
-
-To set up a bot from a template, preview each step first:
+Choose the skills and agents in the installer. Add `--list` to see the available names. To install just `poteto-mode` for Codex, run the following command.
 
 ```sh
-# 1. Print the `orca bot create --offer` command. From an Orca bot chat, add --apply to show the owner the Create bot card.
+npx skills add posaune0423/pstack-orca --skill poteto-mode --agent codex
+```
+
+Use `$poteto-mode` in Codex. For Claude Code, use `--agent claude-code` and invoke `/poteto-mode`. In Orca, select the agent you use in the workspace.
+
+The Skills CLI copies each selected skill folder. For shared files such as the runtime adapter, the original collection workflows, and repository scripts, use the source revision in the project's `skills-lock.json`. Reading those files requires access to GitHub or a matching checkout.
+
+### Google Antigravity
+
+Run this in your Antigravity workspace.
+
+```sh
+npx skills add posaune0423/pstack-orca --agent antigravity
+```
+
+Antigravity reads `.agents/skills/` in the workspace. Select `poteto-mode` during install, then invoke `/poteto-mode`. [Antigravity skill locations and invocation](https://antigravity.google/docs/skills/)
+
+### Claude Code plugin
+
+To install all skills, the two agent definitions, and the shared files together, run these commands inside Claude Code.
+
+```text
+/plugin marketplace add posaune0423/pstack-orca
+/plugin install pstack-orca@pstack-orca
+```
+
+Invoke `/pstack-orca:poteto-mode` after loading the plugin. [Claude Code plugin guide](docs/harness/claude-code.md)
+
+### Orca bots and automations
+
+For a bot, clone this repository and use Deno 2.9 or later. Run this command in the checkout to preview the Create bot offer.
+
+```sh
 deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
-# 2. After the owner accepts: preview the install into the existing folder containing bot.json.
-deno run -A scripts/pstack.ts install-bot --template dr-eggbot --bot-home "/absolute/path/to/bot"
-# 3. Preview the template's disabled automations.
-deno run -A scripts/pstack.ts automations --template dr-eggbot --bot "<bot name>" --timezone Asia/Tokyo
 ```
 
-After reviewing each plan, repeat `offer-bot` with `--apply`, `install-bot` with `--apply --replace-soul`, and `automations` with `--apply --receipt "/absolute/path/to/bot/.pstack-orca/automations.jsonl"`. Orca seeds a Soul when it creates a bot; replacing it saves a backup first. See [bots.md](docs/bots.md).
-
-Set each pstack role's model with `deno run -A scripts/pstack.ts setup --output /absolute/path/to/project/.pstack/models.json`; see [models.md](docs/models.md). Without `--output`, setup writes into the current folder.
+After the owner accepts the offer, use `install-bot` to apply the template and `automations` to register its schedules disabled. [Bot setup and preview commands](docs/bots.md)
 
 ## Skills
 
-Human entry points keep `disable-model-invocation: true`; skills intended for bots or automatic selection omit it. The tables describe that flag, not a restriction enforced by every host. Use the invocation syntax in the install table above.
+Human entry points keep `disable-model-invocation: true`; skills intended for bots or automatic selection omit it. The tables describe that flag, not a restriction enforced by every host.
 
 <!-- generated:skills -->
 
@@ -176,7 +186,7 @@ How the build adapts upstream, and what the checks do not cover: [maintaining.md
 | `scripts/` | Package build, recipe renderer (`published_bots.ts`, Deno 2), documentation tables, host mappings, sync and installation commands | People |
 | `tests/`, `.github/` | The tests and the CI that runs them with `build.ts --check` | People |
 | `.claude-plugin/plugin.json` | The package name, version, description and author | People |
-| `.claude-plugin/marketplace.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` | Host manifests derived from `.claude-plugin/plugin.json` | `scripts/build.ts` |
+| `.claude-plugin/marketplace.json`, `gemini-extension.json` | Host manifests derived from `.claude-plugin/plugin.json` | `scripts/build.ts` |
 | `GEMINI.md` | Instructions loaded by the Gemini extension | People |
 
 After changing a hand-written skill or bot, a script, its input or a host mapping, run the build and the checks: the three commands are at the top of [maintaining.md](docs/maintaining.md).
