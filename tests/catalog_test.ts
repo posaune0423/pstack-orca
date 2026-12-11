@@ -353,7 +353,9 @@ Deno.test("generated skills agents and bots have no host-specific upstream wordi
       checked++;
       assert.doesNotMatch(relative(ROOT, f), /cursor|grok/i);
       if (published.has(f)) {
-        if (f.endsWith("/MEMORY.md")) continue;
+        if (/^bots\/[^/]+\/memory\/[^/]+\.md$/.test(relative(ROOT, f))) {
+          continue;
+        }
         if (f.endsWith("/SKILL.md")) [, text] = splitFront(text);
         if (f.endsWith("/template.json")) {
           const manifest = JSON.parse(text);

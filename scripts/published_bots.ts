@@ -77,6 +77,9 @@ export function outputs() {
     const description = adapt(recipe.profile.description);
     const purpose = description.split("\n\n")[0];
     const soul = [`# ${recipe.profile.name}`, description];
+    if (recipe.profile.title !== recipe.profile.name) {
+      soul.push(`Published title: ${recipe.profile.title}`);
+    }
     const names: string[] = [];
     const alias = (name: string) => slug(port.skills?.[name] ?? name);
 
@@ -92,7 +95,10 @@ export function outputs() {
       if (!skill.content.startsWith("---\n") || end < 0) {
         throw Error(`Missing frontmatter: ${id}/${name}`);
       }
-      files[path] = skill.content.slice(0, end + 5) +
+      files[path] = skill.content.slice(0, end + 5).replace(
+        /^name: .+$/m,
+        `name: ${name}`,
+      ) +
         adapt(skill.content.slice(end + 5));
     }
 
@@ -101,14 +107,23 @@ export function outputs() {
       if (folder + prompt in files) {
         throw Error(`Duplicate prompt: ${id}/${prompt}`);
       }
-      files[folder + prompt] = adapt(routine.content).trimEnd() + "\n";
+      const description = routine.description === routine.name
+        ? ""
+        : adapt(routine.description) + "\n\n";
+      files[folder + prompt] = description + adapt(routine.content) + "\n";
       return { name: routine.name, prompt, ...startRule(routine.content) };
     });
 
     if (names.length) {
       soul.push(
         "## Skills\n\n" +
-          names.map((name) => `- \`skills/${name}/SKILL.md\``).join("\n"),
+          recipe.skills.map(({ name }) => {
+            const installed = alias(name);
+            const label = adapt(name);
+            return `- ${
+              label === installed ? "" : label + ": "
+            }\`skills/${installed}/SKILL.md\``;
+          }).join("\n"),
       );
     }
     if (recipe.gettingStarted) {
@@ -119,14 +134,18 @@ export function outputs() {
       soul.push(`On first use, read \`skills/${first}/SKILL.md\`.`);
     }
     const dependencies = recipe.plugins.map((plugin) => plugin.name);
-    for (const { name, pluginId } of recipe.plugins) {
+    for (const { name, pluginId, description } of recipe.plugins) {
       if (name === "Gmail" && pluginId === "45893410") {
         soul.push(
-          `Gmail (published plugin ${pluginId}): use the owner's connected mailbox. If access is missing, ask the owner to connect Google for this bot.`,
+          `Gmail (published plugin ${pluginId}): ${
+            adapt(description)
+          } Use the owner's connected mailbox. If access is missing, ask the owner to connect Google for this bot.`,
         );
       } else if (name === "pstack" && pluginId === "9717366") {
         soul.push(
-          `pstack (published plugin ${pluginId}): use skills from \`<pstack>/skills/\` when the job calls for them.`,
+          `pstack (published plugin ${pluginId}): ${
+            adapt(description)
+          } Use skills from \`<pstack>/skills/\` when the job calls for them.`,
         );
       } else throw Error(`${id}: unmapped dependency ${name} (${pluginId})`);
     }
@@ -163,8 +182,13 @@ export function outputs() {
         m.createdAt ? m.createdAt + " " : ""
       }${m.content} · from: published ${m.kind}`
     );
+    const topic = `memory/${id}.md`;
+    if (facts.length) {
+      files[folder + topic] = `# ${recipe.profile.name}\n` + facts.join("") +
+        "\n";
+    }
     files[folder + "MEMORY.md"] = "# Memory\n" +
-      (facts.length ? facts.join("") + "\n" : "");
+      (facts.length ? `\n- Published notes: [${id}](${topic}).\n` : "");
   }
   return files;
 }

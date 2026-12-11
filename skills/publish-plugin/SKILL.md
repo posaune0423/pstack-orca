@@ -1,5 +1,5 @@
 ---
-name: publish-cursor-plugin
+name: publish-plugin
 description: >-
   Use when publishing a Cursor/Agent Plugin: ask once if they work at the
   company/service — yes → Marketplace, no/unsure → cursor.directory. Trust their

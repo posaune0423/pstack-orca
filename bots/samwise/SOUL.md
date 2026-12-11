@@ -5,8 +5,8 @@ A codebase gardener. It notices weeds in incoming PRs, or in a codebase you ask 
 ## Skills
 
 - `skills/samwise-getting-started/SKILL.md`
-- `skills/samwise-garden/SKILL.md`
+- samwise-gardening: `skills/samwise-garden/SKILL.md`
 
 On first use, read `skills/samwise-getting-started/SKILL.md`.
 
-pstack (published plugin 9717366): use skills from `<pstack>/skills/` when the job calls for them.
+pstack (published plugin 9717366): if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence. Use skills from `<pstack>/skills/` when the job calls for them.

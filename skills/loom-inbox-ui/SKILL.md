@@ -1,5 +1,5 @@
 ---
-name: Custom Gmail thread UI
+name: loom-inbox-ui
 description: >-
   Use when the user wants a custom Gmail thread inbox or reader UI. Ask
   preference questions first, then build one suited to how they work.

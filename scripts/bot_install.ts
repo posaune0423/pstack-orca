@@ -151,6 +151,79 @@ export function mergedMemory(
   }
   return [lines.join("\n"), added.length];
 }
+type InstallRecord = {
+  skills: Record<string, string>;
+  memory?: string[];
+  topics?: Record<string, string>;
+};
+
+function publishedTopic(
+  source: string,
+  dest: string,
+  path: string,
+  previous: InstallRecord,
+  index: string | null,
+  archived: string[],
+) {
+  if (!exists(join(source, path))) return null;
+  const content = Deno.readTextFileSync(join(source, path));
+  const hash = (text: string) =>
+    createHash("sha256").update(text).digest("hex");
+  const target = join(dest, path);
+  const dir = info(dirname(target));
+  if (dir && !dir.isDirectory) {
+    throw Error("Expected a memory directory: " + dirname(target));
+  }
+  const stat = info(target);
+  if (stat && !stat.isFile) throw Error("Expected a memory file: " + target);
+  const current = stat ? Deno.readTextFileSync(target) : null;
+  const changed = current !== content;
+  if (
+    changed &&
+    (current === null
+      ? previous.topics?.[path]
+      : hash(current) !== previous.topics?.[path])
+  ) {
+    throw Error(
+      "Memory topic was edited or removed: " + target +
+        ". Review it before reinstalling.",
+    );
+  }
+
+  // Older receipts recorded facts in MEMORY.md. Move only intact, installer-attributed lines.
+  const sourceLines = content.split("\n");
+  const legacy = new Map(
+    facts(content).map(({ i, fact }) => [fact, sourceLines[i]]),
+  );
+  const recorded = (previous.memory ?? []).filter((fact) => legacy.has(fact));
+  const lines = (index ?? "").split("\n");
+  const owned = new Set(recorded);
+  const missing = new Set(recorded);
+  const moved = new Set<number>();
+  for (const { i, fact } of facts(index ?? "")) {
+    if (owned.has(fact) && lines[i].replace(/\r$/, "") === legacy.get(fact)) {
+      moved.add(i);
+      missing.delete(fact);
+    }
+  }
+  if (
+    changed && (missing.size || archived.some((fact) => legacy.has(fact)))
+  ) {
+    throw Error(
+      "Published memory was archived, edited or forgotten. Use a fresh bot home for the complete template: " +
+        path,
+    );
+  }
+  return {
+    content,
+    changed,
+    hash: hash(content),
+    index: moved.size
+      ? lines.filter((_, i) => !moved.has(i)).join("\n")
+      : index,
+    previousFacts: (previous.memory ?? []).filter((fact) => !legacy.has(fact)),
+  };
+}
 export function installBot(
   id: string,
   home: string,
@@ -192,7 +265,7 @@ export function installBot(
     replaceSoul = exists(soul) &&
       !isDeepStrictEqual(Deno.readFileSync(soul), soulBytes);
   const record = join(dest, ".pstack-orca/install.json");
-  let previous: { skills: Record<string, string>; memory?: string[] } = {
+  let previous: InstallRecord = {
     skills: {},
   };
   if (exists(record)) {
@@ -219,16 +292,26 @@ export function installBot(
       String(now.getMonth() + 1).padStart(2, "0"),
       String(now.getDate()).padStart(2, "0"),
     ].join("-");
+  const index = preserved ? Deno.readTextFileSync(memory) : null;
+  const archived = exists(archive)
+    ? facts(Deno.readTextFileSync(archive)).map((s) => s.fact)
+    : [];
+  const topicPath = `memory/${id}.md`;
+  const topic = publishedTopic(
+    source,
+    dest,
+    topicPath,
+    previous,
+    index,
+    archived,
+  );
+  const previousFacts = topic?.previousFacts ?? previous.memory ?? [];
+  const migratedIndex = topic?.index ?? index;
   const [memoryText, added] = mergedMemory(
-    preserved ? Deno.readTextFileSync(memory) : null,
+    migratedIndex,
     seed,
     today,
-    [
-      ...(previous.memory ?? []),
-      ...(exists(archive)
-        ? facts(Deno.readTextFileSync(archive)).map((s) => s.fact)
-        : []),
-    ],
+    [...previousFacts, ...archived],
   );
   if (replaceSoul && apply && !replace) {
     throw Error(
@@ -238,7 +321,8 @@ export function installBot(
   }
   const changed = [
       ...(!exists(soul) || replaceSoul ? ["SOUL.md"] : []),
-      ...(added ? ["MEMORY.md"] : []),
+      ...(topic?.changed ? [topicPath] : []),
+      ...(added || migratedIndex !== index ? ["MEMORY.md"] : []),
     ],
     copies: Record<string, Files> = {},
     written = { ...previous.skills };
@@ -278,7 +362,8 @@ export function installBot(
       Deno.writeFileSync(backup, Deno.readFileSync(soul), { createNew: true });
     }
     save(soul, soulBytes);
-    if (added) save(memory, memoryText);
+    if (topic?.changed) save(join(dest, topicPath), topic.content);
+    if (changed.includes("MEMORY.md")) save(memory, memoryText);
     for (const l of oldLinks) Deno.removeSync(l);
     for (const [name, content] of Object.entries(copies)) {
       const target = join(dest, "skills", name);
@@ -308,9 +393,12 @@ export function installBot(
         template: id,
         package: packageSource,
         skills: written,
+        topics: topic
+          ? { ...previous.topics, [topicPath]: topic.hash }
+          : previous.topics,
         memory: [
           ...new Set([
-            ...(previous.memory ?? []),
+            ...previousFacts,
             ...facts(seed).map((s) => s.fact),
           ]),
         ].sort(),

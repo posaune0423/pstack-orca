@@ -146,7 +146,7 @@ Published templates use the automation name from the recipe, including EggBot’
 
 ### Checking runtime vocabulary and published names
 
-The catalog tests check hand-written Orca terminology and references to unavailable host tools in executable instructions. Published frontmatter, historical memory and attribution retain their source wording. The Deno recipe tests compare each installed skill and memory fact, the Soul, onboarding, plugin identity and each disabled automation plan with its published recipe.
+The catalog tests check hand-written Orca terminology and references to unavailable host tools in executable instructions. Published skill descriptions, historical memory and attribution retain their source wording. The Deno recipe tests compare each installed skill and memory fact, the Soul, onboarding, plugin identity and each disabled automation plan with its published recipe.
 
 ## How pstack-orca templates map onto this
 
@@ -162,7 +162,8 @@ Each template lives in `bots/<slug>/`. The build invokes `scripts/published_bots
 | `template.json` → `automations[]` with `ownerChooses` | Nothing until the owner passes `--choose "<name>=trigger:<cron>"` or `--choose "<name>=on:<rule>"`. Until then the plan lists it under `needsChoice`. | Nowhere, then as the two rows above | No, then yes |
 | `automations/<name>.md` | `pstack.ts automations` reads it from the package and passes its text as `--prompt`. `install-bot` does not copy it. | The automation's prompt | Yes, as the prompt |
 | `SOUL.md` | `install-bot` copies it and resolves its package references as described above. It names the bot's skill files, relative to the home. A bot created through Orca already has a different SOUL.md, so this needs `--replace-soul`; the old one is saved at `<home>/.pstack-orca/SOUL.original.md`. | `<home>/SOUL.md` | Yes |
-| `MEMORY.md` | `install-bot` adds each of its facts that the home's `MEMORY.md` lacks, above the existing facts. Published facts keep their original dates and source labels, including entries published without a date. It changes and removes nothing. A fact found in `memory/archive.md`, or one an earlier install already added (recorded in `.pstack-orca/install.json`), is not added again, so a fact the owner had the bot forget stays gone. It creates the file when the template supplies facts. | `<home>/MEMORY.md` | Yes |
+| `MEMORY.md` | Adds missing seed facts or the pointer to published notes. | `<home>/MEMORY.md` | Yes, locally |
+| `memory/<template>.md` | Installs the complete published notes and migrates intact entries from older installs. | `<home>/memory/<template>.md` | Yes, also in a share if selected |
 | `source` and other `template.json` keys | Nothing | Stay in the package | No |
 
 **A template's `automations/` folder is not an Orca folder**, and it is not copied into a home. A prompt in it does something only after `pstack.ts automations --apply` (or a hand-written `orca automations create`) has registered it as an automation. Installing a template with `install-bot` alone creates no schedule and no event rule.
