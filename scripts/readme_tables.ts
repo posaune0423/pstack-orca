@@ -197,13 +197,16 @@ function tables(
           if (!summary) {
             throw Error("Missing " + lang + " bot summary: " + b.id);
           }
-          const needs = (b.source.plugins ?? []).map((plugin) => plugin.name);
-          if (b.id === "benny") needs.push("pstack", "Slack");
+          const needs = new Set(
+            (b.source.plugins ?? []).map((plugin) => plugin.name),
+          );
+          if (b.includePstack) needs.add("pstack");
+          if (b.id === "benny") needs.add("Slack");
           const share = r.shareLinks[b.id];
           return [
             "[" + b.name + "](" + link("bots/" + b.id + "/") + ")",
             summary,
-            needs.join(", ") || t.none,
+            [...needs].join(", ") || t.none,
             share ? "[" + t.copy + "](" + share + ")" : t.pending,
           ];
         }),
