@@ -422,6 +422,30 @@ Deno.test("portable bot installs contain pinned references and no installer path
       }
     }
   }));
+Deno.test("converting a local bot keeps its old Soul only in the private backup", () =>
+  temp((home) => {
+    save(join(home, "bot.json"), "{}");
+    const args = ["install-bot", "--template", "benny", "--bot-home", home];
+    cli([...args, "--apply"]);
+    const soul = join(home, "SOUL.md");
+    const before = Deno.readTextFileSync(soul);
+    assert(before.includes(ROOT));
+    const preview = cli([...args, "--portable"]);
+    assert.deepEqual(preview.requiredFlags, ["--replace-soul"]);
+    assert(
+      preview.shareNotice.includes(
+        "https://github.com/posaune0423/pstack-orca/tree/",
+      ),
+    );
+    cli([...args, "--portable", "--apply", "--replace-soul"]);
+    assert.equal(
+      Deno.readTextFileSync(join(home, ".pstack-orca/SOUL.original.md")),
+      before,
+    );
+    for (const file of [soul, ...files(join(home, "skills"))]) {
+      assert(!Deno.readTextFileSync(file).includes(ROOT), relative(home, file));
+    }
+  }));
 Deno.test("older installed hashes refresh untouched skills and preserve owner links", () =>
   temp((d) => {
     save(join(d, "bot.json"), "{}");

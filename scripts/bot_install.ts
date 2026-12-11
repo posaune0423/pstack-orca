@@ -177,6 +177,7 @@ export function installBot(
     );
   }
   const commit = portable ? checkoutCommit() : undefined;
+  const packageSource = commit ? `${repository}/tree/${commit}` : ROOT;
   const soul = join(dest, "SOUL.md"),
     soulBytes = encode(
       Deno.readTextFileSync(join(source, "SOUL.md")).replace(
@@ -305,7 +306,7 @@ export function installBot(
       record,
       jsonText({
         template: id,
-        package: commit ? `${repository}/tree/${commit}` : ROOT,
+        package: packageSource,
         skills: written,
         memory: [
           ...new Set([
@@ -320,6 +321,9 @@ export function installBot(
     dryRun: !apply,
     template: id,
     botHome: dest,
+    shareNotice: commit
+      ? `Before sharing, confirm ${packageSource} is public. Links omit uncommitted edits, and unpublished commits cannot be opened by recipients.`
+      : undefined,
     files: changed,
     preservedExistingMemory: preserved,
     memoryLinesAdded: added,
