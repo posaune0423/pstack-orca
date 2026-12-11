@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="248" viewBox="0 0 960 248" role="img" aria-labelledby="title desc">
+  <title id="title">pstack for Orca</title>
+  <desc id="desc">A breaching orca rises from a stack of illustrated sea charts beside the words “Lauren Tan’s pstack for Orca”.</desc>
+  <defs>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#263e4d" stroke-width=".7"/></pattern>
+    <path id="card" d="M542 151 698 98 885 145 729 205Z"/>
+    <clipPath id="sea"><use href="#card"/></clipPath>
+    <clipPath id="frame"><rect width="960" height="248" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="#112734" d="M0 0h960v248H0z"/>
+    <path fill="url(#grid)" d="M0 0h960v248H0z"/>
+    <g font-family="Helvetica Neue, Arial, sans-serif">
+      <text x="53" y="57" font-size="16" letter-spacing="2.3" fill="#a6e9dc">LAUREN TAN’S</text>
+      <text x="49" y="135" font-size="77" font-weight="700" letter-spacing="-4" fill="#fff6df">pstack</text>
+      <text x="53" y="192" font-family="Georgia, serif" font-style="italic" font-size="51" fill="#ffa891">for Orca</text>
+    </g>
+    <circle cx="774" cy="79" r="49" fill="#ffad91"/>
+    <g stroke="#132935" stroke-width="2" stroke-linejoin="round">
+      <use href="#card" transform="translate(-13 28)" fill="#81b5b5"/>
+      <use href="#card" transform="translate(-6 15)" fill="#f4d6b2"/>
+      <use href="#card" fill="#98e2d2"/>
+    </g>
+    <g clip-path="url(#sea)" fill="none" stroke="#457c7e" stroke-width="1.7">
+      <path id="wave" d="M530 145q22-20 44-4t44-4 44-4 44-4 44-4 44-4 44-4 44-4 44-4"/>
+      <use href="#wave" transform="translate(0 10)"/><use href="#wave" transform="translate(0 20)"/>
+      <use href="#wave" transform="translate(0 30)"/><use href="#wave" transform="translate(0 40)"/>
+      <use href="#wave" transform="translate(0 50)"/><use href="#wave" transform="translate(0 60)"/>
+    </g>
+    <g transform="rotate(-13 716 103)">
+      <path d="M636 133q-20-9-28-27 18 4 29 14-1-18 6-29 9 14 6 32 19-9 37-25 10-9 26-16 1-16-8-43 23 10 31 35 38-7 61 3 19 8 14 16-5 10-35 13-18 3-34 14-17 12-30 9-19-2-38 3-15 5-29 4Z" fill="#132935" stroke="#b0d8cc" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M657 130q27-6 43-17 21-14 36-9 13 5 29 0-22 7-37 18-12 7-24 4-19 0-47 4Z" fill="#fff5d9"/>
+      <path d="M758 89q12-11 24-7-4 8-16 11-8 2-8-4Z" fill="#fff5d9"/>
+      <path d="M743 105q-1 20-19 31-2-17 4-26Z" fill="#132935"/>
+    </g>
+    <g stroke="#fdf0ce" stroke-width="2.5" stroke-linecap="round" fill="none">
+      <path d="m626 134-10-4m12 11-14 1m23 3-7 6"/>
+    </g>
+  </g>
+</svg>

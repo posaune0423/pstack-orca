@@ -1,6 +1,6 @@
 # Setting up a bot from a template
 
-The templates and their automations are listed in the [README](../README.md#bots). This page walks through the three commands, using Dr. EggBot. Each prints a plan and changes nothing until you add `--apply`. What Orca expects in a bot's folder, and which template file ends up where, is in [the bot layout](harness/orca-bot-layout.md).
+Choose a template in the [bot table](../README.md#bots). Its automations are listed in the [setup guide](setup.md#3-reconcile-the-automations). This page walks through the three commands, using Dr. EggBot. Each prints a plan and changes nothing until you add `--apply`. What Orca expects in a bot's folder, and which template file ends up where, is in [the bot layout](harness/orca-bot-layout.md).
 
 ## 1. Propose the bot
 
@@ -29,7 +29,7 @@ Replace the path with the existing bot folder containing `bot.json`, and keep th
 
 The Soul and automation prompts name the installed skills relative to the bot folder. By default, references to the package point to your local checkout so the bot can read them offline.
 
-To prepare an Orca copy link, check out a commit published in `posaune0423/pstack-orca` and add `--portable` to both the preview and the apply command. The output includes the GitHub URL to check before sharing. Links to the runtime adapter, pstack skills and other package documents point to their committed versions. Publish any local changes you want recipients to read and rerun the install at that commit. For a published pstack-orca template, use a fresh bot home with the recipe name. In **Settings → Sharing → Create copy link**, select only its skills, topic and registered schedules. Leave personal notes, other projects, tools and connections out of the published copy. To publish changes at the same URL, choose **Update link**. When switching from local mode, the backup preserves the previous Soul verbatim. Orca excludes the entire `.pstack-orca/` directory from copy links.
+For an Orca copy link, follow the [publication steps](maintaining.md#publishing-bot-share-links).
 
 Run `install-bot` again to update the template, or after moving a checkout used in local mode. It refreshes the skills it installed and refuses one that was edited in the bot's folder. If the Soul changes, including when switching modes, use `--replace-soul` after reviewing the preview. Links made by an earlier version of the installer are removed. Previously copied skill folders outside the current template are kept so that an update preserves owner edits and skills from other templates. Automation prompts are not copied; they stay in this package and reach Orca through the next command.
 

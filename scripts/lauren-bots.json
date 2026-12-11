@@ -17,22 +17,67 @@
     "tteoki": "https://share.orca.dev/bots/share/237e644ac53e4a0fb39923f624d45335",
     "wing": "https://share.orca.dev/bots/share/ab288dcba6504ab3a7bae3ec337fd2fc"
   },
-  "purposeJa": {
-    "dr-eggbot": "目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。",
-    "samwise": "範囲を決めたコードベースを改善し、確認できた再発する欠陥を 1 つずつ、残り続けるチェックにする。",
-    "tinkabot": "API を Cursor／Agent Plugin にまとめ、ローカルで検証し、所属に応じて公開先を選ぶ。",
-    "engineering-lead": "許可された範囲の開発作業を、タスクの分解から、レビューできる検証済みの結果まで受け持つ。",
-    "loom": "関連するメールの文脈から返信の下書きを作る。送信もメールの整理もしない。",
-    "bond": "範囲を明示された機密の変換作業を 1 つ、保持する情報を最小限にして完了する。",
-    "den": "保護者が許可した依頼を、明示的に許可された家族の bot にだけ中継する。",
-    "wing": "ユーザーが渡した文脈から、事実に沿ったデーティングアプリの文面を下書きする。",
-    "jobs": "製品の機能の方向性を、価値のある少数の選択肢に絞る。",
-    "koala": "Kent C. Dodds の既存の発信先から、kody.codes を使い続けそうな MCP 開発者に届ける施策を提案する。",
-    "porshe": "回収できる既存の事業収入を見つけ、次の回収の手を特定する。",
-    "stank": "オーナーが選んだ現地時刻に、短いシャワーのリマインダーを送る。",
-    "tteoki": "オーナーの SNS アカウントを根拠にもとづいて見直し、次の投稿の下書きを 1 つに絞って作る。",
-    "foreman": "ある建設業の業務の積み残しを、具体的な少数の次の行動にする。",
-    "benny": "範囲を決めた issue 報告を振り分け、検証済みの再現、またはレビューできる下書きの修正につなぐ。"
+  "summaries": {
+    "benny": {
+      "en": "Triage Slack bug reports and open draft fixes for confirmed bugs.",
+      "ja": "Slack の不具合報告を調べ、再現できたものは修正のドラフト PR にまとめる。"
+    },
+    "bond": {
+      "en": "Complete one confidential task and record where the result went.",
+      "ja": "機密資料の転記や抽出を引き受け、結果の受け渡し先を記録する。"
+    },
+    "den": {
+      "en": "Relay a parent’s requests to the family’s bots.",
+      "ja": "保護者の依頼を家族の bot に取り次ぐ。"
+    },
+    "dr-eggbot": {
+      "en": "Design an Orca bot around one job and offer to create it.",
+      "ja": "任せたい仕事を聞き、専用の Orca bot を設計して作成を提案する。"
+    },
+    "engineering-lead": {
+      "en": "Split development work into tasks and follow up on CI and reviews.",
+      "ja": "開発作業を分担し、CI やレビューで止まっているタスクを追う。"
+    },
+    "foreman": {
+      "en": "Pick the next steps for a construction business with a backlog.",
+      "ja": "建設業の見積もりや経費処理など、滞った業務の優先順位を決める。"
+    },
+    "jobs": {
+      "en": "Suggest product features and identify what to cut.",
+      "ja": "製品に加えたい機能と、削ってよい機能を提案する。"
+    },
+    "koala": {
+      "en": "Plan how to reach developers for the kody.codes launch.",
+      "ja": "kody.codes の公開に向けて、開発者に届ける方法を考える。"
+    },
+    "loom": {
+      "en": "Read related Gmail threads and draft a reply.",
+      "ja": "関連する Gmail スレッドを読み、返信を下書きする。"
+    },
+    "porshe": {
+      "en": "Find unpaid invoices and other collectable income in Gmail.",
+      "ja": "Gmail から未払いの請求などを見つけ、回収の手順を提案する。"
+    },
+    "samwise": {
+      "en": "Find recurring code problems and add checks that catch them.",
+      "ja": "繰り返すコードの問題を見つけ、再発を検出するチェックを加える。"
+    },
+    "stank": {
+      "en": "Send a short shower reminder at the chosen time.",
+      "ja": "決めた時刻にシャワーを促す。"
+    },
+    "tinkabot": {
+      "en": "Turn an API into an agent plugin and verify it locally.",
+      "ja": "API をエージェント用プラグインにまとめ、ローカルで動作を確かめる。"
+    },
+    "tteoki": {
+      "en": "Review an X account and draft its next post.",
+      "ja": "X アカウントの投稿を見直し、次の投稿を下書きする。"
+    },
+    "wing": {
+      "en": "Draft dating-app profiles and replies in your voice.",
+      "ja": "本人の口調に合わせて、マッチングアプリの自己紹介や返信を下書きする。"
+    }
   },
   "bots": [
     {
