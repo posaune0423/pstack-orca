@@ -1,5 +1,21 @@
 {
   "schemaVersion": 1,
+  "shareLinks": {
+    "benny": "https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5",
+    "bond": "https://share.orca.dev/bots/share/587ba80cdb9a48f2826cbbfb4cd1d097",
+    "den": "https://share.orca.dev/bots/share/d8e0ebc608894ebe80b559f930efacd7",
+    "engineering-lead": "https://share.orca.dev/bots/share/38f4ad337b404064a5ea295b9880d841",
+    "foreman": "https://share.orca.dev/bots/share/8af282e0abe645b8b2173829c54cf282",
+    "jobs": "https://share.orca.dev/bots/share/fa68f9208f5a4210835b985dfe952307",
+    "koala": "https://share.orca.dev/bots/share/574da44fd4bc41d8baacb3d453f318bf",
+    "loom": "https://share.orca.dev/bots/share/d71813e8b7534dffbd7ae1dc77c0089d",
+    "porshe": "https://share.orca.dev/bots/share/1178c17b36b643ab99240753c21ac567",
+    "samwise": "https://share.orca.dev/bots/share/41e4c69494c64ff3a8e024e7388fa2aa",
+    "stank": "https://share.orca.dev/bots/share/fec1fe9d7d884e3580d477987efce447",
+    "tinkabot": "https://share.orca.dev/bots/share/c3f195ebb93e4e118d532478d8aa4fd9",
+    "tteoki": "https://share.orca.dev/bots/share/237e644ac53e4a0fb39923f624d45335",
+    "wing": "https://share.orca.dev/bots/share/ab288dcba6504ab3a7bae3ec337fd2fc"
+  },
   "purposeJa": {
     "dr-eggbot": "目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。",
     "samwise": "範囲を決めたコードベースを改善し、確認できた再発する欠陥を 1 つずつ、残り続けるチェックにする。",
