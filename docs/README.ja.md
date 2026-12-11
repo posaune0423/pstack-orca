@@ -17,7 +17,7 @@ Lauren Tan の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（�
 <!-- /generated:contents -->
 
 - 上流のファイルは `vendor/` にそのまま置いています。インストールされる skill はビルドがそこから作ります。Cursor と Grok 向けの記述を Claude Code・Codex・Orca 向けに置き換え、冒頭に[ランタイムアダプター](harness/runtime.md)を読ませる 1 行を足します。
-- clone・ビルド・インストールだけでは何も動きません。bot ができるのはオーナーが Orca の Create bot カードを承認したときで、automation はすべて停止中で登録されます。
+- clone・ビルド・インストールだけでは何も動きません。CLI で導入する場合は、オーナーが Orca の Create bot カードを承認すると bot が作成され、automation はすべて停止中で登録されます。
 
 ## インストール
 
@@ -60,7 +60,9 @@ Antigravity はワークスペースの `.agents/skills/` を読み込みます�
 
 ### Orca の bot と automation
 
-bot を作る場合は、このリポジトリを clone し、チェックアウト内で Deno 2.9 以降を使います。次のコマンドで Create bot の提案内容を確認できます。
+公開済みの bot は、[bot 一覧](#bots)の「Orca でコピー」から導入できます。
+
+チェックアウトから導入する場合は、このリポジトリを clone し、Deno 2.9 以降を使います。次のコマンドで Create bot の提案内容を確認できます。
 
 ```sh
 deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
@@ -96,25 +98,27 @@ deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
 
 テンプレートは `bots/` の下の 1 フォルダーです。Soul、最初の記憶、bot に入る skill の名前、automation を持ちます。
 
+共有リンクを Orca で開くと、チャットやシークレットを共有せずに、bot の Soul、選択した skill、スケジュール済みの automation をコピーできます。コピー後、Loom を使う場合は [Webhook の設定](bots.md#3-register-the-automations)、Benny を使う場合は [Slack チャンネルの選択](benny-orca.md)が必要です。
+
 <!-- generated:bots -->
 
-| Bot | 何をする | 入る skill | Automation | もとにしたもの |
-| --- | --- | --- | --- | --- |
-| [benny](../bots/benny/) | 範囲を決めた issue 報告を振り分け、検証済みの再現、またはレビューできる下書きの修正につなぐ。 | `benny-orca-dispatch`、`benny-setup`、`benny-triage-issue-reports`、`benny-reproduce-and-fix-issues`。コード作業には pstack の `poteto-mode` を使う | Triage issue reports、Reproduce confirmed bugs | [上流のソース](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny) |
-| [bond](../bots/bond/) | 範囲を明示された機密の変換作業を 1 つ、保持する情報を最小限にして完了する。 | なし | なし | [上流のソース](../vendor/grok-bots/bond.json) |
-| [den](../bots/den/) | 保護者が許可した依頼を、明示的に許可された家族の bot にだけ中継する。 | なし | なし | [上流のソース](../vendor/grok-bots/den.json) |
-| [dr eggbot](../bots/dr-eggbot/) | 目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。 | `design-orca-bot`、`make-bot-ui`、`automation-healthcheck`、`transcript-healthcheck`。コード作業には pstack の `poteto-mode` を使う | transcript-healthcheck、routine-healthcheck | [上流のソース](../vendor/grok-bots/dr-eggbot.json) |
-| [Engineering Lead](../bots/engineering-lead/) | 許可された範囲の開発作業を、タスクの分解から、レビューできる検証済みの結果まで受け持つ。 | `engineering-lead-onboard`、`engineering-lead-decompose`、`engineering-lead-chase`、`engineering-lead-pr-attribution`、`engineering-lead-digest` | なし | [上流のソース](../vendor/grok-bots/engineering-lead.json) |
-| [foreman](../bots/foreman/) | ある建設業の業務の積み残しを、具体的な少数の次の行動にする。 | なし | なし | [上流のソース](../vendor/grok-bots/foreman.json) |
-| [jobs](../bots/jobs/) | 製品の機能の方向性を、価値のある少数の選択肢に絞る。 | なし | なし | [上流のソース](../vendor/grok-bots/jobs.json) |
-| [koala](../bots/koala/) | Kent C. Dodds の既存の発信先から、kody.codes を使い続けそうな MCP 開発者に届ける施策を提案する。 | なし | なし | [上流のソース](../vendor/grok-bots/koala.json) |
-| [loom](../bots/loom/) | 関連するメールの文脈から返信の下書きを作る。送信もメールの整理もしない。 | `loom-webhook-ui`、`loom-inbox-ui` | Email inbox wake | [上流のソース](../vendor/grok-bots/loom.json) |
-| [porshe](../bots/porshe/) | 回収できる既存の事業収入を見つけ、次の回収の手を特定する。 | なし | Inbox money scan | [上流のソース](../vendor/grok-bots/porshe.json) |
-| [samwise](../bots/samwise/) | 範囲を決めたコードベースを改善し、確認できた再発する欠陥を 1 つずつ、残り続けるチェックにする。 | `samwise-getting-started`、`samwise-garden`。コード作業には pstack の `poteto-mode` を使う | なし | [上流のソース](../vendor/grok-bots/samwise.json) |
-| [stank](../bots/stank/) | オーナーが選んだ現地時刻に、短いシャワーのリマインダーを送る。 | なし | Shower reminder | [上流のソース](../vendor/grok-bots/stank.json) |
-| [tinkabot](../bots/tinkabot/) | API を Cursor／Agent Plugin にまとめ、ローカルで検証し、所属に応じて公開先を選ぶ。 | `wrap-api-as-plugin`、`prove-plugin-local`、`publish-plugin`。コード作業には pstack の `poteto-mode` を使う | なし | [上流のソース](../vendor/grok-bots/tinkabot.json) |
-| [떡이](../bots/tteoki/) | オーナーの SNS アカウントを根拠にもとづいて見直し、次の投稿の下書きを 1 つに絞って作る。 | なし | なし | [上流のソース](../vendor/grok-bots/tteoki.json) |
-| [wing](../bots/wing/) | ユーザーが渡した文脈から、事実に沿ったデーティングアプリの文面を下書きする。 | なし | なし | [上流のソース](../vendor/grok-bots/wing.json) |
+| Bot | 導入 | 何をする | 入る skill | Automation | もとにしたもの |
+| --- | --- | --- | --- | --- | --- |
+| [benny](../bots/benny/) | [Orca でコピー](https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5) | 範囲を決めた issue 報告を振り分け、検証済みの再現、またはレビューできる下書きの修正につなぐ。 | `benny-orca-dispatch`、`benny-setup`、`benny-triage-issue-reports`、`benny-reproduce-and-fix-issues`。コード作業には pstack の `poteto-mode` を使う | Triage issue reports、Reproduce confirmed bugs | [上流のソース](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/automations/benny) |
+| [bond](../bots/bond/) | [Orca でコピー](https://share.orca.dev/bots/share/587ba80cdb9a48f2826cbbfb4cd1d097) | 範囲を明示された機密の変換作業を 1 つ、保持する情報を最小限にして完了する。 | なし | なし | [上流のソース](../vendor/grok-bots/bond.json) |
+| [den](../bots/den/) | [Orca でコピー](https://share.orca.dev/bots/share/d8e0ebc608894ebe80b559f930efacd7) | 保護者が許可した依頼を、明示的に許可された家族の bot にだけ中継する。 | なし | なし | [上流のソース](../vendor/grok-bots/den.json) |
+| [dr eggbot](../bots/dr-eggbot/) | 公開予定 | 目的を絞った Orca bot を設計し、Soul と skill を用意し、根拠にもとづいて bot 全体の手入れを提案する。 | `design-orca-bot`、`make-bot-ui`、`automation-healthcheck`、`transcript-healthcheck`。コード作業には pstack の `poteto-mode` を使う | transcript-healthcheck、routine-healthcheck | [上流のソース](../vendor/grok-bots/dr-eggbot.json) |
+| [Engineering Lead](../bots/engineering-lead/) | [Orca でコピー](https://share.orca.dev/bots/share/38f4ad337b404064a5ea295b9880d841) | 許可された範囲の開発作業を、タスクの分解から、レビューできる検証済みの結果まで受け持つ。 | `engineering-lead-onboard`、`engineering-lead-decompose`、`engineering-lead-chase`、`engineering-lead-pr-attribution`、`engineering-lead-digest` | なし | [上流のソース](../vendor/grok-bots/engineering-lead.json) |
+| [foreman](../bots/foreman/) | [Orca でコピー](https://share.orca.dev/bots/share/8af282e0abe645b8b2173829c54cf282) | ある建設業の業務の積み残しを、具体的な少数の次の行動にする。 | なし | なし | [上流のソース](../vendor/grok-bots/foreman.json) |
+| [jobs](../bots/jobs/) | [Orca でコピー](https://share.orca.dev/bots/share/fa68f9208f5a4210835b985dfe952307) | 製品の機能の方向性を、価値のある少数の選択肢に絞る。 | なし | なし | [上流のソース](../vendor/grok-bots/jobs.json) |
+| [koala](../bots/koala/) | [Orca でコピー](https://share.orca.dev/bots/share/574da44fd4bc41d8baacb3d453f318bf) | Kent C. Dodds の既存の発信先から、kody.codes を使い続けそうな MCP 開発者に届ける施策を提案する。 | なし | なし | [上流のソース](../vendor/grok-bots/koala.json) |
+| [loom](../bots/loom/) | [Orca でコピー](https://share.orca.dev/bots/share/d71813e8b7534dffbd7ae1dc77c0089d) | 関連するメールの文脈から返信の下書きを作る。送信もメールの整理もしない。 | `loom-webhook-ui`、`loom-inbox-ui` | Email inbox wake | [上流のソース](../vendor/grok-bots/loom.json) |
+| [porshe](../bots/porshe/) | [Orca でコピー](https://share.orca.dev/bots/share/1178c17b36b643ab99240753c21ac567) | 回収できる既存の事業収入を見つけ、次の回収の手を特定する。 | なし | Inbox money scan | [上流のソース](../vendor/grok-bots/porshe.json) |
+| [samwise](../bots/samwise/) | [Orca でコピー](https://share.orca.dev/bots/share/41e4c69494c64ff3a8e024e7388fa2aa) | 範囲を決めたコードベースを改善し、確認できた再発する欠陥を 1 つずつ、残り続けるチェックにする。 | `samwise-getting-started`、`samwise-garden`。コード作業には pstack の `poteto-mode` を使う | なし | [上流のソース](../vendor/grok-bots/samwise.json) |
+| [stank](../bots/stank/) | [Orca でコピー](https://share.orca.dev/bots/share/fec1fe9d7d884e3580d477987efce447) | オーナーが選んだ現地時刻に、短いシャワーのリマインダーを送る。 | なし | Shower reminder | [上流のソース](../vendor/grok-bots/stank.json) |
+| [tinkabot](../bots/tinkabot/) | [Orca でコピー](https://share.orca.dev/bots/share/c3f195ebb93e4e118d532478d8aa4fd9) | API を Cursor／Agent Plugin にまとめ、ローカルで検証し、所属に応じて公開先を選ぶ。 | `wrap-api-as-plugin`、`prove-plugin-local`、`publish-plugin`。コード作業には pstack の `poteto-mode` を使う | なし | [上流のソース](../vendor/grok-bots/tinkabot.json) |
+| [떡이](../bots/tteoki/) | [Orca でコピー](https://share.orca.dev/bots/share/237e644ac53e4a0fb39923f624d45335) | オーナーの SNS アカウントを根拠にもとづいて見直し、次の投稿の下書きを 1 つに絞って作る。 | なし | なし | [上流のソース](../vendor/grok-bots/tteoki.json) |
+| [wing](../bots/wing/) | [Orca でコピー](https://share.orca.dev/bots/share/ab288dcba6504ab3a7bae3ec337fd2fc) | ユーザーが渡した文脈から、事実に沿ったデーティングアプリの文面を下書きする。 | なし | なし | [上流のソース](../vendor/grok-bots/wing.json) |
 
 <!-- /generated:bots -->
 

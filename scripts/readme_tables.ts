@@ -82,11 +82,14 @@ const locales = {
     "mixed": "{flagged} by a person with `/name`, {own} by a bot or the model",
     "bots": [
       "Bot",
+      "Install",
       "What it does",
       "Skills it gets",
       "Automations",
       "Based on",
     ],
+    "copy-bot": "Copy in Orca",
+    "link-coming": "Link coming",
     "plus-pstack": "; names pstack's `poteto-mode` for code work",
     "listing": "public listing",
     "upstream-source": "upstream sources",
@@ -123,7 +126,16 @@ const locales = {
     "own": "bot やモデルが自分で使う",
     "mixed":
       "{flagged} 個は人が `/名前` で呼ぶ、{own} 個は bot やモデルが自分で使う",
-    "bots": ["Bot", "何をする", "入る skill", "Automation", "もとにしたもの"],
+    "bots": [
+      "Bot",
+      "導入",
+      "何をする",
+      "入る skill",
+      "Automation",
+      "もとにしたもの",
+    ],
+    "copy-bot": "Orca でコピー",
+    "link-coming": "公開予定",
     "plus-pstack": "。コード作業には pstack の `poteto-mode` を使う",
     "listing": "公開ページ",
     "upstream-source": "上流のソース",
@@ -250,8 +262,10 @@ function tables(
               "scripts/lauren-bots.json has no purposeJa for: " + b.id,
             );
           }
+          const shareLink = r.shareLinks[b.id];
           return [
             "[" + b.name + "](" + link("bots/" + b.id + "/") + ")",
+            shareLink ? `[${t["copy-bot"]}](${shareLink})` : t["link-coming"],
             lang === "ja" ? r.purposeJa[b.id] : b.purpose,
             code(b.skills) + (b.includePstack ? t["plus-pstack"] : ""),
             b.automations.map((a) => a.name).join(t.join) || t.none,
