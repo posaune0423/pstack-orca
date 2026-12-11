@@ -125,6 +125,7 @@ deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
 - [14 件の公開 bot 原本](../vendor/grok-bots/)から、各 bot の役割、skill、記憶、起動時の指示を Orca 向けに生成します。必要な接続とスケジュールは [bot の設定](bots.md#published-bot-recipes)を参照してください。Benny は [pstack に含まれる別の原本](../vendor/pstack/automations/benny/README.md)を使います。
 - `install-bot` が書くのは、Orca が bot のフォルダーから読むものだけです。Orca 自身のファイルは置き換えず、既存の記憶は残します。既存の Soul を置き換えるのは `--replace-soul` を付けたときだけで、その前に元の Soul を保存します。各手順は [bots.md](bots.md)、Orca がフォルダーに期待する形は [bot のレイアウト](harness/orca-bot-layout.md)を見てください。
 - bot を共有するときは、このリポジトリで公開済みのコミットをチェックアウトし、`install-bot` のプレビュー時と適用時の両方に `--portable` を付けます。パッケージ内のファイルへの参照には、そのコミットに固定した GitHub リンクが入ります。Orca の **Settings → Sharing → Create copy link** で、原本に記憶がある場合は **Include memory** から `memory/<template>.md` を選んで共有します。オフラインで手元のチェックアウトを参照する場合は、フラグを省略します。
+- vendor または bot テンプレートの変更をマージしたら、更新後の `main` から `install-bot --portable` で公開用の bot に再インストールします。bot の **Settings → Sharing → Manage sharing → Update link** を開き、テンプレートに記憶がある場合は **Include memory** で `memory/<template>.md` だけを選んで更新します。`deno task check-shares` で公開済みの各 bot が一致することを確認してください。CI でも `main` への push 時と毎日検査します。
 - 別のアプリで使っている bot を移すには、Orca 自身の bot インポートを使います（`orca skills get orca-cli --reference bot-import`）。
 
 ## Automations

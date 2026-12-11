@@ -1,8 +1,21 @@
 {
   "version": "5",
   "specifiers": {
+    "jsr:@std/streams@^1.0.12": "1.2.0",
+    "jsr:@std/tar@0.1.8": "0.1.8",
     "npm:fflate@0.8.2": "0.8.2",
     "npm:yaml@2.8.3": "2.8.3"
+  },
+  "jsr": {
+    "@std/streams@1.2.0": {
+      "integrity": "256b934254778f2bf45f5713b934209ff29e9b4b7fd4ec095219966813758c5f"
+    },
+    "@std/tar@0.1.8": {
+      "integrity": "ada7d0ca24d8fa52c429bd9d2cc8bb2934ae54600f5f0c803aca4333204862a0",
+      "dependencies": [
+        "jsr:@std/streams"
+      ]
+    }
   },
   "npm": {
     "fflate@0.8.2": {
@@ -12,5 +25,11 @@
       "integrity": "sha512-AvbaCLOO2Otw/lW5bmh9d/WEdcDFdQp2Z2ZUH3pX9U2ihyUY0nvLv7J6TrWowklRGPYbB/IuIMfYgxaCPg5Bpg==",
       "bin": true
     }
+  },
+  "workspace": {
+    "dependencies": [
+      "jsr:@std/tar@0.1.8",
+      "npm:yaml@2.8.3"
+    ]
   }
 }

@@ -225,7 +225,7 @@ export const recipes = () =>
     {
       ports: Record<string, { skills?: Record<string, string> }>;
       bots: Recipe[];
-      shareLinks: Partial<Record<string, string>>;
+      shareLinks: Partial<Record<string, string | null>>;
       purposeJa: Record<string, string>;
     }
   >(
