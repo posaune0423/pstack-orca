@@ -117,7 +117,11 @@ for (const row of lock) {
       };
       assert.equal(value("--name"), routine.name);
       const prompt = value("--prompt");
-      assert.equal(prompt.trimEnd(), translated(id, routine.content).trimEnd());
+      assert(prompt.includes(translated(id, routine.content)));
+      assert(
+        prompt.includes(translated(id, routine.description)) ||
+          routine.description === routine.name,
+      );
       const [, fires] = routine.content.split("\nFires on:\n");
       assert(fires && prompt.endsWith(fires.trimEnd() + "\n"));
       if (fires.startsWith("- webhook")) {
@@ -140,7 +144,10 @@ for (const row of lock) {
           home,
           "--apply",
         );
-        assert.equal(result.memoryLinesAdded, first ? source.memory.length : 0);
+        assert.equal(
+          result.memoryLinesAdded,
+          first && source.memory.length ? 1 : 0,
+        );
         const installed: string[] = [];
         if (
           expectedNames.length || await exists(join(home, "skills"))
@@ -158,6 +165,7 @@ for (const row of lock) {
           ),
         );
         assert.equal(template.purpose, description.split("\n\n")[0]);
+        assert(soul.includes(source.profile.title));
         const firstRun = soul.match(
           /^On first use, read `skills\/(.+?)\/SKILL\.md`\.$/m,
         )?.[1];
@@ -166,6 +174,7 @@ for (const row of lock) {
           source.gettingStarted && alias(source.gettingStarted.skill),
         );
         for (const plugin of source.plugins) {
+          assert(soul.includes(translated(id, plugin.description)));
           assert(
             soul.includes(
               `${plugin.name} (published plugin ${plugin.pluginId})`,
@@ -183,18 +192,26 @@ for (const row of lock) {
           }${m.content} · from: published ${m.kind}`
         );
         const memory = join(home, "MEMORY.md");
-        assert.deepEqual(
-          await exists(memory)
-            ? (await read(memory)).split("\n").filter((l) => l.startsWith("- "))
-            : [],
-          facts,
-        );
+        const topic = `memory/${id}.md`;
+        if (facts.length) {
+          const note = await read(join(home, topic));
+          const index = await read(memory);
+          assert(index.includes(topic));
+          for (const fact of facts) {
+            assert(note.includes(fact));
+            assert(!index.includes(fact));
+          }
+        } else assert(!await exists(join(home, topic)));
         for (const skill of source.skills) {
           const path = `skills/${alias(skill.name)}/SKILL.md`;
           assert(soul.includes("`" + path + "`"));
           const [front, body] = parts(skill.content);
           const [gotFront, withAdapter] = parts(await read(join(home, path)));
-          assert.equal(gotFront, front, skill.name);
+          assert.equal(
+            gotFront,
+            front.replace(/^name: .+$/m, "name: " + alias(skill.name)),
+            skill.name,
+          );
           const adapterEnd = withAdapter.indexOf("\n\n");
           assert.match(
             withAdapter.slice(0, adapterEnd),
