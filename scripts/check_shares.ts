@@ -15,6 +15,7 @@ import {
   template,
 } from "./package.ts";
 import { downloadShare, transportPath } from "./share_download.ts";
+import { pluginConnector } from "./published_bots.ts";
 
 const botPath = "dev.orca.bot-sharing/bot.json";
 type Schedule = { name: string; prompt: string; rrule: string };
@@ -23,6 +24,7 @@ export type ShareExpectation = {
   name: string;
   purpose: string;
   skills: string[];
+  connectors: string[];
   schedules: Schedule[];
   files: Map<string, string>;
   originals: string[];
@@ -53,6 +55,9 @@ function expectedShare(id: string, home: string): ShareExpectation {
     name: t.name,
     purpose: t.purpose.replace(/\s+/g, " ").slice(0, 200).trimEnd(),
     skills: t.skills,
+    connectors: (t.source.plugins ?? []).flatMap(({ name, pluginId }) =>
+      pluginConnector(name, pluginId) ?? []
+    ),
     originals,
     files: new Map(paths.map((p) => [p, Deno.readTextFileSync(join(home, p))])),
     schedules: t.automations.flatMap((a) =>
@@ -154,13 +159,20 @@ export function compareShare(
     schemaVersion: 1,
     name: expected.name,
     purpose: expected.purpose,
-    tools: [],
-    connectors: [],
+    tools: [], // None of the vendor recipes declares an MCP tool server.
     eventSuggestions: [],
     memory: topic,
   };
   for (const [key, value] of Object.entries(fields)) {
     if (!isDeepStrictEqual(bot[key], value)) differences.add("bot.json " + key);
+  }
+  if (!Array.isArray(bot.connectors)) differences.add("bot.json connectors");
+  else {
+    for (const { kind } of bot.connectors) {
+      if (!expected.connectors.includes(kind)) {
+        differences.add(`bot.json connectors (${kind})`);
+      }
+    }
   }
   if (
     !Array.isArray(bot.skills) || !isDeepStrictEqual(
@@ -172,6 +184,13 @@ export function compareShare(
     !Array.isArray(bot.schedules) ||
     !isDeepStrictEqual(schedules(bot.schedules), schedules(expected.schedules))
   ) differences.add("bot.json schedules");
+  if (Array.isArray(bot.schedules)) {
+    for (const { name, timezone } of bot.schedules) {
+      if (timezone !== undefined && timezone !== "UTC") {
+        differences.add(`bot.json schedule timezone (${name})`);
+      }
+    }
+  }
   if (bot.setupNote) differences.add("bot.json unexpected setup note");
   return [...differences];
 }
@@ -181,7 +200,7 @@ if (import.meta.main) {
   for (const id of entries(join(ROOT, "bots"))) {
     const link = shareLinks[id];
     if (!link) {
-      if (link !== null) Deno.exitCode = 1;
+      Deno.exitCode = 1;
       console.log(id + ": missing link");
       continue;
     }

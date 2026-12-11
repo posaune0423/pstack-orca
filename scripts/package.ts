@@ -187,7 +187,12 @@ export function automation(a: Automation, where: string): Automation {
 export interface Template {
   name: string;
   purpose: string;
-  source: { url: string; creator: string; attribution: string };
+  source: {
+    url: string;
+    creator: string;
+    attribution: string;
+    plugins?: { name: string; pluginId: string }[];
+  };
   includePstack?: boolean;
   skills: string[];
   automations: Automation[];
@@ -225,7 +230,7 @@ export const recipes = () =>
     {
       ports: Record<string, { skills?: Record<string, string> }>;
       bots: Recipe[];
-      shareLinks: Partial<Record<string, string | null>>;
+      shareLinks: Partial<Record<string, string>>;
       purposeJa: Record<string, string>;
     }
   >(

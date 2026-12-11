@@ -17,6 +17,7 @@ const expected: ShareExpectation = {
   name: "Example",
   purpose: "Say hello.",
   skills: ["greet"],
+  connectors: ["google"],
   schedules: [schedule],
   originals: ["See https://example.org/help"],
   files: new Map([
@@ -55,6 +56,21 @@ function fixture() {
 
 Deno.test("a repinned portable link and Orca's folded skill description match", () => {
   assert.deepEqual(compareShare(expected, fixture()), []);
+});
+
+Deno.test("a declared connector is optional and schedules may omit timezone or use UTC", () => {
+  const files = fixture();
+  const bot = JSON.parse(files.get(botPath)!);
+  bot.connectors = [{ kind: "google" }];
+  bot.schedules[0].timezone = "UTC";
+  files.set(botPath, JSON.stringify(bot));
+  assert.deepEqual(compareShare(expected, files), []);
+  bot.schedules[0].timezone = "Europe/Paris";
+  bot.connectors.push({ kind: "github" });
+  files.set(botPath, JSON.stringify(bot));
+  const diff = compareShare(expected, files);
+  assert(diff.includes("bot.json schedule timezone (Morning)"));
+  assert(diff.includes("bot.json connectors (github)"));
 });
 
 Deno.test("only original URLs and repository links pass the local data check", () => {
@@ -110,7 +126,7 @@ Deno.test("checks the file inventory, declared parts and local data in metadata"
       skills: [],
       memory: [],
       tools: [{ name: "extra" }],
-      connectors: [{ kind: "google" }],
+      connectors: [{ kind: "github" }],
       setupNote: "/home/example and https://example.org/help/private",
     }),
   );
