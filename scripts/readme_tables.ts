@@ -174,6 +174,11 @@ function tables(
       ...JSON.parse(decode(outputs[p])) as Template,
     }),
   );
+  for (const id of Object.keys(r.shareLinks)) {
+    if (!outputs[`bots/${id}/template.json`]) {
+      throw Error("Share link has no matching bot template: " + id);
+    }
+  }
   const wrapped = new Set(
       r.bots.flatMap((b) => (b.upstreamSkills ?? []).map((s) => s.name)),
     ),

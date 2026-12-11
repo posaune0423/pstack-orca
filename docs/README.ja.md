@@ -98,7 +98,7 @@ deno run -A scripts/pstack.ts offer-bot --template dr-eggbot --agent codex
 
 テンプレートは `bots/` の下の 1 フォルダーです。Soul、最初の記憶、bot に入る skill の名前、automation を持ちます。
 
-共有リンクを Orca で開くと、チャットやシークレットを共有せずに、bot の Soul、選択した skill、スケジュール済みの automation をコピーできます。コピー後、Loom を使う場合は [Webhook の設定](bots.md#3-register-the-automations)、Benny を使う場合は [Slack チャンネルの選択](benny-orca.md)が必要です。
+共有リンクを Orca で開くと、チャットやシークレットを共有せずに、bot の Soul、選択した skill、スケジュール済みの automation をコピーできます。コピー後、Loom を使う場合は [Webhook の設定](../bots/loom/skills/loom-webhook-ui/SKILL.md)、Benny を使う場合は [Slack チャンネルの選択](benny-orca.md)が必要です。
 
 <!-- generated:bots -->
 

@@ -19,7 +19,7 @@ deno task test
 | `vendor/lauren/<collection>/**/SKILL.md` | `skills/<collection>-<name>/SKILL.md` | One wrapper per skill, linking to the whole original. |
 | `vendor/grok-bots/`, recipe lock, `scripts/lauren-bots.json`, `scripts/host-terms.json` | Published bot templates, skills and wake prompts | Deno checks SHA-256 before rendering. Benny uses its separate pstack sources and `bot_templates.ts`. |
 | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json`, `gemini-extension.json` | The name, version, description and author are typed once. Change the version there. |
-| All of the above, and the lock files | The tables between `<!-- generated:… -->` markers in `README.md`, `docs/README.ja.md` and `docs/INVENTORY.md` | `scripts/readme_tables.ts`. The hand-written files count too. The Japanese bot summaries come from `purposeJa` in `scripts/lauren-bots.json`: add a line there when you add a bot. |
+| All of the above, and the lock files | The tables between `<!-- generated:… -->` markers in `README.md`, `docs/README.ja.md` and `docs/INVENTORY.md` | `scripts/readme_tables.ts`. The hand-written files count too. The Japanese bot summaries come from `purposeJa` in `scripts/lauren-bots.json`: add a line there when you add a bot. After publishing the bot in Orca, add its URL under the bot folder name in `shareLinks` in the same file. |
 
 Every generated `SKILL.md`, `worker.md` and agent file links to the [runtime adapter](harness/runtime.md). The build verifies the Git snapshots in `vendor/pstack/` and `vendor/lauren/` against their locks. The recipe renderer checks each published JSON file against `vendor/grok-bots.lock.json`.
 

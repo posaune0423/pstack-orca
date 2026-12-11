@@ -98,7 +98,7 @@ Human entry points keep `disable-model-invocation: true`; skills intended for bo
 
 A template is a folder under `bots/`: a Soul, seed memory, the names of the skills the bot gets, and its automations.
 
-Open a share link in Orca to copy the bot's Soul, selected skills, and scheduled automations without sharing chats or secrets. After copying, set up [Loom's webhook](docs/bots.md#3-register-the-automations) or choose [Benny's Slack channel](docs/benny-orca.md) if you use either bot.
+Open a share link in Orca to copy the bot's Soul, selected skills, and scheduled automations without sharing chats or secrets. After copying, set up [Loom's webhook](bots/loom/skills/loom-webhook-ui/SKILL.md) or choose [Benny's Slack channel](docs/benny-orca.md) if you use either bot.
 
 <!-- generated:bots -->
 
