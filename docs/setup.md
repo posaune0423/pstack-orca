@@ -4,7 +4,7 @@ Show the owner the [bot table](../README.md#bots) with each bot’s purpose and 
 
 ## 1. Install the selected skills and bots
 
-- **Skills.** Use the [README install table](../README.md#install) in the owner’s target workspace. With the Skills CLI, pass the chosen names after `--skill` and `--agent <agent>` for their host. For the full Claude Code plugin, use the two marketplace commands in the table. Confirm the selected skills appear in the host. Resolve shared files on GitHub at the revision in `skills-lock.json` when the installed skill refers to them. The plugin includes those files.
+- **Skills.** Follow the [README installation instructions](../README.md#installation) in the owner’s target workspace. With the Skills CLI, pass the chosen names after `--skill` and `--agent <agent>` for their host. For the full Claude Code plugin, use the two marketplace commands. Confirm the selected skills appear in the host. Resolve shared files on GitHub at the revision in `skills-lock.json` when the installed skill refers to them. The plugin includes those files.
 - For skills alone, setup is complete. If the owner wants custom models, include `setup-pstack` in their skill selection and invoke it in the host.
 
 For the selected bots:
@@ -30,10 +30,10 @@ For the selected bots:
 
 <!-- generated:automations -->
 
-| Automation | Bot | Trigger |
+| Automation | Bot template | Trigger |
 | --- | --- | --- |
-| Triage issue reports | benny | Owner’s choice of channel or schedule |
-| Reproduce confirmed bugs | benny | Owner’s choice of channel or schedule |
+| Triage issue reports | benny | Owner's choice of Slack channel |
+| Reproduce confirmed bugs | benny | Owner's choice of Slack channel |
 | transcript-healthcheck | dr eggbot | `44 8 * * 1-5` (local time) |
 | routine-healthcheck | dr eggbot | `49 8 * * 1` (local time) |
 | Email inbox wake | loom | `webhook.call` |

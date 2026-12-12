@@ -33,7 +33,7 @@ const groups = [
     "label": { "en": "pstack principles", "ja": "pstack の開発原則" },
     "description": {
       "en": "Choose a design or decide what evidence a change needs.",
-      "ja": "設計の判断や、変更の検証方法を決める。",
+      "ja": "設計を選んだり、変更の検証に必要な根拠を決めたりする。",
     },
     "examples": ["principle-prove-it-works"],
   },
@@ -68,17 +68,17 @@ const groups = [
     "key": "noodle",
     "label": { "en": "Noodle", "ja": "Noodle" },
     "description": {
-      "en": "Plan and review work with Noodle’s workflows.",
+      "en": "Plan and review work with Noodle's workflows.",
       "ja": "Noodle の手順で作業を計画し、成果をレビューする。",
     },
     "examples": ["noodle-plan"],
   },
   {
     "key": "bot",
-    "label": { "en": "Skills of the bot templates", "ja": "bot 用スキル" },
+    "label": { "en": "Bot template skills", "ja": "bot テンプレートのスキル" },
     "description": {
-      "en": "Run the individual workflows bundled with bots.",
-      "ja": "各 bot に含まれる個別の仕事を実行する。",
+      "en": "Run the individual skills bundled with bot templates.",
+      "ja": "bot テンプレートに付属するスキルを個別に使う。",
     },
     "examples": ["samwise-garden"],
   },
@@ -95,7 +95,10 @@ const groups = [
 const locales = {
   en: {
     skills: ["Category", "Skills", "What you can do", "Try"],
-    bots: ["Bot", "What it does", "Needs", "Install"],
+    bots: ["Bot template", "What it does", "Needs", "Install"],
+    automations: ["Automation", "Bot template", "Trigger"],
+    localTime: "(local time)",
+    ownerChoice: "Owner's choice of Slack channel",
     total: "Total",
     none: "None",
     copy: "Copy in Orca",
@@ -103,7 +106,10 @@ const locales = {
   },
   ja: {
     skills: ["分類", "数", "できること", "スキルの例"],
-    bots: ["Bot", "できること", "必要なもの", "導入"],
+    bots: ["Bot テンプレート", "できること", "必要なもの", "導入"],
+    automations: ["オートメーション", "Bot テンプレート", "トリガー"],
+    localTime: "（現地時刻）",
+    ownerChoice: "オーナーが Slack チャンネルを指定",
     total: "合計",
     none: "なし",
     copy: "Orca でコピー",
@@ -213,16 +219,16 @@ function tables(
       ),
     automations: () =>
       table(
-        ["Automation", "Bot", "Trigger"],
+        t.automations,
         bots.flatMap((b) =>
           b.automations.map((a) => [
             a.name,
             b.name,
             a.trigger
-              ? `\`${a.trigger}\` (local time)`
+              ? `\`${a.trigger}\` ${t.localTime}`
               : a.on
               ? `\`${a.on}\``
-              : "Owner’s choice of channel or schedule",
+              : t.ownerChoice,
           ])
         ),
       ),
@@ -284,8 +290,8 @@ function tables(
 export function documents(outputs: Files, collections: Record<string, string>) {
   const result: Files = {};
   const sections: Record<string, string[]> = {
-    "README.md": ["skills", "bots"],
-    "docs/README.ja.md": ["skills", "bots"],
+    "README.md": ["skills", "bots", "automations"],
+    "docs/README.ja.md": ["skills", "bots", "automations"],
     "docs/INVENTORY.md": ["all-skills"],
     "docs/setup.md": ["automations"],
     "docs/CONTRIBUTING.md": ["upstream"],

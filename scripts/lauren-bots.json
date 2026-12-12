@@ -19,15 +19,15 @@
   },
   "summaries": {
     "benny": {
-      "en": "Triage Slack bug reports and open draft fixes for confirmed bugs.",
-      "ja": "Slack の不具合報告を調べ、再現できたものは修正のドラフト PR にまとめる。"
+      "en": "Triage Slack bug reports and open draft pull requests for confirmed bugs.",
+      "ja": "Slack の不具合報告を仕分けし、確認できた不具合の修正をドラフト PR として作成する。"
     },
     "bond": {
       "en": "Complete one confidential task and record where the result went.",
-      "ja": "機密資料の転記や抽出を引き受け、結果の受け渡し先を記録する。"
+      "ja": "機密性のある仕事を一件こなし、結果の受け渡し先を記録する。"
     },
     "den": {
-      "en": "Relay a parent’s requests to the family’s bots.",
+      "en": "Relay a parent's requests to the family's bots.",
       "ja": "保護者の依頼を家族の bot に取り次ぐ。"
     },
     "dr-eggbot": {
@@ -40,7 +40,7 @@
     },
     "foreman": {
       "en": "Pick the next steps for a construction business with a backlog.",
-      "ja": "建設業の見積もりや経費処理など、滞った業務の優先順位を決める。"
+      "ja": "建設業で滞っている業務について、次に何をするか決める。"
     },
     "jobs": {
       "en": "Suggest product features and identify what to cut.",
@@ -55,8 +55,8 @@
       "ja": "関連する Gmail スレッドを読み、返信を下書きする。"
     },
     "porshe": {
-      "en": "Find unpaid invoices and other collectable income in Gmail.",
-      "ja": "Gmail から未払いの請求などを見つけ、回収の手順を提案する。"
+      "en": "Find unpaid invoices and other collectible income in Gmail.",
+      "ja": "Gmail から未払いの請求書や、ほかに回収できる収入を探す。"
     },
     "samwise": {
       "en": "Find recurring code problems and add checks that catch them.",
@@ -64,7 +64,7 @@
     },
     "stank": {
       "en": "Send a short shower reminder at the chosen time.",
-      "ja": "決めた時刻にシャワーを促す。"
+      "ja": "シャワーの時間を知らせる短いメッセージを、指定の時刻に送る。"
     },
     "tinkabot": {
       "en": "Turn an API into an agent plugin and verify it locally.",
