@@ -8,7 +8,7 @@
     {
       "name": "pstack-orca",
       "source": "./",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Engineering workflows for coding agents and bot templates for Orca."
     }
   ]

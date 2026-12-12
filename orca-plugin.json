@@ -2,9 +2,9 @@
   "manifestVersion": 2,
   "execution": "trusted-worker",
   "id": "pstack-orca",
-  "name": "pstack-orca",
-  "version": "0.1.0",
-  "description": "Lauren Tan's pstack engineering skills and single-purpose bots for Orca. Installs the skills and the poteto-agent subagent for Claude Code, Codex, Cursor, Gemini CLI, Antigravity and Grok, and opens the copy links of the bot templates.",
+  "name": "Unofficial pstack for Orca",
+  "version": "0.1.1",
+  "description": "Unofficial port of Lauren Tan's pstack for Orca. Installs skills and the poteto-agent subagent for Claude Code, Codex, Cursor, Gemini CLI, Antigravity and Grok, and opens copy links for bot templates.",
   "author": {
     "name": "posaune0423",
     "url": "https://github.com/posaune0423"
@@ -12,6 +12,7 @@
   "repository": "https://github.com/posaune0423/pstack-orca",
   "homepage": "https://github.com/posaune0423/pstack-orca",
   "license": "MIT",
+  "icon": "docs/assets/plugin-icon.png",
   "engines": {
     "orca": ">=1.4.248"
   },
@@ -47,7 +48,7 @@
     "statusBarItems": [
       {
         "id": "pstack-orca",
-        "text": "pstack",
+        "text": "pstack-orca",
         "tooltip": "pstack-orca: Show installed skills",
         "command": "pstack-orca.status"
       }

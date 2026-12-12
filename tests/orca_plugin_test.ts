@@ -14,7 +14,6 @@ import {
   uninstall,
 } from "../orca/skills.ts";
 import { bots, describeBots } from "../orca/bots.ts";
-import { MOTION_LOCK } from "../scripts/sync_grok_bot_motion.ts";
 import {
   LIMITS,
   measure,
@@ -25,7 +24,6 @@ import {
 } from "../scripts/plugin_size.ts";
 import { sha256 } from "../scripts/sync_grok_bots.ts";
 import { encode } from "../scripts/package.ts";
-import { pathToFileURL } from "node:url";
 
 type Manifest = {
   version: string;
@@ -619,40 +617,6 @@ Deno.test("orca plugin offers a copy link for every published bot", () => {
   assert.match(describeBots(list), /benny: /);
   for (const bot of list) {
     assert.match(bot.original.url, /^https:\/\//, bot.id);
-    if (bot.id !== "benny") assert(bot.avatar, `${bot.id} has a recipe avatar`);
-  }
-});
-
-Deno.test("grok bot motion is grok.com's code as locked, and draws every bot's avatar", async () => {
-  type MotionLock = { factories: { ids: number[]; sha256: string }[] };
-  const lock = readJson<MotionLock>(join(ROOT, MOTION_LOCK));
-  // deno-lint-ignore no-explicit-any
-  const g = globalThis as any;
-  await import(
-    pathToFileURL(join(ROOT, "vendor/grok-bot-motion/modules.js")).href
-  );
-  const entries = g.GROK_BOT_MOTION_MODULES as [number[], () => void][];
-  assert.equal(entries.length, lock.factories.length);
-  entries.forEach(([ids, factory], i) => {
-    assert.deepEqual(ids, lock.factories[i].ids);
-    assert.equal(sha256(encode(factory.toString())), lock.factories[i].sha256);
-  });
-  await import(
-    pathToFileURL(join(ROOT, "vendor/grok-bot-motion/port.js")).href
-  );
-  const motion = g.GrokBotMotion.motion;
-  const palettes = readJson<{ colors: Record<string, unknown> }>(
-    join(ROOT, "vendor/grok-bot-motion/palettes.json"),
-  );
-  for (const bot of bots()) {
-    if (!bot.avatar) continue;
-    assert(
-      motion.MOTION_BODIES.includes(
-        motion.motionBodyForShape(bot.avatar.shape),
-      ),
-      `${bot.id}: ${bot.avatar.shape}`,
-    );
-    assert(palettes.colors[bot.avatar.color], `${bot.id}: ${bot.avatar.color}`);
   }
 });
 

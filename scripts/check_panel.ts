@@ -7,6 +7,7 @@
 //     and text does not wrap them in span.icon and span.label;
 //   - typing in the skill search does not keep what was typed, or does not filter;
 //   - a failed first request leaves the panel loading, without an error and a way to retry.
+//   - a bot card does not show its name or initial on a gradient tile.
 //   deno task check-panel            # needs Google Chrome
 //   deno task check-panel --shots <dir>
 import { parseArgs } from "node:util";
@@ -188,6 +189,31 @@ if (import.meta.main) {
         await page.waitForTimeout(300);
         const found = await page.evaluate(overflowing);
         for (const f of found) failures.push(`${width}px ${tab}: ${f}`);
+        if (tab === "bots") {
+          const namedTiles = await page.locator(".bot").evaluateAll(
+            (cards) =>
+              cards.filter((card) => {
+                const name = card.querySelector("h3")?.textContent ?? "";
+                const tile = card.querySelector(".tile");
+                if (
+                  !name || !tile ||
+                  !getComputedStyle(tile).backgroundImage.includes("gradient(")
+                ) return false;
+                const labels = [...tile.children].filter((el) =>
+                  getComputedStyle(el).visibility === "visible"
+                );
+                return labels.length === 1 && (
+                  labels[0].textContent === name ||
+                  labels[0].textContent === [...name][0].toUpperCase()
+                );
+              }).length,
+          );
+          if (namedTiles !== real.bots.length) {
+            failures.push(
+              `${width}px bots: ${namedTiles} of ${real.bots.length} tiles show a name or initial on a gradient`,
+            );
+          }
+        }
         if (values.shots) {
           await page.screenshot({
             path: join(values.shots, `${tab}-${width}.png`),

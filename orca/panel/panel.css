@@ -409,49 +409,75 @@ h1 {
   color: var(--orca-card-foreground);
   border: 1px solid var(--line);
 }
-/* The card behind the avatar, as grok.com's marketplace draws it. --tile-* come from palettes.json. */
 .tile {
+  --tile-base: #272828;
+  --tile-highlight: var(--tile-base);
+  --tile-text: #f6f7fb;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
   max-height: 160px;
+  padding-inline: 12px;
   border-radius: 10px;
   overflow: hidden;
-  background-color: var(--orca-card);
-  background-image:
+  background:
     radial-gradient(
-    130% 110% at 12% 0%,
-    color-mix(in oklab, light-dark(var(--tile-0), var(--tile-1)) 14%,
-    transparent),
-    transparent 75%
-  ),
+      ellipse at top left,
+      var(--tile-highlight),
+      transparent 75%
+    ),
     radial-gradient(
-    120% 100% at 92% 100%,
-    color-mix(in oklab, light-dark(var(--tile-2), var(--tile-3)) 9%,
-    transparent),
-    transparent 75%
-  ),
-    linear-gradient(
-    140deg,
-    color-mix(in oklab, light-dark(var(--tile-0), var(--tile-1)) 13%,
-    transparent),
-    color-mix(in oklab, light-dark(var(--tile-2), var(--tile-3)) 10%,
-    transparent)
-  );
+      ellipse at bottom right,
+      color-mix(in srgb, var(--tile-highlight) 16%, var(--tile-base)),
+      transparent 65%
+    ),
+    var(--tile-base);
+  color: var(--tile-text);
+  text-align: center;
+  font-size: clamp(17px, 14cqi, 24px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
-.tile.plain {
-  background-image: none;
-  background-color: var(--orca-muted);
+/* Background tones sampled from the v0.1.0 Orca panel. */
+.tile[data-color="red"] {
+  --tile-base: #301c1d;
+  --tile-highlight: #512427;
+  --tile-text: #ff7585;
 }
-.tile img {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  object-fit: cover;
+.tile[data-color="orange"] {
+  --tile-base: #33211a;
+  --tile-highlight: #52301e;
+  --tile-text: #ffa264;
 }
-/* grok.com paints the eyes in the page background colour. */
-.share-template-mark {
-  --bg: var(--orca-background);
+.tile[data-color="yellow"] {
+  --tile-base: #32271a;
+  --tile-highlight: #503b1f;
+  --tile-text: #ffbc59;
+}
+.tile[data-color="green"] {
+  --tile-base: #1c2921;
+  --tile-highlight: #20442f;
+  --tile-text: #62dfa2;
+}
+.tile[data-color="blue"] {
+  --tile-base: #1b2532;
+  --tile-highlight: #203651;
+  --tile-text: #7dbbff;
+}
+.tile-name, .tile-initial {
+  grid-area: 1 / 1;
+}
+.tile-name {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tile-name.initial-only, .tile-initial {
+  visibility: hidden;
+}
+.tile-name.initial-only + .tile-initial {
+  visibility: visible;
 }
 .bot h3 {
   margin: 0;

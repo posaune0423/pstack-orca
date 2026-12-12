@@ -12,7 +12,6 @@ import {
 import { bots, describeBots } from "./bots.ts";
 import {
   LOGO,
-  palettes,
   REPOSITORY,
   skills,
   sources,
@@ -62,7 +61,6 @@ export const panelState = (home?: string) => ({
   start: START,
   repository: REPOSITORY,
   sources: sources(),
-  avatars: palettes(),
   update,
 });
 
@@ -80,14 +78,14 @@ async function refreshUpdate(orca: Worker) {
       notice
         ? {
           id: "pstack-orca",
-          text: `pstack ${update.latest}`,
+          text: `pstack-orca ${update.latest}`,
           icon: "download",
           tone: "accent",
           tooltip: notice,
         }
         : {
           id: "pstack-orca",
-          text: "pstack",
+          text: "pstack-orca",
           tooltip: "pstack-orca: Show installed skills",
         },
     ).catch(() => {});

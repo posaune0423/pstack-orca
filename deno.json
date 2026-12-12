@@ -10,8 +10,6 @@
     "build": "deno run --allow-read --allow-write scripts/build.ts",
     "check": "deno check scripts/*.ts scripts/collections/*.ts skills/poteto-mode/scripts/resolve-models.ts tests/*.ts && deno run --allow-read scripts/build.ts --check",
     "test": "deno test -A tests",
-    "sync-grok-bot-motion": "deno run -A scripts/sync_grok_bot_motion.ts",
-    "verify-grok-bot-motion": "deno run -A scripts/verify_grok_bot_motion.ts",
     "plugin-size": "deno run --allow-read --allow-write --allow-env=GITHUB_STEP_SUMMARY,GITHUB_ACTIONS --allow-run=git scripts/plugin_size.ts",
     "check-panel": "deno run -A scripts/check_panel.ts",
     "release": "deno run --allow-read --allow-write --allow-run=git,deno,gh scripts/release.ts",

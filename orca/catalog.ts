@@ -14,8 +14,7 @@ export type Source = {
 };
 
 export const REPOSITORY = "https://github.com/posaune0423/pstack-orca";
-// The upstream logo, kept in vendor/ with the rest of pstack. Panel images must be files in the plugin.
-export const LOGO = "vendor/pstack/assets/logo.png";
+export const LOGO = "docs/assets/plugin-icon.png";
 // The skill a newcomer should try first.
 export const START = "poteto-mode";
 
@@ -132,29 +131,5 @@ export function sources(root = ROOT): Source[] {
       path: "vendor/grok-bots.lock.json",
     });
   }
-  const motion = json<
-    { page: string; fetchedAt: string; factories: unknown[] }
-  >(root, "vendor/grok-bot-motion/lock.json");
-  if (motion) {
-    out.push({
-      name: "Grok bot avatars",
-      detail:
-        `grok.com's own animation, ${motion.factories.length} modules copied ${
-          day(motion.fetchedAt)
-        }, (c) xAI`,
-      url: motion.page,
-      path: "vendor/grok-bot-motion/NOTICE.md",
-    });
-  }
   return out;
-}
-
-export type Palette = { coat: [string, string]; tile: string[] };
-export type Avatars = {
-  colors: Record<string, Palette>;
-  sequence: { state: string; ms: number }[];
-};
-export function palettes(root = ROOT): Avatars {
-  return json<Avatars>(root, "vendor/grok-bot-motion/palettes.json") ??
-    { colors: {}, sequence: [] };
 }
