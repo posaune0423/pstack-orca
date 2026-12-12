@@ -4,7 +4,7 @@
 
 **Lauren Tan の pstack を Orca に移植した非公式版です。開発スキルと、仕事をひとつずつ任せられる bot が使えます。**
 
-Not affiliated with or endorsed by Lauren Tan or Cursor.
+このプロジェクトは Lauren Tan、Cursor のいずれとも提携しておらず、どちらからも公認を受けていません。
 
 <img src="assets/hero.svg" width="800" alt="海図の束から飛び出すシャチ" />
 
