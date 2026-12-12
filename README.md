@@ -50,7 +50,7 @@ Run this in your project directory and choose your agent and skills.
 
 ## Usage
 
-To review a pull request, run `/pstack-orca:poteto-mode` in Claude Code (`/poteto-mode` after a Skills CLI install) or `$pstack-orca:poteto-mode` in Codex.
+To review a pull request, run `/poteto-mode` in Claude Code or `$poteto-mode` in Codex (`/pstack-orca:poteto-mode` after the Claude Code plugin marketplace install).
 To add a bot, choose **Copy in Orca** in the [bot templates table](#bot-templates).
 
 ## Features

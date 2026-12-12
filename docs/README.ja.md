@@ -50,7 +50,7 @@ npx skills add posaune0423/pstack-orca
 
 ## 使い方
 
-PR をレビューするには、Claude Code で `/pstack-orca:poteto-mode`（Skills CLI で導入した場合は `/poteto-mode`）、Codex で `$pstack-orca:poteto-mode` を実行します。
+PR をレビューするには、Claude Code で `/poteto-mode`、Codex で `$poteto-mode` を実行します。Claude Code のプラグインマーケットプレイスから導入した場合は `/pstack-orca:poteto-mode` を実行します。
 bot を追加するには、[Bot テンプレートの表](#bot-テンプレート)から **Orca でコピー** を選びます。
 
 ## 機能
