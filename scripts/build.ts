@@ -45,7 +45,7 @@ const panels = [
   "interrogate reviewers",
 ];
 interface Terms {
-  terms: { find: string; replace: string; regex?: boolean }[];
+  terms: { path?: string; find: string; replace: string; regex?: boolean }[];
   dropBlocks: { path: string; startsWith: string }[];
 }
 const terms = () => readJson<Terms>(join(ROOT, "scripts/host-terms.json"));
@@ -79,6 +79,7 @@ export function reword(
   used: Set<string>,
 ) {
   for (const [i, t] of table.terms.entries()) {
+    if (t.path ? t.path !== path : !path.endsWith(".md")) continue;
     const next = t.regex
       ? text.replace(new RegExp(t.find, "g"), t.replace)
       : text.replaceAll(t.find, () => t.replace);
@@ -130,6 +131,8 @@ function copies(table: Terms, used: Set<string>) {
           }
         }
         data = encode(text);
+      } else if (table.terms.some((term) => term.path === path)) {
+        data = encode(reword(decode(data), path, table, used));
       }
       out[path] = data;
     }

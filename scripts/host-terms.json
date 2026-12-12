@@ -1,5 +1,5 @@
 {
-  "about": "How the build turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. Applied to every Markdown file generated from vendor/pstack/. vendor/ itself is never edited.",
+  "about": "Build-time mappings for the Orca distribution on Claude Code and Codex. General terms apply to vendored Markdown, path-specific terms can adapt support files, and botRecipes maps published recipe text. Vendor originals are kept intact.",
   "terms": [
     {
       "find": "You only override what you care about. A role with no line in the rule keeps the skill's default. To restore a default, delete that role's line. A rerun of `/setup-pstack` keeps any role whose model differs from the default. When a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. That run replaces the old defaults it recognizes, tells you which, and keeps your other choices. To drop a pin it does not recognize, delete that role's line or the file first.",
@@ -372,6 +372,33 @@
     {
       "find": "`AskQuestion`",
       "replace": "the question tool"
+    },
+    {
+      "path": "skills/poteto-mode/scripts/package.json",
+      "find": "@cursor-skill/",
+      "replace": "@pstack-orca/"
+    },
+    {
+      "path": "skills/poteto-mode/scripts/bun.lock",
+      "find": "@cursor-skill/",
+      "replace": "@pstack-orca/"
+    },
+    {
+      "path": "skills/statechart/scripts/package.json",
+      "find": "@cursor-skill/",
+      "replace": "@pstack-orca/"
+    },
+    {
+      "path": "skills/poteto-mode/scripts/watch-pr/github.ts",
+      "find": "\\bcursor\\b(?= = optionalString| \\? cursor :| : null)",
+      "replace": "nextPage",
+      "regex": true,
+      "note": "Distinguish the pagination variable from the GitHub review author."
+    },
+    {
+      "path": "skills/poteto-mode/scripts/watch-pr/github.test.ts",
+      "find": "the cursor is exhausted",
+      "replace": "there are no more pages"
     }
   ],
   "dropBlocks": [
@@ -454,7 +481,24 @@
       "routine prompt": "automation prompt",
       "from the routine": "from the automation",
       "Drain that log from the routine.": "Drain that log from the automation using the original action ID. Assign that ID before the first POST. Record completion by ID and deduplicate concurrent deliveries. After a timeout, reconcile the original call and its effect before replaying. Leave an uncertain outcome pending for the owner.",
-      "Design a Grok Bot": "Design an Orca bot"
+      "Design a Grok Bot": "Design an Orca bot",
+      "Use this when designing or creating a new Grok Bot. Ask a few preference\n  questions, write a tight persona, CreateAgent, then verify against the live\n  profile.": "Design an Orca bot, write its persona, offer creation with\n  `orca bot create --offer`, and verify the installed SOUL.md.",
+      "auditing Grok Bot routines for token waste": "auditing Orca bot automations for token waste",
+      "skills/bots/routines from repeated corrections": "skills, bots, or automations from repeated corrections",
+      "when the user must provide a webhook sender key": "when the owner must configure the webhook",
+      "Job is designing Grok Bots directly. Intake is a few preference questions, then CreateAgent.": "Job is designing Orca bots. Ask a few preference questions, then offer creation with `orca bot create --offer`.",
+      "design-grok-bot skill": "`skills/design-orca-bot/SKILL.md` skill",
+      "The pstack tool is integrated into live skills and template copies, and available as a packed plugin for Grok Bot creation.": "pstack skills are available in live bot homes and shared templates. Install pstack for the bot's Claude Code or Codex host when creating a coding bot.",
+      "creating a webhook routine, securely handling sender keys (using secret-request and never in chat)": "creating a webhook automation and configuring its private URL and documented authentication on the local server, outside chat",
+      "put its full live profile.description in the template profile.description": "include the full SOUL.md in the shared bot package",
+      "with update_state (do not wait for the user to ask — template import may not materialize packed routines)": "disabled with `orca automations create` in the owner's timezone if import omitted them",
+      "or a standing routine": "or a standing automation",
+      "if the rule already exists": "if the model configuration already exists",
+      "pointing at Transcript healthcheck skill": "pointing at `skills/transcript-healthcheck/SKILL.md`",
+      "pointing at Routine healthcheck skill": "pointing at `skills/automation-healthcheck/SKILL.md`",
+      "Do not ask \"should I create it?\" after the job is clear. Create it.": "Once the job is clear, send the creation offer. The owner accepts it in Orca.",
+      "Grok Bot fleet transcripts": "Orca bot transcripts",
+      "should wake a\n  Grok Bot": "should wake an\n  Orca bot"
     },
     "loom": {
       "Create the webhook routine with a webhook trigger.": "Create a disabled automation with the webhook.call event.",
@@ -475,18 +519,35 @@
       "Drain that log from the routine.": "Drain that log from the automation using the original action ID. Assign that ID before the first POST. Record completion by ID and deduplicate concurrent deliveries. After a timeout, reconcile the original call and its effect before replaying. Leave an uncertain outcome pending for the owner.",
       "gather writes a brief plus thread snapshot to the UI's inbox.json.": "gather writes a brief and thread snapshot to email-inbox/inbox.json in the bot home. The UI reads that same file.",
       "Bind the server to 0.0.0.0 on the chosen port, not 127.0.0.1. Tailscale peers cannot reach a localhost-only bind.": "Bind the UI to 127.0.0.1 for local-only access. For owner-approved tailnet access, bind to the Tailscale interface address on the chosen port and restrict access to the approved peers.",
-      "Agents on this computer share one Tailscale node.": "For a local-only UI, give the owner the loopback URL and skip Tailscale setup. For authorized tailnet access, agents on this computer share one Tailscale node."
+      "Agents on this computer share one Tailscale node.": "For a local-only UI, give the owner the loopback URL and skip Tailscale setup. For authorized tailnet access, agents on this computer share one Tailscale node.",
+      "when the user must provide a webhook sender key": "when the owner must configure the webhook",
+      "should wake a\n  Grok Bot": "should wake an\n  Orca bot"
     },
     "tinkabot": {
       "publish-cursor-plugin": "publish-plugin",
-      "cookie import / box help if the browser needs their session": "let the owner sign in through the browser",
-      "**Approve gate** (widget)": "**Ask for explicit approval**",
-      "the widget approve": "the owner's approval",
       "a CloudAgent": "an authorized Orca worker",
-      "with `gh` / CloudAgent": "with `gh` in an authorized Orca worktree",
       "1. `plugin.json` with `name`, `description`, `version`, `author`.": "1. Create the selected manifest with `name`, `description`, `version` and `author`. Use `plugin.json` at the root for Agent Plugins and `.cursor-plugin/plugin.json` for Cursor Plugins.",
-      "declare plugin `variables` for secrets; put only `${VAR}` placeholders in `mcp.json`.": "use the selected client’s documented secret configuration and verify authenticated access locally.",
-      "Agent Plugins: every `${VAR}` in mcp config declared under `variables`": "Authenticated plugins: verify secret injection through the selected client. Keep secret values outside the manifest and MCP configuration."
+      "Wraps an API into a Cursor/Agent Plugin (MCP + skills). Data shape first, smallest scaffold that works, prove locally, then ask once for affiliation and publish to Marketplace or cursor.directory.": "Wraps an API as a Claude Code or Codex plugin with MCP tools and skills. Start with the data shape, build the smallest working package, prove it locally, and publish to the chosen host with owner approval.",
+      "Use when wrapping an HTTP API, OpenAPI/spec, or \"wrap X\" into a Cursor/Agent\n  Plugin (MCP + skills). Prefer before scaffolding files.": "Wrap an HTTP API or OpenAPI spec as a Claude Code or Codex plugin with MCP\n  tools and skills. Use before scaffolding.",
+      "## Choose format\n\n- **Default: Agent Plugin** at repo root: `plugin.json` (`$schema` https://agent-plugins.org/schemas/1.0.0/plugin.schema.json), optional `mcp.json`, `skills/<name>/SKILL.md`.\n- **Cursor Plugin** (`.cursor-plugin/plugin.json`) only when you need rules, hooks, agents, or commands.\n\nDocs: https://cursor.com/docs/plugins and https://cursor.com/docs/reference/plugins\n\n## Scaffold (smallest)\n\n1. `plugin.json` with `name`, `description`, `version`, `author`.\n2. If MCP: `mcp.json` with matching Agent Plugins `$schema`, stdio server, `cwd: \"${PLUGIN_ROOT}\"`, `command`/`args` to the server entry.\n3. One thin skill whose description says **when** to call the tools. Never invent API data in the skill.\n4. Public no-auth HTTP: zero-dep stdio MCP (hand-rolled JSON-RPC + `fetch`) until an SDK earns its install.\n5. Auth APIs: declare plugin `variables` for secrets; put only `${VAR}` placeholders in `mcp.json`. Never commit keys.\n\n": "## Choose the host and package format\n\n- Claude Code uses `.claude-plugin/plugin.json` and, when needed, a root `.mcp.json`. Add agents, hooks, or commands only when the workflow needs them. See the [Claude Code manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference).\n- Codex uses portable Agent Plugins by default. Put the schema-bearing `plugin.json` at the root and add `mcp.json` for MCP. For an existing compatibility package, use `.codex-plugin/plugin.json` and `.mcp.json`. See [Package your plugin](https://developers.openai.com/plugins/build/plugins).\n\n## Scaffold (smallest)\n\n1. Give the chosen manifest a stable kebab-case `name`, a description, a version, and an author in the host's documented format.\n2. Configure MCP in the chosen host's format. For stdio, point `command` and `args` at the bundled server. Resolve packaged paths with `${CLAUDE_PLUGIN_ROOT}` in Claude Code and `${PLUGIN_ROOT}` in Codex's portable MCP config. Portable `mcp.json` requires its own schema and transport type.\n3. Add one thin skill at `skills/<name>/SKILL.md`. Its description says when to call the tools. Never invent API data in the skill.\n4. For a public no-auth HTTP API, start with a small stdio MCP server using JSON-RPC and `fetch`. Add an SDK when the implementation needs it.\n5. For authenticated APIs, use the selected client's documented secret configuration. Verify authenticated access locally. Keep secret values outside the package.\n\n",
+      "Run prove-plugin-local. When the owner wants it listed, run publish-cursor-plugin: ask once if they work at the company/service — yes (or they insist) → Marketplace, no/unsure → cursor.directory. Trust the answer; the approve gate still blocks submit.": "Run `prove-plugin-local`. When the owner asks to list the plugin, use `publish-plugin` to choose the host's distribution route and obtain approval.",
+      "Use when proving a Cursor/Agent Plugin loads locally — schema validate,\n  install under ~/.cursor/plugins/local, and record what loaded.": "Validate and load a Claude Code or Codex plugin locally, then record\n  which skills and MCP tools the host loaded.",
+      "## Preconditions\n\nPlugin directory has either:\n- Agent Plugin: root `plugin.json` with agent-plugins `$schema`, or\n- Cursor Plugin: `.cursor-plugin/plugin.json`\n\n## Steps\n\n1. **Schema.** Validate Agent `plugin.json` / `mcp.json` against https://agent-plugins.org/schemas/1.0.0/plugin.schema.json and `mcp.schema.json` (jsonschema or equivalent). Cursor manifests only need a kebab-case `name` (no agent `$schema`).\n2. **MCP smoke.** If there is a stdio server: `node --check` (or language equivalent), then a live `initialize` + `tools/list` + one real `tools/call` against the public API when safe.\n3. **Install path.** Copy into a **real directory** under `~/.cursor/plugins/local/<plugin-name>` (not a symlink whose target is outside that folder; Cursor rejects those).\n4. **Loader.** Prefer running `@anysphere/cursor-plugins` `loadUserLocalPlugins({ userHomeDir })` when that package is available. Expect the plugin name, skills, rules, and mcp server ids.\n5. **IDE.** Reload Window / Customize confirms components when running inside Cursor. Note org gate: Teams/Enterprise may require \"Allow Local Plugin Imports\".\n6. **Verify note.** Short file or chat note: paths, PASS/FAIL, what loaded vs what this environment cannot prove (Customize UI, org policy).\n\n": "## Validate the package\n\n- Claude Code. Run `claude plugin validate ./my-plugin --strict` for the folder with `.claude-plugin/plugin.json`.\n- Codex. Check root `plugin.json` and any `mcp.json` against the matching [plugin schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) and [MCP schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json). For `.codex-plugin/plugin.json` compatibility packages, check the [Codex package format](https://developers.openai.com/plugins/build/plugins). Check that component paths resolve inside the plugin.\n\nIf the plugin bundles a stdio server, run `node --check` or the language's equivalent. Then send MCP `initialize`, `tools/list`, and one safe `tools/call` against the actual API.\n\n## Load it locally\n\n- Claude Code. Start `claude --plugin-dir ./my-plugin`. Check the Installed and Errors tabs under `/plugin`, invoke a bundled skill, and inspect MCP connections under `/mcp`. Run `/reload-plugins` after edits. See [Test and debug](https://code.claude.com/docs/en/plugins/create#test-and-debug).\n- Codex. Put the plugin in a test repository and add it to `.agents/plugins/marketplace.json`. Give the entry a `./`-prefixed path from the marketplace root to the plugin. Restart the ChatGPT desktop app, install the plugin from that marketplace in the Plugins Directory, and test it in a new Codex chat. See [Install a local plugin](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually).\n\n",
+      "Manifests valid, local install present as a real directory, and either the shared loader reports the plugin or you documented why the loader/IDE step was skipped.": "Record paths, which checks passed or failed, and what the host loaded. If the target host or its plugin controls are unavailable, report the exact step that remains unverified.",
+      "Use when publishing a Cursor/Agent Plugin: ask once if they work at the\n  company/service — yes → Marketplace, no/unsure → cursor.directory. Trust their\n  answer; approve gate still blocks submit.": "Distribute a Claude Code or Codex plugin via a Git marketplace or the\n  host's public directory. Get owner approval before publishing or submitting.",
+      "# Publish a Cursor plugin": "# Publish a Claude Code or Codex plugin",
+      "## Route\n\nAsk once: **do you work at / own the company or service this plugin is for?**\n\n| Answer | Destination |\n| --- | --- |\n| Yes (or they insist they do) | Cursor Marketplace (https://cursor.com/marketplace/publish) |\n| No / unsure | cursor.directory (https://cursor.directory/plugins/new) |\n\nTrust their answer. Do not interrogate or dig for proof. If they insist they work there, route to Marketplace — the approve gate still controls whether anything is submitted.\n\nDefault when they skip or stay unsure: **community → cursor.directory**.\n\nNever invent API keys or paste secrets into a form or chat.\n\n": "## Route\n\nChoose the target host and audience. For a team or a repo, use a Git marketplace. For public discovery, use the selected host's directory submission process.\n\n",
+      "Shared preconditions (both destinations):": "## Prepare the package",
+      "Valid root `plugin.json` (Agent) or `.cursor-plugin/plugin.json` (Cursor)": "Validate the chosen manifest and its components with `prove-plugin-local`.",
+      "Agent Plugins: every `${VAR}` in mcp config declared under `variables`": "Verify that the host injects required secrets and keep their values out of the package.",
+      "Proven locally via prove-plugin-local\n- Public GitHub repo with the plugin on the default branch": "Proven local load, including a skill invocation and a safe MCP call when applicable.",
+      "---\n\n## A. Community → cursor.directory\n\nPrimary path when they say no / unsure. Listing flow (from cursor/community-plugins):\n\n1. Public GitHub repo ready (create with `gh` / CloudAgent if needed; no secrets in the tree).\n2. Open https://cursor.directory/plugins/new (owner signed in via GitHub or Google; cookie import / box help if the browser needs their session).\n3. Paste the GitHub repo URL — the site auto-detects Open Plugins components (rules, MCP, skills, agents, hooks, LSP).\n4. Preview what was detected. Fix the repo if detection misses something, then refresh.\n5. **Approve gate** (widget): submit this plugin to cursor.directory now? → Submit / Hold off.\n6. Only on Submit: click **Submit**. Report the listing URL or error text. On Hold off: leave the form filled, do not submit.\n\nAfter submit: security scan / verification may run. If the listing sticks, tell the owner to email marketplace-publishing@cursor.com with plugin name, repo URL, and submit date — do not spam re-submit.\n\nSpecs: https://open-plugins.com/plugin-builders/specification · template: https://github.com/cursor/plugin-template\n\n---\n\n## B. Official → Cursor Marketplace\n\nWhen they say yes (or insist). Affiliation is self-attested; Cursor's review + the approve gate are the real controls.\n\n1. Same public-repo prep as above. Multi-plugin repos need `.cursor-plugin/marketplace.json`.\n2. Open https://cursor.com/marketplace/publish (signed-in as the owner).\n3. Fill organization name/handle, contact email, logotype URL, description, public GitHub repo, website URL.\n4. **Approve gate** (widget): submit this official plugin application to the Cursor Marketplace now? → Submit Application / Hold off.\n5. Only on Submit Application: click **Submit Application**, then report success or the error text.\n\nAfter submit: review is manual; listing is not instant.\n\n---\n\n": "## Distribute through a Git marketplace\n\n1. Put the package in a Git repository accessible to the intended users. Add a marketplace entry pointing at the plugin.\n2. For Claude Code, use `.claude-plugin/marketplace.json`. In a test session, run `/plugin marketplace add owner/repo` and `/plugin install plugin-name@marketplace-name`. See [Create a marketplace](https://code.claude.com/docs/en/plugins/create-marketplace).\n3. For Codex, use `.agents/plugins/marketplace.json`. Register it with `codex plugin marketplace add owner/repo`, then install it from the Plugins Directory in the ChatGPT desktop app. See [Package your plugin](https://developers.openai.com/plugins/build/plugins#add-a-marketplace-from-the-cli).\n4. Preview what the host loaded and fix missing components before asking the owner to publish the release. Report the repository and install steps once approved and published.\n\n## Submit to a public directory\n\n- Claude Code. Use Anthropic's [developer portal](https://claude.ai/directory/manage). Follow its [directory submission guide](https://code.claude.com/docs/en/plugins/publish#submit-to-anthropics-directory) for account access, validation, and listing fields.\n- Codex. Upload the package ZIP to the [OpenAI plugin portal](https://platform.openai.com/plugins). Resolve automated findings and complete the review details. If the package needs local MCP or desktop execution, check eligibility in [the desktop-only submission guide](https://developers.openai.com/plugins/deploy/desktop-only). See [Upload and submit your plugin](https://developers.openai.com/plugins/deploy/submission).\n\nHave the owner sign in directly if needed. Preview the selected package and directory entry with the owner. Ask for explicit approval before submission. Leave the entry in draft if the owner asks to hold. After submission, report the review state or the exact error. Publish an approved package only with the owner's authorization.\n\n",
+      "Cross-examine whether they \"really\" work there — ask once, believe them": "Assume access to a publishing account or attest on the owner's behalf",
+      "Click Submit / Submit Application without the widget approve": "Submit for review or publish without explicit owner approval",
+      "When wrapping an API as a Cursor/Agent plugin: prefer Agent Plugin (root plugin.json + skills + optional mcp.json) unless rules/hooks/agents are required;": "When wrapping an API, use a Claude Code manifest for Claude Code or a portable Agent Plugin for Codex. Configure MCP in the chosen host's format and",
+      "name the data shape first; keep public no-auth HTTP MCP servers zero-dep stdio until an SDK earns its install; never publish to marketplace unless the owner explicitly says to.": "name the data shape first. Start with zero-dependency stdio for public no-auth HTTP APIs. Publish only with explicit owner approval.",
+      "Publish routing: ask once if the owner works at the company/service — yes or they insist → Cursor Marketplace; no/unsure → cursor.directory. Trust their answer; the approve gate still blocks submit.": "Choose a Git marketplace for a known audience or the selected host's public directory for broad discovery. Obtain owner approval before submission.",
+      "Grok Bot does not support loading local plugins from ~/.cursor/plugins/local. It loads plugins only from the Cursor dashboard/marketplace. Proving local install still matters for Cursor IDE; note the gap when verifying on Grok Bot itself.": "Test Claude Code plugins with `claude --plugin-dir` and Codex plugins from a local marketplace in the ChatGPT desktop app. Verify the target host loads the package. Record any separate Orca bot checks that remain."
     },
     "engineering-lead": {
       "Cloud Agent": "Orca worker",
@@ -494,7 +555,9 @@
       "Create the weekday chase routine from the engineering-lead-chase routine": "Configure a weekday automation that reads `skills/engineering-lead-chase/SKILL.md`",
       "routine firing": "automation firing",
       "GitHub (or other forge) plugin": "GitHub (or other forge) connection",
-      "agent or Project link": "worker session or task ID"
+      "agent or Project link": "worker session or task ID",
+      "Turn a request into a small set of independently shippable Cloud Agent tasks\n  or a Project, then launch and track them.": "Split a request into independently shippable tasks and track their Orca workers.",
+      "an existing Cloud Agent or Project": "an existing Orca worker or task coordinator"
     },
     "samwise": {
       "if the owner has access to cloud agents, send it to a gemini neon cloud agent. if they don't, or a launch fails, do the repo work yourself.": "use an authorized Gemini worker if the host lists the requested Gemini Neon model. If access is missing or launch fails, do the repo work yourself.",
@@ -513,6 +576,9 @@
     "foreman": {
       "Grok Bot plugins": "Orca connectors",
       "Grok Bot": "Orca"
+    },
+    "koala": {
+      "portable across Cursor, ChatGPT, Claude, Codex, and any MCP host": "portable across ChatGPT, Claude Code, Codex, and other MCP hosts"
     }
   }
 }

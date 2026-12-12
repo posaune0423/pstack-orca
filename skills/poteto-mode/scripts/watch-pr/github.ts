@@ -377,11 +377,11 @@ export function parseReviewThreadPage(value: unknown): T.ReviewThreadPage {
   const page = record(reviewThreads.pageInfo, "reviewThreads.pageInfo");
   if (typeof page.hasNextPage !== "boolean")
     missing("reviewThreads.pageInfo.hasNextPage", page.hasNextPage);
-  const cursor = optionalString(
+  const nextPage = optionalString(
     page.endCursor,
     "reviewThreads.pageInfo.endCursor"
   );
-  return { threads, endCursor: page.hasNextPage && cursor ? cursor : null };
+  return { threads, endCursor: page.hasNextPage && nextPage ? nextPage : null };
 }
 export function buildReviewThreads(
   threads: readonly T.RawReviewThread[]
@@ -570,11 +570,11 @@ export class GhGitHubReader implements T.GitHubReader {
     const page = record(contexts.pageInfo, "contexts.pageInfo");
     if (typeof page.hasNextPage !== "boolean")
       missing("contexts.pageInfo.hasNextPage", page.hasNextPage);
-    const cursor = optionalString(
+    const nextPage = optionalString(
       page.endCursor,
       "contexts.pageInfo.endCursor"
     );
-    return { checks, endCursor: page.hasNextPage && cursor ? cursor : null };
+    return { checks, endCursor: page.hasNextPage && nextPage ? nextPage : null };
   }
   async reviewThreadPage(
     context: T.PrContext,

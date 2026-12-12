@@ -85,14 +85,23 @@ for (const row of lock) {
     for (const key of ["title", "avatarShape", "avatarColor"] as const) {
       assert.equal(template.source[key], source.profile[key]);
     }
-    assert.deepEqual(template.source.plugins, source.plugins);
-    assert.deepEqual(template.source.gettingStarted, source.gettingStarted);
+    assert.deepEqual(
+      template.source.plugins,
+      source.plugins.map((plugin) => ({
+        ...plugin,
+        description: translated(id, plugin.description),
+      })),
+    );
+    assert.deepEqual(
+      template.source.gettingStarted,
+      source.gettingStarted && { skill: alias(source.gettingStarted.skill) },
+    );
     assert.deepEqual(
       template.source.routines,
       source.routines.map(({ slug, name, description }) => ({
         slug,
         name,
-        description,
+        description: translated(id, description),
       })),
     );
     assert.equal(
@@ -187,9 +196,9 @@ for (const row of lock) {
           );
         }
         const facts = source.memory.map((m) =>
-          `- ${
-            m.createdAt ? m.createdAt + " " : ""
-          }${m.content} · from: published ${m.kind}`
+          `- ${m.createdAt ? m.createdAt + " " : ""}${
+            translated(id, m.content)
+          } · from: published ${m.kind}`
         );
         const memory = join(home, "MEMORY.md");
         const topic = `memory/${id}.md`;
@@ -209,7 +218,10 @@ for (const row of lock) {
           const [gotFront, withAdapter] = parts(await read(join(home, path)));
           assert.equal(
             gotFront,
-            front.replace(/^name: .+$/m, "name: " + alias(skill.name)),
+            translated(id, front).replace(
+              /^name: .+$/m,
+              "name: " + alias(skill.name),
+            ),
             skill.name,
           );
           const adapterEnd = withAdapter.indexOf("\n\n");
