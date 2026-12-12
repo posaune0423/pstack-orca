@@ -58,6 +58,7 @@ npx skills add posaune0423/pstack-orca
 | --- | --- | --- |
 | Claude Code または Codex | 上のコマンドを実行します。 | Claude Code は `/poteto-mode`、Codex は `$poteto-mode` |
 | Claude Code プラグイン | 初回に `/plugin marketplace add posaune0423/pstack-orca` を実行し、続けて `/plugin install pstack-orca@pstack-orca` を実行します。 | `/pstack-orca:poteto-mode` |
+| Orca プラグイン | Orca のコミュニティカタログで **pstack-orca** を探すか、`orca plugin install posaune0423.pstack-orca` を実行して承認し、**pstack-orca** パネルで **Install skills** を選びます。Orca で使うすべてのエージェントに、スキルと Claude Code 用の `poteto-agent` が入ります。カタログから入れたプラグインは、プラグインの自動更新が有効なら、Orca が新しいリリースを最初に見てから 12 時間後に自動で更新し、そのあとプラグインが入れたスキルも更新します。`orca plugin install posaune0423/pstack-orca` は Git から入れる方法で、Orca は自動では更新しません。新しいリリースが出るとパネルに表示されます。 | Claude Code では `/poteto-mode`、Codex では `$poteto-mode` |
 | Google Antigravity | `npx skills add posaune0423/pstack-orca --agent antigravity` を実行し、`poteto-mode` を選びます。 | `/poteto-mode` |
 | Gemini CLI | `npx skills add posaune0423/pstack-orca --agent gemini-cli` を実行します。 | Gemini に `poteto-mode` を呼び出すよう頼みます。 |
 
@@ -65,7 +66,7 @@ npx skills add posaune0423/pstack-orca
 
 ## Bot
 
-使いたい bot の「**Orca でコピー**」を開くと、その bot の指示とスキルをまとめて導入できます。「必要なもの」には、元のレシピで使う追加ツールを示しています。
+使いたい bot の「**Orca でコピー**」を開くと、その bot の指示とスキルをまとめて導入できます。Orca プラグインを入れている場合は、**pstack-orca** パネルにも同じリンクが並びます。「必要なもの」には、元のレシピで使う追加ツールを示しています。
 
 <!-- generated:bots -->
 

@@ -8,12 +8,6 @@
       "license": "MIT",
       "files": [
         {
-          "path": ".agents/skills",
-          "sha": "42c5394a18a882778ebf50eb940fb5a96bc4a6d9",
-          "mode": "120000",
-          "size": 9
-        },
-        {
           "path": ".cursor-plugin/plugin.json",
           "sha": "09929ac5f4c8df136d34d8a7103ec0aa5fbdba8e",
           "mode": "100644",
@@ -62,7 +56,12 @@
           "size": 2774
         }
       ],
-      "omitted": []
+      "omitted": [
+        {
+          "path": ".agents/skills",
+          "reason": "Symlink to skills/; Orca plugins cannot contain symlinks."
+        }
+      ]
     },
     {
       "id": "brainmaxxing",

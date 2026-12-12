@@ -1,0 +1,95 @@
+name: Release
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  # `deno task release tag` checks CI before pushing the tag. These checks run after the tag exists, so they
+  # only guard the GitHub release and CHANGELOG.md; a failure means a new patch version.
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 'v2.9.x'
+      - run: git fetch origin main
+      - run: deno task release verify "$GITHUB_REF_NAME"
+      - run: deno task fmt --check
+      - run: deno task lint
+      - run: deno task check
+      - run: deno task test
+      - run: deno task check-shares
+      - run: deno task plugin-size
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate the Orca plugin with Orca's CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          orca="$RUNNER_TEMP/orca"
+          mkdir -p "$orca/deb" "$orca/app"
+          gh release download --repo stablyai/orca --pattern 'orca-ide_*_amd64.deb' --dir "$orca/deb"
+          dpkg-deb -x "$(ls "$orca"/deb/*.deb | sort -V | tail -n 1)" "$orca/app"
+          cli="$(find "$orca/app" -path '*/app.asar.unpacked/out/cli/index.js' -print -quit)"
+          if [ -z "$cli" ]; then
+            echo "app.asar.unpacked/out/cli/index.js is not in the Orca package" >&2
+            exit 1
+          fi
+          node "$cli" plugin validate .
+
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 'v2.9.x'
+      - name: Write the release notes
+        run: deno task release notes "$TAG" > "$RUNNER_TEMP/notes.md"
+      - name: Create or update the GitHub release
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+          fi
+      - name: Add the release to CHANGELOG.md on main
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          deno task release changelog "$TAG"
+          if git diff --quiet -- CHANGELOG.md; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add CHANGELOG.md
+          git commit -m "docs(changelog): $TAG"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push to main failed (attempt $attempt); rebasing on origin/main" >&2
+            git pull --rebase origin main
+          done
+          git push origin HEAD:main

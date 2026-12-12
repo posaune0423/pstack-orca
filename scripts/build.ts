@@ -294,6 +294,49 @@ function manifests() {
     "gemini-extension.json": encode(
       jsonText({ ...shared, contextFileName: "GEMINI.md" }),
     ),
+    "orca-plugin.json": encode(jsonText(orcaManifest(p.version))),
+  };
+}
+// The Orca plugin's manifest. Orca refuses unknown keys, so only fields from its manifest reference belong here.
+function orcaManifest(version: string) {
+  return {
+    manifestVersion: 2,
+    execution: "trusted-worker",
+    id: "pstack-orca",
+    name: "pstack-orca",
+    version,
+    description:
+      "Lauren Tan's pstack engineering skills and single-purpose bots for Orca. Installs the skills and the poteto-agent subagent for Claude Code, Codex, Cursor, Gemini CLI, Antigravity and Grok, and opens the copy links of the bot templates.",
+    author: { name: "posaune0423", url: "https://github.com/posaune0423" },
+    repository: "https://github.com/posaune0423/pstack-orca",
+    homepage: "https://github.com/posaune0423/pstack-orca",
+    license: "MIT",
+    engines: { orca: ">=1.4.248" },
+    pluginApi: 1,
+    main: "orca/main.ts",
+    contributes: {
+      panels: [{
+        id: "pstack-orca",
+        title: "pstack-orca",
+        icon: "package",
+        entry: "orca/panel/index.html",
+      }],
+      commands: [
+        ["install", "Install or update skills"],
+        ["status", "Show installed skills"],
+        ["uninstall", "Remove installed skills"],
+        ["bots", "Show bot copy links"],
+      ].map(([id, title]) => ({
+        id: "pstack-orca." + id,
+        title: "pstack-orca: " + title,
+      })),
+      statusBarItems: [{
+        id: "pstack-orca",
+        text: "pstack",
+        tooltip: "pstack-orca: Show installed skills",
+        command: "pstack-orca.status",
+      }],
+    },
   };
 }
 export function outputs(used = new Set<string>()) {

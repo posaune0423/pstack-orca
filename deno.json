@@ -1,7 +1,8 @@
 {
   "imports": {
     "@std/tar/untar-stream": "jsr:@std/tar@0.1.8/untar-stream",
-    "yaml": "npm:yaml@2.8.3"
+    "yaml": "npm:yaml@2.8.3",
+    "playwright-core": "npm:playwright-core@1.55.0"
   },
   "tasks": {
     "fmt": "deno fmt",
@@ -9,8 +10,28 @@
     "build": "deno run --allow-read --allow-write scripts/build.ts",
     "check": "deno check scripts/*.ts scripts/collections/*.ts tests/*.ts && deno run --allow-read scripts/build.ts --check",
     "test": "deno test -A tests",
+    "sync-grok-bot-motion": "deno run -A scripts/sync_grok_bot_motion.ts",
+    "verify-grok-bot-motion": "deno run -A scripts/verify_grok_bot_motion.ts",
+    "plugin-size": "deno run --allow-read --allow-write --allow-env=GITHUB_STEP_SUMMARY,GITHUB_ACTIONS --allow-run=git scripts/plugin_size.ts",
+    "check-panel": "deno run -A scripts/check_panel.ts",
+    "release": "deno run --allow-read --allow-write --allow-run=git,deno,gh scripts/release.ts",
     "check-shares": "deno run --allow-read scripts/build.ts --check && deno run --allow-env=LOG_TOKENS,LOG_STREAM --allow-net --allow-read --allow-write --allow-run=git scripts/check_shares.ts"
   },
-  "fmt": { "include": ["scripts/**/*.ts", "tests/**/*.ts", "deno.json"] },
-  "lint": { "include": ["scripts/**/*.ts", "tests/**/*.ts"] }
+  "fmt": {
+    "include": [
+      "scripts/**/*.ts",
+      "tests/**/*.ts",
+      "orca/**/*.ts",
+      "orca/**/*.tsx",
+      "deno.json"
+    ]
+  },
+  "lint": {
+    "include": [
+      "scripts/**/*.ts",
+      "tests/**/*.ts",
+      "orca/**/*.ts",
+      "orca/**/*.tsx"
+    ]
+  }
 }
