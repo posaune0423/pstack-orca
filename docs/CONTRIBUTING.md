@@ -32,7 +32,7 @@ To regenerate the README illustration, run the command at the top of [hero.ts](a
 | Input | Output | What changes on the way |
 | --- | --- | --- |
 | `vendor/pstack/skills/`, `agents/`, `docs/guide/` | `skills/`, `agents/`, `docs/guide/`, except the hand-written paths | `scripts/host-terms.json` adapts Markdown and explicitly named support files for Claude Code, Codex and Orca. A guide link to upstream's Benny points at `vendor/pstack/automations/benny/`. Agent frontmatter loses its fixed model. Other support files are copied byte for byte. |
-| Upstream's `setup-pstack` skill and Claude Code adapter | `skills/setup-pstack/model-defaults.json` | The default model per role, in Claude Code's names. |
+| Upstream's `setup-pstack` skill and Claude Code adapter | `skills/{setup-pstack,poteto-mode}/model-defaults.json` | The default model per role, in Claude Code's names, bundled with both skills. |
 | `vendor/lauren/<collection>/**/SKILL.md` | `skills/<collection>-<name>/SKILL.md` | One wrapper per skill, linking to the whole original. |
 | `vendor/grok-bots/`, recipe lock, `scripts/lauren-bots.json`, `scripts/host-terms.json` | Published bot templates, skills and wake prompts | Deno checks SHA-256 before rendering. Benny uses its separate pstack sources and `bot_templates.ts`. |
 | `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json`, `gemini-extension.json`, `orca-plugin.json` | The name, version, description and author are typed once. Change the version there. The Orca manifest's own fields are in `orcaManifest()` in `scripts/build.ts`. |

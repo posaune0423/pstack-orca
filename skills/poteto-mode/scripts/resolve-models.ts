@@ -1,4 +1,4 @@
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 
 interface Model {
@@ -63,11 +63,10 @@ function resolveModels(
   home: string,
   inOrca: boolean,
 ) {
-  const root = resolve(
-    dirname(Deno.realPathSync(import.meta.filename!)),
-    "../../..",
+  const defaultsPath = join(
+    dirname(import.meta.filename!),
+    "../model-defaults.json",
   );
-  const defaultsPath = join(root, "skills/setup-pstack/model-defaults.json");
   const defaults = JSON.parse(Deno.readTextFileSync(defaultsPath)) as {
     agent: string;
     panels: string[];
@@ -123,9 +122,9 @@ function resolveModels(
 }
 
 if (import.meta.main) {
-  const { values: { host } } = parseArgs({
+  const { values: { host, project = Deno.cwd() } } = parseArgs({
     args: Deno.args,
-    options: { host: { type: "string" } },
+    options: { host: { type: "string" }, project: { type: "string" } },
   });
   if (!host) throw Error("--host requires the current agent ID");
   const home = Deno.env.get("HOME") ?? Deno.env.get("USERPROFILE");
@@ -137,6 +136,6 @@ if (import.meta.main) {
       Deno.env.get("ORCA_TERMINAL_HANDLE"),
   );
   console.log(
-    JSON.stringify(resolveModels(host, Deno.cwd(), home, inOrca), null, 2),
+    JSON.stringify(resolveModels(host, project, home, inOrca), null, 2),
   );
 }

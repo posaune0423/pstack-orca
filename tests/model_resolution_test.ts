@@ -1,10 +1,17 @@
-import { join, ROOT, save } from "../scripts/package.ts";
+import { cpSync } from "node:fs";
+import { dirname, join, ROOT, save } from "../scripts/package.ts";
 import { assert, command, temp } from "./helpers.ts";
 
-const resolver = join(ROOT, "skills/poteto-mode/scripts/resolve-models.ts");
+const skill = join(ROOT, "skills/poteto-mode");
+const resolver = join(skill, "scripts/resolve-models.ts");
 const role = "feature, refactoring";
 
-function resolve(home: string, project: string, host: string, inOrca = false) {
+function resolve(
+  home: string,
+  cwd: string,
+  host: string,
+  options: { inOrca?: boolean; resolver?: string; project?: string } = {},
+) {
   const result = command(
     Deno.execPath(),
     [
@@ -12,15 +19,16 @@ function resolve(home: string, project: string, host: string, inOrca = false) {
       "--no-config",
       "--allow-read",
       "--allow-env=HOME,USERPROFILE,ORCA_AGENT_SESSION_ID,ORCA_TERMINAL_HANDLE",
-      resolver,
+      options.resolver ?? resolver,
       "--host",
       host,
+      ...(options.project ? ["--project", options.project] : []),
     ],
-    project,
+    cwd,
     {
       HOME: home,
       USERPROFILE: home,
-      ORCA_AGENT_SESSION_ID: inOrca ? "test-session" : "",
+      ORCA_AGENT_SESSION_ID: options.inOrca ? "test-session" : "",
       ORCA_TERMINAL_HANDLE: "",
     },
   );
@@ -48,12 +56,12 @@ Deno.test("routes an unprompted cross-provider role to Orca and resolves native 
     });
 
     for (const host of ["claude", "antigravity", "gemini", "cursor"]) {
-      const orca = resolve(project, project, host, true);
+      const orca = resolve(project, project, host, { inOrca: true });
       assert.equal(orca.source, source);
       assert.deepEqual(orca.roles[role].orca, configured);
     }
     assert.deepEqual(
-      resolve(project, project, "codex", true).roles[role],
+      resolve(project, project, "codex", { inOrca: true }).roles[role],
       configured,
     );
 
@@ -64,6 +72,74 @@ Deno.test("routes an unprompted cross-provider role to Orca and resolves native 
         fallback: { agent: host, effort: "high" },
       });
     }
+  }));
+
+Deno.test("uses the explicit project root after the shell changes directory", () =>
+  temp((project) => {
+    const source = join(project, ".pstack/models.json");
+    const model = { agent: "claude", model: "sonnet", effort: "medium" };
+    save(source, JSON.stringify({ roles: { [role]: model } }));
+    const cwd = join(project, "nested");
+    Deno.mkdirSync(cwd);
+    const result = resolve(project, cwd, "claude", { project });
+    assert.equal(result.source, source);
+    assert.deepEqual(result.roles[role], model);
+  }));
+
+Deno.test("resolves models and preserves the seats of a copied poteto-mode panel", () =>
+  temp((project) => {
+    const installed = join(project, ".agents/skills/poteto-mode");
+    cpSync(skill, installed, { recursive: true });
+    const native = { agent: "claude", model: "opus", effort: "high" };
+    const cross = { agent: "codex", model: "gpt-6.2-sol", effort: "medium" };
+    const panel = "arena runners";
+    save(
+      join(project, ".pstack/models.json"),
+      JSON.stringify({
+        roles: { [panel]: [native, cross, "auto"] },
+      }),
+    );
+    const options = { resolver: join(installed, "scripts/resolve-models.ts") };
+    assert.deepEqual(
+      resolve(project, project, "claude", options).roles[panel],
+      [native, { unavailable: cross }, { agent: "claude" }],
+    );
+    assert.deepEqual(
+      resolve(project, project, "claude", { ...options, inOrca: true })
+        .roles[panel],
+      [native, { orca: cross }, { agent: "claude" }],
+    );
+  }));
+
+Deno.test("Claude's injected resolver lets the skill load when preloading fails", () =>
+  temp((project) => {
+    const installed = join(project, ".agents/skills/poteto-mode");
+    cpSync(skill, installed, { recursive: true });
+    const source = join(project, ".pstack/models.json");
+    const bash = [
+      join(installed, "scripts/resolve-models-for-claude.sh"),
+      project,
+    ];
+    const environment = {
+      HOME: project,
+      USERPROFILE: project,
+      PATH: dirname(Deno.execPath()),
+    };
+    function assertFallback(overrides = environment) {
+      const result = command("/bin/bash", bash, project, overrides);
+      assert.equal(result.status, 0, result.err);
+      assert.match(result.out, /read the model configuration/i);
+    }
+    save(source, "invalid JSON");
+    assertFallback();
+    Deno.removeSync(source);
+    const result = command("/bin/bash", bash, project, environment);
+    assert.equal(result.status, 0, result.err);
+    assert.equal(JSON.parse(result.out).roles[role].model, "opus");
+    assertFallback({ ...environment, PATH: project });
+    assertFallback({ ...environment, HOME: "", USERPROFILE: "" });
+    Deno.removeSync(join(installed, "model-defaults.json"));
+    assertFallback();
   }));
 
 Deno.test("project configuration takes precedence and inherit-parent omits overrides", () =>
