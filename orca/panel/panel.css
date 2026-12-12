@@ -409,7 +409,6 @@ h1 {
   color: var(--orca-card-foreground);
   border: 1px solid var(--line);
 }
-/* The card behind the avatar, as grok.com's marketplace draws it. --tile-* come from palettes.json. */
 .tile {
   display: grid;
   place-items: center;
@@ -417,30 +416,6 @@ h1 {
   max-height: 160px;
   border-radius: 10px;
   overflow: hidden;
-  background-color: var(--orca-card);
-  background-image:
-    radial-gradient(
-    130% 110% at 12% 0%,
-    color-mix(in oklab, light-dark(var(--tile-0), var(--tile-1)) 14%,
-    transparent),
-    transparent 75%
-  ),
-    radial-gradient(
-    120% 100% at 92% 100%,
-    color-mix(in oklab, light-dark(var(--tile-2), var(--tile-3)) 9%,
-    transparent),
-    transparent 75%
-  ),
-    linear-gradient(
-    140deg,
-    color-mix(in oklab, light-dark(var(--tile-0), var(--tile-1)) 13%,
-    transparent),
-    color-mix(in oklab, light-dark(var(--tile-2), var(--tile-3)) 10%,
-    transparent)
-  );
-}
-.tile.plain {
-  background-image: none;
   background-color: var(--orca-muted);
 }
 .tile img {
@@ -448,10 +423,6 @@ h1 {
   height: 56px;
   border-radius: 50%;
   object-fit: cover;
-}
-/* grok.com paints the eyes in the page background colour. */
-.share-template-mark {
-  --bg: var(--orca-background);
 }
 .bot h3 {
   margin: 0;

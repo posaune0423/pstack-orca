@@ -9,12 +9,13 @@ deno task test
 ```
 
 To regenerate the README illustration, run the command at the top of [hero.ts](assets/hero.ts). It uses a pinned [Inter font under SIL OFL 1.1](https://github.com/google/fonts/blob/e1d6480102fed30739fead0faee463101f892c8f/ofl/inter/OFL.txt) and writes the lettering as SVG paths.
+To export the Orca plugin icon from its [SVG source](assets/plugin-icon.svg) on macOS, run `sips -s format png docs/assets/plugin-icon.svg --out docs/assets/plugin-icon.png`.
 
 ## Repository layout
 
 | Path | What it holds | Changed by |
 | --- | --- | --- |
-| `vendor/` | Git sources, 14 published JSON recipes, grok.com's bot avatar motion, their locks and provenance | Sync Git sources with `scripts/sync_upstream.ts`, recipes with `scripts/sync_grok_bots.ts` and the avatar motion with `scripts/sync_grok_bot_motion.ts` |
+| `vendor/` | Git sources, 14 published JSON recipes, their locks and provenance | Sync Git sources with `scripts/sync_upstream.ts` and recipes with `scripts/sync_grok_bots.ts` |
 | `skills/`, `agents/`, `bots/`, `docs/guide/` | Generated files and the Orca adapters listed in `HAND_WRITTEN` | `scripts/build.ts` generates the package. Edit hand-written adapters at their source |
 | `docs/` | This package's documents; `docs/harness/` holds the host adapters and bot layout reference | People, except generated `docs/guide/` and tables between `generated` markers |
 | `scripts/` | Package build, recipe renderer (`published_bots.ts`, Deno 2), documentation tables, host mappings, sync and installation commands | People |
@@ -174,21 +175,19 @@ One-time setup: give the repository the `orca-plugin` topic. The community catal
 
 ## The Orca plugin
 
-`orca-plugin.json` makes the repository an Orca plugin. Its worker, `orca/main.ts`, loads as TypeScript with no build step. Its panel, `orca/panel/`, is an HTML frame that asks the worker for its state; Orca's component panels show only static PNG or JPEG images, and the bot avatars are animated. Orca's manifest reserves a `skills` contribution but does not accept one yet, and it has no bot contribution, so the plugin delivers each part this way:
+`orca-plugin.json` makes the repository an Orca plugin. Its worker, `orca/main.ts`, loads as TypeScript with no build step. Its panel, `orca/panel/`, is an HTML frame that asks the worker for its state. Orca's manifest reserves a `skills` contribution but does not accept one yet, and it has no bot contribution, so the plugin delivers each part this way:
 
 | Part | How the plugin delivers it |
 | --- | --- |
 | Skills | **Install skills** copies the package to `~/.pstack-orca/versions/<version>` and each skill to `~/.agents/skills`, the shared folder Orca's own skill installer uses for Claude Code, Codex, Cursor and Gemini CLI. Links that leave a skill folder, such as `../../docs/harness/runtime.md`, are rewritten to absolute library paths, and the library keeps `scripts/` so `setup-pstack` and the collection commands run. Antigravity and Grok get a link to each copy when their home folder exists. |
 | Agents | `agents/*.md` go to `~/.claude/agents`. |
-| Bots | The panel lists every template in `bots/` with its share link from `shareLinks`, a link to its original, and, for Grok recipes, the avatar grok.com draws for the recipe's shape and colour. |
+| Bots | The panel lists every template in `bots/` on a static tile. Each tile has the plugin icon, a copy link from `shareLinks`, and a link to the original. |
 | Provenance | The panel's **Sources** tab reads the locks in `vendor/` and links each upstream at its pinned commit, and the lock in this repository. |
 | Updates | A tag push publishes a release; the community catalog lists the new `vX.Y.Z` tag, and Orca installs it for those who installed from the catalog and keep automatic plugin updates on: it checks at startup and every 6 hours, and a community release becomes eligible 12 hours after that Orca first sees it. An update that asks for new access or comes from another repository waits for approval. When the worker starts on the new version, it refreshes what an earlier install wrote. The worker also asks GitHub for the latest release at start and every 6 hours, and shows a newer one in the status bar and the panel, with the command for a Git install, which Orca never updates by itself. |
 
 Ownership is per file: each copy records the SHA-256 of every file it wrote, and `~/.pstack-orca/.pstack-orca.json` records the links and subagents. A copy with a file the owner added or changed is kept and reported, never replaced or removed. Updates build beside the old entry and swap it in with a rename, so a failure leaves the previous version working. The state file records each swap before it starts, and the next run finishes or undoes an interrupted one, removing a leftover only when it holds nothing but what the plugin wrote. The plugin takes over `~/.pstack-orca` only when it is missing or empty. One install runs at a time: each run writes its own lock file in `~/.pstack-orca`, naming its process, and stops if another running process holds one. A lock left by a process that has exited is removed at once, and one held by a running process never is. Orca refuses a plugin that contains symlinks, more than 2,000 files and folders together, more than 50 MiB of files, a path over 1,024 bytes or deeper than 64 folders. `deno task plugin-size` counts the committed tree with `git ls-tree -r -t`, as Orca does when it installs from Git, and fails past a limit; CI runs it on every push and pull request, writes the table to the job summary and, on a pull request, shows the change against the base branch. To stay under the entry limit, the upstream snapshot omits statechart's own tests and fixtures (`skills/statechart/scripts/test/`), which agents never run.
 
-The avatars are grok.com's own: `vendor/grok-bot-motion/` keeps its module factories and styles verbatim, and `port.js` replaces only the React parts. They are xAI's work, outside this package's MIT license; read its [NOTICE](../vendor/grok-bot-motion/NOTICE.md) before changing them. `deno task sync-grok-bot-motion` copies them again from a public marketplace page. `deno task verify-grok-bot-motion` checks frame by frame that the port draws what grok.com's MotionMark component draws for every shape the bots use, and `--live` compares the whole avatar, sequencing included, with the one on a live grok.com page. They need Google Chrome; `sync` and `--live` also need the network.
-
-`deno task check-panel` renders the panel in Chrome at sidebar widths from 260 to 800 pixels and fails when anything sticks out of its card or list, when a button's icon is off the middle of its label's capitals by more than a quarter pixel, when typing in the skill search loses what was typed, or when a failed first request leaves no way to retry.
+`deno task check-panel` renders the panel in Chrome at sidebar widths from 260 to 800 pixels. It checks for overflow, button icon alignment, loaded bot tile images, skill search, and recovery from a failed first request.
 
 To try a change, run `orca plugin validate .` from a clean checkout, because an installed `node_modules` adds symlinks. Then load it with `orca plugin dev load <dir>` and open the panel or call `orca plugin dev request local.pstack-orca state`.
 
@@ -202,7 +201,7 @@ To try a change, run `orca plugin validate .` from a clean checkout, because an 
 
 ## What the checks cover
 
-On every pull request and push to `main`, CI runs `deno task fmt --check`, `deno task lint`, `deno task check`, `deno task test`, `deno task check-panel`, `deno task verify-grok-bot-motion` and `deno task plugin-size` on Deno 2.9. The `check` task type-checks the scripts and tests, then compares generated files with the build output.
+On every pull request and push to `main`, CI runs `deno task fmt --check`, `deno task lint`, `deno task check`, `deno task test`, `deno task check-panel` and `deno task plugin-size` on Deno 2.9. The `check` task type-checks the scripts and tests, then compares generated files with the build output.
 
 The tests drive the commands against temporary folders: installing for all four agents, refusing to replace an existing skill, model validation, bot installs that keep Orca's files and memory, automation plans that stay disabled and are not created twice, and the sync against local Git repositories. They also check relative link targets in hand-written documents, which skills carry `disable-model-invocation`, which words a bot's files may use, and what the top level may contain. The link check does not fetch external URLs or validate heading anchors.
 

@@ -15,9 +15,8 @@ jobs:
       - run: deno task lint
       - run: deno task check
       - run: deno task test
-      # The runner's Google Chrome renders the Orca panel and grok.com's avatar code; neither step needs the network.
+      # The runner's Google Chrome renders the Orca panel offline.
       - run: deno task check-panel
-      - run: deno task verify-grok-bot-motion
       # Counts the plugin as Orca does when it installs this commit, writes the table to the job summary, and
       # fails past Orca's limits. Pull requests also show the change against their base branch.
       - name: Measure the Orca plugin

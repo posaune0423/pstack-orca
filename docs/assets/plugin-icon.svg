@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="608 20 248 248" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">An orca breaching above three stacked sea charts</title>
+  <!-- The orca and charts are adapted from hero.svg. -->
+  <rect x="608" y="20" width="248" height="248" rx="48" fill="#08090a"/>
+  <g transform="translate(209 69) scale(.71)" stroke="#8a8f98" stroke-width="2.5" stroke-linejoin="round">
+    <path d="m570 178 148-49 163 43-149 52Z" fill="#0e0f11"/>
+    <path d="m574 166 148-49 163 43-149 52Z" fill="#141517"/>
+    <path d="m578 153 148-49 163 43-149 52Z" fill="#1a1b1e"/>
+  </g>
+  <g transform="translate(16 1) rotate(-13 716 103)" stroke-linejoin="round">
+    <path d="M636 133q-20-9-28-27 18 4 29 14-1-18 6-29 9 14 6 32 19-9 37-25 10-9 26-16 1-16-8-43 23 10 31 35 38-7 61 3 19 8 14 16-5 10-35 13-18 3-34 14-17 12-30 9-19-2-38 3-15 5-29 4Z" fill="#141517" stroke="#f7f8f8" stroke-width="3"/>
+    <path d="M657 130q27-6 43-17 21-14 36-9 13 5 29 0-22 7-37 18-12 7-24 4-19 0-47 4Z M758 89q12-11 24-7-4 8-16 11-8 2-8-4Z" fill="#f7f8f8"/>
+    <path d="M743 105q-1 20-19 31-2-17 4-26" fill="#141517" stroke="#8a8f98" stroke-width="2"/>
+  </g>
+</svg>

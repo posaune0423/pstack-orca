@@ -1,5 +1,4 @@
 // The pstack-orca panel: an HTML frame that asks the plugin's worker (orca/main.ts) for its state and draws it.
-// Bot avatars are grok.com's own animation, run by vendor/grok-bot-motion/port.js.
 (() => {
   "use strict";
   const ROOT = "../../"; // the plugin folder, from orca/panel/
@@ -9,7 +8,7 @@
   let query = "";
   let busy = false;
   let notice = null;
-  let botsView = null; // built once, so the avatars keep running across re-renders
+  let botsView = null;
 
   const ICONS = {
     book:
@@ -81,20 +80,20 @@
       h(
         "header",
         { class: "hero" },
-        h("img", { class: "logo", src: ROOT + state.logo, alt: "pstack" }),
+        h("img", { class: "logo", src: ROOT + state.logo, alt: "" }),
         h(
           "div",
           {},
           h(
             "div",
             { class: "title-row" },
-            h("h1", {}, "pstack"),
+            h("h1", {}, "pstack-orca"),
             h("span", { class: "badge" }, `v${status.version}`),
           ),
           h(
             "p",
             { class: "lede" },
-            "Lauren Tan's engineering skills and single-purpose bots, ported to Orca.",
+            "Unofficial port of Lauren Tan's pstack, with engineering skills and single-purpose bots for Orca.",
           ),
         ),
       ),
@@ -379,41 +378,6 @@
     );
   }
 
-  function avatar(bot) {
-    const palette = bot.avatar && state.avatars.colors[bot.avatar.color];
-    if (!palette || !globalThis.GrokBotMotion) {
-      return h(
-        "div",
-        { class: "tile plain" },
-        h("img", { src: ROOT + state.logo, alt: "" }),
-      );
-    }
-    const size = 72;
-    const mark = h("span", {
-      class: "share-template-mark",
-      style: {
-        width: `${size}px`,
-        height: `${size}px`,
-        "--share-coat-light": palette.coat[0],
-        "--share-coat-dark": palette.coat[1],
-        display: "inline-flex",
-      },
-    });
-    const tile = h("div", {
-      class: "tile",
-      style: Object.fromEntries(palette.tile.map((c, i) => [`--tile-${i}`, c])),
-    }, mark);
-    GrokBotMotion.mountGrokBot(mark, {
-      shape: bot.avatar.shape,
-      size,
-      sequence: state.avatars.sequence,
-      wallClockPhase: true,
-      id: `motion-${bot.id}`,
-      className: "marketplace-bot-mark marketplace-bot-mark--flat",
-    });
-    return tile;
-  }
-
   function buildBots() {
     return h(
       "div",
@@ -430,7 +394,11 @@
           h(
             "article",
             { class: "bot" },
-            avatar(bot),
+            h(
+              "div",
+              { class: "tile" },
+              h("img", { src: ROOT + state.logo, alt: "" }),
+            ),
             h("div", {}, h("h3", {}, bot.name), h("p", {}, bot.summary)),
             bot.needs.length
               ? h(
@@ -521,7 +489,9 @@
       h(
         "p",
         { class: "fineprint" },
-        "Skills and bots: MIT, from Lauren Tan's pstack and published recipes. Bot avatars: grok.com's animation, (c) xAI, kept with attribution outside the MIT license.",
+        "Based on Lauren Tan's MIT-licensed pstack and her published bot recipes.",
+        h("br"),
+        "Not affiliated with or endorsed by Lauren Tan or Cursor.",
       ),
     );
   }

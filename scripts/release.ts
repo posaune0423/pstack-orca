@@ -166,7 +166,7 @@ export function upstreamChanges(root: string, previous: string, tag: string) {
     )
   ) {
     const p = path.split("/");
-    const source = ["pstack", "grok-bots", "grok-bot-motion"].includes(p[1]) &&
+    const source = ["pstack", "grok-bots"].includes(p[1]) &&
         p.length > 2
       ? p.slice(0, 2).join("/")
       : p[1] === "lauren" && p.length > 3

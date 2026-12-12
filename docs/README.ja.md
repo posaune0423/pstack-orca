@@ -2,7 +2,9 @@
 
 # pstack-orca
 
-**Lauren Tan の開発スキルと、仕事をひとつずつ任せられる bot を Orca で使えます。**
+**Lauren Tan の pstack を Orca に移植した非公式版です。開発スキルと、仕事をひとつずつ任せられる bot が使えます。**
+
+Not affiliated with or endorsed by Lauren Tan or Cursor.
 
 <img src="assets/hero.svg" width="800" alt="海図の束から飛び出すシャチ" />
 
@@ -58,7 +60,7 @@ npx skills add posaune0423/pstack-orca
 | --- | --- | --- |
 | Claude Code または Codex | 上のコマンドを実行します。 | Claude Code は `/poteto-mode`、Codex は `$poteto-mode` |
 | Claude Code プラグイン | 初回に `/plugin marketplace add posaune0423/pstack-orca` を実行し、続けて `/plugin install pstack-orca@pstack-orca` を実行します。 | `/pstack-orca:poteto-mode` |
-| Orca プラグイン | Orca のコミュニティカタログで **pstack-orca** を探すか、`orca plugin install posaune0423.pstack-orca` を実行して承認し、**pstack-orca** パネルで **Install skills** を選びます。Orca で使うすべてのエージェントに、スキルと Claude Code 用の `poteto-agent` が入ります。カタログから入れたプラグインは、プラグインの自動更新が有効なら、Orca が新しいリリースを最初に見てから 12 時間後に自動で更新し、そのあとプラグインが入れたスキルも更新します。`orca plugin install posaune0423/pstack-orca` は Git から入れる方法で、Orca は自動では更新しません。新しいリリースが出るとパネルに表示されます。 | Claude Code では `/poteto-mode`、Codex では `$poteto-mode` |
+| Orca プラグイン | Orca のコミュニティカタログで **Unofficial pstack for Orca** を探すか、`orca plugin install posaune0423.pstack-orca` を実行して承認し、**pstack-orca** パネルで **Install skills** を選びます。Orca で使うすべてのエージェントに、スキルと Claude Code 用の `poteto-agent` が入ります。カタログから入れたプラグインは、プラグインの自動更新が有効なら、Orca が新しいリリースを最初に見てから 12 時間後に自動で更新し、そのあとプラグインが入れたスキルも更新します。`orca plugin install posaune0423/pstack-orca` は Git から入れる方法で、Orca は自動では更新しません。新しいリリースが出るとパネルに表示されます。 | Claude Code では `/poteto-mode`、Codex では `$poteto-mode` |
 | Google Antigravity | `npx skills add posaune0423/pstack-orca --agent antigravity` を実行し、`poteto-mode` を選びます。 | `/poteto-mode` |
 | Gemini CLI | `npx skills add posaune0423/pstack-orca --agent gemini-cli` を実行します。 | Gemini に `poteto-mode` を呼び出すよう頼みます。 |
 
