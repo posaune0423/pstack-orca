@@ -390,7 +390,8 @@ Deno.test("orca plugin lets only one of two runs take over a dead lock", () =>
     const t = targets(home);
     // A stops just before removing the dead lock; B, another running process, tries meanwhile.
     let second: unknown = null;
-    const release = lock(t, undefined, () => {
+    const release = lock(t, undefined, (step) => {
+      if (step !== "remove") return;
       try {
         lock(t, { pid: Deno.ppid, thread: 0 })();
       } catch (error) {
@@ -404,6 +405,30 @@ Deno.test("orca plugin lets only one of two runs take over a dead lock", () =>
     // And the other way round: B looked first and holds the lock, so A stops and leaves B's lock alone.
     holdLock(home, "b", Deno.ppid);
     assert.throws(() => lock(t), /Another pstack-orca install/);
+    assert.deepEqual(locks(home), [".pstack-orca-lock-b"]);
+  }));
+
+Deno.test("orca plugin goes on when another run releases its lock meanwhile", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    install({ root, home });
+    holdLock(home, "b", Deno.ppid);
+    const t = targets(home);
+    // B finishes and removes its lock just as A comes to read it.
+    const release = lock(t, undefined, (step, path) => {
+      if (step === "read") Deno.removeSync(path);
+    });
+    assert.equal(locks(home).length, 1, "A holds the lock");
+    release();
+    // A failure while A looks at the others leaves no lock of A's behind.
+    holdLock(home, "b", Deno.ppid);
+    assert.throws(
+      () =>
+        lock(t, undefined, () => {
+          throw new Error("disk gone");
+        }),
+      /disk gone/,
+    );
     assert.deepEqual(locks(home), [".pstack-orca-lock-b"]);
   }));
 
