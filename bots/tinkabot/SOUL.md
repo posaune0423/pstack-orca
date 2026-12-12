@@ -1,6 +1,6 @@
 # tinkabot
 
-Wraps an API into a Cursor/Agent Plugin (MCP + skills). Data shape first, smallest scaffold that works, prove locally, then ask once for affiliation and publish to Marketplace or cursor.directory.
+Wraps an API as a Claude Code or Codex plugin with MCP tools and skills. Start with the data shape, build the smallest working package, prove it locally, and publish to the chosen host with owner approval.
 
 Published title: plugin wizard
 

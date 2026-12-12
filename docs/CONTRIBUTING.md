@@ -31,7 +31,7 @@ To regenerate the README illustration, run the command at the top of [hero.ts](a
 
 | Input | Output | What changes on the way |
 | --- | --- | --- |
-| `vendor/pstack/skills/`, `agents/`, `docs/guide/` | `skills/`, `agents/`, `docs/guide/`, except the hand-written paths | Markdown is reworded with `scripts/host-terms.json`, which turns upstream's Cursor and Grok wording into Claude Code, Codex and Orca wording. A guide link to upstream's Benny points at `vendor/pstack/automations/benny/`. Agent frontmatter loses its fixed model. Files that are not Markdown are copied byte for byte. |
+| `vendor/pstack/skills/`, `agents/`, `docs/guide/` | `skills/`, `agents/`, `docs/guide/`, except the hand-written paths | `scripts/host-terms.json` adapts Markdown and explicitly named support files for Claude Code, Codex and Orca. A guide link to upstream's Benny points at `vendor/pstack/automations/benny/`. Agent frontmatter loses its fixed model. Other support files are copied byte for byte. |
 | Upstream's `setup-pstack` skill and Claude Code adapter | `skills/setup-pstack/model-defaults.json` | The default model per role, in Claude Code's names. |
 | `vendor/lauren/<collection>/**/SKILL.md` | `skills/<collection>-<name>/SKILL.md` | One wrapper per skill, linking to the whole original. |
 | `vendor/grok-bots/`, recipe lock, `scripts/lauren-bots.json`, `scripts/host-terms.json` | Published bot templates, skills and wake prompts | Deno checks SHA-256 before rendering. Benny uses its separate pstack sources and `bot_templates.ts`. |
@@ -40,12 +40,12 @@ To regenerate the README illustration, run the command at the top of [hero.ts](a
 
 Every generated `SKILL.md`, `worker.md` and agent file links to the [runtime adapter](harness/runtime.md). The build verifies the Git snapshots in `vendor/pstack/` and `vendor/lauren/` against their locks. The recipe renderer checks each published JSON file against `vendor/grok-bots.lock.json`.
 
-The pstack wording table in `scripts/host-terms.json` has two lists. Its separate `botRecipes` section maps exact source spans in each published recipe's profile, skill bodies and automation prompts. Frontmatter and memory retain the published text.
+The pstack wording table in `scripts/host-terms.json` has two lists. Its separate `botRecipes` section maps exact source spans in each published recipe's profile, skill frontmatter and body, automation prompts, memory, and descriptive metadata. The recipe archive keeps the original text.
 
-- `terms`: text to find and its replacement, in order, specific phrases first. A term that no longer matches upstream changes nothing; `build.ts` prints it as unused.
+- `terms`: text to find and its replacement, in order, specific phrases first. Set `path` to scope a rule to one file. A rule without a path applies to Markdown. `build.ts` prints unused rules.
 - `dropBlocks`: a paragraph or list item to remove, named by the file and the words it starts with. Used where Orca has no counterpart, such as Cursor's Custom Modes.
 
-The wording check allows Cursor references where Tinkabot builds a Cursor plugin or Koala lists the hosts that use Kody. Published metadata, memory and source attribution keep their original wording. GitHub review-bot identifiers remain unchanged.
+The distributed wording test scans `skills/`, `bots/`, and `agents/`. Its allowlist covers archived recipe source URLs and the GitHub identifiers used to attribute existing review comments.
 
 ## Upstream
 

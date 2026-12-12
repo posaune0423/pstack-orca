@@ -100,11 +100,10 @@ export function outputs() {
       if (!skill.content.startsWith("---\n") || end < 0) {
         throw Error(`Missing frontmatter: ${id}/${name}`);
       }
-      files[path] = skill.content.slice(0, end + 5).replace(
+      files[path] = adapt(skill.content).replace(
         /^name: .+$/m,
         `name: ${name}`,
-      ) +
-        adapt(skill.content.slice(end + 5));
+      );
     }
 
     const automations = recipe.routines.map((routine) => {
@@ -166,14 +165,22 @@ export function outputs() {
         title: recipe.profile.title,
         avatarShape: recipe.profile.avatarShape,
         avatarColor: recipe.profile.avatarColor,
-        plugins: recipe.plugins,
+        plugins: recipe.plugins.map((plugin) => ({
+          ...plugin,
+          description: adapt(plugin.description),
+        })),
         ...(recipe.gettingStarted
-          ? { gettingStarted: recipe.gettingStarted }
+          ? {
+            gettingStarted: {
+              ...recipe.gettingStarted,
+              skill: alias(recipe.gettingStarted.skill),
+            },
+          }
           : {}),
         routines: recipe.routines.map(({ name, slug, description }) => ({
           name,
           slug,
-          description,
+          description: adapt(description),
         })),
       },
       includePstack: dependencies.includes("pstack"),
@@ -183,9 +190,9 @@ export function outputs() {
     files[folder + "template.json"] = JSON.stringify(template, null, 2) + "\n";
     files[folder + "SOUL.md"] = soul.join("\n\n") + "\n";
     const facts = recipe.memory.map((m) =>
-      `\n- ${
-        m.createdAt ? m.createdAt + " " : ""
-      }${m.content} · from: published ${m.kind}`
+      `\n- ${m.createdAt ? m.createdAt + " " : ""}${
+        adapt(m.content)
+      } · from: published ${m.kind}`
     );
     const topic = `memory/${id}.md`;
     if (facts.length) {

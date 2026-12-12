@@ -1,78 +1,46 @@
 ---
 name: publish-plugin
 description: >-
-  Use when publishing a Cursor/Agent Plugin: ask once if they work at the
-  company/service — yes → Marketplace, no/unsure → cursor.directory. Trust their
-  answer; approve gate still blocks submit.
+  Distribute a Claude Code or Codex plugin via a Git marketplace or the
+  host's public directory. Get owner approval before publishing or submitting.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
 
-# Publish a Cursor plugin
+# Publish a Claude Code or Codex plugin
 
 Pick the destination first. Do not submit until the owner approves.
 
 ## Route
 
-Ask once: **do you work at / own the company or service this plugin is for?**
+Choose the target host and audience. For a team or a repo, use a Git marketplace. For public discovery, use the selected host's directory submission process.
 
-| Answer | Destination |
-| --- | --- |
-| Yes (or they insist they do) | Cursor Marketplace (https://cursor.com/marketplace/publish) |
-| No / unsure | cursor.directory (https://cursor.directory/plugins/new) |
+## Prepare the package
 
-Trust their answer. Do not interrogate or dig for proof. If they insist they work there, route to Marketplace — the approve gate still controls whether anything is submitted.
-
-Default when they skip or stay unsure: **community → cursor.directory**.
-
-Never invent API keys or paste secrets into a form or chat.
-
-Shared preconditions (both destinations):
-
-- Valid root `plugin.json` (Agent) or `.cursor-plugin/plugin.json` (Cursor)
+- Validate the chosen manifest and its components with `prove-plugin-local`.
 - Unique lowercase kebab-case `name`
 - Clear `description`; components have valid frontmatter
 - `README.md` covers usage and config
-- Authenticated plugins: verify secret injection through the selected client. Keep secret values outside the manifest and MCP configuration.
+- Verify that the host injects required secrets and keep their values out of the package.
 - Relative paths only (no `..`, no absolutes)
-- Proven locally via prove-plugin-local
-- Public GitHub repo with the plugin on the default branch
+- Proven local load, including a skill invocation and a safe MCP call when applicable.
 
----
+## Distribute through a Git marketplace
 
-## A. Community → cursor.directory
+1. Put the package in a Git repository accessible to the intended users. Add a marketplace entry pointing at the plugin.
+2. For Claude Code, use `.claude-plugin/marketplace.json`. In a test session, run `/plugin marketplace add owner/repo` and `/plugin install plugin-name@marketplace-name`. See [Create a marketplace](https://code.claude.com/docs/en/plugins/create-marketplace).
+3. For Codex, use `.agents/plugins/marketplace.json`. Register it with `codex plugin marketplace add owner/repo`, then install it from the Plugins Directory in the ChatGPT desktop app. See [Package your plugin](https://developers.openai.com/plugins/build/plugins#add-a-marketplace-from-the-cli).
+4. Preview what the host loaded and fix missing components before asking the owner to publish the release. Report the repository and install steps once approved and published.
 
-Primary path when they say no / unsure. Listing flow (from cursor/community-plugins):
+## Submit to a public directory
 
-1. Public GitHub repo ready (create with `gh` in an authorized Orca worktree if needed; no secrets in the tree).
-2. Open https://cursor.directory/plugins/new (owner signed in via GitHub or Google; let the owner sign in through the browser).
-3. Paste the GitHub repo URL — the site auto-detects Open Plugins components (rules, MCP, skills, agents, hooks, LSP).
-4. Preview what was detected. Fix the repo if detection misses something, then refresh.
-5. **Ask for explicit approval**: submit this plugin to cursor.directory now? → Submit / Hold off.
-6. Only on Submit: click **Submit**. Report the listing URL or error text. On Hold off: leave the form filled, do not submit.
+- Claude Code. Use Anthropic's [developer portal](https://claude.ai/directory/manage). Follow its [directory submission guide](https://code.claude.com/docs/en/plugins/publish#submit-to-anthropics-directory) for account access, validation, and listing fields.
+- Codex. Upload the package ZIP to the [OpenAI plugin portal](https://platform.openai.com/plugins). Resolve automated findings and complete the review details. If the package needs local MCP or desktop execution, check eligibility in [the desktop-only submission guide](https://developers.openai.com/plugins/deploy/desktop-only). See [Upload and submit your plugin](https://developers.openai.com/plugins/deploy/submission).
 
-After submit: security scan / verification may run. If the listing sticks, tell the owner to email marketplace-publishing@cursor.com with plugin name, repo URL, and submit date — do not spam re-submit.
-
-Specs: https://open-plugins.com/plugin-builders/specification · template: https://github.com/cursor/plugin-template
-
----
-
-## B. Official → Cursor Marketplace
-
-When they say yes (or insist). Affiliation is self-attested; Cursor's review + the approve gate are the real controls.
-
-1. Same public-repo prep as above. Multi-plugin repos need `.cursor-plugin/marketplace.json`.
-2. Open https://cursor.com/marketplace/publish (signed-in as the owner).
-3. Fill organization name/handle, contact email, logotype URL, description, public GitHub repo, website URL.
-4. **Ask for explicit approval**: submit this official plugin application to the Cursor Marketplace now? → Submit Application / Hold off.
-5. Only on Submit Application: click **Submit Application**, then report success or the error text.
-
-After submit: review is manual; listing is not instant.
-
----
+Have the owner sign in directly if needed. Preview the selected package and directory entry with the owner. Ask for explicit approval before submission. Leave the entry in draft if the owner asks to hold. After submission, report the review state or the exact error. Publish an approved package only with the owner's authorization.
 
 ## Do not
 
-- Cross-examine whether they "really" work there — ask once, believe them
-- Click Submit / Submit Application without the owner's approval
+- Assume access to a publishing account or attest on the owner's behalf
+- Submit for review or publish without explicit owner approval
 - Publish to a team marketplace unless the owner explicitly asks

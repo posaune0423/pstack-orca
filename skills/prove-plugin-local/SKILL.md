@@ -1,29 +1,26 @@
 ---
 name: prove-plugin-local
 description: >-
-  Use when proving a Cursor/Agent Plugin loads locally — schema validate,
-  install under ~/.cursor/plugins/local, and record what loaded.
+  Validate and load a Claude Code or Codex plugin locally, then record
+  which skills and MCP tools the host loaded.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
 
 # Prove a plugin locally
 
-## Preconditions
+## Validate the package
 
-Plugin directory has either:
-- Agent Plugin: root `plugin.json` with agent-plugins `$schema`, or
-- Cursor Plugin: `.cursor-plugin/plugin.json`
+- Claude Code. Run `claude plugin validate ./my-plugin --strict` for the folder with `.claude-plugin/plugin.json`.
+- Codex. Check root `plugin.json` and any `mcp.json` against the matching [plugin schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) and [MCP schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json). For `.codex-plugin/plugin.json` compatibility packages, check the [Codex package format](https://developers.openai.com/plugins/build/plugins). Check that component paths resolve inside the plugin.
 
-## Steps
+If the plugin bundles a stdio server, run `node --check` or the language's equivalent. Then send MCP `initialize`, `tools/list`, and one safe `tools/call` against the actual API.
 
-1. **Schema.** Validate Agent `plugin.json` / `mcp.json` against https://agent-plugins.org/schemas/1.0.0/plugin.schema.json and `mcp.schema.json` (jsonschema or equivalent). Cursor manifests only need a kebab-case `name` (no agent `$schema`).
-2. **MCP smoke.** If there is a stdio server: `node --check` (or language equivalent), then a live `initialize` + `tools/list` + one real `tools/call` against the public API when safe.
-3. **Install path.** Copy into a **real directory** under `~/.cursor/plugins/local/<plugin-name>` (not a symlink whose target is outside that folder; Cursor rejects those).
-4. **Loader.** Prefer running `@anysphere/cursor-plugins` `loadUserLocalPlugins({ userHomeDir })` when that package is available. Expect the plugin name, skills, rules, and mcp server ids.
-5. **IDE.** Reload Window / Customize confirms components when running inside Cursor. Note org gate: Teams/Enterprise may require "Allow Local Plugin Imports".
-6. **Verify note.** Short file or chat note: paths, PASS/FAIL, what loaded vs what this environment cannot prove (Customize UI, org policy).
+## Load it locally
+
+- Claude Code. Start `claude --plugin-dir ./my-plugin`. Check the Installed and Errors tabs under `/plugin`, invoke a bundled skill, and inspect MCP connections under `/mcp`. Run `/reload-plugins` after edits. See [Test and debug](https://code.claude.com/docs/en/plugins/create#test-and-debug).
+- Codex. Put the plugin in a test repository and add it to `.agents/plugins/marketplace.json`. Give the entry a `./`-prefixed path from the marketplace root to the plugin. Restart the ChatGPT desktop app, install the plugin from that marketplace in the Plugins Directory, and test it in a new Codex chat. See [Install a local plugin](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually).
 
 ## Done when
 
-Manifests valid, local install present as a real directory, and either the shared loader reports the plugin or you documented why the loader/IDE step was skipped.
+Record paths, which checks passed or failed, and what the host loaded. If the target host or its plugin controls are unavailable, report the exact step that remains unverified.

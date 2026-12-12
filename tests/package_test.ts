@@ -58,11 +58,17 @@ Deno.test("vendor tree locks cover every file and exact upstream bytes", () =>
       }
     }
     validateVendor(d);
+    const scopedTerms = readJson<{ terms: { path?: string }[] }>(
+      join(ROOT, "scripts/host-terms.json"),
+    ).terms;
     let count = 0;
     for (const dir of ["skills", "agents", "docs/guide"]) {
       for (const p of files(join(SOURCE, dir))) {
         const rel = relative(SOURCE, p);
-        if (!p.endsWith(".md") && !Object.hasOwn(HAND_WRITTEN, rel)) {
+        if (
+          !p.endsWith(".md") && !Object.hasOwn(HAND_WRITTEN, rel) &&
+          !scopedTerms.some((term) => term.path === rel)
+        ) {
           assert.deepEqual(
             Deno.readFileSync(join(ROOT, rel)),
             Deno.readFileSync(p),
@@ -605,9 +611,9 @@ Deno.test("generation stops at hand-written collisions and consumes all wording 
   assert.equal(dropBlock("first\nsecond\n", "second"), null);
   assert.equal(dropBlock("```\nsecond\n```", "second"), null);
   assert.equal(
-    reword("A 42\n\nDelete\n\nB", "f", {
+    reword("A 42\n\nDelete\n\nB", "f.md", {
       terms: [{ find: "(\\d+)", replace: "[$1]", regex: true }],
-      dropBlocks: [{ path: "f", startsWith: "Delete" }],
+      dropBlocks: [{ path: "f.md", startsWith: "Delete" }],
     }, new Set()),
     "A [42]\n\nB",
   );
