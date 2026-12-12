@@ -57,7 +57,7 @@ export function bots(root = ROOT): Bot[] {
       const listed = lock.find((entry) => entry.name === id);
       const original = listed?.slug
         ? {
-          label: "Grok marketplace",
+          label: "Published recipe",
           url: `https://grok.com/marketplace/bots/${listed.slug}`,
         }
         : listed

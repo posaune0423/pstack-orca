@@ -309,7 +309,7 @@ function orcaManifest(version: string) {
     name: "Unofficial pstack for Orca",
     version,
     description:
-      "Unofficial port of Lauren Tan's pstack for Orca. Installs skills and the poteto-agent subagent for Claude Code, Codex, Cursor, Gemini CLI, Antigravity and Grok, and opens copy links for bot templates.",
+      "Unofficial port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus poteto-agent for Claude Code. Opens copy links for bot templates.",
     author: { name: "posaune0423", url: "https://github.com/posaune0423" },
     repository: "https://github.com/posaune0423/pstack-orca",
     homepage: "https://github.com/posaune0423/pstack-orca",
@@ -322,24 +322,33 @@ function orcaManifest(version: string) {
     },
     screenshots: [
       {
-        path: "docs/assets/orca/bots.png",
+        name: "bots",
         alt:
           "The Bots tab shows colored bot tiles, descriptions, and Copy in Orca buttons.",
         caption: "Browse bot templates and copy them into Orca.",
       },
       {
-        path: "docs/assets/orca/skills.png",
+        name: "skills",
         alt:
           "The Skills tab shows the Install skills button and the bundled subagents.",
         caption: "Install the skills and subagents for your coding agent.",
       },
       {
-        path: "docs/assets/orca/sources.png",
+        name: "sources",
         alt:
           "The Sources tab lists upstream projects, pinned revisions, and lock links.",
         caption: "See where the skills and bot recipes come from.",
       },
-    ],
+    ].flatMap(({ name, alt, caption }) =>
+      (["dark", "light"] as const).map((theme) => ({
+        path: `docs/assets/orca/${name}${
+          theme === "light" ? "-light" : ""
+        }.png`,
+        alt,
+        caption,
+        theme,
+      }))
+    ),
     engines: { orca: ">=1.4.248" },
     pluginApi: 1,
     main: "orca/main.ts",

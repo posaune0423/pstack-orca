@@ -1,12 +1,14 @@
-// Run from the repo root with a directory of real dark Orca captures:
-// deno run -A scripts/compose_orca_listing.ts <capture-dir>
-// Use --width 960 for each tab (*-panel-wide.png), and --width 700 for Bots (bots-panel.png).
+// Run from the repo root with a directory of real Orca captures for one theme:
+// deno run -A scripts/compose_orca_listing.ts <capture-dir> [dark|light]
+// Use --width 960 for each tab (*-panel-wide.png), plus --width 700 for the dark cover (bots-panel.png).
 import { Buffer } from "node:buffer";
 import { chromium } from "playwright-core";
 import { join, ROOT } from "./package.ts";
 
-const [captures] = Deno.args;
-if (!captures) throw Error("Usage: compose_orca_listing.ts <capture-dir>");
+const [captures, theme = "dark"] = Deno.args;
+if (!captures || (theme !== "dark" && theme !== "light")) {
+  throw Error("Usage: compose_orca_listing.ts <capture-dir> [dark|light]");
+}
 
 const output = join(ROOT, "docs/assets/orca");
 const tabs = [
@@ -37,6 +39,9 @@ try {
         .panel { overflow: hidden; border: 1px solid #373c46;
           border-radius: 24px; background: #1a1a1a;
           box-shadow: 0 24px 64px #0006; }
+        body.light { background: #edf0f5; }
+        .light .panel { border-color: #c8ced8; background: #fff;
+          box-shadow: 0 24px 64px #18243724; }
         .cover { display: grid; grid-template-columns: 460px 844px; gap: 80px;
           align-items: center; justify-content: center;
           background: radial-gradient(ellipse at 77% 33%,
@@ -47,7 +52,7 @@ try {
         h1 { margin: 0; font-size: 100px; font-weight: 700;
           letter-spacing: -.04em; line-height: .99; }
         .cover .panel img { margin-top: -235px; }
-      </style>${content}`);
+      </style><body class="${theme}">${content}`);
     await page.screenshot({ path: join(output, `${name}.png`) });
   };
 
@@ -55,22 +60,24 @@ try {
     const shot = await png(join(captures, `${name}-panel-wide.png`));
     const scale = Math.min(1440 / 960, 880 / cropHeight);
     await render(
-      name,
+      theme === "light" ? `${name}-light` : name,
       `<main><div class="panel" style="width:${960 * scale}px;height:${
         cropHeight * scale
       }px"><img src="${shot}"></div></main>`,
     );
   }
 
-  const icon = await png(join(ROOT, "docs/assets/plugin-icon.png"));
-  const bots = await png(join(captures, "bots-panel.png"));
-  await render(
-    "cover",
-    `<main class="cover"><div class="identity"><img src="${icon}">
+  if (theme === "dark") {
+    const icon = await png(join(ROOT, "docs/assets/plugin-icon.png"));
+    const bots = await png(join(captures, "bots-panel.png"));
+    await render(
+      "cover",
+      `<main class="cover"><div class="identity"><img src="${icon}">
       <p>Unofficial</p><h1>pstack<br>for Orca</h1></div>
       <div class="panel" style="width:844px;height:752px"><img src="${bots}"></div>
     </main>`,
-  );
+    );
+  }
 } finally {
   await browser.close();
 }

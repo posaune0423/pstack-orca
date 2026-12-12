@@ -122,7 +122,7 @@ export function sources(root = ROOT): Source[] {
   if (recipes?.length) {
     const fetched = recipes.map((r) => r.fetchedAt ?? "").sort().at(-1) ?? "";
     out.push({
-      name: "Grok bot recipes",
+      name: "Lauren Tan's published bot recipes",
       detail:
         `${recipes.length} recipes by Lauren Tan, SHA-256 locked, fetched ${
           day(fetched)

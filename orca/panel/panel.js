@@ -158,7 +158,9 @@
   // How the contents track their originals, in one sentence, with the evidence one click away.
   function follows() {
     const pstack = state.sources.find((s) => s.name.startsWith("pstack"));
-    const recipes = state.sources.find((s) => s.name === "Grok bot recipes");
+    const recipes = state.sources.find(
+      (s) => s.name === "Lauren Tan's published bot recipes",
+    );
     return h(
       "div",
       { class: "follows" },
@@ -225,15 +227,10 @@
       (status.libraryVersion !== null &&
         status.libraryVersion !== status.version);
     const changed = status.installed.filter((s) => s.changed);
-    const agents = [
-      "Claude Code",
-      "Codex",
-      "Cursor",
-      "Gemini CLI",
-      ...status.agents.filter((a) => a.present).map((a) =>
-        a.agent === "antigravity" ? "Antigravity" : "Grok"
-      ),
-    ];
+    const agents = ["Claude Code", "Codex", "Gemini CLI"];
+    if (!count || status.agents.some((a) => a.agent === "antigravity" && a.present)) {
+      agents.push("Antigravity");
+    }
     return h(
       "div",
       { class: "card" },

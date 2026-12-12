@@ -179,7 +179,7 @@ One-time setup: give the repository the `orca-plugin` topic. The community catal
 
 | Part | How the plugin delivers it |
 | --- | --- |
-| Skills | **Install skills** copies the package to `~/.pstack-orca/versions/<version>` and each skill to `~/.agents/skills`, the shared folder Orca's own skill installer uses for Claude Code, Codex, Cursor and Gemini CLI. Links that leave a skill folder, such as `../../docs/harness/runtime.md`, are rewritten to absolute library paths, and the library keeps `scripts/` so `setup-pstack` and the collection commands run. Antigravity and Grok get a link to each copy when their home folder exists. |
+| Skills | **Install skills** copies the package to `~/.pstack-orca/versions/<version>` and each skill to `~/.agents/skills`, the shared folder Orca's own skill installer uses for Claude Code, Codex, and Gemini CLI. Links that leave a skill folder, such as `../../docs/harness/runtime.md`, are rewritten to absolute library paths, and the library keeps `scripts/` so `setup-pstack` and the collection commands run. Antigravity gets a link to each copy when its home folder exists. |
 | Agents | `agents/*.md` go to `~/.claude/agents`. |
 | Bots | The panel lists every template in `bots/` with a static gradient in the recipe's colour, the bot's name, a copy link from `shareLinks`, and a link to the original. The tile uses a neutral colour when the recipe has none and an initial when the name is too wide. |
 | Provenance | The panel's **Sources** tab reads the locks in `vendor/` and links each upstream at its pinned commit, and the lock in this repository. |
