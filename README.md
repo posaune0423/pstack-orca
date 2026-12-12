@@ -2,7 +2,7 @@
 
 # pstack-orca
 
-**Unofficial port of Lauren Tan's pstack for Orca, with engineering skills and single-purpose bots.**
+**Unofficial port of Lauren Tan's pstack with engineering skills and Orca bot templates.**
 
 Not affiliated with or endorsed by Lauren Tan or Cursor.
 
@@ -11,7 +11,9 @@ Not affiliated with or endorsed by Lauren Tan or Cursor.
 [![CI](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml/badge.svg)](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml)
 [![Package license: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](LICENSE)
 
-[Skills](#skills) · [Bots](#bots) · [日本語](docs/README.ja.md)
+[Install](#installation) · [Skills](#skills) · [Bot templates](#bot-templates) · [日本語](docs/README.ja.md)
+
+<img src="docs/assets/orca/cover.png" width="620" alt="Unofficial pstack for Orca and its Bots tab" />
 
 </div>
 
@@ -22,14 +24,73 @@ Paste this prompt into your agent.
 ```text
 Read https://raw.githubusercontent.com/posaune0423/pstack-orca/main/docs/setup.md
 and follow it step by step to set up pstack-orca for me.
-Ask me which skills and bots I want before installing anything.
+Ask me which skills and bot templates I want before installing anything.
 ```
 
-## How it works
+## Supported hosts
 
-Use Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) when you want your coding agent to follow a workflow, such as reviewing a PR. The skills work on their own. When you want an agent dedicated to one job, copy one of her published bots into [Orca](https://github.com/stablyai/orca). The collection also includes Benny, adapted from pstack's bug-triage workflows.
+- **Skills** work in Claude Code, Codex, Gemini CLI, and Antigravity.
+- **Bot templates** run in [Orca](https://github.com/stablyai/orca). Each copy includes its instructions and skills.
 
-## Skills
+<a name="install"></a>
+
+## Installation
+
+### Orca plugin
+
+1. Find [**Unofficial pstack for Orca**](https://orca.dev/plugins/posaune0423/pstack-orca) in Orca's plugin directory and choose **Open in Orca**. From the CLI, run `orca plugin install posaune0423.pstack-orca`.
+2. Review the requested access and approve the install. If you use the CLI, rerun the approval command it prints.
+3. Open the **pstack-orca** panel. On the **Skills** tab, choose **Install skills**. Claude Code also gets subagents.
+4. Open the **Bots** tab, choose **Copy in Orca** on a bot template, and approve the copy.
+
+With automatic plugin updates enabled, a catalog release becomes eligible for automatic installation 12 hours after Orca first sees it. The plugin then refreshes the skills it installed. If you installed from Git with `orca plugin install posaune0423/pstack-orca`, run `orca plugin update posaune0423.pstack-orca` when the panel shows a new release.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/orca/skills.png" />
+  <img src="docs/assets/orca/skills-light.png" width="640" alt="Orca Skills tab with the Install skills button and Claude Code subagents" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/orca/bots.png" />
+  <img src="docs/assets/orca/bots-light.png" width="640" alt="Orca Bots tab with Copy in Orca buttons on the bot templates" />
+</picture>
+
+### Skills CLI
+
+Run this in your project and select your host and the skills you want.
+
+```sh
+npx skills add posaune0423/pstack-orca
+```
+
+Use `--agent gemini-cli` to target Gemini CLI or `--agent antigravity` to target Antigravity directly.
+
+### Claude Code plugin marketplace
+
+Run these commands inside Claude Code.
+
+```text
+/plugin marketplace add posaune0423/pstack-orca
+/plugin install pstack-orca@pstack-orca
+```
+
+### Bot share links
+
+Open **Copy in Orca** next to a [bot template](#bot-templates) and approve the copy in Orca. You can use the share links without installing the plugin.
+
+## Usage
+
+Use `/poteto-mode` in Claude Code or Antigravity, `$poteto-mode` in Codex, or ask Gemini CLI to activate `poteto-mode`. If you installed through the Claude Code marketplace, use `/pstack-orca:poteto-mode`.
+
+Try asking your agent, “Use poteto-mode to review this pull request.”
+
+For bot templates, follow the [setup guide](docs/setup.md) to check what you already have, get links for the copies you want, and configure each approved copy.
+
+## Features
+
+### Skills
+
+Use Lauren Tan's [pstack workflows](https://github.com/cursor/plugins/tree/main/pstack) to plan changes, compare implementations, or review pull requests. The package also includes other skill collections and the workflows bundled with bot templates.
 
 <!-- generated:skills -->
 
@@ -46,33 +107,15 @@ Use Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) wh
 
 <!-- /generated:skills -->
 
-[Browse every skill](docs/INVENTORY.md) or read the [pstack user guide](docs/guide/README.md).
+<a name="bots"></a>
 
-### Install
+### Bot templates
 
-In your project, run the Skills CLI and select `poteto-mode` and the agent you use in Orca.
-
-```sh
-npx skills add posaune0423/pstack-orca
-```
-
-| Where you work | Install | Start with |
-| --- | --- | --- |
-| Claude Code or Codex | Use the command above. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
-| Claude Code plugin | Run `/plugin marketplace add posaune0423/pstack-orca` once, then `/plugin install pstack-orca@pstack-orca`. | `/pstack-orca:poteto-mode` |
-| Orca plugin | Find **Unofficial pstack for Orca** in Orca's community plugin catalog, or run `orca plugin install posaune0423.pstack-orca`, and approve it. Then open the **pstack-orca** panel and choose **Install skills**. This installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. With automatic plugin updates enabled, Orca updates catalog installs automatically 12 hours after seeing a release, and the plugin then updates your installed skills. Running `orca plugin install posaune0423/pstack-orca` installs from Git instead. Orca does not auto-update Git installs, so the panel notifies you when a new release is available. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
-| Google Antigravity | Run `npx skills add posaune0423/pstack-orca --agent antigravity` and select `poteto-mode`. | `/poteto-mode` |
-| Gemini CLI | Run `npx skills add posaune0423/pstack-orca --agent gemini-cli`. | Ask Gemini to activate `poteto-mode`. |
-
-Try asking your agent to use `poteto-mode` to review a pull request.
-
-## Bots
-
-Choose **Copy in Orca** to install a bot with its instructions and skills. With the Orca plugin installed, the **pstack-orca** panel lists the same links. The table lists the additional tools each original bot template uses.
+Copy one of Lauren Tan's published bot templates or try Benny, which adapts pstack's bug-triage workflows for Orca. The table lists the extra tools each template uses.
 
 <!-- generated:bots -->
 
-| Bot | What it does | Needs | Install |
+| Bot template | What it does | Needs | Install |
 | --- | --- | --- | --- |
 | [benny](bots/benny/) | Triage Slack bug reports and open draft fixes for confirmed bugs. | pstack, Slack | [Copy in Orca](https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5) |
 | [bond](bots/bond/) | Complete one confidential task and record where the result went. | None | [Copy in Orca](https://share.orca.dev/bots/share/587ba80cdb9a48f2826cbbfb4cd1d097) |
@@ -92,6 +135,45 @@ Choose **Copy in Orca** to install a bot with its instructions and skills. With 
 
 <!-- /generated:bots -->
 
-Ask your agent to **follow [docs/setup.md](docs/setup.md)** to check which bots you have, send the missing copy links together, and configure the bots you approve.
+### Automations
 
-[Maintainer guide](docs/CONTRIBUTING.md) · [Credits and licenses](docs/NOTICE.md)
+Some bot templates include automations. The setup guide shows how to configure triggers and keep imported automations paused until you enable them.
+
+<!-- generated:automations -->
+
+| Automation | Bot | Trigger |
+| --- | --- | --- |
+| Triage issue reports | benny | Owner’s choice of channel or schedule |
+| Reproduce confirmed bugs | benny | Owner’s choice of channel or schedule |
+| transcript-healthcheck | dr eggbot | `44 8 * * 1-5` (local time) |
+| routine-healthcheck | dr eggbot | `49 8 * * 1` (local time) |
+| Email inbox wake | loom | `webhook.call` |
+| Inbox money scan | porshe | `0 8 * * 1-5` (local time) |
+| Shower reminder | stank | `0 20 * * *` (local time) |
+
+<!-- /generated:automations -->
+
+## Documentation
+
+- [Setup guide](docs/setup.md)
+- [Skill inventory](docs/INVENTORY.md)
+- [pstack user guide](docs/guide/README.md)
+- [Orca bot template guide](docs/bots.md)
+
+## Development
+
+See the [contributing guide](docs/CONTRIBUTING.md) for the repository layout, build, and release process.
+
+## Star history
+
+<a href="https://www.star-history.com/?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;legend=top-left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;theme=dark&amp;legend=top-left" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;legend=top-left" />
+    <img src="https://api.star-history.com/chart?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;legend=top-left" alt="GitHub star history for pstack-orca" />
+  </picture>
+</a>
+
+## License
+
+The package uses the [MIT license](LICENSE). See [credits and upstream licenses](docs/NOTICE.md) for bundled material.

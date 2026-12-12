@@ -2,7 +2,7 @@
 
 # pstack-orca
 
-**Lauren Tan の pstack を Orca に移植した非公式版です。開発スキルと、仕事をひとつずつ任せられる bot が使えます。**
+**Lauren Tan の pstack の非公式移植版です。開発スキルと Orca 用の bot テンプレートを収録しています。**
 
 このプロジェクトは Lauren Tan、Cursor のいずれとも提携しておらず、どちらからも公認を受けていません。
 
@@ -11,7 +11,9 @@
 [![CI](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml/badge.svg)](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml)
 [![パッケージのライセンス: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](../LICENSE)
 
-[スキル](#スキル) · [Bot](#bot) · [English](../README.md)
+[インストール](#インストール) · [スキル](#スキル) · [Bot テンプレート](#bot-テンプレート) · [English](../README.md)
+
+<img src="assets/orca/cover.png" width="620" alt="Unofficial pstack for Orca と Bots タブ" />
 
 </div>
 
@@ -22,14 +24,71 @@
 ```text
 https://raw.githubusercontent.com/posaune0423/pstack-orca/main/docs/setup.md を読み、
 手順に沿って pstack-orca をセットアップしてください。
-インストールを始める前に、使いたいスキルと bot を私に確認してください。
+インストールを始める前に、使いたいスキルと bot テンプレートを私に確認してください。
 ```
 
-## pstack-orca でできること
+## 対応環境
 
-普段のコーディングエージェントに PR レビューなどの手順を教えたいときは、Lauren Tan のスキル集 [pstack](https://github.com/cursor/plugins/tree/main/pstack) を使えます。スキルだけで動きます。ひとつの仕事を専任のエージェントに任せたいときは、Lauren が公開した bot を [Orca](https://github.com/stablyai/orca) にコピーできます。pstack の不具合調査ワークフローを移植した Benny も含まれています。
+- **スキル**は Claude Code、Codex、Gemini CLI、Antigravity で使えます。
+- **Bot テンプレート**は [Orca](https://github.com/stablyai/orca) で使えます。コピーには bot への指示とスキルが含まれます。
 
-## スキル
+## インストール
+
+### Orca プラグイン
+
+1. Orca のプラグインディレクトリで [**Unofficial pstack for Orca**](https://orca.dev/plugins/posaune0423/pstack-orca) を探し、**Open in Orca** を選びます。CLI から入れる場合は `orca plugin install posaune0423.pstack-orca` を実行します。
+2. 要求された権限を確認し、インストールを承認します。CLI を使う場合は、表示された承認用コマンドを実行します。
+3. **pstack-orca** パネルを開き、**Skills** タブの **Install skills** を選びます。Claude Code 用のサブエージェントも入ります。
+4. **Bots** タブで使いたい bot テンプレートの **Copy in Orca** を選び、コピーを承認します。
+
+プラグインの自動更新が有効なら、カタログの新しいリリースは、Orca が最初に検知してから 12 時間後に自動更新の対象になります。更新後はプラグインが導入済みのスキルも更新します。`orca plugin install posaune0423/pstack-orca` で Git から入れた場合は、パネルに新しいリリースが表示されたら `orca plugin update posaune0423.pstack-orca` を実行します。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/orca/skills.png" />
+  <img src="assets/orca/skills-light.png" width="640" alt="Orca の Skills タブに表示された Install skills ボタンと Claude Code 用のサブエージェント" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/orca/bots.png" />
+  <img src="assets/orca/bots-light.png" width="640" alt="Orca の Bots タブに並ぶ bot テンプレートと Copy in Orca ボタン" />
+</picture>
+
+### Skills CLI
+
+プロジェクトで次のコマンドを実行し、使うエージェントとスキルを選びます。
+
+```sh
+npx skills add posaune0423/pstack-orca
+```
+
+エージェントを直接指定する場合は、Gemini CLI なら `--agent gemini-cli`、Antigravity なら `--agent antigravity` を付けます。
+
+### Claude Code プラグインマーケットプレイス
+
+Claude Code 内で次のコマンドを実行します。
+
+```text
+/plugin marketplace add posaune0423/pstack-orca
+/plugin install pstack-orca@pstack-orca
+```
+
+### Bot の共有リンク
+
+[Bot テンプレート](#bot-テンプレート)の **Orca でコピー** を開き、Orca でコピーを承認します。共有リンクはプラグインを入れていなくても使えます。
+
+## 使い方
+
+Claude Code と Antigravity では `/poteto-mode`、Codex では `$poteto-mode` を使います。Gemini CLI では `poteto-mode` を呼び出すよう頼みます。Claude Code のマーケットプレイス経由で入れた場合は `/pstack-orca:poteto-mode` を使います。
+
+たとえば、エージェントに「poteto-mode を使ってこの PR をレビューして」と頼めます。
+
+Bot テンプレートを使う場合は、[セットアップガイド](setup.md)に沿って導入済みの bot を確認し、必要なコピー用リンクを受け取り、承認したコピーを設定します。
+
+## 機能
+
+### スキル
+
+Lauren Tan の [pstack ワークフロー](https://github.com/cursor/plugins/tree/main/pstack)は、変更の計画、実装案の比較、PR レビューなどに使えます。ほかのスキル集や、bot テンプレートに付属するワークフローも収録しています。
 
 <!-- generated:skills -->
 
@@ -46,33 +105,15 @@ https://raw.githubusercontent.com/posaune0423/pstack-orca/main/docs/setup.md を
 
 <!-- /generated:skills -->
 
-[全スキルの一覧](INVENTORY.md)と [pstack のユーザーガイド](guide/README.md)も参照できます。
+<a name="bot"></a>
 
-### インストール
+### Bot テンプレート
 
-プロジェクトで次のコマンドを実行し、`poteto-mode` と Orca で使うエージェントを選びます。
-
-```sh
-npx skills add posaune0423/pstack-orca
-```
-
-| 環境 | インストール方法 | 最初に呼び出すスキル |
-| --- | --- | --- |
-| Claude Code または Codex | 上のコマンドを実行します。 | Claude Code は `/poteto-mode`、Codex は `$poteto-mode` |
-| Claude Code プラグイン | 初回に `/plugin marketplace add posaune0423/pstack-orca` を実行し、続けて `/plugin install pstack-orca@pstack-orca` を実行します。 | `/pstack-orca:poteto-mode` |
-| Orca プラグイン | Orca のコミュニティカタログで **Unofficial pstack for Orca** を探すか、`orca plugin install posaune0423.pstack-orca` を実行して承認し、**pstack-orca** パネルで **Install skills** を選びます。Claude Code、Codex、Gemini CLI、Antigravity 用のスキルと、Claude Code 用のサブエージェントが入ります。カタログから入れたプラグインは、プラグインの自動更新が有効なら、Orca が新しいリリースを最初に見てから 12 時間後に自動で更新し、そのあとプラグインが入れたスキルも更新します。`orca plugin install posaune0423/pstack-orca` は Git から入れる方法で、Orca は自動では更新しません。新しいリリースが出るとパネルに表示されます。 | Claude Code では `/poteto-mode`、Codex では `$poteto-mode` |
-| Google Antigravity | `npx skills add posaune0423/pstack-orca --agent antigravity` を実行し、`poteto-mode` を選びます。 | `/poteto-mode` |
-| Gemini CLI | `npx skills add posaune0423/pstack-orca --agent gemini-cli` を実行します。 | Gemini に `poteto-mode` を呼び出すよう頼みます。 |
-
-たとえば、エージェントに「`poteto-mode` を使ってこの PR をレビューして」と頼めます。
-
-## Bot
-
-使いたい bot の「**Orca でコピー**」を開くと、その bot の指示とスキルをまとめて導入できます。Orca プラグインを入れている場合は、**pstack-orca** パネルにも同じリンクが並びます。「必要なもの」には、元の bot テンプレートで使う追加ツールを示しています。
+Lauren Tan が公開した bot テンプレートや、pstack の不具合調査ワークフローを Orca 向けに移植した Benny をコピーできます。「必要なもの」には、各テンプレートが使う追加ツールを記載しています。
 
 <!-- generated:bots -->
 
-| Bot | できること | 必要なもの | 導入 |
+| Bot テンプレート | できること | 必要なもの | 導入 |
 | --- | --- | --- | --- |
 | [benny](../bots/benny/) | Slack の不具合報告を調べ、再現できたものは修正のドラフト PR にまとめる。 | pstack, Slack | [Orca でコピー](https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5) |
 | [bond](../bots/bond/) | 機密資料の転記や抽出を引き受け、結果の受け渡し先を記録する。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/587ba80cdb9a48f2826cbbfb4cd1d097) |
@@ -92,6 +133,45 @@ npx skills add posaune0423/pstack-orca
 
 <!-- /generated:bots -->
 
-エージェントに「**[docs/setup.md](setup.md) に従って設定して**」と頼むと、希望した bot のうち未導入のものだけコピー用リンクが届きます。Orca でコピーを承認すると、エージェントが設定を進めます。
+### オートメーション
 
-[メンテナーガイド](CONTRIBUTING.md) · [クレジットとライセンス](NOTICE.md)
+一部の bot テンプレートにはオートメーションが付属します。トリガーの設定方法や、有効にするまで停止状態にしておく手順はセットアップガイドを参照してください。
+
+<!-- generated:automations -->
+
+| オートメーション | Bot | トリガー |
+| --- | --- | --- |
+| Triage issue reports | benny | オーナーがチャンネルまたはスケジュールを指定 |
+| Reproduce confirmed bugs | benny | オーナーがチャンネルまたはスケジュールを指定 |
+| transcript-healthcheck | dr eggbot | `44 8 * * 1-5` （現地時刻） |
+| routine-healthcheck | dr eggbot | `49 8 * * 1` （現地時刻） |
+| Email inbox wake | loom | `webhook.call` |
+| Inbox money scan | porshe | `0 8 * * 1-5` （現地時刻） |
+| Shower reminder | stank | `0 20 * * *` （現地時刻） |
+
+<!-- /generated:automations -->
+
+## ドキュメント
+
+- [セットアップガイド](setup.md)
+- [スキル一覧](INVENTORY.md)
+- [pstack ユーザーガイド](guide/README.md)
+- [Orca の bot テンプレートガイド](bots.md)
+
+## 開発
+
+リポジトリの構成、ビルド、リリースの手順は[メンテナーガイド](CONTRIBUTING.md)を参照してください。
+
+## スター履歴
+
+<a href="https://www.star-history.com/?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;legend=top-left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;theme=dark&amp;legend=top-left" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;legend=top-left" />
+    <img src="https://api.star-history.com/chart?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;legend=top-left" alt="pstack-orca の GitHub スター履歴" />
+  </picture>
+</a>
+
+## ライセンス
+
+このパッケージは [MIT ライセンス](../LICENSE)で配布しています。同梱物については[クレジットと上流のライセンス](NOTICE.md)を参照してください。

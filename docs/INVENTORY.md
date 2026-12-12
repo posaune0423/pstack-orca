@@ -4,7 +4,7 @@ Every skill in the package. `scripts/build.ts` calls `scripts/readme_tables.ts` 
 
 ## Skills
 
-"Started by" describes the `disable-model-invocation` flag: `/name` marks human entry points; "on its own" marks skills available for automatic selection. Invocation syntax and enforcement depend on the host; see the [install table](../README.md#install). The groups are those of the [README](../README.md#skills).
+"Started by" describes the `disable-model-invocation` flag: `/name` marks human entry points; "on its own" marks skills available for automatic selection. Invocation syntax and enforcement depend on the host. See the [installation instructions](../README.md#installation). The groups are those of the [README](../README.md#skills).
 
 <!-- generated:all-skills -->
 

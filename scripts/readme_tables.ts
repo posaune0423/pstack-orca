@@ -95,7 +95,10 @@ const groups = [
 const locales = {
   en: {
     skills: ["Category", "Skills", "What you can do", "Try"],
-    bots: ["Bot", "What it does", "Needs", "Install"],
+    bots: ["Bot template", "What it does", "Needs", "Install"],
+    automations: ["Automation", "Bot", "Trigger"],
+    localTime: "(local time)",
+    ownerChoice: "Owner’s choice of channel or schedule",
     total: "Total",
     none: "None",
     copy: "Copy in Orca",
@@ -103,7 +106,10 @@ const locales = {
   },
   ja: {
     skills: ["分類", "数", "できること", "スキルの例"],
-    bots: ["Bot", "できること", "必要なもの", "導入"],
+    bots: ["Bot テンプレート", "できること", "必要なもの", "導入"],
+    automations: ["オートメーション", "Bot", "トリガー"],
+    localTime: "（現地時刻）",
+    ownerChoice: "オーナーがチャンネルまたはスケジュールを指定",
     total: "合計",
     none: "なし",
     copy: "Orca でコピー",
@@ -213,16 +219,16 @@ function tables(
       ),
     automations: () =>
       table(
-        ["Automation", "Bot", "Trigger"],
+        t.automations,
         bots.flatMap((b) =>
           b.automations.map((a) => [
             a.name,
             b.name,
             a.trigger
-              ? `\`${a.trigger}\` (local time)`
+              ? `\`${a.trigger}\` ${t.localTime}`
               : a.on
               ? `\`${a.on}\``
-              : "Owner’s choice of channel or schedule",
+              : t.ownerChoice,
           ])
         ),
       ),
@@ -284,8 +290,8 @@ function tables(
 export function documents(outputs: Files, collections: Record<string, string>) {
   const result: Files = {};
   const sections: Record<string, string[]> = {
-    "README.md": ["skills", "bots"],
-    "docs/README.ja.md": ["skills", "bots"],
+    "README.md": ["skills", "bots", "automations"],
+    "docs/README.ja.md": ["skills", "bots", "automations"],
     "docs/INVENTORY.md": ["all-skills"],
     "docs/setup.md": ["automations"],
     "docs/CONTRIBUTING.md": ["upstream"],

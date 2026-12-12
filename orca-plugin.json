@@ -3,7 +3,7 @@
   "execution": "trusted-worker",
   "id": "pstack-orca",
   "name": "Unofficial pstack for Orca",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Unofficial port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Includes copy links for bot templates.",
   "author": {
     "name": "posaune0423",
