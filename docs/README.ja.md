@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/posaune0423/pstack-orca/main/docs/setup.md を
 
 ### Orca プラグイン
 
-[Orca のコミュニティディレクトリ](https://orca.dev/plugins/posaune0423/pstack-orca)から pstack for Orca をインストールします。
+[Orca のコミュニティディレクトリ](https://orca.dev/plugins/posaune0423/pstack-orca)から pstack for Orca をインストールし、プラグインパネルを開いて **Install skills** を選びます。
 
 ### Skills CLI
 
@@ -50,7 +50,8 @@ npx skills add posaune0423/pstack-orca
 
 ## 使い方
 
-エージェントに「`poteto-mode` を使ってこの PR をレビューして」と頼めます。bot を追加するには、[Bot テンプレートの表](#bot-テンプレート)から **Orca でコピー** を選びます。
+PR をレビューするには、Claude Code で `/pstack-orca:poteto-mode`（Skills CLI で導入した場合は `/poteto-mode`）、Codex で `$pstack-orca:poteto-mode` を実行します。
+bot を追加するには、[Bot テンプレートの表](#bot-テンプレート)から **Orca でコピー** を選びます。
 
 ## 機能
 

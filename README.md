@@ -31,7 +31,7 @@ Ask me which skills and bot templates I want before installing anything.
 
 ### Orca plugin
 
-Install [pstack for Orca from the Orca community directory](https://orca.dev/plugins/posaune0423/pstack-orca).
+Install [pstack for Orca from the Orca community directory](https://orca.dev/plugins/posaune0423/pstack-orca), then open the plugin panel and select **Install skills**.
 
 ### Skills CLI
 
@@ -50,7 +50,8 @@ Run this in your project directory and choose your agent and skills.
 
 ## Usage
 
-Ask your agent to use `poteto-mode` to review a pull request. To add a bot, choose **Copy in Orca** in the [bot templates table](#bot-templates).
+To review a pull request, run `/pstack-orca:poteto-mode` in Claude Code (`/poteto-mode` after a Skills CLI install) or `$pstack-orca:poteto-mode` in Codex.
+To add a bot, choose **Copy in Orca** in the [bot templates table](#bot-templates).
 
 ## Features
 
