@@ -20,7 +20,8 @@ To regenerate the README illustration, run the command at the top of [hero.ts](a
 | `scripts/` | Package build, recipe renderer (`published_bots.ts`, Deno 2), documentation tables, host mappings, sync and installation commands | People |
 | `tests/`, `.github/` | The tests and the CI that runs them with `build.ts --check` | People |
 | `.claude-plugin/plugin.json` | The package name, version, description and author | People |
-| `.claude-plugin/marketplace.json`, `gemini-extension.json` | Host manifests derived from `.claude-plugin/plugin.json` | `scripts/build.ts` |
+| `.claude-plugin/marketplace.json`, `gemini-extension.json`, `orca-plugin.json` | Host manifests derived from `.claude-plugin/plugin.json` | `scripts/build.ts` |
+| `orca/` | The Orca plugin's worker, panel and installer | People |
 | `GEMINI.md` | Instructions loaded by the Gemini extension | People |
 
 ## What the build does
@@ -33,7 +34,7 @@ To regenerate the README illustration, run the command at the top of [hero.ts](a
 | Upstream's `setup-pstack` skill and Claude Code adapter | `skills/setup-pstack/model-defaults.json` | The default model per role, in Claude Code's names. |
 | `vendor/lauren/<collection>/**/SKILL.md` | `skills/<collection>-<name>/SKILL.md` | One wrapper per skill, linking to the whole original. |
 | `vendor/grok-bots/`, recipe lock, `scripts/lauren-bots.json`, `scripts/host-terms.json` | Published bot templates, skills and wake prompts | Deno checks SHA-256 before rendering. Benny uses its separate pstack sources and `bot_templates.ts`. |
-| `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json`, `gemini-extension.json` | The name, version, description and author are typed once. Change the version there. |
+| `.claude-plugin/plugin.json` | `.claude-plugin/marketplace.json`, `gemini-extension.json`, `orca-plugin.json` | The name, version, description and author are typed once. Change the version there. The Orca manifest's own fields are in `orcaManifest()` in `scripts/build.ts`. |
 | All of the above, and the lock files | The tables between `<!-- generated:… -->` markers in both READMEs, the inventory, setup and maintainer guides | `scripts/readme_tables.ts`. The hand-written files count too. Add short English and Japanese descriptions to `summaries` in `scripts/lauren-bots.json` for a new bot. After publishing the bot in Orca, add its URL under the bot folder name in `shareLinks` in the same file. |
 
 Every generated `SKILL.md`, `worker.md` and agent file links to the [runtime adapter](harness/runtime.md). The build verifies the Git snapshots in `vendor/pstack/` and `vendor/lauren/` against their locks. The recipe renderer checks each published JSON file against `vendor/grok-bots.lock.json`.
@@ -52,7 +53,7 @@ The wording check allows Cursor references where Tinkabot builds a Cursor plugin
 | Source | Repository | Pinned commit | Files | License | Kept in |
 | --- | --- | --- | --- | --- | --- |
 | pstack 0.15.51 | [cursor/plugins](https://github.com/cursor/plugins), `pstack/` | [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb) | 642 | MIT | [`vendor/pstack/`](../vendor/pstack/) |
-| how | [poteto/how](https://github.com/poteto/how) | [`b1ef429`](https://github.com/poteto/how/commit/b1ef42969ea7a2bb50aa26c2480274828a0385e7) | 9 | MIT | [`vendor/lauren/how/`](../vendor/lauren/how/) |
+| how | [poteto/how](https://github.com/poteto/how) | [`b1ef429`](https://github.com/poteto/how/commit/b1ef42969ea7a2bb50aa26c2480274828a0385e7) | 8 | MIT | [`vendor/lauren/how/`](../vendor/lauren/how/) |
 | brainmaxxing | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing) | [`ec4d8e4`](https://github.com/poteto/brainmaxxing/commit/ec4d8e43dee639d6f5d94aed3ca16af7b298ecfc) | 35 | MIT | [`vendor/lauren/brainmaxxing/`](../vendor/lauren/brainmaxxing/) |
 | noodle | [poteto/noodle](https://github.com/poteto/noodle) | [`82d2921`](https://github.com/poteto/noodle/commit/82d2921c52370f23f29086de81ccfb600939c037) | 145 | MIT | [`vendor/lauren/noodle/`](../vendor/lauren/noodle/) |
 
@@ -134,6 +135,21 @@ deno run -A scripts/pstack.ts automations --template benny --bot benny \
 ```
 
 For an event rule, `--apply` first asks Orca (`orca automations trigger-options --bot <name>`) whether the event exists and the bot has that connector. Without the connector it stops and names the command that offers it, `orca bot connectors --offer <service>` (`google` for Gmail and Calendar events).
+
+## The Orca plugin
+
+`orca-plugin.json` makes the repository an Orca plugin. Its worker, `orca/main.ts`, and its panel, `orca/panel.tsx`, load as TypeScript with no build step. Orca's manifest reserves a `skills` contribution but does not accept one yet, and it has no bot contribution, so the plugin delivers each part this way:
+
+| Part | How the plugin delivers it |
+| --- | --- |
+| Skills | **Install skills** copies the package to `~/.pstack-orca` and each skill to `~/.agents/skills`, the shared folder Orca's own skill installer uses for Claude Code, Codex, Cursor and Gemini CLI. Links that leave a skill folder, such as `../../docs/harness/runtime.md`, are rewritten to absolute paths in `~/.pstack-orca`. Antigravity and Grok get a link to each copy when their home folder exists. |
+| Agents | `agents/*.md` go to `~/.claude/agents`, ending with a marker line. |
+| Bots | The panel lists every template in `bots/` and opens its share link from `shareLinks`. |
+| Updates | When the worker starts on a new version, it refreshes what an earlier install wrote. |
+
+The installer marks what it writes with `.pstack-orca.json` in each copy and in `~/.pstack-orca`, and never replaces an entry without its marker. Orca refuses plugin folders that contain symlinks or more than 2,000 files; `tests/orca_plugin_test.ts` checks both.
+
+To try a change, run `orca plugin validate .` and `orca plugin check .` from a clean checkout, because an installed `node_modules` adds symlinks. Then load it with `orca plugin dev load <dir>` and open the panel or call `orca plugin dev request local.pstack-orca state`. To list a release on orca.dev, keep the `orca-plugin` topic on the repository and push a `vX.Y.Z` tag that matches the version.
 
 ## Publishing bot share links
 

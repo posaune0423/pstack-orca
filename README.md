@@ -58,6 +58,7 @@ npx skills add posaune0423/pstack-orca
 | --- | --- | --- |
 | Claude Code or Codex | Use the command above. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
 | Claude Code plugin | Run `/plugin marketplace add posaune0423/pstack-orca` once, then `/plugin install pstack-orca@pstack-orca`. | `/pstack-orca:poteto-mode` |
+| Orca plugin | Run `orca plugin install posaune0423/pstack-orca` and approve it, then open the **pstack-orca** panel and choose **Install skills**. It installs the skills and Claude Code's `poteto-agent` for every agent Orca runs. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
 | Google Antigravity | Run `npx skills add posaune0423/pstack-orca --agent antigravity` and select `poteto-mode`. | `/poteto-mode` |
 | Gemini CLI | Run `npx skills add posaune0423/pstack-orca --agent gemini-cli`. | Ask Gemini to activate `poteto-mode`. |
 
@@ -65,7 +66,7 @@ Try asking your agent to use `poteto-mode` to review a pull request.
 
 ## Bots
 
-Choose **Copy in Orca** to install a bot with its instructions and skills. The table lists the additional tools its recipe calls for.
+Choose **Copy in Orca** to install a bot with its instructions and skills. With the Orca plugin installed, the **pstack-orca** panel lists the same links. The table lists the additional tools its recipe calls for.
 
 <!-- generated:bots -->
 

@@ -11,6 +11,21 @@
     "test": "deno test -A tests",
     "check-shares": "deno run --allow-read scripts/build.ts --check && deno run --allow-env=LOG_TOKENS,LOG_STREAM --allow-net --allow-read --allow-write --allow-run=git scripts/check_shares.ts"
   },
-  "fmt": { "include": ["scripts/**/*.ts", "tests/**/*.ts", "deno.json"] },
-  "lint": { "include": ["scripts/**/*.ts", "tests/**/*.ts"] }
+  "fmt": {
+    "include": [
+      "scripts/**/*.ts",
+      "tests/**/*.ts",
+      "orca/**/*.ts",
+      "orca/**/*.tsx",
+      "deno.json"
+    ]
+  },
+  "lint": {
+    "include": [
+      "scripts/**/*.ts",
+      "tests/**/*.ts",
+      "orca/**/*.ts",
+      "orca/**/*.tsx"
+    ]
+  }
 }
