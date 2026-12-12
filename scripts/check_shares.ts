@@ -114,7 +114,9 @@ export function compareShare(
   contents: Map<string, string>,
 ): string[] {
   const differences = new Set<string>();
-  const allowed = new Set(expected.originals.flatMap(urls));
+  const allowed = new Set(
+    [...expected.originals, ...expected.files.values()].flatMap(urls),
+  );
   for (const [path, text] of contents) {
     const json = path === botPath || path === transportPath;
     const values = json ? strings(JSON.parse(text)) : [text];
