@@ -283,6 +283,8 @@ function manifests() {
     description: p.description,
   };
   if (!exists(join(ROOT, "GEMINI.md"))) throw Error("Missing GEMINI.md");
+  const orca = orcaManifest(p.version);
+  checkOrcaListingImages(orca);
   return {
     ".claude-plugin/marketplace.json": encode(
       jsonText({
@@ -295,7 +297,7 @@ function manifests() {
     "gemini-extension.json": encode(
       jsonText({ ...shared, contextFileName: "GEMINI.md" }),
     ),
-    "orca-plugin.json": encode(jsonText(orcaManifest(p.version))),
+    "orca-plugin.json": encode(jsonText(orca)),
   };
 }
 // The Orca plugin's manifest. Orca refuses unknown keys, so only fields from its manifest reference belong here.
@@ -313,6 +315,31 @@ function orcaManifest(version: string) {
     homepage: "https://github.com/posaune0423/pstack-orca",
     license: "MIT",
     icon: "docs/assets/plugin-icon.png",
+    cover: {
+      path: "docs/assets/orca/cover.png",
+      alt:
+        "Unofficial pstack for Orca beside the Bots tab with colored template tiles.",
+    },
+    screenshots: [
+      {
+        path: "docs/assets/orca/bots.png",
+        alt:
+          "The Bots tab shows colored bot tiles, descriptions, and Copy in Orca buttons.",
+        caption: "Browse bot templates and copy them into Orca.",
+      },
+      {
+        path: "docs/assets/orca/skills.png",
+        alt:
+          "The Skills tab shows the Install skills button and the bundled subagents.",
+        caption: "Install the skills and subagents for your coding agent.",
+      },
+      {
+        path: "docs/assets/orca/sources.png",
+        alt:
+          "The Sources tab lists upstream projects, pinned revisions, and lock links.",
+        caption: "See where the skills and bot recipes come from.",
+      },
+    ],
     engines: { orca: ">=1.4.248" },
     pluginApi: 1,
     main: "orca/main.ts",
@@ -340,6 +367,43 @@ function orcaManifest(version: string) {
       }],
     },
   };
+}
+function checkOrcaListingImages(
+  { cover, screenshots }: ReturnType<typeof orcaManifest>,
+) {
+  if (screenshots.length > 6) {
+    throw Error("Orca allows at most six screenshots");
+  }
+  const images = [
+    { path: cover.path, minWidth: 800, minHeight: 500, maxKiB: 1024 },
+    ...screenshots.map(({ path }) => ({
+      path,
+      minWidth: 1280,
+      minHeight: 800,
+      maxKiB: 1536,
+    })),
+  ];
+  const pngHeader = Buffer.from("89504e470d0a1a0a0000000d49484452", "hex");
+  let totalBytes = 0;
+  for (const { path, minWidth, minHeight, maxKiB } of images) {
+    const bytes = Buffer.from(Deno.readFileSync(join(ROOT, path)));
+    if (bytes.length > maxKiB * 1024) {
+      throw Error(`${path} exceeds Orca's ${maxKiB} KiB limit`);
+    }
+    if (bytes.length < 24 || !bytes.subarray(0, 16).equals(pngHeader)) {
+      throw Error(`${path} must be a PNG with an IHDR chunk`);
+    }
+    const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20);
+    if (width < minWidth || height < minHeight) {
+      throw Error(
+        `${path} is ${width}×${height}, below ${minWidth}×${minHeight}`,
+      );
+    }
+    totalBytes += bytes.length;
+  }
+  if (totalBytes > 8 * 1024 * 1024) {
+    throw Error("Orca listing images exceed the combined 8 MiB limit");
+  }
 }
 export function outputs(used = new Set<string>()) {
   const result: Files = {};
