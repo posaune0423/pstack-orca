@@ -16,6 +16,7 @@ html.dark {
   box-sizing: border-box;
 }
 body {
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 16px 14px 28px;
   background: var(--orca-background);
@@ -43,7 +44,7 @@ code {
 /* Header */
 .hero {
   display: grid;
-  grid-template-columns: 52px 1fr;
+  grid-template-columns: 52px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
 }
@@ -98,6 +99,9 @@ h1 {
 
 /* Buttons */
 .btn {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -148,6 +152,20 @@ h1 {
   width: 14px;
   height: 14px;
 }
+/* A button may shrink: its label truncates, its icon keeps its size. */
+.btn .icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+.btn .label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn.square {
+  width: 26px;
+  padding: 0;
+}
 
 /* Provenance strip */
 .follows {
@@ -186,6 +204,8 @@ h1 {
 .tabs {
   display: flex;
   gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
   margin: 18px 0 14px;
   border-bottom: 1px solid var(--line);
 }
@@ -225,6 +245,9 @@ h1 {
   color: var(--orca-card-foreground);
   border: 1px solid var(--line);
 }
+.install-head > div {
+  min-width: 0;
+}
 .install-head {
   display: flex;
   justify-content: space-between;
@@ -241,7 +264,7 @@ h1 {
   margin-top: 12px;
 }
 .install-actions .btn.primary {
-  flex: 1;
+  flex: 1 1 0;
 }
 .hint {
   margin: 10px 0 0;
@@ -277,7 +300,7 @@ h1 {
 }
 .row {
   display: grid;
-  grid-template-columns: 18px 1fr;
+  grid-template-columns: 18px minmax(0, 1fr);
   gap: 10px;
   padding: 9px 12px;
   border-top: 1px solid var(--line);
@@ -332,10 +355,12 @@ h1 {
 /* Bots */
 .bots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
   gap: 10px;
 }
 .bot {
+  container-type: inline-size;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -350,6 +375,7 @@ h1 {
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
+  max-height: 160px;
   border-radius: 10px;
   overflow: hidden;
   background-color: var(--orca-card);
@@ -411,18 +437,31 @@ h1 {
   color: var(--muted);
 }
 .bot-actions {
+  min-width: 0;
   display: flex;
   gap: 6px;
   margin-top: auto;
 }
+/* In a narrow card the primary button says "Copy"; its title keeps the full label. */
+.bot-actions .short {
+  display: none;
+}
+@container (max-width: 170px) {
+  .bot-actions .long {
+    display: none;
+  }
+  .bot-actions .short {
+    display: inline;
+  }
+}
 .bot-actions .btn.primary {
-  flex: 1;
+  flex: 1 1 0;
 }
 
 /* Sources */
 .source {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 10px;
   padding: 10px 12px;
   border-top: 1px solid var(--line);
@@ -439,6 +478,8 @@ h1 {
 }
 .source-links {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px;
 }
 .fineprint {

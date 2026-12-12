@@ -35,8 +35,8 @@ function options(input: unknown): Options {
 }
 
 // Everything the panel draws, in one answer. The catalog is read from the plugin's own files.
-const state = () => ({
-  status: status(),
+export const panelState = (home?: string) => ({
+  status: status({ home }),
   bots: bots(),
   skills: skills(),
   subagents: subagents(),
@@ -60,14 +60,14 @@ export default function activate(orca: Worker) {
   orca.commands.register("pstack-orca.bots", () => describeBots(bots()));
 
   // The panel's requests. Each action answers with its summary and the state the panel shows next.
-  orca.panels.handle("state", state);
+  orca.panels.handle("state", () => panelState());
   orca.panels.handle("install", (input) => ({
     summary: summarize(install(options(input))),
-    ...state(),
+    ...panelState(),
   }));
   orca.panels.handle("uninstall", (input) => ({
     summary: summarize(uninstall(options(input))),
-    ...state(),
+    ...panelState(),
   }));
 
   // Why after registering, and caught: a failed update must leave the commands so the owner can rerun install.

@@ -21,8 +21,16 @@ function tagOf(version: string) {
   return tag;
 }
 
-function run(root: string, args: string[]) {
-  const r = new Deno.Command("git", { args, cwd: root, stderr: "piped" })
+export interface Result {
+  ok: boolean;
+  out: string;
+  err: string;
+}
+/** Runs one external command; `tag` takes these so tests can stub git and gh. */
+export type Exec = (args: string[]) => Result;
+
+function run(root: string, args: string[], cmd = "git"): Result {
+  const r = new Deno.Command(cmd, { args, cwd: root, stderr: "piped" })
     .outputSync();
   return { ok: r.success, out: decode(r.stdout), err: decode(r.stderr) };
 }
@@ -145,6 +153,30 @@ export function partChanges(
   };
 }
 
+/**
+ * Changed files per upstream source under `vendor/` between two tags. Skills
+ * wrap these originals, so a change here changes the skills without touching
+ * `skills/`.
+ */
+export function upstreamChanges(root: string, previous: string, tag: string) {
+  const counts: Record<string, number> = {};
+  for (
+    const path of lines(
+      git(root, "diff", "--name-only", previous, tag, "--", "vendor/"),
+    )
+  ) {
+    const p = path.split("/");
+    const source = ["pstack", "grok-bots", "grok-bot-motion"].includes(p[1]) &&
+        p.length > 2
+      ? p.slice(0, 2).join("/")
+      : p[1] === "lauren" && p.length > 3
+      ? p.slice(0, 3).join("/")
+      : null;
+    if (source) counts[source] = (counts[source] ?? 0) + 1;
+  }
+  return counts;
+}
+
 /** The version bump alone does not count as a change to the plugin. */
 function orcaChanged(root: string, previous: string, tag: string) {
   const manifest = (rev: string) => {
@@ -161,6 +193,8 @@ export interface Release {
   date: string;
   commits: Commit[];
   skills: PartChanges | number;
+  /** Changed files per upstream source in `vendor/`; empty for the first tag. */
+  upstream: Record<string, number>;
   bots: PartChanges | string[];
   shareLinks: Record<string, string>;
   orca: { present: boolean; changed: boolean; commits: Commit[] };
@@ -180,6 +214,7 @@ export function release(root: string, tag: string): Release {
     skills: previous
       ? partChanges(root, previous, tag, "skills")
       : folders(root, tag, "skills").size,
+    upstream: previous ? upstreamChanges(root, previous, tag) : {},
     bots: previous
       ? partChanges(root, previous, tag, "bots")
       : [...folders(root, tag, "bots")].sort(),
@@ -228,9 +263,14 @@ export function renderNotes(
   const link = (id: string) =>
     r.shareLinks[id] ? "[`" + id + "`](" + r.shareLinks[id] + ")" : "`" + id +
       "` (no share link)";
+  const upstream = Object.entries(r.upstream).sort(([a], [b]) => a < b ? -1 : 1)
+    .map(([source, n]) => source + " (" + n + (n === 1 ? " file)" : " files)"));
   const skills = typeof r.skills === "number"
     ? ["- First release with " + r.skills + " skills."]
     : changeLines(r.skills, (n) => "`" + n + "`");
+  if (upstream.length) {
+    skills.push("- Upstream sources changed: " + upstream.join(", "));
+  }
   const changed = r.bots;
   const bots = Array.isArray(changed)
     ? [
@@ -309,32 +349,133 @@ export function changelog(tag: string, root = ROOT) {
   return after !== before;
 }
 
-export function verify(tag: string, root = ROOT, main = MAIN) {
-  if (!parseTag(tag)) {
-    throw Error("Tag " + tag + " is not vX.Y.Z with a semantic version");
-  }
+/**
+ * Problems with releasing `tag` from `rev`: both manifests at `rev` must carry
+ * the tag's version, and the tag must be higher than every other `v*` tag.
+ * `label` names `rev` in the messages.
+ */
+function releaseProblems(root: string, rev: string, tag: string, label = rev) {
   const problems: string[] = [];
-  if (!run(root, ["rev-parse", "--verify", "--quiet", tag + "^{commit}"]).ok) {
-    throw Error("Tag " + tag + " does not exist");
-  }
   for (const path of [PLUGIN, "orca-plugin.json"]) {
-    const text = show(root, tag, path);
+    const text = show(root, rev, path);
     const version = text ? JSON.parse(text).version : undefined;
     if ("v" + version !== tag) {
       problems.push(
-        path + " at " + tag + " has version " + version + ", not " +
+        path + " at " + label + " has version " + version + ", not " +
           tag.slice(1),
       );
     }
-  }
-  if (!run(root, ["merge-base", "--is-ancestor", tag + "^{commit}", main]).ok) {
-    problems.push("The commit of " + tag + " is not on " + main);
   }
   const latest = tags(root).filter((t) => t !== tag).at(-1);
   if (latest && compareTags(tag, latest) <= 0) {
     problems.push(tag + " is not greater than the existing tag " + latest);
   }
+  return problems;
+}
+
+export function verify(tag: string, root = ROOT, main = MAIN) {
+  if (!parseTag(tag)) {
+    throw Error("Tag " + tag + " is not vX.Y.Z with a semantic version");
+  }
+  if (!run(root, ["rev-parse", "--verify", "--quiet", tag + "^{commit}"]).ok) {
+    throw Error("Tag " + tag + " does not exist");
+  }
+  const problems = releaseProblems(root, tag, tag);
+  if (!run(root, ["merge-base", "--is-ancestor", tag + "^{commit}", main]).ok) {
+    problems.push("The commit of " + tag + " is not on " + main);
+  }
   if (problems.length) throw Error(problems.join("\n"));
+}
+
+/** CI on main that must have succeeded on the exact commit before tagging. */
+export const WORKFLOWS: [file: string, name: string][] = [
+  ["validate.yml", "Validate portable package"],
+  ["check-shares.yml", "Check published bot shares"],
+];
+
+/** Why CI does not allow tagging `sha`, or null when every workflow passed. */
+function ciProblem(gh: Exec, sha: string, [file, name]: [string, string]) {
+  let r: Result;
+  try {
+    r = gh([
+      "run",
+      "list",
+      "--repo",
+      REPOSITORY,
+      "--commit",
+      sha,
+      "--workflow",
+      file,
+      "--json",
+      "status,conclusion",
+    ]);
+  } catch (e) {
+    throw Error(
+      "Could not run gh, which checks CI before tagging (" +
+        (e instanceof Error ? e.message : String(e)) +
+        "). Install the GitHub CLI and run gh auth login.",
+    );
+  }
+  if (!r.ok) {
+    throw Error("gh run list --workflow " + file + " failed: " + r.err.trim());
+  }
+  const runs: { status: string; conclusion: string | null }[] = JSON.parse(
+    r.out || "[]",
+  );
+  const where = name + " (" + file + ") on " + sha.slice(0, 7);
+  // gh lists the newest run first; a later rerun or scheduled run decides.
+  const latest = runs[0];
+  if (!latest) return "No run of " + where + " yet; wait for CI on main";
+  if (latest.status !== "completed") {
+    return where + " is still " + latest.status + "; wait for it to finish";
+  }
+  if (latest.conclusion !== "success") {
+    return where + " concluded " + latest.conclusion + "; fix main first";
+  }
+  return null;
+}
+
+/**
+ * Tag the head of origin/main as `vX.Y.Z` and push the tag, only when its
+ * manifests carry that version, the tag is new and highest, and CI passed on
+ * that commit. Pushing the tag is what Orca installs, so nothing bypasses this.
+ */
+export function tag(
+  version: string,
+  options: { root?: string; git?: Exec; gh?: Exec } = {},
+) {
+  const root = options.root ?? ROOT, name = tagOf(version);
+  const git = options.git ?? ((args) => run(root, args));
+  const gh = options.gh ?? ((args) => run(root, args, "gh"));
+  const must = (args: string[]) => {
+    const r = git(args);
+    if (!r.ok) throw Error("git " + args.join(" ") + ": " + r.err.trim());
+    return r.out.trim();
+  };
+  must(["fetch", "--tags", "origin", "main"]);
+  const sha = must(["rev-parse", "--verify", MAIN + "^{commit}"]);
+  if (git(["rev-parse", "--verify", "--quiet", "refs/tags/" + name]).ok) {
+    throw Error("Tag " + name + " already exists");
+  }
+  const problems = releaseProblems(
+    root,
+    sha,
+    name,
+    MAIN + " (" + sha.slice(0, 7) + ")",
+  );
+  for (const w of WORKFLOWS) {
+    const problem = ciProblem(gh, sha, w);
+    if (problem) problems.push(problem);
+  }
+  if (problems.length) throw Error(problems.join("\n"));
+  must(["tag", name, sha]);
+  const pushed = git(["push", "origin", "refs/tags/" + name]);
+  if (!pushed.ok) {
+    git(["tag", "-d", name]);
+    throw Error("git push origin refs/tags/" + name + ": " + pushed.err.trim());
+  }
+  return "Pushed " + name + " at " + sha.slice(0, 7) +
+    ". release.yml now publishes it.";
 }
 
 /** Set the version in plugin.json, keeping its formatting. */
@@ -359,13 +500,14 @@ export function bump(version: string, root = ROOT) {
   return [
     "Set the version to " + version + " and rebuilt the manifests. Next:",
     '1. git commit -am "chore(release): ' + tag + '" and land it on main',
-    "2. git fetch origin main && git tag " + tag + " origin/main",
-    "3. git push origin " + tag,
+    "2. Wait for " + WORKFLOWS.map(([, name]) => name).join(" and ") +
+    " to pass on that commit",
+    "3. deno task release tag " + version,
   ].join("\n");
 }
 
-const USAGE = "Usage: release.ts bump X.Y.Z | verify TAG | notes TAG | " +
-  "changelog TAG";
+const USAGE = "Usage: release.ts bump X.Y.Z | tag X.Y.Z | verify TAG | " +
+  "notes TAG | changelog TAG";
 if (import.meta.main) {
   const [cmd, arg, ...rest] = Deno.args;
   if (cmd === "--help" || cmd === "-h") {
@@ -375,6 +517,7 @@ if (import.meta.main) {
   try {
     if (!arg || rest.length) throw new UsageError(USAGE);
     if (cmd === "bump") console.log(bump(arg));
+    else if (cmd === "tag") console.log(tag(arg));
     else if (cmd === "verify") {
       verify(arg);
       console.log(arg + " is ready to release");

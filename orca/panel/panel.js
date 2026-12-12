@@ -51,9 +51,12 @@
     if (orca.shell) void orca.shell.openExternal(url);
   }
   const linkButton = (label, url, iconName = "external", cls = "btn small") =>
-    h("button", { class: cls, type: "button", onclick: () => open(url) }, h("span", {
-      html: icon(iconName),
-    }), label);
+    h(
+      "button",
+      { class: cls, type: "button", title: label, onclick: () => open(url) },
+      h("span", { class: "icon", html: icon(iconName) }),
+      h("span", { class: "label" }, label),
+    );
 
   async function request(name) {
     busy = true;
@@ -227,7 +230,7 @@
           type: "button",
           disabled: busy,
           onclick: () => request("install"),
-        }, h("span", { html: icon("download") }), busy
+        }, h("span", { class: "icon", html: icon("download") }), busy
           ? "Working…"
           : !count
           ? "Install skills"
@@ -267,13 +270,19 @@
       )
     );
 
-  function skillsView() {
+  function skillList() {
     const q = query.trim().toLowerCase();
     const shown = state.skills.filter((s) =>
       !q || s.name.includes(q) || s.description.toLowerCase().includes(q)
     );
     const list = h("div", { class: "list" }, rows(shown, "book"));
     if (!shown.length) list.append(h("div", { class: "empty" }, "No skill matches."));
+    return list;
+  }
+
+  function skillsView() {
+    let list = skillList();
+    // Typing replaces only the results, so the field keeps its caret, selection and IME composition.
     const search = h("input", {
       class: "search",
       type: "search",
@@ -282,13 +291,12 @@
       value: query,
       oninput: (event) => {
         query = event.target.value;
-        const next = skillsView();
-        current.replaceWith(next);
-        current = next;
-        next.querySelector(".search").focus();
+        const next = skillList();
+        list.replaceWith(next);
+        list = next;
       },
     });
-    let current = h(
+    return h(
       "div",
       {},
       installCard(),
@@ -320,7 +328,6 @@
         )
         : null,
     );
-    return current;
   }
 
   function avatar(bot) {
@@ -387,10 +394,25 @@
               "div",
               { class: "bot-actions" },
               bot.copy
-                ? linkButton("Copy in Orca", bot.copy, "copy", "btn small primary")
+                ? h(
+                  "button",
+                  {
+                    class: "btn small primary",
+                    type: "button",
+                    title: "Copy in Orca",
+                    onclick: () => open(bot.copy),
+                  },
+                  h("span", { class: "icon", html: icon("copy") }),
+                  h(
+                    "span",
+                    { class: "label" },
+                    h("span", { class: "long" }, "Copy in Orca"),
+                    h("span", { class: "short" }, "Copy"),
+                  ),
+                )
                 : h("button", { class: "btn small", disabled: true }, "Coming soon"),
               h("button", {
-                class: "btn small ghost",
+                class: "btn small ghost square",
                 type: "button",
                 title: `Original: ${bot.original.label}`,
                 "aria-label": `Open the original: ${bot.original.label}`,
@@ -451,8 +473,32 @@
     );
   }
 
+  // Before the worker has answered once: loading, or what went wrong and a way to try again.
+  function renderWaiting() {
+    if (!notice?.error) return;
+    app.removeAttribute("aria-busy");
+    app.replaceChildren(
+      h(
+        "div",
+        { class: "card", role: "alert" },
+        h("strong", {}, "pstack-orca could not load"),
+        h("div", { class: "notice error" }, notice.text),
+        h(
+          "div",
+          { class: "install-actions" },
+          h("button", {
+            class: "btn primary",
+            type: "button",
+            disabled: busy,
+            onclick: () => request("state"),
+          }, busy ? "Trying again…" : "Try again"),
+        ),
+      ),
+    );
+  }
+
   function render() {
-    if (!state) return;
+    if (!state) return renderWaiting();
     app.removeAttribute("aria-busy");
     botsView ??= buildBots();
     const body = tab === "skills"

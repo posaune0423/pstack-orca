@@ -8,9 +8,11 @@ import {
   release,
   renderNotes,
   setVersion,
+  tag,
   updateChangelog,
   verify,
 } from "../scripts/release.ts";
+import type { Exec } from "../scripts/release.ts";
 
 const env = {
   GIT_CONFIG_GLOBAL: "/dev/null",
@@ -218,6 +220,176 @@ Deno.test("verify accepts a matching tag on main and rejects mismatches and old 
     commit("chore(release): v0.4.0", manifests("0.4.0"));
     git("tag", "v0.4.0");
     assert.throws(() => verify("v0.4.0", d), /not on origin\/main/);
+  }));
+
+const skillsPart = (text: string) =>
+  text.split("### Skills\n\n")[1].split("\n\n")[0];
+
+Deno.test("notes report changed upstream sources and say No changes only when nothing changed", () =>
+  temp((d) => {
+    const { git, commit } = repo(d);
+    commit("chore(sync): take in upstream", {
+      "vendor/lauren/how/skills/how/SKILL.md": "h",
+      "vendor/lauren/how/README.md": "r",
+      "vendor/pstack/skills/tdd/SKILL.md": "t",
+      "vendor/upstream.lock.json": "{}",
+    });
+    git("tag", "v0.3.0");
+    const r = release(d, "v0.3.0");
+    assert.deepEqual(r.skills, { added: [], removed: [], updated: [] });
+    assert.deepEqual(r.upstream, {
+      "vendor/lauren/how": 2,
+      "vendor/pstack": 1,
+    });
+    assert.equal(
+      skillsPart(renderNotes(r)),
+      "- Upstream sources changed: vendor/lauren/how (2 files), vendor/pstack (1 file)",
+    );
+
+    commit("docs(readme): nothing for skills", {
+      "README.md": "x",
+      "vendor/upstream.lock.json": '{"a":1}',
+    });
+    git("tag", "v0.4.0");
+    assert.deepEqual(release(d, "v0.4.0").upstream, {});
+    assert.equal(
+      skillsPart(renderNotes(release(d, "v0.4.0"))),
+      "- No changes.",
+    );
+  }));
+
+/** Real git for reads; fetch and push are recorded instead of reaching a remote. */
+function stubGit(d: string, calls: string[][], pushOk = true): Exec {
+  return (args) => {
+    calls.push(args);
+    if (args[0] === "fetch") return { ok: true, out: "", err: "" };
+    if (args[0] === "push") {
+      return { ok: pushOk, out: "", err: pushOk ? "" : "rejected" };
+    }
+    const r = command("git", args, d, env);
+    return { ok: r.status === 0, out: r.out, err: r.err };
+  };
+}
+type Run = { status: string; conclusion: string | null };
+function stubGh(runs: Record<string, Run[]>, calls: string[][]): Exec {
+  return (args) => {
+    calls.push(args);
+    const file = args[args.indexOf("--workflow") + 1];
+    return { ok: true, out: JSON.stringify(runs[file] ?? []), err: "" };
+  };
+}
+const passed: Run[] = [{ status: "completed", conclusion: "success" }];
+
+Deno.test("tag pushes vX.Y.Z on origin/main only after CI passed on that commit", () =>
+  temp((d) => {
+    const { git, commit, manifests } = repo(d);
+    commit("chore(release): v0.3.0", manifests("0.3.0"));
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
+    const sha = git("rev-parse", "HEAD");
+    const green = { "validate.yml": passed, "check-shares.yml": passed };
+
+    const attempt = (version: string, runs: Record<string, Run[]>) => {
+      const gitCalls: string[][] = [], ghCalls: string[][] = [];
+      const run = () =>
+        tag(version, {
+          root: d,
+          git: stubGit(d, gitCalls),
+          gh: stubGh(runs, ghCalls),
+        });
+      return { run, gitCalls, ghCalls };
+    };
+    const pushes = (calls: string[][]) =>
+      calls.filter((a) => a[0] === "push" || a[0] === "tag");
+
+    const mismatch = attempt("0.4.0", green);
+    assert.throws(
+      mismatch.run,
+      /plugin\.json at origin\/main \([0-9a-f]{7}\) has version 0\.3\.0, not 0\.4\.0/,
+    );
+    assert.deepEqual(pushes(mismatch.gitCalls), []);
+
+    const old = attempt("0.2.0", green);
+    assert.throws(old.run, /Tag v0\.2\.0 already exists/);
+    assert.throws(() => attempt("0.3", green).run(), /Not a version/);
+
+    assert.throws(
+      () => attempt("0.1.5", green).run(),
+      /v0\.1\.5 is not greater than the existing tag v0\.2\.0/,
+    );
+    const failures: [Record<string, Run[]>, RegExp][] = [
+      [{ "validate.yml": passed }, /No run of Check published bot shares/],
+      [
+        {
+          "validate.yml": [{ status: "in_progress", conclusion: null }],
+          "check-shares.yml": passed,
+        },
+        /Validate portable package \(validate\.yml\) on [0-9a-f]{7} is still in_progress/,
+      ],
+      [
+        {
+          "validate.yml": passed,
+          "check-shares.yml": [
+            { status: "completed", conclusion: "failure" },
+            { status: "completed", conclusion: "success" },
+          ],
+        },
+        /check-shares\.yml\) on [0-9a-f]{7} concluded failure/,
+      ],
+    ];
+    for (const [runs, message] of failures) {
+      const a = attempt("0.3.0", runs);
+      assert.throws(a.run, message);
+      assert.deepEqual(pushes(a.gitCalls), []);
+      assert.equal(git("tag", "--list", "v0.3.0"), "");
+    }
+
+    const missing = attempt("0.3.0", green);
+    assert.throws(
+      () =>
+        tag("0.3.0", {
+          root: d,
+          git: stubGit(d, missing.gitCalls),
+          gh: () => {
+            throw new Deno.errors.NotFound("gh: not found");
+          },
+        }),
+      /Could not run gh.*Install the GitHub CLI/,
+    );
+
+    const ok = attempt("0.3.0", green);
+    assert.match(ok.run(), /Pushed v0\.3\.0 at [0-9a-f]{7}/);
+    assert.deepEqual(ok.gitCalls[0], ["fetch", "--tags", "origin", "main"]);
+    assert.deepEqual(pushes(ok.gitCalls), [
+      ["tag", "v0.3.0", sha],
+      ["push", "origin", "refs/tags/v0.3.0"],
+    ]);
+    assert.deepEqual(
+      ok.ghCalls.map((
+        a,
+      ) => [a[a.indexOf("--commit") + 1], a[a.indexOf("--workflow") + 1]]),
+      [[sha, "validate.yml"], [sha, "check-shares.yml"]],
+    );
+    assert.equal(git("rev-parse", "v0.3.0^{commit}"), sha);
+  }));
+
+Deno.test("tag removes the local tag when the push fails", () =>
+  temp((d) => {
+    const { git, commit, manifests } = repo(d);
+    commit("chore(release): v0.3.0", manifests("0.3.0"));
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
+    assert.throws(
+      () =>
+        tag("0.3.0", {
+          root: d,
+          git: stubGit(d, [], false),
+          gh: stubGh(
+            { "validate.yml": passed, "check-shares.yml": passed },
+            [],
+          ),
+        }),
+      /git push origin refs\/tags\/v0\.3\.0: rejected/,
+    );
+    assert.equal(git("tag", "--list", "v0.3.0"), "");
   }));
 
 Deno.test("setVersion changes only the version value", () => {

@@ -143,13 +143,18 @@ Skills, bot templates and the Orca plugin share one version, `version` in `.clau
 
 ```sh
 deno task release bump 0.2.0      # set the version and rebuild the derived manifests
-# commit as "chore(release): v0.2.0" and land it on main
-git fetch origin main
-git tag v0.2.0 origin/main
-git push origin v0.2.0
+# commit as "chore(release): v0.2.0" and land it on main, then wait for CI on that commit
+deno task release tag 0.2.0       # check, then tag origin/main and push the tag
 ```
 
-Pushing the tag starts [release.yml](../.github/workflows/release.yml). Its first job stops the release when any check fails:
+Orca installs the newest `vX.Y.Z` tag whether or not a GitHub release exists, so `deno task release tag` gates the tag itself. It fetches `origin main` and its tags, then refuses to tag unless:
+
+- `.claude-plugin/plugin.json` and `orca-plugin.json` on `origin/main` have the version, and the tag is new and higher than every existing `v*` tag.
+- GitHub Actions succeeded on that exact commit for both [Validate portable package](../.github/workflows/validate.yml) and [Check published bot shares](../.github/workflows/check-shares.yml). It reads the newest run of each with `gh run list --commit`, so it needs the GitHub CLI signed in, and it stops while a run is missing, still running or not successful. There is no flag to skip this.
+
+It then creates a lightweight tag on that commit and pushes it with `git push origin refs/tags/vX.Y.Z`.
+
+Pushing the tag starts [release.yml](../.github/workflows/release.yml). Its first job checks again before the GitHub release and `CHANGELOG.md` are written. These checks run after the tag exists, so they cannot withdraw it: Orca users can already install that tag. When one fails, fix forward with a new patch version.
 
 - `deno task release verify` checks that the tag equals the version in `.claude-plugin/plugin.json` and `orca-plugin.json` at the tag, that the tagged commit is on `main`, and that the tag is higher than every earlier `v*` tag.
 - The format, lint, type, test and plugin size checks from CI, and `deno task check-shares`, which compares each published bot share with the repository.
@@ -159,7 +164,7 @@ The second job publishes:
 
 | Part | What the release does |
 | --- | --- |
-| Skills | Nothing to upload. `npx skills add` and the Claude Code marketplace read the repository. The notes list added, removed and updated skills. |
+| Skills | Nothing to upload. `npx skills add` and the Claude Code marketplace read the repository. The notes list added, removed and updated skills, and the files changed in each upstream source under `vendor/` that the skills wrap. |
 | Bots | Nothing to upload. The share links in `scripts/lauren-bots.json` stay the same. The notes list each changed bot with its link. Update the published copies first, as in [Publishing bot share links](#publishing-bot-share-links). |
 | Orca plugin | orca.dev lists the newest `vX.Y.Z` tag. Its catalog never replaces a published version, so a wrong release needs a new tag. |
 
@@ -181,7 +186,9 @@ One-time setup: give the repository the `orca-plugin` topic so orca.dev finds it
 
 Ownership is per file: each copy records the SHA-256 of every file it wrote, and `~/.pstack-orca/.pstack-orca.json` records the links and subagents. A copy with a file the owner added or changed is kept and reported, never replaced or removed. Updates build beside the old entry and swap it in with a rename, so a failure leaves the previous version working. Orca refuses a plugin that contains symlinks, more than 2,000 files and folders together, more than 50 MiB of files, a path over 1,024 bytes or deeper than 64 folders. `deno task plugin-size` counts the committed tree with `git ls-tree -r -t`, as Orca does when it installs from Git, and fails past a limit; CI runs it on every push and pull request, writes the table to the job summary and, on a pull request, shows the change against the base branch. To stay under the entry limit, the upstream snapshot omits statechart's own tests and fixtures (`skills/statechart/scripts/test/`), which agents never run.
 
-The avatars are grok.com's own: `vendor/grok-bot-motion/` keeps its module factories and styles verbatim, and `port.js` replaces only the React parts. They are xAI's work, outside this package's MIT license; read its [NOTICE](../vendor/grok-bot-motion/NOTICE.md) before changing them. `deno task sync-grok-bot-motion` copies them again from a public marketplace page, and `deno task verify-grok-bot-motion` checks frame by frame that the port draws what grok.com's component draws. Both need Google Chrome.
+The avatars are grok.com's own: `vendor/grok-bot-motion/` keeps its module factories and styles verbatim, and `port.js` replaces only the React parts. They are xAI's work, outside this package's MIT license; read its [NOTICE](../vendor/grok-bot-motion/NOTICE.md) before changing them. `deno task sync-grok-bot-motion` copies them again from a public marketplace page. `deno task verify-grok-bot-motion` checks frame by frame that the port draws what grok.com's MotionMark component draws for every shape the bots use, and `--live` compares the whole avatar, sequencing included, with the one on a live grok.com page. They need Google Chrome; `sync` and `--live` also need the network.
+
+`deno task check-panel` renders the panel in Chrome at sidebar widths from 260 to 800 pixels and fails when anything sticks out of its card or list, when typing in the skill search loses what was typed, or when a failed first request leaves no way to retry.
 
 To try a change, run `orca plugin validate .` from a clean checkout, because an installed `node_modules` adds symlinks. Then load it with `orca plugin dev load <dir>` and open the panel or call `orca plugin dev request local.pstack-orca state`.
 
@@ -195,7 +202,7 @@ To try a change, run `orca plugin validate .` from a clean checkout, because an 
 
 ## What the checks cover
 
-On every pull request and push to `main`, CI runs `deno task fmt --check`, `deno task lint`, `deno task check`, `deno task test` and `deno task plugin-size` on Deno 2.9. The `check` task type-checks the scripts and tests, then compares generated files with the build output.
+On every pull request and push to `main`, CI runs `deno task fmt --check`, `deno task lint`, `deno task check`, `deno task test`, `deno task check-panel`, `deno task verify-grok-bot-motion` and `deno task plugin-size` on Deno 2.9. The `check` task type-checks the scripts and tests, then compares generated files with the build output.
 
 The tests drive the commands against temporary folders: installing for all four agents, refusing to replace an existing skill, model validation, bot installs that keep Orca's files and memory, automation plans that stay disabled and are not created twice, and the sync against local Git repositories. They also check relative link targets in hand-written documents, which skills carry `disable-model-invocation`, which words a bot's files may use, and what the top level may contain. The link check does not fetch external URLs or validate heading anchors.
 

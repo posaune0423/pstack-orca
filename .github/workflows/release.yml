@@ -10,6 +10,8 @@ concurrency:
 permissions: {}
 
 jobs:
+  # `deno task release tag` checks CI before pushing the tag. These checks run after the tag exists, so they
+  # only guard the GitHub release and CHANGELOG.md; a failure means a new patch version.
   verify:
     runs-on: ubuntu-latest
     permissions:

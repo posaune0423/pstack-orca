@@ -7,8 +7,9 @@
 //   - the port: createMotionMark from port.js on plain elements.
 // Both get the props a marketplace page gives them over one sequence (idle, happy, idle, curious, with playback
 // stopping 1.4 s into idle), and the script compares their SVG markup every frame for every shape the bots use.
-// Needs Google Chrome:
+// Needs Google Chrome; `--live` also needs network access to grok.com:
 //   deno task verify-grok-bot-motion
+//   deno task verify-grok-bot-motion --live
 import { chromium } from "playwright-core";
 import { join, readJson, ROOT } from "./package.ts";
 
@@ -182,7 +183,73 @@ function harness(shapes: string[], only = "both") {
   return { updateAll, compare, results, tick };
 }
 
-if (import.meta.main) {
+// Inside a live grok.com marketplace page, mounts the port's whole LazyGrokBot next to the page's own avatar with the
+// props the page gives it, and compares both every 50 ms through two sequences on a paused clock. This covers what
+// the frame check above does not: the wall-clock sequence, the idle settle and the React wrapper.
+async function live() {
+  const page = "https://grok.com/marketplace/bots/engineering-lead";
+  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  try {
+    const tab = await browser.newPage({
+      viewport: { width: 1280, height: 900 },
+    });
+    await tab.clock.install({ time: 0 });
+    await tab.goto(page, { waitUntil: "load", timeout: 90000 });
+    await tab.clock.pauseAt(1000);
+    await tab.clock.runFor(500);
+    await tab.locator(".marketplace-bot-mark svg").first().waitFor({
+      timeout: 60000,
+    });
+    await tab.addScriptTag({
+      content: read("vendor/grok-bot-motion/modules.js"),
+    });
+    await tab.addScriptTag({ content: read("vendor/grok-bot-motion/port.js") });
+    const sequence = readJson<{ sequence: unknown }>(
+      join(ROOT, "vendor/grok-bot-motion/palettes.json"),
+    ).sequence;
+    await tab.evaluate((seq) => {
+      const real = document.querySelector(
+        ".share-template-mark",
+      ) as HTMLElement;
+      const twin = document.createElement("span");
+      twin.className = "share-template-mark";
+      twin.id = "port-twin";
+      twin.setAttribute("style", real.getAttribute("style") ?? "");
+      real.parentElement!.append(twin);
+      // deno-lint-ignore no-explicit-any
+      (globalThis as any).GrokBotMotion.mountGrokBot(twin, {
+        shape: "shield",
+        size: 132,
+        sequence: seq,
+        wallClockPhase: true,
+        id: "motion-_r_0_", // the id React's useId gives the page's only avatar
+        className: "marketplace-bot-mark marketplace-bot-mark--flat",
+      });
+    }, sequence);
+    const now = await tab.evaluate(() => Date.now());
+    await tab.clock.runFor(9400 * 2 - (now % 9400));
+    let same = 0, total = 0;
+    for (let t = 0; t < 9400 * 2; t += 50) {
+      await tab.clock.runFor(50);
+      await tab.waitForTimeout(5); // React renders on a real-time task after the clock fires
+      const [a, b] = await tab.evaluate(() => [
+        document.querySelector(".share-template-mark:not(#port-twin) svg")!
+          .innerHTML,
+        document.querySelector("#port-twin svg")!.innerHTML,
+      ]);
+      total++;
+      if (a === b) same++;
+    }
+    console.log(`live grok.com page: ${same} of ${total} samples identical`);
+    if (same !== total) Deno.exit(1);
+  } finally {
+    await browser.close();
+  }
+}
+
+if (import.meta.main && Deno.args.includes("--live")) {
+  await live();
+} else if (import.meta.main) {
   const shapes = [
     ...new Set(
       [...Deno.readDirSync(join(ROOT, "vendor/grok-bots"))]
@@ -194,9 +261,6 @@ if (import.meta.main) {
         ),
     ),
   ].sort();
-  if (Deno.env.get("SHAPES")) {
-    shapes.splice(0, shapes.length, ...Deno.env.get("SHAPES")!.split(","));
-  }
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   type Result = { frames: number; differ: number[]; log: string[] };
   // Runs the same prop schedule on a fixed clock and returns, per shape, what each frame drew.
@@ -254,10 +318,8 @@ if (import.meta.main) {
   };
   try {
     // Each implementation runs alone in its own page, so nothing one does can reach the other.
-    const mode = Deno.env.get("PAIR") ?? "original,port";
-    const [left, right] = mode.split(",") as ("original" | "port")[];
-    const original = await run(left);
-    const port = await run(right);
+    const original = await run("original");
+    const port = await run("port");
     let failed = false;
     for (const shape of shapes) {
       const a = original[shape].log, b = port[shape].log;

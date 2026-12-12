@@ -113,6 +113,7 @@ type State = {
   selection: "all" | string[];
   links: { path: string; target: string }[];
   agents: Record<string, string>;
+  journal: Txn[];
 };
 type Kind = "none" | "link" | "dir" | "file";
 type Targets = ReturnType<typeof targets>;
@@ -191,8 +192,9 @@ function readJson<T>(path: string): T | null {
   }
 }
 
+// Replaced in one rename, through a temporary file at a fixed path next to it.
 function writeJson(path: string, value: unknown) {
-  const next = sibling(path, STAGING);
+  const next = `${path}.tmp`;
   writeFileSync(next, JSON.stringify(value, null, 2) + "\n");
   renameSync(next, path);
 }
@@ -221,12 +223,19 @@ function libraryMarker(dir: string): LibraryMarker | null {
 function readState(t: Targets): State | null | "foreign" {
   if (kind(t.root) === "none") return null;
   const state = isFolder(t.root) ? readJson<State>(join(t.root, MARKER)) : null;
-  if (state?.package !== PACKAGE) return "foreign";
+  if (state?.package !== PACKAGE) {
+    // Why: a first install takes its lock before it writes the state file.
+    const own = new Set([LOCK, `${MARKER}.tmp`]);
+    const fresh = isFolder(t.root) &&
+      readdirSync(t.root).every((name) => own.has(name));
+    return fresh ? null : "foreign";
+  }
   return {
     ...state,
     selection: state.selection ?? "all",
     links: state.links ?? [],
     agents: state.agents ?? {},
+    journal: state.journal ?? [],
   };
 }
 
@@ -316,28 +325,110 @@ function copyEntry(
   files[rel] = sha(data);
 }
 
-// Puts `next` where `dest` is. The old entry stays until the new one is in place, and comes back if that fails.
-// Callers pass only a `dest` that is absent or that this plugin wrote and nobody changed.
-function swapIn(next: string, dest: string) {
-  if (kind(dest) === "none") return renameSync(next, dest);
-  const old = sibling(dest, OLD);
-  renameSync(dest, old);
-  try {
-    renameSync(next, dest);
-  } catch (error) {
-    renameSync(old, dest);
+// A swap in progress, recorded in the state file before any of its paths exists, so that a later run can finish
+// or undo it. Nothing is ever removed because of its name alone: only paths a journal entry names.
+type Txn = {
+  dest: string;
+  staging: string;
+  old: string | null;
+  skill?: string;
+  agent?: boolean;
+  hash?: string;
+};
+
+// Builds `dest` in a recorded sibling and swaps it in. The old entry stays until the new one is in place, and comes
+// back if that fails. Callers pass only a `dest` that is absent or that this plugin wrote and nobody changed.
+function publish(
+  state: State,
+  save: () => void,
+  dest: string,
+  build: (staging: string) => void,
+  extra: Partial<Txn> = {},
+) {
+  const txn: Txn = {
+    dest,
+    staging: sibling(dest, STAGING),
+    // A file is replaced by one rename; a folder needs the old one moved aside first.
+    old: extra.agent || kind(dest) === "none" ? null : sibling(dest, OLD),
+    ...extra,
+  };
+  state.journal.push(txn);
+  save();
+  const forget = () => {
+    state.journal = state.journal.filter((entry) => entry !== txn);
+  };
+  const undo = (error: unknown) => {
+    rmSync(txn.staging, { recursive: true, force: true });
+    forget();
+    save();
     throw error;
+  };
+  try {
+    build(txn.staging);
+  } catch (error) {
+    undo(error);
   }
-  rmSync(old, { recursive: true, force: true });
+  if (txn.old) renameSync(dest, txn.old);
+  try {
+    renameSync(txn.staging, dest);
+  } catch (error) {
+    if (txn.old) renameSync(txn.old, dest);
+    undo(error);
+  }
+  if (txn.old) rmSync(txn.old, { recursive: true, force: true });
+  forget();
 }
 
-function removeLeftovers(dir: string) {
-  if (!isFolder(dir)) return;
-  for (const name of readdirSync(dir)) {
-    if (name.startsWith(STAGING) || name.startsWith(OLD)) {
-      rmSync(join(dir, name), { recursive: true, force: true });
+// Finishes or undoes the swaps an interrupted run recorded. Returns the skills whose first copy never landed.
+function recover(state: State): string[] {
+  const interrupted: string[] = [];
+  for (const txn of state.journal) {
+    const placed = kind(txn.dest) !== "none";
+    if (txn.old && kind(txn.old) !== "none") {
+      if (placed) rmSync(txn.old, { recursive: true, force: true });
+      else renameSync(txn.old, txn.dest);
+    }
+    rmSync(txn.staging, { recursive: true, force: true });
+    if (
+      txn.agent && txn.hash && kind(txn.dest) === "file" &&
+      sha(readFileSync(txn.dest)) === txn.hash
+    ) {
+      state.agents[txn.dest] = txn.hash;
+    }
+    if (txn.skill && kind(txn.dest) === "none") interrupted.push(txn.skill);
+  }
+  state.journal = [];
+  return interrupted;
+}
+
+const LOCK = ".lock";
+const STALE_LOCK_MS = 10 * 60 * 1000;
+
+// One install at a time: a second worker or command waits for the first to finish rather than racing it.
+function lock(t: Targets): () => void {
+  mkdirSync(t.root, { recursive: true });
+  const path = join(t.root, LOCK);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      writeFileSync(
+        path,
+        JSON.stringify({ pid: process.pid, at: Date.now() }),
+        { flag: "wx" },
+      );
+      return () => rmSync(path, { force: true });
+    } catch (error) {
+      if ((error as { code?: string }).code !== "EEXIST") throw error;
+      const held = readJson<{ at?: number }>(path);
+      if (held?.at && Date.now() - held.at < STALE_LOCK_MS) {
+        throw new Error(
+          `Another pstack-orca install is running (${path}). Try again when it finishes.`,
+        );
+      }
+      // Why: a lock older than any install is one a stopped process left behind.
+      rmSync(path, { force: true });
     }
   }
+  throw new Error(`Could not take ${path}`);
 }
 
 function ownedCopies(t: Targets) {
@@ -348,38 +439,66 @@ function ownedCopies(t: Targets) {
   });
 }
 
+// The library versions a file links into. Kept subagents and copies keep their libraries.
+function linkedLibraries(t: Targets, files: string[]): Set<string> {
+  const out = new Set<string>();
+  if (!isFolder(t.versions)) return out;
+  const versions = readdirSync(t.versions).map((name) =>
+    join(t.versions, name)
+  );
+  for (const file of files) {
+    if (kind(file) !== "file" || !file.endsWith(".md")) continue;
+    const text = readFileSync(file, "utf8");
+    for (const v of versions) {
+      if (text.includes(v.split(sep).join("/") + "/")) out.add(v);
+    }
+  }
+  return out;
+}
+
+function agentFiles(t: Targets): string[] {
+  return isFolder(t.subagents.folder)
+    ? readdirSync(t.subagents.folder).map((f) => join(t.subagents.folder, f))
+    : [];
+}
+
 const symlinkType = process.platform === "win32" ? "junction" : "dir";
 
 // Builds the library for this version beside the old one and swaps it in. Returns its path.
-function placeLibrary(root: string, t: Targets, version: string): string {
+function placeLibrary(
+  root: string,
+  t: Targets,
+  version: string,
+  state: State,
+  save: () => void,
+): string {
   const library = join(t.versions, version);
-  const next = sibling(library, STAGING);
-  const files: Inventory = {};
-  try {
+  if (kind(library) !== "none") {
+    const old = libraryMarker(library);
+    if (!old) {
+      throw new Error(
+        `${library} was not created by pstack-orca. Move it away, then install again.`,
+      );
+    }
+    const changed = changes(library, old.files);
+    if (changed.length) {
+      throw new Error(
+        `${library} holds files you added or changed (${
+          changed.slice(0, 3).join(", ")
+        }). Move them away, then install again.`,
+      );
+    }
+  }
+  publish(state, save, library, (next) => {
+    const files: Inventory = {};
     for (const item of SHIPPED) {
       if (existsSync(join(root, item))) copyEntry(root, next, item, files);
     }
-    writeJson(join(next, MARKER), { package: PACKAGE, version, files });
-    if (kind(library) !== "none") {
-      const old = libraryMarker(library);
-      if (!old) {
-        throw new Error(
-          `${library} was not created by pstack-orca. Move it away, then install again.`,
-        );
-      }
-      const changed = changes(library, old.files);
-      if (changed.length) {
-        throw new Error(
-          `${library} holds files you added or changed (${
-            changed.slice(0, 3).join(", ")
-          }). Move them away, then install again.`,
-        );
-      }
-    }
-    swapIn(next, library);
-  } finally {
-    rmSync(next, { recursive: true, force: true });
-  }
+    writeFileSync(
+      join(next, MARKER),
+      JSON.stringify({ package: PACKAGE, version, files }, null, 2) + "\n",
+    );
+  });
   return library;
 }
 
@@ -421,19 +540,46 @@ export function install(
   const names = skills ?? packaged;
   const unknown = names.filter((name) => !packaged.includes(name));
   if (unknown.length) throw new Error(`Unknown skills: ${unknown.join(", ")}`);
-
-  const found = readState(t);
-  if (found === "foreign") {
+  if (readState(t) === "foreign") {
     throw new Error(
       `${t.root} was not created by pstack-orca. Move it away, then install again.`,
     );
   }
+  const unlock = dryRun ? () => {} : lock(t);
+  try {
+    return installLocked(
+      root,
+      t,
+      version,
+      names,
+      skills,
+      dryRun,
+      refresh,
+      report,
+    );
+  } finally {
+    unlock();
+  }
+}
+
+function installLocked(
+  root: string,
+  t: Targets,
+  version: string,
+  names: string[],
+  skills: string[] | undefined,
+  dryRun: boolean,
+  refresh: boolean,
+  report: Report,
+): Report {
+  const found = readState(t) as State | null;
   const state: State = found ?? {
     package: PACKAGE,
     version: null,
     selection: "all",
     links: [],
     agents: {},
+    journal: [],
   };
   if (!refresh) {
     // Why: a later partial install keeps "all", so updates still bring new skills to an owner who took them all.
@@ -451,11 +597,10 @@ export function install(
   };
   let library = join(t.versions, version);
   if (!dryRun) {
+    recover(state);
     mkdirSync(t.versions, { recursive: true });
     save();
-    removeLeftovers(t.versions);
-    removeLeftovers(t.shared);
-    library = placeLibrary(root, t, version);
+    library = placeLibrary(root, t, version, state, save);
   }
 
   const agentHomes = t.links.filter((target) => isFolder(target.home));
@@ -478,8 +623,7 @@ export function install(
     }
     if (!dryRun) {
       mkdirSync(t.shared, { recursive: true });
-      const next = sibling(dest, STAGING);
-      try {
+      publish(state, save, dest, (next) => {
         const inLibrary = join(library, "skills", name);
         const files: Inventory = {};
         copyEntry(
@@ -490,17 +634,15 @@ export function install(
           (rel, text) =>
             rewriteLinks(text, join(inLibrary, dirname(rel)), inLibrary),
         );
-        writeJson(join(next, MARKER), {
-          package: PACKAGE,
-          version,
-          skill: name,
-          library,
-          files,
-        });
-        swapIn(next, dest);
-      } finally {
-        rmSync(next, { recursive: true, force: true });
-      }
+        writeFileSync(
+          join(next, MARKER),
+          JSON.stringify(
+            { package: PACKAGE, version, skill: name, library, files },
+            null,
+            2,
+          ) + "\n",
+        );
+      }, { skill: name });
     }
     report[marker ? "updated" : "added"].push(name);
 
@@ -515,11 +657,13 @@ export function install(
       }
       // Why: on refresh, an updated skill without its link means the owner removed the link.
       if (refresh && marker) continue;
+      // Recorded first, so a link made just before a crash is still known to be ours.
+      state.links.push({ path: link, target: dest });
+      save();
       if (!dryRun) {
         mkdirSync(target.skills, { recursive: true });
         symlinkSync(dest, link, symlinkType);
       }
-      state.links.push({ path: link, target: dest });
       report.linked.push(link);
     }
     save();
@@ -553,13 +697,16 @@ export function install(
         join(library, "agents"),
         null,
       );
+      const hash = sha(text);
       if (!dryRun) {
         mkdirSync(t.subagents.folder, { recursive: true });
-        const next = sibling(dest, STAGING);
-        writeFileSync(next, text);
-        renameSync(next, dest);
+        publish(state, save, dest, (next) => writeFileSync(next, text), {
+          agent: true,
+          hash,
+        });
       }
-      state.agents[dest] = sha(text);
+      state.agents[dest] = hash;
+      save();
       report.agents.push(dest);
     }
   }
@@ -570,10 +717,13 @@ export function install(
   return report;
 }
 
-// Removes library versions no copy uses, unless the owner added or changed files in one.
+// Removes library versions nothing links into, unless the owner added or changed files in one.
 function pruneLibraries(t: Targets, keep: string | null, report: Report) {
   if (!isFolder(t.versions)) return;
-  const used = new Set(ownedCopies(t).map(({ marker }) => marker.library));
+  const used = new Set([
+    ...ownedCopies(t).map(({ marker }) => marker.library),
+    ...linkedLibraries(t, agentFiles(t)),
+  ]);
   for (const name of readdirSync(t.versions)) {
     const path = join(t.versions, name);
     if (path === keep || used.has(path)) continue;
@@ -582,9 +732,11 @@ function pruneLibraries(t: Targets, keep: string | null, report: Report) {
     if (changed.length) {
       report.skipped.push({
         path,
-        reason: `holds files you added or changed: ${
-          changed.slice(0, 3).join(", ")
-        }`,
+        reason: marker
+          ? `holds files you added or changed: ${
+            changed.slice(0, 3).join(", ")
+          }`
+          : "not created by pstack-orca",
       });
       continue;
     }
@@ -609,60 +761,75 @@ export function uninstall(
   const report = emptyReport("uninstall", packageVersion(root), dryRun);
   const found = readState(t);
   const state = found === "foreign" ? null : found;
-  const remove = (path: string) => {
-    if (!dryRun) rmSync(path, { recursive: true, force: true });
-    report.removed.push(path);
-  };
-  for (const link of state?.links ?? []) {
-    if (linksTo(link.path, link.target)) remove(link.path);
-  }
-  const kept = new Set<string>();
-  for (const { name, marker } of ownedCopies(t)) {
-    const dest = join(t.shared, name);
-    const changed = changes(dest, marker.files);
-    if (changed.length) {
-      kept.add(marker.library);
-      report.skipped.push({
-        path: dest,
-        reason: `holds files you added or changed: ${
-          changed.slice(0, 3).join(", ")
-        }`,
-      });
-    } else remove(dest);
-  }
-  for (const [path, hash] of Object.entries(state?.agents ?? {})) {
-    if (kind(path) === "file" && sha(readFileSync(path)) === hash) {
-      remove(path);
-    } else if (kind(path) !== "none") {
-      report.skipped.push({
-        path,
-        reason: "changed since pstack-orca wrote it",
-      });
+  const unlock = state && !dryRun ? lock(t) : () => {};
+  try {
+    if (state && !dryRun) {
+      recover(state);
+      writeJson(join(t.root, MARKER), state);
     }
-  }
-  if (isFolder(t.versions)) {
-    for (const name of readdirSync(t.versions)) {
-      const path = join(t.versions, name);
-      if (kept.has(path) || name.startsWith(STAGING) || name.startsWith(OLD)) {
-        continue;
-      }
-      const marker = libraryMarker(path);
-      const changed = marker ? changes(path, marker.files) : ["(no marker)"];
+    const remove = (path: string) => {
+      if (!dryRun) rmSync(path, { recursive: true, force: true });
+      report.removed.push(path);
+    };
+    for (const link of state?.links ?? []) {
+      if (linksTo(link.path, link.target)) remove(link.path);
+    }
+    const kept = new Set<string>();
+    for (const { name, marker } of ownedCopies(t)) {
+      const dest = join(t.shared, name);
+      const changed = changes(dest, marker.files);
       if (changed.length) {
+        kept.add(marker.library);
+        report.skipped.push({
+          path: dest,
+          reason: `holds files you added or changed: ${
+            changed.slice(0, 3).join(", ")
+          }`,
+        });
+      } else remove(dest);
+    }
+    const removing = new Set<string>();
+    for (const [path, hash] of Object.entries(state?.agents ?? {})) {
+      if (kind(path) === "file" && sha(readFileSync(path)) === hash) {
+        removing.add(path);
+        remove(path);
+      } else if (kind(path) !== "none") {
         report.skipped.push({
           path,
-          reason: "holds files you added or changed",
+          reason: "changed since pstack-orca wrote it",
         });
-      } else remove(path);
+      }
     }
+    for (
+      const v of linkedLibraries(
+        t,
+        agentFiles(t).filter((f) => !removing.has(f)),
+      )
+    ) kept.add(v);
+    if (isFolder(t.versions)) {
+      for (const name of readdirSync(t.versions)) {
+        const path = join(t.versions, name);
+        if (kept.has(path)) continue;
+        const marker = libraryMarker(path);
+        const changed = marker ? changes(path, marker.files) : ["(no marker)"];
+        if (changed.length) {
+          report.skipped.push({
+            path,
+            reason: marker
+              ? "holds files you added or changed"
+              : "not created by pstack-orca",
+          });
+        } else remove(path);
+      }
+    }
+    if (state && !dryRun) {
+      if (kept.size === 0) rmSync(join(t.root, MARKER), { force: true });
+      removeIfEmpty(t.versions);
+    }
+  } finally {
+    unlock();
   }
-  if (state && !dryRun) {
-    removeLeftovers(t.versions);
-    removeLeftovers(t.shared);
-    if (kept.size === 0) rmSync(join(t.root, MARKER), { force: true });
-    removeIfEmpty(t.versions);
-    removeIfEmpty(t.root);
-  }
+  if (state && !dryRun) removeIfEmpty(t.root);
   return report;
 }
 
@@ -714,14 +881,25 @@ export function autoUpdate(
 ): Report | null {
   const version = packageVersion(root);
   const t = targets(home);
-  const state = readState(t);
-  if (!state || state === "foreign") return null;
+  const found = readState(t);
+  if (!found || found === "foreign") return null;
+  // Why first: a swap an earlier worker left half done must not read as a skill the owner removed.
+  const unlock = lock(t);
+  let interrupted: string[];
+  let state: State;
+  try {
+    state = readState(t) as State;
+    interrupted = recover(state);
+    writeJson(join(t.root, MARKER), state);
+  } finally {
+    unlock();
+  }
   const owned = ownedCopies(t);
-  const stale = state.version !== version ||
+  const stale = state.version !== version || interrupted.length > 0 ||
     owned.some(({ marker }) => marker.version !== version);
   if (!stale) return null;
   const packaged = packagedSkills(root);
-  const names = new Set(owned.map(({ name }) => name));
+  const names = new Set([...owned.map(({ name }) => name), ...interrupted]);
   const previous = state.version
     ? libraryMarker(join(t.versions, state.version))
     : null;

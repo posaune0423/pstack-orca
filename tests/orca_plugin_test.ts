@@ -187,6 +187,132 @@ Deno.test("orca plugin leaves the previous version working when an update fails"
     );
   }));
 
+type Journal = {
+  journal: {
+    dest: string;
+    staging: string;
+    old: string | null;
+    skill?: string;
+    agent?: boolean;
+    hash?: string;
+  }[];
+  agents: Record<string, string>;
+};
+const stateFile = (home: string) => join(home, ".pstack-orca", MARKER);
+const editState = (home: string, edit: (s: Journal) => void) => {
+  const s = readJson<Journal>(stateFile(home));
+  edit(s);
+  Deno.writeTextFileSync(stateFile(home), JSON.stringify(s));
+};
+
+Deno.test("orca plugin never removes a path because of its name", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    const mine = join(
+      home,
+      ".agents/skills/.pstack-orca-old-my-backup/private.md",
+    );
+    save(mine, "keep");
+    install({ root, home });
+    save(join(lib(home), "..", ".pstack-orca-staging-notes/x.md"), "keep too");
+    install({ root, home });
+    uninstall({ root, home });
+    assert.equal(text(mine), "keep");
+    assert.equal(
+      text(join(home, ".pstack-orca/versions/.pstack-orca-staging-notes/x.md")),
+      "keep too",
+    );
+  }));
+
+Deno.test("orca plugin finishes or undoes a swap an interrupted run left", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    install({ root, home });
+    const shared = join(home, ".agents/skills");
+    // Stopped after moving alpha aside, before the new copy landed.
+    const old = join(shared, ".pstack-orca-old-alpha-dead");
+    const staging = join(shared, ".pstack-orca-staging-alpha-dead");
+    Deno.renameSync(join(shared, "alpha"), old);
+    save(join(staging, "SKILL.md"), "half");
+    // Stopped after beta's new copy landed, before the old one was removed.
+    const oldBeta = join(shared, ".pstack-orca-old-beta-dead");
+    Deno.mkdirSync(oldBeta);
+    // Stopped before gamma's first copy landed.
+    save(join(root, "skills/gamma/SKILL.md"), "new");
+    editState(home, (s) => {
+      s.journal = [
+        { dest: join(shared, "alpha"), staging, old, skill: "alpha" },
+        {
+          dest: join(shared, "beta"),
+          staging: join(shared, "x"),
+          old: oldBeta,
+          skill: "beta",
+        },
+        {
+          dest: join(shared, "gamma"),
+          staging: join(shared, "y"),
+          old: null,
+          skill: "gamma",
+        },
+      ];
+    });
+    save(join(root, "orca-plugin.json"), JSON.stringify({ version: "1.1.0" }));
+    const report = autoUpdate({ root, home });
+    assert.deepEqual(report?.updated, ["alpha", "beta"]);
+    assert.deepEqual(report?.added, ["gamma"]);
+    for (const p of [old, staging, oldBeta]) assert(gone(p), p);
+    assert.equal(readJson<Journal>(stateFile(home)).journal.length, 0);
+  }));
+
+Deno.test("orca plugin keeps ownership of a subagent written just before a stop", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    install({ root, home });
+    const helper = join(home, ".claude/agents/helper.md");
+    save(helper, "the new text the plugin wrote");
+    const hash = sha256(encode("the new text the plugin wrote"));
+    editState(home, (s) => {
+      s.journal = [{
+        dest: helper,
+        staging: helper + ".gone",
+        old: null,
+        agent: true,
+        hash,
+      }];
+    });
+    save(join(root, "orca-plugin.json"), JSON.stringify({ version: "1.1.0" }));
+    const report = autoUpdate({ root, home });
+    assert.deepEqual(report?.agents, [helper]);
+    assert.deepEqual(status({ root, home }).subagents.installed, ["helper.md"]);
+  }));
+
+Deno.test("orca plugin keeps the library a changed subagent links to", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    install({ root, home });
+    const helper = join(home, ".claude/agents/helper.md");
+    Deno.writeTextFileSync(helper, text(helper) + "\nMy own rule.\n");
+    save(join(root, "orca-plugin.json"), JSON.stringify({ version: "1.1.0" }));
+    autoUpdate({ root, home });
+    assert(!gone(join(lib(home), "docs/runtime.md")), "1.0.0 stays for helper");
+    assert(gone(join(lib(home, "1.0.0"), "skills")) === false);
+    uninstall({ root, home });
+    assert(!gone(join(lib(home), "docs/runtime.md")), "and survives uninstall");
+    assert.equal(text(helper).endsWith("My own rule.\n"), true);
+  }));
+
+Deno.test("orca plugin runs one install at a time", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    install({ root, home });
+    const held = join(home, ".pstack-orca/.lock");
+    Deno.writeTextFileSync(held, JSON.stringify({ pid: 1, at: Date.now() }));
+    assert.throws(() => install({ root, home }), /Another pstack-orca install/);
+    Deno.writeTextFileSync(held, JSON.stringify({ pid: 1, at: 0 }));
+    install({ root, home });
+    assert(gone(held), "a stale lock is replaced and released");
+  }));
+
 Deno.test("orca plugin removes only the links it created", () =>
   temp((d) => {
     const { root, home } = fixture(d);

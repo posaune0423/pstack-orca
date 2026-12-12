@@ -13,7 +13,8 @@
     "sync-grok-bot-motion": "deno run -A scripts/sync_grok_bot_motion.ts",
     "verify-grok-bot-motion": "deno run -A scripts/verify_grok_bot_motion.ts",
     "plugin-size": "deno run --allow-read --allow-write --allow-env=GITHUB_STEP_SUMMARY,GITHUB_ACTIONS --allow-run=git scripts/plugin_size.ts",
-    "release": "deno run --allow-read --allow-write --allow-run=git,deno scripts/release.ts",
+    "check-panel": "deno run -A scripts/check_panel.ts",
+    "release": "deno run --allow-read --allow-write --allow-run=git,deno,gh scripts/release.ts",
     "check-shares": "deno run --allow-read scripts/build.ts --check && deno run --allow-env=LOG_TOKENS,LOG_STREAM --allow-net --allow-read --allow-write --allow-run=git scripts/check_shares.ts"
   },
   "fmt": {
