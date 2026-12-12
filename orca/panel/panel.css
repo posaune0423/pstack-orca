@@ -197,6 +197,39 @@ h1 {
 .follows .muted {
   font-size: 12px;
 }
+/* A newer release: the same shape as the provenance strip, in the accent colour. */
+.update {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--orca-card);
+  color: var(--orca-card-foreground);
+  border: 1px solid var(--orca-primary);
+}
+.update > span svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--orca-primary);
+}
+.update p {
+  margin: 0;
+}
+.update .muted {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.update code {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.update-actions {
+  display: flex;
+  margin-top: 8px;
+}
 .linkish {
   border: 0;
   padding: 0;

@@ -118,7 +118,18 @@ if (import.meta.main) {
     options: { shots: { type: "string" } },
   });
   const home = Deno.makeTempDirSync({ prefix: "pstack-panel-" });
-  const state = JSON.stringify(panelState(home));
+  // With a newer release, so its banner is checked at every width too.
+  const real = panelState(home);
+  const state = JSON.stringify({
+    ...real,
+    update: {
+      current: real.status.version,
+      latest: "9.9.9",
+      url: "https://github.com/posaune0423/pstack-orca/releases/tag/v9.9.9",
+      available: true,
+      checkedAt: 0,
+    },
+  });
   Deno.removeSync(home, { recursive: true });
   const vars = Object.entries(THEMES.dark).map(([k, v]) => `--orca-${k}:${v}`)
     .join(";");

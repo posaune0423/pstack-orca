@@ -4,6 +4,7 @@ import {
   describe,
   install,
   type Options,
+  packageVersion,
   status,
   summarize,
   uninstall,
@@ -18,13 +19,30 @@ import {
   START,
   subagents,
 } from "./catalog.ts";
+import {
+  CHECK_EVERY_MS,
+  checkForUpdate,
+  type Update,
+  updateNotice,
+} from "./updates.ts";
 
 // The part of Orca's worker API this plugin uses (`orca/worker` in `orca plugin types`).
 type Worker = {
   commands: { register(id: string, run: (input: unknown) => unknown): unknown };
-  panels: { handle(name: string, run: (input: unknown) => unknown): unknown };
+  panels: {
+    handle(name: string, run: (input: unknown) => unknown): unknown;
+    post(event: string, payload?: unknown): void;
+  };
+  host: {
+    call(method: string, params?: unknown): Promise<unknown>;
+    has(method: string): boolean;
+  };
   log(message: string): void;
 };
+
+// The newest release GitHub reported, once the worker has asked.
+let update: Update | null = null;
+let timer: ReturnType<typeof setInterval> | undefined;
 
 function options(input: unknown): Options {
   const value = (input ?? {}) as { dryRun?: unknown; skills?: unknown };
@@ -45,14 +63,49 @@ export const panelState = (home?: string) => ({
   repository: REPOSITORY,
   sources: sources(),
   avatars: palettes(),
+  update,
 });
+
+// Asks GitHub for the latest release, then shows the result in the status bar and in open panels.
+async function refreshUpdate(orca: Worker) {
+  update = await checkForUpdate(packageVersion());
+  const notice = updateNotice(update);
+  if (update.error) {
+    orca.log(`Could not check for a new release: ${update.error}`);
+  }
+  if (notice) orca.log(notice);
+  if (orca.host.has("statusBar.update")) {
+    await orca.host.call(
+      "statusBar.update",
+      notice
+        ? {
+          id: "pstack-orca",
+          text: `pstack ${update.latest}`,
+          icon: "download",
+          tone: "accent",
+          tooltip: notice,
+        }
+        : {
+          id: "pstack-orca",
+          text: "pstack",
+          tooltip: "pstack-orca: Show installed skills",
+        },
+    ).catch(() => {});
+  }
+  orca.panels.post("update", update);
+}
 
 export default function activate(orca: Worker) {
   orca.commands.register(
     "pstack-orca.install",
     (input) => summarize(install(options(input))),
   );
-  orca.commands.register("pstack-orca.status", () => describe(status()));
+  orca.commands.register(
+    "pstack-orca.status",
+    () =>
+      [describe(status()), update && updateNotice(update)].filter(Boolean)
+        .join("\n"),
+  );
   orca.commands.register(
     "pstack-orca.uninstall",
     (input) => summarize(uninstall(options(input))),
@@ -70,6 +123,15 @@ export default function activate(orca: Worker) {
     ...panelState(),
   }));
 
+  // The status bar item keeps the worker running, so it can look again later.
+  const check = () =>
+    refreshUpdate(orca).catch((error) =>
+      orca.log(`Could not check for a new release: ${(error as Error).message}`)
+    );
+  void check();
+  timer = setInterval(check, CHECK_EVERY_MS);
+  (timer as { unref?: () => void }).unref?.();
+
   // Why after registering, and caught: a failed update must leave the commands so the owner can rerun install.
   try {
     const result = autoUpdate();
@@ -81,4 +143,8 @@ export default function activate(orca: Worker) {
       }\nRun "pstack-orca: Install or update skills".`,
     );
   }
+}
+
+export function deactivate() {
+  clearInterval(timer);
 }

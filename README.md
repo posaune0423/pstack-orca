@@ -58,7 +58,7 @@ npx skills add posaune0423/pstack-orca
 | --- | --- | --- |
 | Claude Code or Codex | Use the command above. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
 | Claude Code plugin | Run `/plugin marketplace add posaune0423/pstack-orca` once, then `/plugin install pstack-orca@pstack-orca`. | `/pstack-orca:poteto-mode` |
-| Orca plugin | Run `orca plugin install posaune0423/pstack-orca` and approve it, then open the **pstack-orca** panel and choose **Install skills**. It installs the skills and Claude Code's `poteto-agent` for every agent Orca runs. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
+| Orca plugin | Find **pstack-orca** in Orca's community plugin catalog, or run `orca plugin install posaune0423.pstack-orca`, and approve it. Then open the **pstack-orca** panel and choose **Install skills**. It installs the skills and Claude Code's `poteto-agent` for every agent Orca runs. Orca updates a catalog install by itself after each release, and the plugin then updates the skills it installed. `orca plugin install posaune0423/pstack-orca` installs from Git instead, which Orca does not update by itself; the panel says when a new release is out. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
 | Google Antigravity | Run `npx skills add posaune0423/pstack-orca --agent antigravity` and select `poteto-mode`. | `/poteto-mode` |
 | Gemini CLI | Run `npx skills add posaune0423/pstack-orca --agent gemini-cli`. | Ask Gemini to activate `poteto-mode`. |
 

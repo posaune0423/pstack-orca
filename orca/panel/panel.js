@@ -109,7 +109,41 @@
         ),
         linkButton("Releases", `${repository}/releases`, "external"),
       ),
+      updateBanner(),
       follows(),
+    );
+  }
+
+  // A newer release on GitHub, and how it arrives: on its own from Orca's catalog, or by one command.
+  function updateBanner() {
+    const update = state.update;
+    if (!update?.available) return null;
+    return h(
+      "div",
+      { class: "update", role: "status" },
+      h("span", { html: icon("download") }),
+      h(
+        "div",
+        {},
+        h(
+          "p",
+          {},
+          h("strong", {}, `pstack-orca ${update.latest} is out`),
+          ` (this is ${update.current}).`,
+        ),
+        h(
+          "p",
+          { class: "muted" },
+          "Orca installs it on its own, within a day of the release, when you installed the plugin from its catalog. If you installed it from Git, run ",
+          h("code", {}, "orca plugin update posaune0423.pstack-orca"),
+          ". Your installed skills follow when the plugin restarts.",
+        ),
+        h(
+          "div",
+          { class: "update-actions" },
+          linkButton("Release notes", update.url, "external"),
+        ),
+      ),
     );
   }
 
@@ -527,6 +561,13 @@
       : sourcesView();
     app.replaceChildren(header(), tabs(), body);
   }
+
+  // The worker looks for a new release after it starts and every few hours.
+  window.orca?.plugin?.on?.("update", (update) => {
+    if (!state) return;
+    state.update = update;
+    render();
+  });
 
   void request("state");
 })();
