@@ -410,7 +410,7 @@ h1 {
   border: 1px solid var(--line);
 }
 .tile {
-  --tile-color: #65758f;
+  --tile-color: #b1b6c1;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
@@ -420,27 +420,27 @@ h1 {
   overflow: hidden;
   background:
     radial-gradient(
-      ellipse at 12% 85%,
-      color-mix(in oklab, var(--tile-color) 43%, #17202c),
+      ellipse at 15% 10%,
+      color-mix(in oklab, var(--tile-color) 48%, white),
       transparent 72%
     ),
     radial-gradient(
-      ellipse at 94% 6%,
-      color-mix(in oklab, var(--tile-color) 34%, #293345),
-      transparent 66%
+      ellipse at 92% 88%,
+      color-mix(in oklab, var(--tile-color) 77%, white),
+      transparent 68%
     ),
-    #141923;
-  color: #f6f7fb;
+    var(--tile-color);
+  color: #151720;
   text-align: center;
   font-size: clamp(17px, 14cqi, 24px);
   font-weight: 650;
   letter-spacing: -0.02em;
 }
-.tile[data-color="red"] { --tile-color: #ef667b; }
-.tile[data-color="orange"] { --tile-color: #fb9660; }
-.tile[data-color="yellow"] { --tile-color: #e9bd62; }
-.tile[data-color="green"] { --tile-color: #51b795; }
-.tile[data-color="blue"] { --tile-color: #699de7; }
+.tile[data-color="red"] { --tile-color: #fa474c; }
+.tile[data-color="orange"] { --tile-color: #ff7c2b; }
+.tile[data-color="yellow"] { --tile-color: #ffb324; }
+.tile[data-color="green"] { --tile-color: #24c777; }
+.tile[data-color="blue"] { --tile-color: #378fff; }
 .tile-name, .tile-initial {
   grid-area: 1 / 1;
 }
