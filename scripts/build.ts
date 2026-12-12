@@ -33,7 +33,6 @@ const copied = ["skills", "agents", "docs/guide"],
   generated = [...copied, "bots"];
 export const HAND_WRITTEN: Record<string, string | null> = {
   "skills/make-bot-ui/SKILL.md": "446342ca35a46af771271e0cd901354a61997589",
-  "skills/poteto-mode/scripts/resolve-models-for-claude.sh": null,
   "skills/poteto-mode/scripts/resolve-models.ts": null,
   "skills/poteto-mode/scripts/worktree-audit.sh":
     "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
@@ -392,7 +391,8 @@ export function outputs(used = new Set<string>()) {
           if (f === null || !b.includes(heading)) {
             throw Error("Upstream poteto-mode changed its subagent section");
           }
-          f += "\nallowed-tools: Bash(" + command + ")";
+          f += "\nallowed-tools: Bash(" + command + "), PowerShell(" + command +
+            ")";
           b = b.replace(heading, () => heading + modelAdapter + "\n\n");
         }
         result[path] = encode(

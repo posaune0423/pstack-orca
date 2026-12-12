@@ -122,20 +122,33 @@ function resolveModels(
 }
 
 if (import.meta.main) {
-  const { values: { host, project = Deno.cwd() } } = parseArgs({
+  const { values: { host, project, preload } } = parseArgs({
     args: Deno.args,
-    options: { host: { type: "string" }, project: { type: "string" } },
+    options: {
+      host: { type: "string" },
+      project: { type: "string" },
+      preload: { type: "boolean" },
+    },
   });
-  if (!host) throw Error("--host requires the current agent ID");
-  const home = Deno.env.get("HOME") ?? Deno.env.get("USERPROFILE");
-  if (!home) {
-    throw Error("HOME or USERPROFILE is required to locate models.json");
+  try {
+    if (!host) throw Error("--host requires the current agent ID");
+    const projectRoot = project ?? Deno.cwd();
+    if (!projectRoot) throw Error("--project requires the project root");
+    const home = Deno.env.get("HOME") || Deno.env.get("USERPROFILE");
+    if (!home) {
+      throw Error("HOME or USERPROFILE is required to locate models.json");
+    }
+    const inOrca = Boolean(
+      Deno.env.get("ORCA_AGENT_SESSION_ID") ||
+        Deno.env.get("ORCA_TERMINAL_HANDLE"),
+    );
+    console.log(
+      JSON.stringify(resolveModels(host, projectRoot, home, inOrca), null, 2),
+    );
+  } catch (error) {
+    if (!preload) throw error;
+    console.log(
+      "Could not preload model routes. Run the resolver manually for details or read the model configuration before spawning.",
+    );
   }
-  const inOrca = Boolean(
-    Deno.env.get("ORCA_AGENT_SESSION_ID") ||
-      Deno.env.get("ORCA_TERMINAL_HANDLE"),
-  );
-  console.log(
-    JSON.stringify(resolveModels(host, project, home, inOrca), null, 2),
-  );
 }

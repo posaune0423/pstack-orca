@@ -1,5 +1,5 @@
 import { cpSync } from "node:fs";
-import { dirname, join, ROOT, save } from "../scripts/package.ts";
+import { join, ROOT, save } from "../scripts/package.ts";
 import { assert, command, temp } from "./helpers.ts";
 
 const skill = join(ROOT, "skills/poteto-mode");
@@ -116,27 +116,38 @@ Deno.test("Claude's injected resolver lets the skill load when preloading fails"
     const installed = join(project, ".agents/skills/poteto-mode");
     cpSync(skill, installed, { recursive: true });
     const source = join(project, ".pstack/models.json");
-    const bash = [
-      join(installed, "scripts/resolve-models-for-claude.sh"),
-      project,
-    ];
     const environment = {
       HOME: project,
       USERPROFILE: project,
-      PATH: dirname(Deno.execPath()),
     };
+    const args = [
+      "run",
+      "--no-config",
+      "--allow-read",
+      "--allow-env=HOME,USERPROFILE,ORCA_AGENT_SESSION_ID,ORCA_TERMINAL_HANDLE",
+      join(installed, "scripts/resolve-models.ts"),
+      "--host",
+      "claude",
+      "--project",
+      project,
+    ];
+    const preload = (env = environment) =>
+      command(Deno.execPath(), [...args, "--preload"], project, env);
     function assertFallback(overrides = environment) {
-      const result = command("/bin/bash", bash, project, overrides);
+      const result = preload(overrides);
       assert.equal(result.status, 0, result.err);
       assert.match(result.out, /read the model configuration/i);
     }
     save(source, "invalid JSON");
     assertFallback();
+    assert.notEqual(
+      command(Deno.execPath(), args, project, environment).status,
+      0,
+    );
     Deno.removeSync(source);
-    const result = command("/bin/bash", bash, project, environment);
+    const result = preload();
     assert.equal(result.status, 0, result.err);
     assert.equal(JSON.parse(result.out).roles[role].model, "opus");
-    assertFallback({ ...environment, PATH: project });
     assertFallback({ ...environment, HOME: "", USERPROFILE: "" });
     Deno.removeSync(join(installed, "model-defaults.json"));
     assertFallback();
