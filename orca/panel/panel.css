@@ -410,7 +410,9 @@ h1 {
   border: 1px solid var(--line);
 }
 .tile {
-  --tile-color: #b1b6c1;
+  --tile-base: #272828;
+  --tile-highlight: var(--tile-base);
+  --tile-text: #f6f7fb;
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
@@ -420,27 +422,48 @@ h1 {
   overflow: hidden;
   background:
     radial-gradient(
-      ellipse at 15% 10%,
-      color-mix(in oklab, var(--tile-color) 48%, white),
-      transparent 72%
+      ellipse at top left,
+      var(--tile-highlight),
+      transparent 75%
     ),
     radial-gradient(
-      ellipse at 92% 88%,
-      color-mix(in oklab, var(--tile-color) 77%, white),
-      transparent 68%
+      ellipse at bottom right,
+      color-mix(in srgb, var(--tile-highlight) 16%, var(--tile-base)),
+      transparent 65%
     ),
-    var(--tile-color);
-  color: #151720;
+    var(--tile-base);
+  color: var(--tile-text);
   text-align: center;
   font-size: clamp(17px, 14cqi, 24px);
   font-weight: 650;
   letter-spacing: -0.02em;
 }
-.tile[data-color="red"] { --tile-color: #fa474c; }
-.tile[data-color="orange"] { --tile-color: #ff7c2b; }
-.tile[data-color="yellow"] { --tile-color: #ffb324; }
-.tile[data-color="green"] { --tile-color: #24c777; }
-.tile[data-color="blue"] { --tile-color: #378fff; }
+/* Background tones sampled from the v0.1.0 Orca panel. */
+.tile[data-color="red"] {
+  --tile-base: #301c1d;
+  --tile-highlight: #512427;
+  --tile-text: #ff7585;
+}
+.tile[data-color="orange"] {
+  --tile-base: #33211a;
+  --tile-highlight: #52301e;
+  --tile-text: #ffa264;
+}
+.tile[data-color="yellow"] {
+  --tile-base: #32271a;
+  --tile-highlight: #503b1f;
+  --tile-text: #ffbc59;
+}
+.tile[data-color="green"] {
+  --tile-base: #1c2921;
+  --tile-highlight: #20442f;
+  --tile-text: #62dfa2;
+}
+.tile[data-color="blue"] {
+  --tile-base: #1b2532;
+  --tile-highlight: #203651;
+  --tile-text: #7dbbff;
+}
 .tile-name, .tile-initial {
   grid-area: 1 / 1;
 }
