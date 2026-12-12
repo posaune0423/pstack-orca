@@ -56,6 +56,22 @@ const gone = (p: string) => {
   }
 };
 const text = (p: string) => Deno.readTextFileSync(p);
+// Copies a folder; with `skill`, as that skill's copy, so its marker names it.
+function copyTree(from: string, to: string, skill?: string) {
+  Deno.mkdirSync(to, { recursive: true });
+  for (const entry of Deno.readDirSync(from)) {
+    const a = join(from, entry.name), b = join(to, entry.name);
+    if (entry.isDirectory) copyTree(a, b);
+    else Deno.copyFileSync(a, b);
+  }
+  if (skill) {
+    const marker = readJson<Record<string, unknown>>(join(to, MARKER));
+    Deno.writeTextFileSync(
+      join(to, MARKER),
+      JSON.stringify({ ...marker, skill }),
+    );
+  }
+}
 
 Deno.test("orca plugin rewrites links that leave a skill to the library copy", () => {
   assert.equal(
@@ -233,10 +249,10 @@ Deno.test("orca plugin finishes or undoes a swap an interrupted run left", () =>
     const old = join(shared, ".pstack-orca-old-alpha-dead");
     const staging = join(shared, ".pstack-orca-staging-alpha-dead");
     Deno.renameSync(join(shared, "alpha"), old);
-    save(join(staging, "SKILL.md"), "half");
+    copyTree(join(shared, "beta"), staging, "beta");
     // Stopped after beta's new copy landed, before the old one was removed.
     const oldBeta = join(shared, ".pstack-orca-old-beta-dead");
-    Deno.mkdirSync(oldBeta);
+    copyTree(join(shared, "beta"), oldBeta);
     // Stopped before gamma's first copy landed.
     save(join(root, "skills/gamma/SKILL.md"), "new");
     editState(home, (s) => {
@@ -260,7 +276,46 @@ Deno.test("orca plugin finishes or undoes a swap an interrupted run left", () =>
     const report = autoUpdate({ root, home });
     assert.deepEqual(report?.updated, ["alpha", "beta"]);
     assert.deepEqual(report?.added, ["gamma"]);
+    assert.deepEqual(report?.skipped, []);
     for (const p of [old, staging, oldBeta]) assert(gone(p), p);
+    assert.equal(readJson<Journal>(stateFile(home)).journal.length, 0);
+  }));
+
+Deno.test("orca plugin keeps what the owner put in a swap an interrupted run left", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    install({ root, home });
+    const shared = join(home, ".agents/skills");
+    // Beta's new copy landed; the owner wrote into the old one before the next run.
+    const oldBeta = join(shared, ".pstack-orca-old-beta-dead");
+    copyTree(join(shared, "beta"), oldBeta);
+    save(join(oldBeta, "private.md"), "mine");
+    // A copy stopped half built has no inventory to prove what is in it.
+    const half = join(shared, ".pstack-orca-staging-alpha-dead");
+    save(join(half, "SKILL.md"), "half");
+    editState(home, (s) => {
+      s.journal = [
+        {
+          dest: join(shared, "beta"),
+          staging: join(shared, "x"),
+          old: oldBeta,
+          skill: "beta",
+        },
+        {
+          dest: join(shared, "alpha"),
+          staging: half,
+          old: null,
+          skill: "alpha",
+        },
+      ];
+    });
+    const report = install({ root, home });
+    assert.equal(text(join(oldBeta, "private.md")), "mine");
+    assert.equal(text(join(half, "SKILL.md")), "half");
+    assert.deepEqual(
+      report.skipped.map((s) => s.path).sort(),
+      [oldBeta, half].sort(),
+    );
     assert.equal(readJson<Journal>(stateFile(home)).journal.length, 0);
   }));
 
@@ -306,11 +361,57 @@ Deno.test("orca plugin runs one install at a time", () =>
     const { root, home } = fixture(d);
     install({ root, home });
     const held = join(home, ".pstack-orca/.lock");
-    Deno.writeTextFileSync(held, JSON.stringify({ pid: 1, at: Date.now() }));
+    // A running process holds it, however long it has been running.
+    Deno.writeTextFileSync(
+      held,
+      JSON.stringify({ pid: Deno.ppid, token: "theirs", at: 0 }),
+    );
     assert.throws(() => install({ root, home }), /Another pstack-orca install/);
-    Deno.writeTextFileSync(held, JSON.stringify({ pid: 1, at: 0 }));
+    assert.match(text(held), /theirs/);
+    // A process that has exited does not, however recent its lock.
+    Deno.writeTextFileSync(
+      held,
+      JSON.stringify({ pid: 999999, token: "dead", at: Date.now() }),
+    );
     install({ root, home });
-    assert(gone(held), "a stale lock is replaced and released");
+    assert(gone(held), "a dead process's lock is replaced and released");
+  }));
+
+Deno.test("orca plugin does not take over a folder it did not create", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    const folder = join(home, ".pstack-orca");
+    save(join(folder, ".lock"), "my own lock");
+    assert.throws(() => install({ root, home }), /not created by pstack-orca/);
+    assert.equal(text(join(folder, ".lock")), "my own lock");
+    Deno.removeSync(join(folder, ".lock"));
+    const secret = join(d, "secret.txt");
+    save(secret, "private");
+    Deno.symlinkSync(secret, join(folder, `${MARKER}.tmp`));
+    assert.throws(() => install({ root, home }), /not created by pstack-orca/);
+    assert.equal(text(secret), "private");
+    Deno.removeSync(join(folder, `${MARKER}.tmp`));
+    install({ root, home });
+    assert.equal(text(secret), "private");
+    assert(gone(join(folder, ".lock")));
+  }));
+
+Deno.test("orca plugin keeps the library a linked subagent uses", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    install({ root, home });
+    const helper = join(home, ".claude/agents/helper.md");
+    const mine = join(d, "dotfiles/helper.md");
+    save(mine, text(helper) + "\nMy own rule.\n");
+    Deno.removeSync(helper);
+    Deno.symlinkSync(mine, helper);
+    save(join(root, "orca-plugin.json"), JSON.stringify({ version: "1.1.0" }));
+    autoUpdate({ root, home });
+    assert(Deno.lstatSync(helper).isSymlink);
+    assert(!gone(join(lib(home), "docs/runtime.md")), "1.0.0 stays for helper");
+    uninstall({ root, home });
+    assert(Deno.lstatSync(helper).isSymlink);
+    assert(!gone(join(lib(home), "docs/runtime.md")), "and survives uninstall");
   }));
 
 Deno.test("orca plugin removes only the links it created", () =>

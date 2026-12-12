@@ -37,7 +37,9 @@ import {
   resolve,
   sep,
 } from "node:path";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { threadId } from "node:worker_threads";
 
 export const PACKAGE = "pstack-orca";
 export const MARKER = ".pstack-orca.json";
@@ -60,7 +62,8 @@ const SHIPPED = [
 ];
 const JUNK = new Set([".DS_Store", "__pycache__", "node_modules"]);
 const LINK = /\]\(([^)\s]+)\)/g;
-// Siblings this plugin creates while it swaps an entry. Leftovers from an interrupted run are removed by name.
+// Siblings this plugin creates while it swaps an entry. The state file records each one before it exists; a later run
+// removes a leftover only when it holds nothing but what this plugin wrote.
 const STAGING = ".pstack-orca-staging-";
 const OLD = ".pstack-orca-old-";
 
@@ -192,11 +195,17 @@ function readJson<T>(path: string): T | null {
   }
 }
 
-// Replaced in one rename, through a temporary file at a fixed path next to it.
+// Replaced in one rename, through a new temporary file next to it. `wx` creates the file or fails: it never writes
+// through a link or into a file someone else made.
 function writeJson(path: string, value: unknown) {
-  const next = `${path}.tmp`;
-  writeFileSync(next, JSON.stringify(value, null, 2) + "\n");
-  renameSync(next, path);
+  const next = `${path}.${randomBytes(4).toString("hex")}.tmp`;
+  writeFileSync(next, JSON.stringify(value, null, 2) + "\n", { flag: "wx" });
+  try {
+    renameSync(next, path);
+  } catch (error) {
+    rmSync(next, { force: true });
+    throw error;
+  }
 }
 
 const sibling = (path: string, prefix: string) =>
@@ -222,13 +231,11 @@ function libraryMarker(dir: string): LibraryMarker | null {
 
 function readState(t: Targets): State | null | "foreign" {
   if (kind(t.root) === "none") return null;
-  const state = isFolder(t.root) ? readJson<State>(join(t.root, MARKER)) : null;
+  if (!isFolder(t.root)) return "foreign";
+  const state = readJson<State>(join(t.root, MARKER));
+  // Only the state file makes the folder this plugin's; an empty folder is free to take.
   if (state?.package !== PACKAGE) {
-    // Why: a first install takes its lock before it writes the state file.
-    const own = new Set([LOCK, `${MARKER}.tmp`]);
-    const fresh = isFolder(t.root) &&
-      readdirSync(t.root).every((name) => own.has(name));
-    return fresh ? null : "foreign";
+    return readdirSync(t.root).length ? "foreign" : null;
   }
   return {
     ...state,
@@ -379,16 +386,45 @@ function publish(
   forget();
 }
 
-// Finishes or undoes the swaps an interrupted run recorded. Returns the skills whose first copy never landed.
-function recover(state: State): string[] {
+// Whether a leftover of a swap holds only what this plugin wrote: a folder whose marker lists every file in it
+// unchanged, or a subagent file with the recorded hash. A folder stopped half built has no marker yet, so nothing
+// proves what is in it.
+function disposable(path: string, hash?: string): boolean {
+  const k = kind(path);
+  if (k === "file") return !!hash && sha(readFileSync(path)) === hash;
+  if (k !== "dir") return false;
+  const m = readJson<{ package?: string; files?: Inventory }>(
+    join(path, MARKER),
+  );
+  return m?.package === PACKAGE && typeof m.files === "object" &&
+    changes(path, m.files).length === 0;
+}
+
+type Recovery = { interrupted: string[]; kept: Skipped[] };
+
+// Finishes or undoes the swaps an interrupted run recorded. Returns the skills whose first copy never landed, and
+// the leftovers it kept because they hold files this plugin did not write or did not finish writing.
+function recover(state: State): Recovery {
   const interrupted: string[] = [];
+  const kept: Skipped[] = [];
+  const discard = (path: string, hash?: string) => {
+    if (kind(path) === "none") return;
+    if (disposable(path, hash)) rmSync(path, { recursive: true, force: true });
+    else {
+      kept.push({
+        path,
+        reason:
+          "left by an interrupted install, with files pstack-orca did not write or did not finish writing",
+      });
+    }
+  };
   for (const txn of state.journal) {
     const placed = kind(txn.dest) !== "none";
     if (txn.old && kind(txn.old) !== "none") {
-      if (placed) rmSync(txn.old, { recursive: true, force: true });
+      if (placed) discard(txn.old);
       else renameSync(txn.old, txn.dest);
     }
-    rmSync(txn.staging, { recursive: true, force: true });
+    discard(txn.staging, txn.hash);
     if (
       txn.agent && txn.hash && kind(txn.dest) === "file" &&
       sha(readFileSync(txn.dest)) === txn.hash
@@ -398,33 +434,108 @@ function recover(state: State): string[] {
     if (txn.skill && kind(txn.dest) === "none") interrupted.push(txn.skill);
   }
   state.journal = [];
-  return interrupted;
+  return { interrupted, kept };
 }
 
 const LOCK = ".lock";
-const STALE_LOCK_MS = 10 * 60 * 1000;
+// A lock with no readable owner is one being written; past this age, one whose writer stopped half way.
+const UNREADABLE_LOCK_MS = 60 * 1000;
 
-// One install at a time: a second worker or command waits for the first to finish rather than racing it.
-function lock(t: Targets): () => void {
+function alive(pid: number): boolean {
+  // Why: 0 and negative ids name process groups, not a process.
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    // EPERM: the process exists but belongs to someone else.
+    return (error as { code?: string }).code === "EPERM";
+  }
+}
+
+const freshState = (): State => ({
+  package: PACKAGE,
+  version: null,
+  selection: [],
+  links: [],
+  agents: {},
+  journal: [],
+});
+
+// Makes ~/.pstack-orca this plugin's before anything is written into it: creates it, or takes it when it is empty,
+// by creating the state file. A folder holding anything else is the owner's.
+function claim(t: Targets) {
   mkdirSync(t.root, { recursive: true });
+  if (readState(t) === null) {
+    try {
+      writeFileSync(
+        join(t.root, MARKER),
+        JSON.stringify(freshState(), null, 2) + "\n",
+        { flag: "wx" },
+      );
+    } catch (error) {
+      if ((error as { code?: string }).code !== "EEXIST") throw error;
+    }
+  }
+  if (readState(t) === "foreign") {
+    throw new Error(
+      `${t.root} was not created by pstack-orca. Move it away, then install again.`,
+    );
+  }
+}
+
+// One install at a time: a second worker or command stops while the first runs rather than racing it. The lock
+// names its process, so one left by a process that has exited is taken over at once, and one held by a running
+// process never is. Each run removes only the lock it took.
+function lock(t: Targets): () => void {
+  claim(t);
   const path = join(t.root, LOCK);
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const token = randomBytes(8).toString("hex");
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
       writeFileSync(
         path,
-        JSON.stringify({ pid: process.pid, at: Date.now() }),
+        JSON.stringify({
+          pid: process.pid,
+          thread: threadId,
+          token,
+          at: Date.now(),
+        }),
         { flag: "wx" },
       );
-      return () => rmSync(path, { force: true });
+      return () => {
+        if (readJson<{ token?: string }>(path)?.token === token) {
+          rmSync(path, { force: true });
+        }
+      };
     } catch (error) {
       if ((error as { code?: string }).code !== "EEXIST") throw error;
-      const held = readJson<{ at?: number }>(path);
-      if (held?.at && Date.now() - held.at < STALE_LOCK_MS) {
-        throw new Error(
-          `Another pstack-orca install is running (${path}). Try again when it finishes.`,
-        );
-      }
-      // Why: a lock older than any install is one a stopped process left behind.
+    }
+    const raw = kind(path) === "file" ? readFileSync(path, "utf8") : null;
+    if (raw === null) {
+      throw new Error(`${path} is not a lock pstack-orca wrote. Remove it.`);
+    }
+    let held: { pid?: unknown; thread?: unknown } | null = null;
+    try {
+      held = JSON.parse(raw);
+    } catch {
+      // Being written, or its writer stopped half way.
+    }
+    const running = typeof held?.pid === "number"
+      // Why: every operation is synchronous, so a lock naming this very thread that this run did not take is a
+      // leftover of an earlier process that had the same id. Another thread of this process may be running.
+      ? !(held.pid === process.pid && held.thread === threadId) &&
+        alive(held.pid)
+      : Date.now() - statSync(path).mtimeMs < UNREADABLE_LOCK_MS;
+    if (running) {
+      throw new Error(
+        `Another pstack-orca install is running (${path}${
+          typeof held?.pid === "number" ? `, process ${held.pid}` : ""
+        }). Try again when it finishes.`,
+      );
+    }
+    // Only the stale lock just read: another run may have replaced it meanwhile.
+    if (kind(path) === "file" && readFileSync(path, "utf8") === raw) {
       rmSync(path, { force: true });
     }
   }
@@ -447,8 +558,17 @@ function linkedLibraries(t: Targets, files: string[]): Set<string> {
     join(t.versions, name)
   );
   for (const file of files) {
-    if (kind(file) !== "file" || !file.endsWith(".md")) continue;
-    const text = readFileSync(file, "utf8");
+    if (!file.endsWith(".md")) continue;
+    let text: string;
+    try {
+      // Follows links: the owner may keep a customized subagent in a dotfiles repository.
+      if (!statSync(file).isFile()) continue;
+      text = readFileSync(file, "utf8");
+    } catch {
+      // Why: what an unreadable subagent links to is unknown, so every library stays.
+      for (const v of versions) out.add(v);
+      continue;
+    }
     for (const v of versions) {
       if (text.includes(v.split(sep).join("/") + "/")) out.add(v);
     }
@@ -573,14 +693,7 @@ function installLocked(
   report: Report,
 ): Report {
   const found = readState(t) as State | null;
-  const state: State = found ?? {
-    package: PACKAGE,
-    version: null,
-    selection: "all",
-    links: [],
-    agents: {},
-    journal: [],
-  };
+  const state: State = found ?? freshState();
   if (!refresh) {
     // Why: a later partial install keeps "all", so updates still bring new skills to an owner who took them all.
     state.selection = !skills || (found && state.selection === "all")
@@ -597,7 +710,7 @@ function installLocked(
   };
   let library = join(t.versions, version);
   if (!dryRun) {
-    recover(state);
+    report.skipped.push(...recover(state).kept);
     mkdirSync(t.versions, { recursive: true });
     save();
     library = placeLibrary(root, t, version, state, save);
@@ -764,7 +877,7 @@ export function uninstall(
   const unlock = state && !dryRun ? lock(t) : () => {};
   try {
     if (state && !dryRun) {
-      recover(state);
+      report.skipped.push(...recover(state).kept);
       writeJson(join(t.root, MARKER), state);
     }
     const remove = (path: string) => {
@@ -883,13 +996,16 @@ export function autoUpdate(
   const t = targets(home);
   const found = readState(t);
   if (!found || found === "foreign") return null;
+  // A folder claimed by an install that never got as far as a swap holds nothing to refresh.
+  if (found.version === null && !found.journal.length) return null;
   // Why first: a swap an earlier worker left half done must not read as a skill the owner removed.
   const unlock = lock(t);
   let interrupted: string[];
+  let kept: Skipped[];
   let state: State;
   try {
     state = readState(t) as State;
-    interrupted = recover(state);
+    ({ interrupted, kept } = recover(state));
     writeJson(join(t.root, MARKER), state);
   } finally {
     unlock();
@@ -897,7 +1013,12 @@ export function autoUpdate(
   const owned = ownedCopies(t);
   const stale = state.version !== version || interrupted.length > 0 ||
     owned.some(({ marker }) => marker.version !== version);
-  if (!stale) return null;
+  if (!stale) {
+    if (!kept.length) return null;
+    const report = emptyReport("install", version, false);
+    report.skipped.push(...kept);
+    return report;
+  }
   const packaged = packagedSkills(root);
   const names = new Set([...owned.map(({ name }) => name), ...interrupted]);
   const previous = state.version
@@ -911,12 +1032,14 @@ export function autoUpdate(
     );
     for (const name of packaged) if (!before.has(name)) names.add(name);
   }
-  return install({
+  const report = install({
     root,
     home,
     skills: packaged.filter((name) => names.has(name)),
     refresh: true,
   });
+  report.skipped.unshift(...kept);
+  return report;
 }
 
 export function summarize(report: Report): string {
