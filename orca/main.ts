@@ -9,6 +9,15 @@ import {
   uninstall,
 } from "./skills.ts";
 import { bots, describeBots } from "./bots.ts";
+import {
+  LOGO,
+  palettes,
+  REPOSITORY,
+  skills,
+  sources,
+  START,
+  subagents,
+} from "./catalog.ts";
 
 // The part of Orca's worker API this plugin uses (`orca/worker` in `orca plugin types`).
 type Worker = {
@@ -25,7 +34,18 @@ function options(input: unknown): Options {
   };
 }
 
-const state = () => ({ status: status(), bots: bots() });
+// Everything the panel draws, in one answer. The catalog is read from the plugin's own files.
+const state = () => ({
+  status: status(),
+  bots: bots(),
+  skills: skills(),
+  subagents: subagents(),
+  logo: LOGO,
+  start: START,
+  repository: REPOSITORY,
+  sources: sources(),
+  avatars: palettes(),
+});
 
 export default function activate(orca: Worker) {
   orca.commands.register(

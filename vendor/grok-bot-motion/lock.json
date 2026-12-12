@@ -1,0 +1,132 @@
+{
+  "page": "https://grok.com/marketplace/bots/engineering-lead",
+  "entry": 708982,
+  "fetchedAt": "2026-12-12T06:32:22Z",
+  "factories": [
+    {
+      "ids": [
+        708982
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/0w-rvj1deia_a.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "ede06c9bc33286a01655409215e5655ac2abd3403b39f7ad75d30a4cef369698"
+    },
+    {
+      "ids": [
+        158696,
+        525572,
+        712873,
+        379352,
+        475914,
+        773051,
+        981083,
+        264605,
+        532493,
+        439095
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "1e4394d56977e860791accf8cf289be500acd417228e121637fdba03b84c4ec7"
+    },
+    {
+      "ids": [
+        180121
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "8df6fd0c8928052515e015ab568f7b190f1fdd53ff38fa55002c98d502777572"
+    },
+    {
+      "ids": [
+        43321,
+        408102
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "3950c3e5cadee81590fae2fc016eba28820484e0ef614b215cfe7a73ce2f019c"
+    },
+    {
+      "ids": [
+        86949,
+        197398,
+        561567,
+        435517,
+        932341,
+        528419,
+        965812
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "993c51c5448a270b53288abb06e9051246ed7784891bad9ef6ec570575ca6322"
+    },
+    {
+      "ids": [
+        357716
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "adb03a0ba050ebd9d0f01ab79c2b5b0582d177d74896b2cd776807860bc95f3d"
+    },
+    {
+      "ids": [
+        400264,
+        374725,
+        197687
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "3ace7e0f592ff3d99a0d4a2bcd5ff02ba17f9a0a8d8a81c3d914fbfed659d460"
+    },
+    {
+      "ids": [
+        498424
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "0daddc968fc4da59b4ec7e4e249e3949a27b9d80c3db435ca3da80cdba828302"
+    },
+    {
+      "ids": [
+        71467
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "b80af9dcf02fa58e0c2a78e4a00d8e90606bf81c978ac8e4334b57f2100bcd0c"
+    },
+    {
+      "ids": [
+        189227
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "95b74112e8e7bf64d7b31d5c326cf8dd44b5812cd7f674be60f50e4d9a62b606"
+    },
+    {
+      "ids": [
+        520655
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "6dae8afb07cc47dea751f3d6b8369431d8ebecf72ab70ec80d8c9d2f3f113878"
+    },
+    {
+      "ids": [
+        422798
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/0hd-ppee44vtz.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "eac47b2c339ea74c3bfdc6657462745fd553677832a56e12d64df13db9485bf1"
+    },
+    {
+      "ids": [
+        116492
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/1_n93q1wel3a5.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "e2c20fc2fa9cafb769c037a7338a43e1bedec5b1a617d390952a04530fffab5d"
+    },
+    {
+      "ids": [
+        643666,
+        505328,
+        963713,
+        501111
+      ],
+      "chunk": "https://grok.com/grok-marketing-site/_next/static/chunks/3g2kmqti00c88.js?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+      "sha256": "bb5f71d3515ad9dda929dd2ceab338b5f2764c473fb34c5643a00adf23b1294d"
+    }
+  ],
+  "stylesheets": [
+    "https://grok.com/grok-marketing-site/_next/static/chunks/2-zsesdh4hn7h.css?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+    "https://grok.com/grok-marketing-site/_next/static/chunks/0u6emz-4w7ksz.css?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+    "https://grok.com/grok-marketing-site/_next/static/chunks/3r6yifpvqcpq1.css?dpl=cd3e3bb37e788a4236e55f992d383014339e261b",
+    "https://grok.com/grok-marketing-site/_next/static/chunks/0jynfus_6vwu6.css?dpl=cd3e3bb37e788a4236e55f992d383014339e261b"
+  ]
+}

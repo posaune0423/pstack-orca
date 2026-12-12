@@ -1,0 +1,89 @@
+{
+  "note": "Colours grok.com uses for a bot's avatar colour on its marketplace pages: `coat` fills the mark in light and dark themes (--share-coat-light, --share-coat-dark); `tile` are the four stops of the card gradient, light-dark(tile[0], tile[1]) and light-dark(tile[2], tile[3]). (c) xAI; see NOTICE.md.",
+  "fetchedAt": "2026-12-12T06:32:26Z",
+  "colors": {
+    "red": {
+      "source": "https://grok.com/marketplace/bots/engineering-lead",
+      "coat": [
+        "#FF3E51",
+        "#E02135"
+      ],
+      "tile": [
+        "#FF5667",
+        "#FF3E51",
+        "#E02135",
+        "#A21826"
+      ]
+    },
+    "blue": {
+      "source": "https://grok.com/marketplace/bots/tinkabot",
+      "coat": [
+        "#2A92FE",
+        "#0E74E0"
+      ],
+      "tile": [
+        "#459FFE",
+        "#2A92FE",
+        "#0E74E0",
+        "#0C64C1"
+      ]
+    },
+    "green": {
+      "source": "https://grok.com/marketplace/bots/seo-aeo-desk",
+      "coat": [
+        "#00C972",
+        "#009957"
+      ],
+      "tile": [
+        "#1CCF82",
+        "#00C972",
+        "#009957",
+        "#008048"
+      ]
+    },
+    "orange": {
+      "source": "https://grok.com/marketplace/bots/office-ops-desk",
+      "coat": [
+        "#FF781C",
+        "#FF6700"
+      ],
+      "tile": [
+        "#FF8838",
+        "#FF781C",
+        "#E05B00",
+        "#C24E00"
+      ]
+    },
+    "yellow": {
+      "source": "https://grok.com/marketplace/bots/video-director",
+      "coat": [
+        "#FFAF38",
+        "#FF9800"
+      ],
+      "tile": [
+        "#FFAF38",
+        "#FFA31C",
+        "#E08600",
+        "#C27400"
+      ]
+    }
+  },
+  "sequence": [
+    {
+      "state": "idle",
+      "ms": 2200
+    },
+    {
+      "state": "happy",
+      "ms": 2600
+    },
+    {
+      "state": "idle",
+      "ms": 1800
+    },
+    {
+      "state": "curious",
+      "ms": 2800
+    }
+  ]
+}

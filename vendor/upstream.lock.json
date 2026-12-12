@@ -5,12 +5,7 @@
   "version": "0.15.51",
   "license": "MIT",
   "author": "Lauren Tan",
-  "omitted": [
-    {
-      "path": "assets/logo.png",
-      "reason": "Brand image not needed for the portable package."
-    }
-  ],
+  "omitted": [],
   "files": [
     {
       "path": ".cursor-plugin/plugin.json",
@@ -47,6 +42,12 @@
       "sha": "801b01c36067cdfb8bed8bc256bf9307fd7e22b1",
       "mode": "100644",
       "size": 1350
+    },
+    {
+      "path": "assets/logo.png",
+      "sha": "3754e87cb0e1362f17428bc84c661166ee145156",
+      "mode": "100644",
+      "size": 361140
     },
     {
       "path": "automations/benny/FOR_AGENTS.md",

@@ -316,8 +316,7 @@ function orcaManifest(version: string) {
         id: "pstack-orca",
         title: "pstack-orca",
         icon: "package",
-        entry: "orca/panel.tsx",
-        ui: "components",
+        entry: "orca/panel/index.html",
       }],
       commands: [
         ["install", "Install or update skills"],

@@ -14,7 +14,7 @@ To regenerate the README illustration, run the command at the top of [hero.ts](a
 
 | Path | What it holds | Changed by |
 | --- | --- | --- |
-| `vendor/` | Git sources, 14 published JSON recipes, their locks and provenance | Sync Git sources with `scripts/sync_upstream.ts` and recipes with `scripts/sync_grok_bots.ts` |
+| `vendor/` | Git sources, 14 published JSON recipes, grok.com's bot avatar motion, their locks and provenance | Sync Git sources with `scripts/sync_upstream.ts`, recipes with `scripts/sync_grok_bots.ts` and the avatar motion with `scripts/sync_grok_bot_motion.ts` |
 | `skills/`, `agents/`, `bots/`, `docs/guide/` | Generated files and the Orca adapters listed in `HAND_WRITTEN` | `scripts/build.ts` generates the package. Edit hand-written adapters at their source |
 | `docs/` | This package's documents; `docs/harness/` holds the host adapters and bot layout reference | People, except generated `docs/guide/` and tables between `generated` markers |
 | `scripts/` | Package build, recipe renderer (`published_bots.ts`, Deno 2), documentation tables, host mappings, sync and installation commands | People |
@@ -23,6 +23,7 @@ To regenerate the README illustration, run the command at the top of [hero.ts](a
 | `.claude-plugin/marketplace.json`, `gemini-extension.json`, `orca-plugin.json` | Host manifests derived from `.claude-plugin/plugin.json` | `scripts/build.ts` |
 | `orca/` | The Orca plugin's worker, panel and installer | People |
 | `GEMINI.md` | Instructions loaded by the Gemini extension | People |
+| `CHANGELOG.md` | One section per release tag, newest first | `.github/workflows/release.yml` |
 
 ## What the build does
 
@@ -52,7 +53,7 @@ The wording check allows Cursor references where Tinkabot builds a Cursor plugin
 
 | Source | Repository | Pinned commit | Files | License | Kept in |
 | --- | --- | --- | --- | --- | --- |
-| pstack 0.15.51 | [cursor/plugins](https://github.com/cursor/plugins), `pstack/` | [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb) | 642 | MIT | [`vendor/pstack/`](../vendor/pstack/) |
+| pstack 0.15.51 | [cursor/plugins](https://github.com/cursor/plugins), `pstack/` | [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb) | 643 | MIT | [`vendor/pstack/`](../vendor/pstack/) |
 | how | [poteto/how](https://github.com/poteto/how) | [`b1ef429`](https://github.com/poteto/how/commit/b1ef42969ea7a2bb50aa26c2480274828a0385e7) | 8 | MIT | [`vendor/lauren/how/`](../vendor/lauren/how/) |
 | brainmaxxing | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing) | [`ec4d8e4`](https://github.com/poteto/brainmaxxing/commit/ec4d8e43dee639d6f5d94aed3ca16af7b298ecfc) | 35 | MIT | [`vendor/lauren/brainmaxxing/`](../vendor/lauren/brainmaxxing/) |
 | noodle | [poteto/noodle](https://github.com/poteto/noodle) | [`82d2921`](https://github.com/poteto/noodle/commit/82d2921c52370f23f29086de81ccfb600939c037) | 145 | MIT | [`vendor/lauren/noodle/`](../vendor/lauren/noodle/) |
@@ -136,20 +137,53 @@ deno run -A scripts/pstack.ts automations --template benny --bot benny \
 
 For an event rule, `--apply` first asks Orca (`orca automations trigger-options --bot <name>`) whether the event exists and the bot has that connector. Without the connector it stops and names the command that offers it, `orca bot connectors --offer <service>` (`google` for Gmail and Calendar events).
 
+## Releasing
+
+Skills, bot templates and the Orca plugin share one version, `version` in `.claude-plugin/plugin.json`. A `vX.Y.Z` tag on `main` releases all three.
+
+```sh
+deno task release bump 0.2.0      # set the version and rebuild the derived manifests
+# commit as "chore(release): v0.2.0" and land it on main
+git fetch origin main
+git tag v0.2.0 origin/main
+git push origin v0.2.0
+```
+
+Pushing the tag starts [release.yml](../.github/workflows/release.yml). Its first job stops the release when any check fails:
+
+- `deno task release verify` checks that the tag equals the version in `.claude-plugin/plugin.json` and `orca-plugin.json` at the tag, that the tagged commit is on `main`, and that the tag is higher than every earlier `v*` tag.
+- The format, lint, type and test checks from CI, and `deno task check-shares`, which compares each published bot share with the repository.
+- `orca plugin validate .`, run with the CLI from the newest Orca Linux package. It reads the manifest and files and never runs plugin code.
+
+The second job publishes:
+
+| Part | What the release does |
+| --- | --- |
+| Skills | Nothing to upload. `npx skills add` and the Claude Code marketplace read the repository. The notes list added, removed and updated skills. |
+| Bots | Nothing to upload. The share links in `scripts/lauren-bots.json` stay the same. The notes list each changed bot with its link. Update the published copies first, as in [Publishing bot share links](#publishing-bot-share-links). |
+| Orca plugin | orca.dev lists the newest `vX.Y.Z` tag. Its catalog never replaces a published version, so a wrong release needs a new tag. |
+
+`deno task release notes` writes the GitHub release notes from the commits since the previous tag, grouped by their conventional commit type. `deno task release changelog` adds the same notes, without the install steps, to `CHANGELOG.md`, and the workflow commits that to `main` as `docs(changelog): vX.Y.Z`. Rerunning the workflow edits the release and leaves `CHANGELOG.md` as it is.
+
+One-time setup: give the repository the `orca-plugin` topic so orca.dev finds it. The workflow sets its own job permissions; if the organization restricts them, allow read and write workflow permissions under **Settings → Actions → General**.
+
 ## The Orca plugin
 
-`orca-plugin.json` makes the repository an Orca plugin. Its worker, `orca/main.ts`, and its panel, `orca/panel.tsx`, load as TypeScript with no build step. Orca's manifest reserves a `skills` contribution but does not accept one yet, and it has no bot contribution, so the plugin delivers each part this way:
+`orca-plugin.json` makes the repository an Orca plugin. Its worker, `orca/main.ts`, loads as TypeScript with no build step. Its panel, `orca/panel/`, is an HTML frame that asks the worker for its state; Orca's component panels show only static PNG or JPEG images, and the bot avatars are animated. Orca's manifest reserves a `skills` contribution but does not accept one yet, and it has no bot contribution, so the plugin delivers each part this way:
 
 | Part | How the plugin delivers it |
 | --- | --- |
-| Skills | **Install skills** copies the package to `~/.pstack-orca` and each skill to `~/.agents/skills`, the shared folder Orca's own skill installer uses for Claude Code, Codex, Cursor and Gemini CLI. Links that leave a skill folder, such as `../../docs/harness/runtime.md`, are rewritten to absolute paths in `~/.pstack-orca`. Antigravity and Grok get a link to each copy when their home folder exists. |
-| Agents | `agents/*.md` go to `~/.claude/agents`, ending with a marker line. |
-| Bots | The panel lists every template in `bots/` and opens its share link from `shareLinks`. |
+| Skills | **Install skills** copies the package to `~/.pstack-orca/versions/<version>` and each skill to `~/.agents/skills`, the shared folder Orca's own skill installer uses for Claude Code, Codex, Cursor and Gemini CLI. Links that leave a skill folder, such as `../../docs/harness/runtime.md`, are rewritten to absolute library paths, and the library keeps `scripts/` so `setup-pstack` and the collection commands run. Antigravity and Grok get a link to each copy when their home folder exists. |
+| Agents | `agents/*.md` go to `~/.claude/agents`. |
+| Bots | The panel lists every template in `bots/` with its share link from `shareLinks`, a link to its original, and, for Grok recipes, the avatar grok.com draws for the recipe's shape and colour. |
+| Provenance | The panel's **Sources** tab reads the locks in `vendor/` and links each upstream at its pinned commit, and the lock in this repository. |
 | Updates | When the worker starts on a new version, it refreshes what an earlier install wrote. |
 
-The installer marks what it writes with `.pstack-orca.json` in each copy and in `~/.pstack-orca`, and never replaces an entry without its marker. Orca refuses plugin folders that contain symlinks or more than 2,000 files; `tests/orca_plugin_test.ts` checks both.
+Ownership is per file: each copy records the SHA-256 of every file it wrote, and `~/.pstack-orca/.pstack-orca.json` records the links and subagents. A copy with a file the owner added or changed is kept and reported, never replaced or removed. Updates build beside the old entry and swap it in with a rename, so a failure leaves the previous version working. Orca refuses plugin folders that contain symlinks or more than 2,000 files; `tests/orca_plugin_test.ts` checks both.
 
-To try a change, run `orca plugin validate .` and `orca plugin check .` from a clean checkout, because an installed `node_modules` adds symlinks. Then load it with `orca plugin dev load <dir>` and open the panel or call `orca plugin dev request local.pstack-orca state`. To list a release on orca.dev, keep the `orca-plugin` topic on the repository and push a `vX.Y.Z` tag that matches the version.
+The avatars are grok.com's own: `vendor/grok-bot-motion/` keeps its module factories and styles verbatim, and `port.js` replaces only the React parts. They are xAI's work, outside this package's MIT license; read its [NOTICE](../vendor/grok-bot-motion/NOTICE.md) before changing them. `deno task sync-grok-bot-motion` copies them again from a public marketplace page, and `deno task verify-grok-bot-motion` checks frame by frame that the port draws what grok.com's component draws. Both need Google Chrome.
+
+To try a change, run `orca plugin validate .` from a clean checkout, because an installed `node_modules` adds symlinks. Then load it with `orca plugin dev load <dir>` and open the panel or call `orca plugin dev request local.pstack-orca state`.
 
 ## Publishing bot share links
 
