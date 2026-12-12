@@ -4,26 +4,31 @@ import { assert, command, temp } from "./helpers.ts";
 const resolver = join(ROOT, "skills/poteto-mode/scripts/resolve-models.ts");
 const role = "feature, refactoring";
 
-function resolve(home: string, project: string, host: string) {
+function resolve(home: string, project: string, host: string, inOrca = false) {
   const result = command(
     Deno.execPath(),
     [
       "run",
       "--no-config",
       "--allow-read",
-      "--allow-env=HOME,USERPROFILE",
+      "--allow-env=HOME,USERPROFILE,ORCA_AGENT_SESSION_ID,ORCA_TERMINAL_HANDLE",
       resolver,
       "--host",
       host,
     ],
     project,
-    { HOME: home, USERPROFILE: home },
+    {
+      HOME: home,
+      USERPROFILE: home,
+      ORCA_AGENT_SESSION_ID: inOrca ? "test-session" : "",
+      ORCA_TERMINAL_HANDLE: "",
+    },
   );
   assert.equal(result.status, 0, result.err);
   return JSON.parse(result.out);
 }
 
-Deno.test("resolves unprompted playbook roles from the user config on each host", () =>
+Deno.test("routes an unprompted cross-provider role to Orca and resolves native fallbacks", () =>
   temp((project) => {
     const source = join(project, ".config/pstack-orca/models.json");
     const configured = { agent: "codex", model: "gpt-6.2-sol", effort: "high" };
@@ -38,18 +43,25 @@ Deno.test("resolves unprompted playbook roles from the user config on each host"
 
     const claude = resolve(project, project, "claude");
     assert.deepEqual(claude.roles[role], {
-      agent: "claude",
-      model: "opus",
-      effort: "high",
-      fallback: configured,
+      requested: configured,
+      fallback: { agent: "claude", model: "opus", effort: "high" },
     });
+
+    for (const host of ["claude", "antigravity", "gemini", "cursor"]) {
+      const orca = resolve(project, project, host, true);
+      assert.equal(orca.source, source);
+      assert.deepEqual(orca.roles[role].orca, configured);
+    }
+    assert.deepEqual(
+      resolve(project, project, "codex", true).roles[role],
+      configured,
+    );
 
     for (const host of ["antigravity", "gemini", "cursor"]) {
       const other = resolve(project, project, host);
       assert.deepEqual(other.roles[role], {
-        agent: host,
-        effort: "high",
-        fallback: configured,
+        requested: configured,
+        fallback: { agent: host, effort: "high" },
       });
     }
   }));

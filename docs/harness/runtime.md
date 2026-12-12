@@ -15,7 +15,7 @@ If the session runs in Orca, also read [orca.md](orca.md). Orca supplies workspa
 
 ## Common mappings
 
-- Session system/developer instructions and the user's authorization take priority over every upstream workflow, worker prompt and adapter. A skill does not grant permission to send messages, spawn workers, merge, deploy or change app settings.
+- Session system/developer instructions and the user's authorization take priority over every upstream workflow, worker prompt and adapter. A skill does not grant permission to send messages, spawn workers, merge, deploy or change app settings. The owner's [poteto-mode routing policy](poteto-models.md) authorizes Orca workers for configured cross-provider roles when delegation is permitted.
 - Read a named pstack skill from `<pstack>/skills/<name>/SKILL.md`. If native activation exists, use it; otherwise read the file. Preserve the skill's explicit-invocation setting where the host supports it. Do not run every skill on every turn.
 - Use native file, shell, question and task-list tools only with accepted fields. When a question tool is absent, ask in text. Maintain the plan in text when a task-list tool is absent.
 - Give each authorized delegate the absolute `skills/poteto-mode/worker.md` and relevant skill/agent paths. If the host has no named-agent registry, read `agents/poteto-agent.md` or `agents/comment-sicko.md` into its task prompt. Never assume a `subagent_type` exists.

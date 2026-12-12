@@ -8,7 +8,7 @@
     "fmt": "deno fmt",
     "lint": "deno lint",
     "build": "deno run --allow-read --allow-write scripts/build.ts",
-    "check": "deno check scripts/*.ts scripts/collections/*.ts tests/*.ts && deno run --allow-read scripts/build.ts --check",
+    "check": "deno check scripts/*.ts scripts/collections/*.ts skills/poteto-mode/scripts/resolve-models.ts tests/*.ts && deno run --allow-read scripts/build.ts --check",
     "test": "deno test -A tests",
     "sync-grok-bot-motion": "deno run -A scripts/sync_grok_bot_motion.ts",
     "verify-grok-bot-motion": "deno run -A scripts/verify_grok_bot_motion.ts",
@@ -20,6 +20,7 @@
   "fmt": {
     "include": [
       "scripts/**/*.ts",
+      "skills/poteto-mode/scripts/resolve-models.ts",
       "tests/**/*.ts",
       "orca/**/*.ts",
       "orca/**/*.tsx",
@@ -29,6 +30,7 @@
   "lint": {
     "include": [
       "scripts/**/*.ts",
+      "skills/poteto-mode/scripts/resolve-models.ts",
       "tests/**/*.ts",
       "orca/**/*.ts",
       "orca/**/*.tsx"
