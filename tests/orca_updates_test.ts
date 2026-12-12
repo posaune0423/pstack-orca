@@ -8,9 +8,9 @@ import {
   updateNotice,
 } from "../orca/updates.ts";
 
-const reply = (status: number, body: unknown) => async (url: string) => {
+const reply = (status: number, body: unknown) => (url: string) => {
   assert.equal(url, RELEASES_API);
-  return new Response(JSON.stringify(body), { status });
+  return Promise.resolve(new Response(JSON.stringify(body), { status }));
 };
 
 Deno.test("orca updates compare release versions by number", () => {

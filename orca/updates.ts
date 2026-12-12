@@ -1,8 +1,9 @@
 // Tells the owner when a newer release is on GitHub.
 //
-// Orca itself updates a plugin installed from its community catalog: it checks at startup and every 6 hours and
-// installs a release once the catalog has listed it for 12 hours. The new worker then refreshes the installed skills
-// (autoUpdate in skills.ts). A plugin installed straight from Git is never updated on its own, so the worker asks
+// Orca itself updates a plugin installed from its community catalog when automatic plugin updates are on: it checks
+// at startup and every 6 hours, and a community release becomes eligible 12 hours after that Orca first sees it. An
+// update that asks for new access or comes from another repository waits for approval. The new worker then
+// refreshes the installed skills (autoUpdate in skills.ts). A plugin installed straight from Git is never updated on its own, so the worker asks
 // GitHub for the latest release and says how to update. The request carries nothing about the owner.
 import { REPOSITORY } from "./catalog.ts";
 

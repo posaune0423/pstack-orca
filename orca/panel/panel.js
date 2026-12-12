@@ -134,7 +134,7 @@
         h(
           "p",
           { class: "muted" },
-          "Orca installs it on its own, within a day of the release, when you installed the plugin from its catalog. If you installed it from Git, run ",
+          "If you installed the plugin from Orca's catalog and automatic plugin updates are on, Orca installs it on its own, 12 hours after it first sees the release. If you installed it from Git, run ",
           h("code", {}, "orca plugin update posaune0423.pstack-orca"),
           ". Your installed skills follow when the plugin restarts.",
         ),
