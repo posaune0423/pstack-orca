@@ -75,6 +75,26 @@ Deno.test("generated skill links pass while share-only URLs are flagged", () => 
   ]);
 });
 
+Deno.test("generated purpose and schedule links pass while share-only URLs are flagged", () => {
+  const purpose = "See https://example.org/purpose";
+  const guide = "https://example.org/schedule";
+  const scheduled = { ...schedule, prompt: `Read [the guide](${guide}).\n` };
+  const withLinks = { ...expected, purpose, schedules: [scheduled] };
+  const files = fixture();
+  const bot = JSON.parse(files.get(botPath)!);
+  bot.purpose = purpose;
+  bot.schedules[0].prompt = scheduled.prompt;
+  files.set(botPath, JSON.stringify(bot));
+  assert.deepEqual(compareShare(withLinks, files), []);
+
+  bot.schedules[0].prompt += `\n${guide}?share-only=true\n`;
+  files.set(botPath, JSON.stringify(bot));
+  assert.deepEqual(compareShare(withLinks, files), [
+    botPath + " URL",
+    "bot.json schedules",
+  ]);
+});
+
 Deno.test("a declared connector is optional and schedules may omit timezone or use UTC", () => {
   const files = fixture();
   const bot = JSON.parse(files.get(botPath)!);
