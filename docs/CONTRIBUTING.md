@@ -53,7 +53,7 @@ The wording check allows Cursor references where Tinkabot builds a Cursor plugin
 
 | Source | Repository | Pinned commit | Files | License | Kept in |
 | --- | --- | --- | --- | --- | --- |
-| pstack 0.15.51 | [cursor/plugins](https://github.com/cursor/plugins), `pstack/` | [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb) | 643 | MIT | [`vendor/pstack/`](../vendor/pstack/) |
+| pstack 0.15.51 | [cursor/plugins](https://github.com/cursor/plugins), `pstack/` | [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb) | 200 | MIT | [`vendor/pstack/`](../vendor/pstack/) |
 | how | [poteto/how](https://github.com/poteto/how) | [`b1ef429`](https://github.com/poteto/how/commit/b1ef42969ea7a2bb50aa26c2480274828a0385e7) | 8 | MIT | [`vendor/lauren/how/`](../vendor/lauren/how/) |
 | brainmaxxing | [poteto/brainmaxxing](https://github.com/poteto/brainmaxxing) | [`ec4d8e4`](https://github.com/poteto/brainmaxxing/commit/ec4d8e43dee639d6f5d94aed3ca16af7b298ecfc) | 35 | MIT | [`vendor/lauren/brainmaxxing/`](../vendor/lauren/brainmaxxing/) |
 | noodle | [poteto/noodle](https://github.com/poteto/noodle) | [`82d2921`](https://github.com/poteto/noodle/commit/82d2921c52370f23f29086de81ccfb600939c037) | 145 | MIT | [`vendor/lauren/noodle/`](../vendor/lauren/noodle/) |
@@ -152,7 +152,7 @@ git push origin v0.2.0
 Pushing the tag starts [release.yml](../.github/workflows/release.yml). Its first job stops the release when any check fails:
 
 - `deno task release verify` checks that the tag equals the version in `.claude-plugin/plugin.json` and `orca-plugin.json` at the tag, that the tagged commit is on `main`, and that the tag is higher than every earlier `v*` tag.
-- The format, lint, type and test checks from CI, and `deno task check-shares`, which compares each published bot share with the repository.
+- The format, lint, type, test and plugin size checks from CI, and `deno task check-shares`, which compares each published bot share with the repository.
 - `orca plugin validate .`, run with the CLI from the newest Orca Linux package. It reads the manifest and files and never runs plugin code.
 
 The second job publishes:
@@ -179,7 +179,7 @@ One-time setup: give the repository the `orca-plugin` topic so orca.dev finds it
 | Provenance | The panel's **Sources** tab reads the locks in `vendor/` and links each upstream at its pinned commit, and the lock in this repository. |
 | Updates | When the worker starts on a new version, it refreshes what an earlier install wrote. |
 
-Ownership is per file: each copy records the SHA-256 of every file it wrote, and `~/.pstack-orca/.pstack-orca.json` records the links and subagents. A copy with a file the owner added or changed is kept and reported, never replaced or removed. Updates build beside the old entry and swap it in with a rename, so a failure leaves the previous version working. Orca refuses plugin folders that contain symlinks or more than 2,000 files; `tests/orca_plugin_test.ts` checks both.
+Ownership is per file: each copy records the SHA-256 of every file it wrote, and `~/.pstack-orca/.pstack-orca.json` records the links and subagents. A copy with a file the owner added or changed is kept and reported, never replaced or removed. Updates build beside the old entry and swap it in with a rename, so a failure leaves the previous version working. Orca refuses a plugin that contains symlinks, more than 2,000 files and folders together, more than 50 MiB of files, a path over 1,024 bytes or deeper than 64 folders. `deno task plugin-size` counts the committed tree with `git ls-tree -r -t`, as Orca does when it installs from Git, and fails past a limit; CI runs it on every push and pull request, writes the table to the job summary and, on a pull request, shows the change against the base branch. To stay under the entry limit, the upstream snapshot omits statechart's own tests and fixtures (`skills/statechart/scripts/test/`), which agents never run.
 
 The avatars are grok.com's own: `vendor/grok-bot-motion/` keeps its module factories and styles verbatim, and `port.js` replaces only the React parts. They are xAI's work, outside this package's MIT license; read its [NOTICE](../vendor/grok-bot-motion/NOTICE.md) before changing them. `deno task sync-grok-bot-motion` copies them again from a public marketplace page, and `deno task verify-grok-bot-motion` checks frame by frame that the port draws what grok.com's component draws. Both need Google Chrome.
 
@@ -195,7 +195,7 @@ To try a change, run `orca plugin validate .` from a clean checkout, because an 
 
 ## What the checks cover
 
-On every pull request and push to `main`, CI runs `deno task fmt --check`, `deno task lint`, `deno task check` and `deno task test` on Deno 2.9. The `check` task type-checks the scripts and tests, then compares generated files with the build output.
+On every pull request and push to `main`, CI runs `deno task fmt --check`, `deno task lint`, `deno task check`, `deno task test` and `deno task plugin-size` on Deno 2.9. The `check` task type-checks the scripts and tests, then compares generated files with the build output.
 
 The tests drive the commands against temporary folders: installing for all four agents, refusing to replace an existing skill, model validation, bot installs that keep Orca's files and memory, automation plans that stay disabled and are not created twice, and the sync against local Git repositories. They also check relative link targets in hand-written documents, which skills carry `disable-model-invocation`, which words a bot's files may use, and what the top level may contain. The link check does not fetch external URLs or validate heading anchors.
 

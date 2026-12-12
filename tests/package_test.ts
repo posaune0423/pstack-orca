@@ -71,7 +71,7 @@ Deno.test("vendor tree locks cover every file and exact upstream bytes", () =>
         }
       }
     }
-    assert(count > 100);
+    assert(count > 50);
     assert.deepEqual(
       Deno.readFileSync(join(ROOT, "LICENSE")),
       Deno.readFileSync(join(SOURCE, "LICENSE")),

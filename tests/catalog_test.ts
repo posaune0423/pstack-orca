@@ -376,7 +376,7 @@ Deno.test("generated skills agents and bots have no host-specific upstream wordi
       }
     }
   }
-  assert(checked > 500);
+  assert(checked > 200);
 });
 Deno.test("snapshot bytes sort directory components and normalize CRLF", () =>
   temp((root) => {

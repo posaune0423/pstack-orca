@@ -13,6 +13,14 @@ import {
 } from "../orca/skills.ts";
 import { bots, describeBots } from "../orca/bots.ts";
 import { MOTION_LOCK } from "../scripts/sync_grok_bot_motion.ts";
+import {
+  LIMITS,
+  measure,
+  problems,
+  report,
+  treeEntries,
+  workingEntries,
+} from "../scripts/plugin_size.ts";
 import { sha256 } from "../scripts/sync_grok_bots.ts";
 import { encode } from "../scripts/package.ts";
 import { pathToFileURL } from "node:url";
@@ -385,5 +393,39 @@ Deno.test("orca plugin manifest matches the package and Orca's content rules", (
     [],
     "Orca refuses symlinks in a plugin",
   );
-  assert(tracked.length < 2000, "Orca loads at most 2,000 files");
+  assert.deepEqual(
+    problems(measure(workingEntries(), "working tree")),
+    [],
+    "within Orca's plugin limits",
+  );
 });
+
+Deno.test("plugin size counts files and folders the way Orca does", () =>
+  temp((d) => {
+    command("git", ["init", "-q"], d);
+    save(join(d, "a/b/c.txt"), "12345");
+    save(join(d, "top.md"), "x");
+    command("git", ["add", "-A"], d);
+    command("git", [
+      "-c",
+      "user.name=t",
+      "-c",
+      "user.email=t@t",
+      "commit",
+      "-qm",
+      "t",
+    ], d);
+    const m = measure(treeEntries("HEAD", d), "HEAD");
+    assert.deepEqual([m.entries, m.files, m.folders, m.bytes, m.deepest], [
+      4,
+      2,
+      2,
+      6,
+      3,
+    ]);
+    assert.deepEqual(m.byTop["a/"], { entries: 3, bytes: 5 });
+    assert.equal(measure(workingEntries(d), "w").entries, 4);
+    const over = { ...m, entries: LIMITS.entries + 1, bytes: LIMITS.bytes + 1 };
+    assert.equal(problems(over).length, 2);
+    assert.match(report(m, m), /Files and folders \| 4 /);
+  }));

@@ -15,3 +15,15 @@ jobs:
       - run: deno task lint
       - run: deno task check
       - run: deno task test
+      # Counts the plugin as Orca does when it installs this commit, writes the table to the job summary, and
+      # fails past Orca's limits. Pull requests also show the change against their base branch.
+      - name: Measure the Orca plugin
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            git fetch --quiet --depth=1 origin "$BASE_REF"
+            deno task plugin-size --base FETCH_HEAD
+          else
+            deno task plugin-size
+          fi

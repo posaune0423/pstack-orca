@@ -28,6 +28,7 @@ jobs:
       - run: deno task check
       - run: deno task test
       - run: deno task check-shares
+      - run: deno task plugin-size
       - uses: actions/setup-node@v4
         with:
           node-version: 24
