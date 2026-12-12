@@ -58,6 +58,43 @@ Deno.test("a repinned portable link and Orca's folded skill description match", 
   assert.deepEqual(compareShare(expected, fixture()), []);
 });
 
+Deno.test("generated skill links pass while share-only URLs are flagged", () => {
+  const guide = "https://code.claude.com/docs/en/plugins/create";
+  const link = `\n[Plugin guide](${guide})\n`;
+  const files = fixture();
+  const installed = new Map(expected.files);
+  installed.set(skillPath, installed.get(skillPath) + link);
+  files.set(skillPath, files.get(skillPath) + link);
+  const withGuide = { ...expected, files: installed };
+  assert.deepEqual(compareShare(withGuide, files), []);
+
+  files.set(skillPath, files.get(skillPath) + `\n${guide}?share-only=true\n`);
+  assert.deepEqual(compareShare(withGuide, files), [
+    skillPath + " URL",
+    skillPath + " body",
+  ]);
+});
+
+Deno.test("generated purpose and schedule links pass while share-only URLs are flagged", () => {
+  const purpose = "See https://example.org/purpose";
+  const guide = "https://example.org/schedule";
+  const scheduled = { ...schedule, prompt: `Read [the guide](${guide}).\n` };
+  const withLinks = { ...expected, purpose, schedules: [scheduled] };
+  const files = fixture();
+  const bot = JSON.parse(files.get(botPath)!);
+  bot.purpose = purpose;
+  bot.schedules[0].prompt = scheduled.prompt;
+  files.set(botPath, JSON.stringify(bot));
+  assert.deepEqual(compareShare(withLinks, files), []);
+
+  bot.schedules[0].prompt += `\n${guide}?share-only=true\n`;
+  files.set(botPath, JSON.stringify(bot));
+  assert.deepEqual(compareShare(withLinks, files), [
+    botPath + " URL",
+    "bot.json schedules",
+  ]);
+});
+
 Deno.test("a declared connector is optional and schedules may omit timezone or use UTC", () => {
   const files = fixture();
   const bot = JSON.parse(files.get(botPath)!);
@@ -73,7 +110,7 @@ Deno.test("a declared connector is optional and schedules may omit timezone or u
   assert(diff.includes("bot.json connectors (github)"));
 });
 
-Deno.test("only original URLs and repository links pass the local data check", () => {
+Deno.test("original and repository links pass while share-only URLs and home paths are flagged", () => {
   for (
     const [body, issue] of [
       ["https://example.org/help", ""],
@@ -84,13 +121,12 @@ Deno.test("only original URLs and repository links pass the local data check", (
       ["file:///Users/example/file", "home path"],
     ]
   ) {
-    // Even identical rendered and published text must pass the independent URL check.
     const files = fixture(), installed = new Map(expected.files);
     files.set("SOUL.md", body);
-    installed.set("SOUL.md", body);
+    if (issue === "home path") installed.set("SOUL.md", body);
     const diff = compareShare({ ...expected, files: installed }, files);
     if (issue) assert(diff.some((d) => d.includes(issue)), body);
-    else assert.deepEqual(diff, []);
+    else assert.deepEqual(diff, ["SOUL.md"]);
   }
 });
 
