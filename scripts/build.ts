@@ -302,14 +302,15 @@ function manifests() {
 }
 // The Orca plugin's manifest. Orca refuses unknown keys, so only fields from its manifest reference belong here.
 function orcaManifest(version: string) {
+  const name = "pstack for Orca";
   return {
     manifestVersion: 2,
     execution: "trusted-worker",
     id: "pstack-orca",
-    name: "Unofficial pstack for Orca",
+    name,
     version,
     description:
-      "Unofficial port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Includes copy links for bot templates.",
+      "Port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Includes copy links for bot templates.",
     author: { name: "posaune0423", url: "https://github.com/posaune0423" },
     repository: "https://github.com/posaune0423/pstack-orca",
     homepage: "https://github.com/posaune0423/pstack-orca",
@@ -318,7 +319,7 @@ function orcaManifest(version: string) {
     cover: {
       path: "docs/assets/orca/cover.png",
       alt:
-        "Unofficial pstack for Orca icon and title beside the Bots tab showing colored bot template tiles.",
+        `${name} icon and title beside the Bots tab showing colored bot template tiles.`,
     },
     screenshots: [
       {
@@ -355,7 +356,7 @@ function orcaManifest(version: string) {
     contributes: {
       panels: [{
         id: "pstack-orca",
-        title: "pstack-orca",
+        title: name,
         icon: "package",
         entry: "orca/panel/index.html",
       }],

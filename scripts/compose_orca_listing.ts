@@ -48,7 +48,6 @@ try {
             #263246, #161b24 47%, #101319 75%); }
         .identity { justify-self: start; }
         .identity img { width: 150px; margin-bottom: 44px; }
-        .identity p { color: #a8c3e0; margin: 0 0 14px; }
         h1 { margin: 0; font-size: 100px; font-weight: 700;
           letter-spacing: -.04em; line-height: .99; }
         .cover .panel img { margin-top: -235px; }
@@ -73,7 +72,7 @@ try {
     await render(
       "cover",
       `<main class="cover"><div class="identity"><img src="${icon}">
-      <p>Unofficial</p><h1>pstack<br>for Orca</h1></div>
+      <h1>pstack<br>for Orca</h1></div>
       <div class="panel" style="width:844px;height:752px"><img src="${bots}"></div>
     </main>`,
     );

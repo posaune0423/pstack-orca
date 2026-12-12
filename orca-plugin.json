@@ -2,9 +2,9 @@
   "manifestVersion": 2,
   "execution": "trusted-worker",
   "id": "pstack-orca",
-  "name": "Unofficial pstack for Orca",
-  "version": "0.1.3",
-  "description": "Unofficial port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Includes copy links for bot templates.",
+  "name": "pstack for Orca",
+  "version": "0.1.4",
+  "description": "Port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Includes copy links for bot templates.",
   "author": {
     "name": "posaune0423",
     "url": "https://github.com/posaune0423"
@@ -15,7 +15,7 @@
   "icon": "docs/assets/plugin-icon.png",
   "cover": {
     "path": "docs/assets/orca/cover.png",
-    "alt": "Unofficial pstack for Orca icon and title beside the Bots tab showing colored bot template tiles."
+    "alt": "pstack for Orca icon and title beside the Bots tab showing colored bot template tiles."
   },
   "screenshots": [
     {
@@ -64,7 +64,7 @@
     "panels": [
       {
         "id": "pstack-orca",
-        "title": "pstack-orca",
+        "title": "pstack for Orca",
         "icon": "package",
         "entry": "orca/panel/index.html"
       }
