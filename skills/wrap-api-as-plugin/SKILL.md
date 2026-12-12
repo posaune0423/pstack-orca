@@ -1,8 +1,8 @@
 ---
 name: wrap-api-as-plugin
 description: >-
-  Use when wrapping an HTTP API, OpenAPI/spec, or "wrap X" into a Cursor/Agent
-  Plugin (MCP + skills). Prefer before scaffolding files.
+  Wrap an HTTP API or OpenAPI spec as a Claude Code or Codex plugin with MCP
+  tools and skills. Use before scaffolding.
 ---
 
 Before following this file, read [the runtime adapter](../../docs/harness/runtime.md). Apply its mappings to host-specific tools, models and paths; retain the remaining workflow. If the Skills CLI copy lacks a package file, resolve it from this skill's original path in the source checkout or GitHub commit recorded in the project's `skills-lock.json`.
@@ -14,20 +14,18 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 Name the domain type before any files. One line, e.g. `FxQuote = { amount, base, date, rates }` or `PokemonSummary = { id, name, height, weight, types }`.
 Organize tools around that shape, not around whatever the upstream JSON dumps.
 
-## Choose format
+## Choose the host and package format
 
-- **Default: Agent Plugin** at repo root: `plugin.json` (`$schema` https://agent-plugins.org/schemas/1.0.0/plugin.schema.json), optional `mcp.json`, `skills/<name>/SKILL.md`.
-- **Cursor Plugin** (`.cursor-plugin/plugin.json`) only when you need rules, hooks, agents, or commands.
-
-Docs: https://cursor.com/docs/plugins and https://cursor.com/docs/reference/plugins
+- Claude Code uses `.claude-plugin/plugin.json` and, when needed, a root `.mcp.json`. Add agents, hooks, or commands only when the workflow needs them. See the [Claude Code manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference).
+- Codex uses portable Agent Plugins by default. Put the schema-bearing `plugin.json` at the root and add `mcp.json` for MCP. For an existing compatibility package, use `.codex-plugin/plugin.json` and `.mcp.json`. See [Package your plugin](https://developers.openai.com/plugins/build/plugins).
 
 ## Scaffold (smallest)
 
-1. Create the selected manifest with `name`, `description`, `version` and `author`. Use `plugin.json` at the root for Agent Plugins and `.cursor-plugin/plugin.json` for Cursor Plugins.
-2. If MCP: `mcp.json` with matching Agent Plugins `$schema`, stdio server, `cwd: "${PLUGIN_ROOT}"`, `command`/`args` to the server entry.
-3. One thin skill whose description says **when** to call the tools. Never invent API data in the skill.
-4. Public no-auth HTTP: zero-dep stdio MCP (hand-rolled JSON-RPC + `fetch`) until an SDK earns its install.
-5. Auth APIs: use the selected client’s documented secret configuration and verify authenticated access locally. Never commit keys.
+1. Give the chosen manifest a stable kebab-case `name`, a description, a version, and an author in the host's documented format.
+2. Configure MCP in the chosen host's format. For stdio, point `command` and `args` at the bundled server. Resolve packaged paths with `${CLAUDE_PLUGIN_ROOT}` in Claude Code and `${PLUGIN_ROOT}` in Codex's portable MCP config. Portable `mcp.json` requires its own schema and transport type.
+3. Add one thin skill at `skills/<name>/SKILL.md`. Its description says when to call the tools. Never invent API data in the skill.
+4. For a public no-auth HTTP API, start with a small stdio MCP server using JSON-RPC and `fetch`. Add an SDK when the implementation needs it.
+5. For authenticated APIs, use the selected client's documented secret configuration. Verify authenticated access locally. Keep secret values outside the package.
 
 ## Repo work
 
@@ -35,7 +33,7 @@ Non-trivial repo edits go to an authorized Orca worker. Do not clone product mon
 
 ## Prove + publish
 
-Run prove-plugin-local. When the owner wants it listed, run publish-plugin: ask once if they work at the company/service — yes (or they insist) → Marketplace, no/unsure → cursor.directory. Trust the answer; the approve gate still blocks submit.
+Run `prove-plugin-local`. When the owner asks to list the plugin, use `publish-plugin` to choose the host's distribution route and obtain approval.
 
 ## Do not
 

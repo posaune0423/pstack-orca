@@ -1,8 +1,8 @@
 ---
 name: transcript-healthcheck
 description: >-
-  Use when auditing Grok Bot fleet transcripts for user friction, proposing new
-  skills/bots/routines from repeated corrections, or running the standing
+  Use when auditing Orca bot transcripts for user friction, proposing new
+  skills, bots, or automations from repeated corrections, or running the standing
   transcript-healthcheck routine.
 ---
 

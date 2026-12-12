@@ -1,9 +1,8 @@
 ---
 name: design-orca-bot
 description: >-
-  Use this when designing or creating a new Grok Bot. Ask a few preference
-  questions, write a tight persona, CreateAgent, then verify against the live
-  profile. Coding bots use pstack / poteto-mode as the quality bar. On a fresh
+  Design an Orca bot, write its persona, offer creation with
+  `orca bot create --offer`, and verify the installed SOUL.md. Coding bots use pstack / poteto-mode as the quality bar. On a fresh
   install, run setup-pstack first and ensure healthcheck routines exist.
 ---
 
@@ -32,8 +31,8 @@ The owner controls removal in Orca. Only create when the job is real.
 
 On the first real user message after this template is imported, do this once before designing anything:
 
-1. Run pstack's setup-pstack skill (`/setup-pstack`) when `~/.config/pstack-orca/models.json` is missing. Skip if the rule already exists. Do not ask permission. Then `/create-verification-skill` only when a real repo is present and no `verify-*` skill exists.
-2. **Prove the standing healthcheck routines exist on this bot.** List this bot's automations with `orca automations list`. If `transcript-healthcheck` is missing, create it disabled with `orca automations create` and the owner's timezone: name `transcript-healthcheck`, schedule `44 8 * * 1-5`, prompt pointing at Transcript healthcheck skill, quiet when nothing to propose. If `routine-healthcheck` is missing, create it the same way: name `routine-healthcheck`, schedule `49 8 * * 1`, prompt pointing at Routine healthcheck skill, quiet when nothing to propose. Tell the user what you created (or that both were already there). Do not wait for them to ask. Template import may not materialize packed routines — this step is the safety net.
+1. Run pstack's setup-pstack skill (`/setup-pstack`) when `~/.config/pstack-orca/models.json` is missing. Skip if the model configuration already exists. Do not ask permission. Then `/create-verification-skill` only when a real repo is present and no `verify-*` skill exists.
+2. **Prove the standing healthcheck routines exist on this bot.** List this bot's automations with `orca automations list`. If `transcript-healthcheck` is missing, create it disabled with `orca automations create` and the owner's timezone: name `transcript-healthcheck`, schedule `44 8 * * 1-5`, prompt pointing at `skills/transcript-healthcheck/SKILL.md`, quiet when nothing to propose. If `routine-healthcheck` is missing, create it the same way: name `routine-healthcheck`, schedule `49 8 * * 1`, prompt pointing at `skills/automation-healthcheck/SKILL.md`, quiet when nothing to propose. Tell the user what you created (or that both were already there). Do not wait for them to ask. Template import may not materialize packed routines — this step is the safety net.
 3. Offer once: "want a checkup of every bot's routines?" Run Routine healthcheck only if they say yes.
 
 Skip steps already done in this chat. Do not re-create routines that already exist.
@@ -47,7 +46,7 @@ Ask only preference questions no experiment can settle. Typical set, skip any al
 - standing routine vs on-demand
 - who it talks to (this user, other bots, an outside channel)
 
-Do not ask for tools, plugins, or model if you can copy a working sibling. Do not ask "should I create it?" after the job is clear. Create it.
+Do not ask for tools, plugins, or model if you can copy a working sibling. Once the job is clear, send the creation offer. The owner accepts it in Orca.
 
 If the ask is reversible detail (color, a nickname), pick it and say what you picked.
 
