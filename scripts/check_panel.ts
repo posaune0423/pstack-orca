@@ -3,6 +3,8 @@
 // a stand-in for Orca's `window.orca` and theme variables. It fails when:
 //   - at any of several sidebar widths, anything sticks out of its box (a button past its card, a row past its
 //     list) or the page scrolls sideways;
+//   - an icon does not sit on the middle of its label's capitals (within a quarter pixel), or a button with an icon
+//     and text does not wrap them in span.icon and span.label;
 //   - typing in the skill search does not keep what was typed, or does not filter;
 //   - a failed first request leaves the panel loading, without an error and a way to retry.
 //   deno task check-panel            # needs Google Chrome
@@ -59,6 +61,45 @@ function overflowing() {
         `${label(e)} sticks out of ${label(box)} by ${
           Math.round(Math.max(b.left - a.left, a.right - b.right))
         }px`,
+      );
+    }
+  }
+  // An icon sits on the middle of its label's capital letters, the line the eye reads, rather than on the middle
+  // of the label's box: where the glyphs sit inside a line box depends on the font's ascent and descent.
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  for (const button of document.querySelectorAll("#app .btn")) {
+    const icon = button.querySelector("svg"),
+      text = button.querySelector(".label");
+    // An icon-only button has nothing to line up with.
+    if (!icon || !(button.textContent ?? "").trim()) continue;
+    if (!icon.parentElement?.classList.contains("icon") || !text) {
+      out.push(
+        `${
+          label(button)
+        }: its icon must be in a span.icon and its text in a span.label`,
+      );
+      continue;
+    }
+    const a = icon.getBoundingClientRect(), b = text.getBoundingClientRect();
+    if (!a.height || !b.height) continue;
+    // The drawn strokes, not the 24-unit box: some icons do not fill their box evenly.
+    const art = (icon as SVGSVGElement).getBBox(),
+      scale = a.height / 24;
+    const iconMiddle = a.top + (art.y + art.height / 2) * scale;
+    // An empty inline-block's bottom edge sits on the baseline, whatever the label's box and line height are.
+    const probe = document.createElement("span");
+    probe.style.cssText = "display:inline-block;width:0;height:0";
+    text.prepend(probe);
+    const baseline = probe.getBoundingClientRect().bottom;
+    probe.remove();
+    ctx.font = getComputedStyle(text).font;
+    const caps = baseline - ctx.measureText("H").actualBoundingBoxAscent / 2;
+    const off = iconMiddle - caps;
+    if (Math.abs(off) > 0.25) {
+      out.push(
+        `${label(button)}: icon sits ${
+          off.toFixed(1)
+        }px off the middle of its label's capitals`,
       );
     }
   }

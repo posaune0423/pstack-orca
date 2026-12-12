@@ -16,7 +16,7 @@
       '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5v-15Z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/>',
     agent:
       '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01"/>',
-    external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/>',
+    external: '<path d="M14 4.5h6v6M20 4.5l-9 9M18 14.5v5H5V6.5h5"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     github:
       '<path d="M9 19c-4 1.5-4-2-6-2.5m12 4.5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
@@ -225,18 +225,27 @@
       h(
         "div",
         { class: "install-actions" },
-        h("button", {
-          class: "btn primary",
-          type: "button",
-          disabled: busy,
-          onclick: () => request("install"),
-        }, h("span", { class: "icon", html: icon("download") }), busy
-          ? "Working…"
-          : !count
-          ? "Install skills"
-          : stale
-          ? "Update skills"
-          : "Reinstall"),
+        h(
+          "button",
+          {
+            class: "btn primary",
+            type: "button",
+            disabled: busy,
+            onclick: () => request("install"),
+          },
+          h("span", { class: "icon", html: icon("download") }),
+          h(
+            "span",
+            { class: "label" },
+            busy
+              ? "Working…"
+              : !count
+              ? "Install skills"
+              : stale
+              ? "Update skills"
+              : "Reinstall",
+          ),
+        ),
       ),
       h(
         "p",
@@ -255,7 +264,11 @@
         )
         : null,
       notice
-        ? h("div", { class: `notice${notice.error ? " error" : ""}` }, notice.text)
+        ? h(
+          "div",
+          { class: `notice${notice.error ? " error" : ""}` },
+          notice.text,
+        )
         : null,
     );
   }
@@ -276,7 +289,9 @@
       !q || s.name.includes(q) || s.description.toLowerCase().includes(q)
     );
     const list = h("div", { class: "list" }, rows(shown, "book"));
-    if (!shown.length) list.append(h("div", { class: "empty" }, "No skill matches."));
+    if (!shown.length) {
+      list.append(h("div", { class: "empty" }, "No skill matches."));
+    }
     return list;
   }
 
@@ -410,7 +425,11 @@
                     h("span", { class: "short" }, "Copy"),
                   ),
                 )
-                : h("button", { class: "btn small", disabled: true }, "Coming soon"),
+                : h(
+                  "button",
+                  { class: "btn small", disabled: true },
+                  "Coming soon",
+                ),
               h("button", {
                 class: "btn small ghost square",
                 type: "button",

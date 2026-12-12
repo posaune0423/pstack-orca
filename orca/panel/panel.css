@@ -149,17 +149,23 @@ h1 {
   color: var(--orca-destructive);
 }
 .btn svg {
+  display: block;
   width: 14px;
   height: 14px;
 }
 /* A button may shrink: its label truncates, its icon keeps its size. */
 .btn .icon {
-  display: inline-flex;
+  display: flex;
   flex: 0 0 auto;
 }
+/* The label's box is trimmed to its capitals, so the button centres the icon on the line the eye reads rather than
+   on a line box whose glyphs sit wherever the font's ascent and descent put them. It clips only sideways, so
+   descenders still show. */
 .btn .label {
   min-width: 0;
-  overflow: hidden;
+  text-box: trim-both cap alphabetic;
+  overflow-x: clip;
+  overflow-y: visible;
   text-overflow: ellipsis;
 }
 .btn.square {
@@ -381,20 +387,24 @@ h1 {
   background-color: var(--orca-card);
   background-image:
     radial-gradient(
-      130% 110% at 12% 0%,
-      color-mix(in oklab, light-dark(var(--tile-0), var(--tile-1)) 14%, transparent),
-      transparent 75%
-    ),
+    130% 110% at 12% 0%,
+    color-mix(in oklab, light-dark(var(--tile-0), var(--tile-1)) 14%,
+    transparent),
+    transparent 75%
+  ),
     radial-gradient(
-      120% 100% at 92% 100%,
-      color-mix(in oklab, light-dark(var(--tile-2), var(--tile-3)) 9%, transparent),
-      transparent 75%
-    ),
+    120% 100% at 92% 100%,
+    color-mix(in oklab, light-dark(var(--tile-2), var(--tile-3)) 9%,
+    transparent),
+    transparent 75%
+  ),
     linear-gradient(
-      140deg,
-      color-mix(in oklab, light-dark(var(--tile-0), var(--tile-1)) 13%, transparent),
-      color-mix(in oklab, light-dark(var(--tile-2), var(--tile-3)) 10%, transparent)
-    );
+    140deg,
+    color-mix(in oklab, light-dark(var(--tile-0), var(--tile-1)) 13%,
+    transparent),
+    color-mix(in oklab, light-dark(var(--tile-2), var(--tile-3)) 10%,
+    transparent)
+  );
 }
 .tile.plain {
   background-image: none;
