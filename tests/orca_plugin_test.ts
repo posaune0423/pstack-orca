@@ -43,7 +43,7 @@ function fixture(d: string, version = "1.0.0") {
   save(join(root, "skills/beta/SKILL.md"), "beta");
   save(join(root, "docs/runtime.md"), "adapter");
   save(join(root, "agents/helper.md"), "See [docs](../docs/runtime.md).");
-  Deno.mkdirSync(join(home, ".grok"), { recursive: true });
+  Deno.mkdirSync(join(home, ".gemini"), { recursive: true });
   Deno.mkdirSync(join(home, ".claude"), { recursive: true });
   return { root, home };
 }
@@ -99,6 +99,8 @@ const lib = (home: string, version = "1.0.0") =>
 Deno.test("orca plugin installs the library, skill copies, links and subagents", () =>
   temp((d) => {
     const { root, home } = fixture(d);
+    Deno.mkdirSync(join(home, ".grok"));
+    Deno.mkdirSync(join(home, ".cursor"));
     const report = install({ root, home });
     assert.deepEqual(report.added, ["alpha", "beta"]);
     const library = lib(home);
@@ -114,8 +116,12 @@ Deno.test("orca plugin installs the library, skill copies, links and subagents",
     );
     assert.equal(text(join(alpha, "scripts/run.sh")), "echo");
     assert(gone(join(alpha, "__pycache__")));
-    assert.equal(Deno.realPathSync(join(home, ".grok/skills/alpha")), alpha);
-    assert(gone(join(home, ".gemini")), "absent agents get no folder");
+    assert.equal(
+      Deno.realPathSync(join(home, ".gemini/config/skills/alpha")),
+      alpha,
+    );
+    assert(gone(join(home, ".grok/skills")), "no Grok-specific install");
+    assert(gone(join(home, ".cursor/skills")), "no Cursor-specific install");
     assert.equal(
       text(join(home, ".claude/agents/helper.md")),
       `See [docs](${library}/docs/runtime.md).`,
@@ -130,14 +136,17 @@ Deno.test("orca plugin never replaces or removes what it did not write", () =>
   temp((d) => {
     const { root, home } = fixture(d);
     save(join(home, ".agents/skills/alpha/SKILL.md"), "mine");
-    save(join(home, ".grok/skills/beta/SKILL.md"), "mine too");
+    save(join(home, ".gemini/config/skills/beta/SKILL.md"), "mine too");
     save(join(home, ".claude/agents/helper.md"), "my agent");
     const report = install({ root, home });
     assert.deepEqual(report.added, ["beta"]);
     assert.equal(report.skipped.length, 3);
     uninstall({ root, home });
     assert.equal(text(join(home, ".agents/skills/alpha/SKILL.md")), "mine");
-    assert.equal(text(join(home, ".grok/skills/beta/SKILL.md")), "mine too");
+    assert.equal(
+      text(join(home, ".gemini/config/skills/beta/SKILL.md")),
+      "mine too",
+    );
     assert.equal(text(join(home, ".claude/agents/helper.md")), "my agent");
     assert(gone(join(home, ".agents/skills/beta")));
     assert(gone(join(home, ".pstack-orca")));
@@ -469,16 +478,18 @@ Deno.test("orca plugin keeps the library a linked subagent uses", () =>
 Deno.test("orca plugin removes only the links it created", () =>
   temp((d) => {
     const { root, home } = fixture(d);
-    Deno.mkdirSync(join(home, ".grok/skills"), { recursive: true });
+    Deno.mkdirSync(join(home, ".gemini/config/skills"), { recursive: true });
     Deno.symlinkSync(
       join(home, ".agents/skills/alpha"),
-      join(home, ".grok/skills/alpha"),
+      join(home, ".gemini/config/skills/alpha"),
     );
     const report = install({ root, home });
-    assert.deepEqual(report.linked, [join(home, ".grok/skills/beta")]);
+    assert.deepEqual(report.linked, [join(home, ".gemini/config/skills/beta")]);
     uninstall({ root, home });
-    assert(Deno.lstatSync(join(home, ".grok/skills/alpha")).isSymlink);
-    assert(gone(join(home, ".grok/skills/beta")));
+    assert(
+      Deno.lstatSync(join(home, ".gemini/config/skills/alpha")).isSymlink,
+    );
+    assert(gone(join(home, ".gemini/config/skills/beta")));
   }));
 
 Deno.test("orca plugin tracks copies through a linked shared skills folder", () =>
@@ -507,7 +518,7 @@ Deno.test("orca plugin dry run writes nothing and uninstall removes everything",
     assert.equal(uninstall({ root, home }).removed.length, planned);
     for (
       const p of [
-        ".grok/skills/alpha",
+        ".gemini/config/skills/alpha",
         ".agents/skills/alpha",
         ".claude/agents/helper.md",
         ".pstack-orca",
@@ -524,7 +535,7 @@ Deno.test("orca plugin refreshes what an older version installed", () =>
     save(join(root, "orca-plugin.json"), JSON.stringify({ version: "1.1.0" }));
     save(join(root, "docs/runtime.md"), "adapter 1.1");
     save(join(root, "skills/gamma/SKILL.md"), "new");
-    Deno.removeSync(join(home, ".grok/skills/alpha"));
+    Deno.removeSync(join(home, ".gemini/config/skills/alpha"));
     Deno.removeSync(join(home, ".claude/agents/helper.md"));
     const report = autoUpdate({ root, home });
     assert.deepEqual(report?.updated, ["alpha"]);
@@ -542,7 +553,7 @@ Deno.test("orca plugin refreshes what an older version installed", () =>
     const s = status({ root, home });
     assert.equal(s.libraryVersion, "1.1.0");
     assert.deepEqual(s.missing, ["beta", "gamma"]);
-    assert.match(describe(s), /grok: 0 links/);
+    assert.match(describe(s), /antigravity: 0 links/);
   }));
 
 Deno.test("orca plugin brings new skills to an owner who installed them all", () =>

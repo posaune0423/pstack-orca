@@ -57,12 +57,12 @@ export function bots(root = ROOT): Bot[] {
       const listed = lock.find((entry) => entry.name === id);
       const original = listed?.slug
         ? {
-          label: "Grok marketplace",
+          label: "Published bot template",
           url: `https://grok.com/marketplace/bots/${listed.slug}`,
         }
         : listed
         ? {
-          label: "Published recipe",
+          label: "Published bot template",
           url: `${REPOSITORY}/blob/main/vendor/grok-bots/${id}.json`,
         }
         : {
@@ -83,7 +83,7 @@ export function bots(root = ROOT): Bot[] {
 
 export function describeBots(list: Bot[]): string {
   return [
-    "Open a link to copy that bot into Orca with its instructions and skills.",
+    "Open a link to copy a bot into Orca with its instructions and skills.",
     ...list.map((bot) =>
       `${bot.name}: ${bot.summary}\n  ${bot.copy ?? "No copy link yet"}`
     ),

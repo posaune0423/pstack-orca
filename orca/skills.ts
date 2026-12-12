@@ -1,10 +1,10 @@
-// Places this package on the machine for every coding agent Orca runs.
+// Places this package on the machine for Claude Code, Codex, Gemini CLI, and Antigravity.
 //
 // - The library, ~/.pstack-orca/versions/<version>, holds one full copy of the package. Skills link to shared files
 //   such as docs/harness/runtime.md by relative paths and run scripts/pstack.ts, which only work inside a full tree.
 // - Each skill is copied into ~/.agents/skills, the shared folder Orca's own skill installer uses for Claude Code,
-//   Codex, Cursor and Gemini CLI. Links that leave the skill folder are rewritten to absolute library paths.
-// - Agents whose skills folder is elsewhere (Antigravity, Grok) get a link to the shared copy when they are present.
+//   Codex, and Gemini CLI. Links that leave the skill folder are rewritten to absolute library paths.
+// - Antigravity gets a link to the shared copy when its home is present.
 // - Claude Code subagents such as poteto-agent, which poteto-mode delegates to, go to ~/.claude/agents.
 //
 // Ownership is per file. Every copy records the SHA-256 of each file it wrote, and ~/.pstack-orca/.pstack-orca.json
@@ -132,11 +132,6 @@ export function targets(home = homedir()) {
         agent: "antigravity",
         home: join(home, ".gemini"),
         skills: join(home, ".gemini", "config", "skills"),
-      },
-      {
-        agent: "grok",
-        home: join(home, ".grok"),
-        skills: join(home, ".grok", "skills"),
       },
     ],
     subagents: {
@@ -1100,7 +1095,7 @@ export function describe(s: Status): string {
   const changed = s.installed.filter((copy) => copy.changed);
   if (changed.length) {
     lines.push(
-      `Kept as you changed them: ${changed.map((c) => c.name).join(", ")}`,
+      `Kept your edits: ${changed.map((c) => c.name).join(", ")}`,
     );
   }
   if (s.missing.length) lines.push(`Not installed: ${s.missing.join(", ")}`);

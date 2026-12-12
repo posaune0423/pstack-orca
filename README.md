@@ -27,7 +27,7 @@ Ask me which skills and bots I want before installing anything.
 
 ## How it works
 
-Use Lauren Tan’s [pstack](https://github.com/cursor/plugins/tree/main/pstack) when you want your coding agent to follow a workflow, such as reviewing a PR. The skills work on their own. When you want an agent dedicated to one job, copy one of her published bots into [Orca](https://github.com/stablyai/orca). The collection also includes Benny, adapted from pstack’s bug-triage workflows.
+Use Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) when you want your coding agent to follow a workflow, such as reviewing a PR. The skills work on their own. When you want an agent dedicated to one job, copy one of her published bots into [Orca](https://github.com/stablyai/orca). The collection also includes Benny, adapted from pstack's bug-triage workflows.
 
 ## Skills
 
@@ -60,7 +60,7 @@ npx skills add posaune0423/pstack-orca
 | --- | --- | --- |
 | Claude Code or Codex | Use the command above. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
 | Claude Code plugin | Run `/plugin marketplace add posaune0423/pstack-orca` once, then `/plugin install pstack-orca@pstack-orca`. | `/pstack-orca:poteto-mode` |
-| Orca plugin | Find **Unofficial pstack for Orca** in Orca's community plugin catalog, or run `orca plugin install posaune0423.pstack-orca`, and approve it. Then open the **pstack-orca** panel and choose **Install skills**. It installs the skills and Claude Code's `poteto-agent` for every agent Orca runs. With automatic plugin updates on, Orca updates a catalog install by itself, 12 hours after it first sees a release, and the plugin then updates the skills it installed. `orca plugin install posaune0423/pstack-orca` installs from Git instead, which Orca does not update by itself; the panel says when a new release is out. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
+| Orca plugin | Find **Unofficial pstack for Orca** in Orca's community plugin catalog, or run `orca plugin install posaune0423.pstack-orca`, and approve it. Then open the **pstack-orca** panel and choose **Install skills**. This installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. With automatic plugin updates enabled, Orca updates catalog installs automatically 12 hours after seeing a release, and the plugin then updates your installed skills. Running `orca plugin install posaune0423/pstack-orca` installs from Git instead. Orca does not auto-update Git installs, so the panel notifies you when a new release is available. | `/poteto-mode` in Claude Code or `$poteto-mode` in Codex |
 | Google Antigravity | Run `npx skills add posaune0423/pstack-orca --agent antigravity` and select `poteto-mode`. | `/poteto-mode` |
 | Gemini CLI | Run `npx skills add posaune0423/pstack-orca --agent gemini-cli`. | Ask Gemini to activate `poteto-mode`. |
 
@@ -68,7 +68,7 @@ Try asking your agent to use `poteto-mode` to review a pull request.
 
 ## Bots
 
-Choose **Copy in Orca** to install a bot with its instructions and skills. With the Orca plugin installed, the **pstack-orca** panel lists the same links. The table lists the additional tools its recipe calls for.
+Choose **Copy in Orca** to install a bot with its instructions and skills. With the Orca plugin installed, the **pstack-orca** panel lists the same links. The table lists the additional tools each original bot template uses.
 
 <!-- generated:bots -->
 

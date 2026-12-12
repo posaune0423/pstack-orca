@@ -122,11 +122,10 @@ export function sources(root = ROOT): Source[] {
   if (recipes?.length) {
     const fetched = recipes.map((r) => r.fetchedAt ?? "").sort().at(-1) ?? "";
     out.push({
-      name: "Grok bot recipes",
-      detail:
-        `${recipes.length} recipes by Lauren Tan, SHA-256 locked, fetched ${
-          day(fetched)
-        }`,
+      name: "Lauren Tan's published bot templates",
+      detail: `${recipes.length} bot templates, SHA-256 locked, fetched ${
+        day(fetched)
+      }`,
       url: `${REPOSITORY}/tree/main/vendor/grok-bots`,
       path: "vendor/grok-bots.lock.json",
     });
