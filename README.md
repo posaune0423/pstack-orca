@@ -30,7 +30,7 @@ Ask me which skills and bot templates I want before installing anything.
 ## Supported hosts
 
 - **Skills** work in Claude Code, Codex, Gemini CLI, and Antigravity.
-- **Bot templates** run in [Orca](https://github.com/stablyai/orca). Each copy includes its instructions and skills.
+- **Bot templates** are for [Orca](https://github.com/stablyai/orca). Copying a template creates a bot with its instructions and skills.
 
 <a name="install"></a>
 
@@ -38,32 +38,38 @@ Ask me which skills and bot templates I want before installing anything.
 
 ### Orca plugin
 
-1. Find [**Unofficial pstack for Orca**](https://orca.dev/plugins/posaune0423/pstack-orca) in Orca's plugin directory and choose **Open in Orca**. From the CLI, run `orca plugin install posaune0423.pstack-orca`.
-2. Review the requested access and approve the install. If you use the CLI, rerun the approval command it prints.
-3. Open the **pstack-orca** panel. On the **Skills** tab, choose **Install skills**. Claude Code also gets subagents.
-4. Open the **Bots** tab, choose **Copy in Orca** on a bot template, and approve the copy.
+1. Open [**Unofficial pstack for Orca**](https://orca.dev/plugins/posaune0423/pstack-orca) in Orca's plugin directory.
+2. Select **Open in Orca**.
+3. Review the requested access in Orca and approve the installation.
+4. Open the **pstack-orca** panel in Orca's right sidebar. You can also run `orca plugin open posaune0423.pstack-orca`.
+5. On the **Skills** tab, select **Install skills**. The plugin installs skills for Claude Code, Codex, and Gemini CLI. It also links Antigravity skills and installs Claude Code subagents when their respective configuration folders exist.
+6. To add a bot template, switch to the **Bots** tab.
+7. Select **Copy** on a bot template.
+8. Approve the copy in Orca.
 
-With automatic plugin updates enabled, a catalog release becomes eligible for automatic installation 12 hours after Orca first sees it. The plugin then refreshes the skills it installed. If you installed from Git with `orca plugin install posaune0423/pstack-orca`, run `orca plugin update posaune0423.pstack-orca` when the panel shows a new release.
+For steps 1 to 3, you can also run `orca plugin install posaune0423.pstack-orca` and then run the approval command it prints.
+
+With automatic plugin updates enabled, Orca can install an update from its plugin directory 12 hours after it first sees the release. The plugin then refreshes the skills it installed. If you installed from Git with `orca plugin install posaune0423/pstack-orca`, run `orca plugin update posaune0423.pstack-orca` when the panel shows a new release.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/orca/skills.png" />
-  <img src="docs/assets/orca/skills-light.png" width="640" alt="Orca Skills tab with the Install skills button and Claude Code subagents" />
+  <img src="docs/assets/orca/skills-light.png" width="640" alt="pstack-orca panel Skills tab showing the Install skills button and Subagents list" />
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/orca/bots.png" />
-  <img src="docs/assets/orca/bots-light.png" width="640" alt="Orca Bots tab with Copy in Orca buttons on the bot templates" />
+  <img src="docs/assets/orca/bots-light.png" width="640" alt="Orca Bots tab with Copy buttons on the bot templates" />
 </picture>
 
 ### Skills CLI
 
-Run this in your project and select your host and the skills you want.
+Run this command in your project directory, then select your host and the skills you want.
 
 ```sh
 npx skills add posaune0423/pstack-orca
 ```
 
-Use `--agent gemini-cli` to target Gemini CLI or `--agent antigravity` to target Antigravity directly.
+Add `--agent gemini-cli` for Gemini CLI or `--agent antigravity` for Antigravity.
 
 ### Claude Code plugin marketplace
 
@@ -74,23 +80,23 @@ Run these commands inside Claude Code.
 /plugin install pstack-orca@pstack-orca
 ```
 
-### Bot share links
+### Bot template share links
 
-Open **Copy in Orca** next to a [bot template](#bot-templates) and approve the copy in Orca. You can use the share links without installing the plugin.
+Select **Copy in Orca** next to a [bot template](#bot-templates) below, then approve the copy in Orca. You can use the share links without installing the plugin.
 
 ## Usage
 
-Use `/poteto-mode` in Claude Code or Antigravity, `$poteto-mode` in Codex, or ask Gemini CLI to activate `poteto-mode`. If you installed through the Claude Code marketplace, use `/pstack-orca:poteto-mode`.
+Run `/poteto-mode` in Claude Code or Antigravity, or `$poteto-mode` in Codex. In Gemini CLI, ask the agent to activate `poteto-mode`. If you installed through the Claude Code plugin marketplace, run `/pstack-orca:poteto-mode`.
 
-Try asking your agent, “Use poteto-mode to review this pull request.”
+Try asking your agent, "Use poteto-mode to review this pull request."
 
-For bot templates, follow the [setup guide](docs/setup.md) to check what you already have, get links for the copies you want, and configure each approved copy.
+For bot templates, ask your agent to follow the [setup guide](docs/setup.md). The agent checks which bots you already have, sends copy links for the ones you want, and configures each approved copy.
 
 ## Features
 
 ### Skills
 
-Use Lauren Tan's [pstack workflows](https://github.com/cursor/plugins/tree/main/pstack) to plan changes, compare implementations, or review pull requests. The package also includes other skill collections and the workflows bundled with bot templates.
+Use Lauren Tan's [pstack workflows](https://github.com/cursor/plugins/tree/main/pstack) to plan changes, compare implementations, or review pull requests. This package also includes other skill collections and the skills bundled with bot templates.
 
 <!-- generated:skills -->
 
@@ -101,8 +107,8 @@ Use Lauren Tan's [pstack workflows](https://github.com/cursor/plugins/tree/main/
 | Benny's workflows | 3 | Triage and reproduce bug reports. | [`benny-triage-issue-reports`](skills/benny-triage-issue-reports/SKILL.md) |
 | How, standalone | 1 | Trace how a part of a codebase works. | [`how-standalone`](skills/how-standalone/SKILL.md) |
 | Brainmaxxing | 6 | Turn project sessions into reusable notes. | [`brainmaxxing-reflect`](skills/brainmaxxing-reflect/SKILL.md) |
-| Noodle | 36 | Plan and review work with Noodle’s workflows. | [`noodle-plan`](skills/noodle-plan/SKILL.md) |
-| Skills of the bot templates | 15 | Run the individual workflows bundled with bots. | [`samwise-garden`](skills/samwise-garden/SKILL.md) |
+| Noodle | 36 | Plan and review work with Noodle's workflows. | [`noodle-plan`](skills/noodle-plan/SKILL.md) |
+| Bot template skills | 15 | Run the individual skills bundled with bot templates. | [`samwise-garden`](skills/samwise-garden/SKILL.md) |
 | **Total** | **121** |  |  |
 
 <!-- /generated:skills -->
@@ -111,22 +117,22 @@ Use Lauren Tan's [pstack workflows](https://github.com/cursor/plugins/tree/main/
 
 ### Bot templates
 
-Copy one of Lauren Tan's published bot templates or try Benny, which adapts pstack's bug-triage workflows for Orca. The table lists the extra tools each template uses.
+Copy one of Lauren Tan's published bot templates, or try Benny, which adapts pstack's bug-triage workflows for Orca. The **Needs** column lists any extra skills or services a template requires.
 
 <!-- generated:bots -->
 
 | Bot template | What it does | Needs | Install |
 | --- | --- | --- | --- |
-| [benny](bots/benny/) | Triage Slack bug reports and open draft fixes for confirmed bugs. | pstack, Slack | [Copy in Orca](https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5) |
+| [benny](bots/benny/) | Triage Slack bug reports and open draft pull requests for confirmed bugs. | pstack, Slack | [Copy in Orca](https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5) |
 | [bond](bots/bond/) | Complete one confidential task and record where the result went. | None | [Copy in Orca](https://share.orca.dev/bots/share/587ba80cdb9a48f2826cbbfb4cd1d097) |
-| [den](bots/den/) | Relay a parent’s requests to the family’s bots. | None | [Copy in Orca](https://share.orca.dev/bots/share/d8e0ebc608894ebe80b559f930efacd7) |
+| [den](bots/den/) | Relay a parent's requests to the family's bots. | None | [Copy in Orca](https://share.orca.dev/bots/share/d8e0ebc608894ebe80b559f930efacd7) |
 | [dr eggbot](bots/dr-eggbot/) | Design an Orca bot around one job and offer to create it. | pstack | [Copy in Orca](https://share.orca.dev/bots/share/51741787032147d38f9a5d030fb1557e) |
 | [Engineering Lead](bots/engineering-lead/) | Split development work into tasks and follow up on CI and reviews. | None | [Copy in Orca](https://share.orca.dev/bots/share/38f4ad337b404064a5ea295b9880d841) |
 | [foreman](bots/foreman/) | Pick the next steps for a construction business with a backlog. | None | [Copy in Orca](https://share.orca.dev/bots/share/8af282e0abe645b8b2173829c54cf282) |
 | [jobs](bots/jobs/) | Suggest product features and identify what to cut. | None | [Copy in Orca](https://share.orca.dev/bots/share/fa68f9208f5a4210835b985dfe952307) |
 | [koala](bots/koala/) | Plan how to reach developers for the kody.codes launch. | None | [Copy in Orca](https://share.orca.dev/bots/share/574da44fd4bc41d8baacb3d453f318bf) |
 | [loom](bots/loom/) | Read related Gmail threads and draft a reply. | Gmail | [Copy in Orca](https://share.orca.dev/bots/share/d71813e8b7534dffbd7ae1dc77c0089d) |
-| [porshe](bots/porshe/) | Find unpaid invoices and other collectable income in Gmail. | Gmail | [Copy in Orca](https://share.orca.dev/bots/share/1178c17b36b643ab99240753c21ac567) |
+| [porshe](bots/porshe/) | Find unpaid invoices and other collectible income in Gmail. | Gmail | [Copy in Orca](https://share.orca.dev/bots/share/1178c17b36b643ab99240753c21ac567) |
 | [samwise](bots/samwise/) | Find recurring code problems and add checks that catch them. | pstack | [Copy in Orca](https://share.orca.dev/bots/share/41e4c69494c64ff3a8e024e7388fa2aa) |
 | [stank](bots/stank/) | Send a short shower reminder at the chosen time. | None | [Copy in Orca](https://share.orca.dev/bots/share/fec1fe9d7d884e3580d477987efce447) |
 | [tinkabot](bots/tinkabot/) | Turn an API into an agent plugin and verify it locally. | pstack | [Copy in Orca](https://share.orca.dev/bots/share/c3f195ebb93e4e118d532478d8aa4fd9) |
@@ -137,14 +143,14 @@ Copy one of Lauren Tan's published bot templates or try Benny, which adapts psta
 
 ### Automations
 
-Some bot templates include automations. The setup guide shows how to configure triggers and keep imported automations paused until you enable them.
+Some bot templates include automations. The [setup guide](docs/setup.md) explains how to configure triggers and keep imported automations paused until you enable them.
 
 <!-- generated:automations -->
 
-| Automation | Bot | Trigger |
+| Automation | Bot template | Trigger |
 | --- | --- | --- |
-| Triage issue reports | benny | Owner’s choice of channel or schedule |
-| Reproduce confirmed bugs | benny | Owner’s choice of channel or schedule |
+| Triage issue reports | benny | Owner's choice of Slack channel |
+| Reproduce confirmed bugs | benny | Owner's choice of Slack channel |
 | transcript-healthcheck | dr eggbot | `44 8 * * 1-5` (local time) |
 | routine-healthcheck | dr eggbot | `49 8 * * 1` (local time) |
 | Email inbox wake | loom | `webhook.call` |
@@ -176,4 +182,4 @@ See the [contributing guide](docs/CONTRIBUTING.md) for the repository layout, bu
 
 ## License
 
-The package uses the [MIT license](LICENSE). See [credits and upstream licenses](docs/NOTICE.md) for bundled material.
+This package is licensed under the [MIT License](LICENSE). See [credits and upstream licenses](docs/NOTICE.md) for bundled material.

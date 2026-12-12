@@ -30,10 +30,10 @@ For the selected bots:
 
 <!-- generated:automations -->
 
-| Automation | Bot | Trigger |
+| Automation | Bot template | Trigger |
 | --- | --- | --- |
-| Triage issue reports | benny | Owner’s choice of channel or schedule |
-| Reproduce confirmed bugs | benny | Owner’s choice of channel or schedule |
+| Triage issue reports | benny | Owner's choice of Slack channel |
+| Reproduce confirmed bugs | benny | Owner's choice of Slack channel |
 | transcript-healthcheck | dr eggbot | `44 8 * * 1-5` (local time) |
 | routine-healthcheck | dr eggbot | `49 8 * * 1` (local time) |
 | Email inbox wake | loom | `webhook.call` |
