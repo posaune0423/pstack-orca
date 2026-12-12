@@ -102,7 +102,7 @@
           h(
             "p",
             { class: "lede" },
-            "Unofficial port of Lauren Tan's pstack, with engineering skills and single-purpose bots for Orca.",
+            "Unofficial port of Lauren Tan's pstack for Orca, with engineering skills and single-purpose bots.",
           ),
         ),
       ),
@@ -136,15 +136,15 @@
         h(
           "p",
           {},
-          h("strong", {}, `pstack-orca ${update.latest} is out`),
-          ` (this is ${update.current}).`,
+          h("strong", {}, `pstack-orca ${update.latest} is available`),
+          ` (you have ${update.current}).`,
         ),
         h(
           "p",
           { class: "muted" },
-          "If you installed the plugin from Orca's catalog and automatic plugin updates are on, Orca installs it on its own, 12 hours after it first sees the release. If you installed it from Git, run ",
+          "Catalog installs update automatically 12 hours after Orca sees the release, when automatic plugin updates are on. For Git installs, run ",
           h("code", {}, "orca plugin update posaune0423.pstack-orca"),
-          ". Your installed skills follow when the plugin restarts.",
+          ". Installed skills update when the plugin restarts.",
         ),
         h(
           "div",
@@ -158,8 +158,8 @@
   // How the contents track their originals, in one sentence, with the evidence one click away.
   function follows() {
     const pstack = state.sources.find((s) => s.name.startsWith("pstack"));
-    const recipes = state.sources.find(
-      (s) => s.name === "Lauren Tan's published bot recipes",
+    const templates = state.sources.find(
+      (s) => s.name === "Lauren Tan's published bot templates",
     );
     return h(
       "div",
@@ -171,19 +171,20 @@
         h(
           "p",
           {},
-          "Follows the originals: ",
+          "Tracks upstream: ",
           pstack ? `${pstack.name} (${pstack.detail.split(",")[0]})` : "pstack",
-          recipes ? ` and ${recipes.detail.split(",")[0]}.` : ".",
+          templates ? ` and ${templates.detail.split(",")[0]} by Lauren Tan.` : ".",
         ),
         h(
           "p",
           { class: "muted" },
-          "Every file is copied from a pinned commit or a SHA-256-locked recipe, and CI rebuilds the package and checks it against those locks. ",
+          "Every file comes from a pinned commit or a SHA-256-locked template. CI rebuilds the package and verifies it against those locks. ",
           h("button", {
             class: "linkish muted",
             type: "button",
             onclick: () => setTab("sources"),
           }, "See sources"),
+          ".",
         ),
       ),
     );
@@ -293,13 +294,13 @@
         h("code", {}, `/${state.start}`),
         " in Claude Code or ",
         h("code", {}, `$${state.start}`),
-        " in Codex, for example to review a pull request.",
+        " in Codex. For example, ask it to review a pull request.",
       ),
       changed.length
         ? h(
           "div",
           { class: "notice" },
-          `Kept as you changed them: ${changed.map((c) => c.name).join(", ")}`,
+          `Kept your edits: ${changed.map((c) => c.name).join(", ")}`,
         )
         : null,
       notice
@@ -329,7 +330,7 @@
     );
     const list = h("div", { class: "list" }, rows(shown, "book"));
     if (!shown.length) {
-      list.append(h("div", { class: "empty" }, "No skill matches."));
+      list.append(h("div", { class: "empty" }, "No matching skills."));
     }
     return list;
   }
@@ -378,7 +379,7 @@
             type: "button",
             disabled: busy,
             onclick: () => request("uninstall"),
-          }, "Remove from my agents"),
+          }, "Remove skills"),
         )
         : null,
     );
@@ -402,7 +403,7 @@
       h(
         "p",
         { class: "muted", style: { margin: "0 0 12px" } },
-        "Each bot does one job. Copying one brings its instructions and skills into Orca; nothing runs until you set it up.",
+        "Each bot does one job. Copying one adds its instructions and skills to Orca. Nothing runs until you set it up.",
       ),
       h(
         "div",
@@ -449,7 +450,7 @@
                 class: "btn small ghost square",
                 type: "button",
                 title: `Original: ${bot.original.label}`,
-                "aria-label": `Open the original: ${bot.original.label}`,
+                "aria-label": `Open original: ${bot.original.label}`,
                 onclick: () => open(bot.original.url),
                 html: icon("external"),
               }),
@@ -491,7 +492,7 @@
       h(
         "p",
         { class: "fineprint" },
-        "The build regenerates skills/, agents/ and bots/ from vendor/ and fails if any file differs from its lock. Published bot share links are compared with the originals every day. ",
+        "The build regenerates skills/, agents/, and bots/ from vendor/ and fails if any file differs from its lock. CI checks published bot share links against the originals daily. ",
         h("button", {
           class: "linkish",
           type: "button",
@@ -502,7 +503,7 @@
       h(
         "p",
         { class: "fineprint" },
-        "Based on Lauren Tan's MIT-licensed pstack and her published bot recipes.",
+        "Based on Lauren Tan's MIT-licensed pstack and her published bot templates.",
         h("br"),
         "Not affiliated with or endorsed by Lauren Tan or Cursor.",
       ),

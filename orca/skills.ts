@@ -1095,7 +1095,7 @@ export function describe(s: Status): string {
   const changed = s.installed.filter((copy) => copy.changed);
   if (changed.length) {
     lines.push(
-      `Kept as you changed them: ${changed.map((c) => c.name).join(", ")}`,
+      `Kept your edits: ${changed.map((c) => c.name).join(", ")}`,
     );
   }
   if (s.missing.length) lines.push(`Not installed: ${s.missing.join(", ")}`);

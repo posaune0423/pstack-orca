@@ -79,5 +79,5 @@ export async function checkForUpdate(
 // One line for the log and the status bar's tooltip, or null when there is nothing to do.
 export function updateNotice(update: Update): string | null {
   if (!update.available) return null;
-  return `pstack-orca ${update.latest} is out (this is ${update.current}). Orca installs it on its own when the plugin came from its community catalog; otherwise run "orca plugin update ${PLUGIN_KEY}".`;
+  return `pstack-orca ${update.latest} is available (you have ${update.current}). Catalog installs update automatically. For Git installs, run "orca plugin update ${PLUGIN_KEY}".`;
 }

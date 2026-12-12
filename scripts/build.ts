@@ -309,7 +309,7 @@ function orcaManifest(version: string) {
     name: "Unofficial pstack for Orca",
     version,
     description:
-      "Unofficial port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus poteto-agent for Claude Code. Opens copy links for bot templates.",
+      "Unofficial port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Includes copy links for bot templates.",
     author: { name: "posaune0423", url: "https://github.com/posaune0423" },
     repository: "https://github.com/posaune0423/pstack-orca",
     homepage: "https://github.com/posaune0423/pstack-orca",
@@ -318,26 +318,26 @@ function orcaManifest(version: string) {
     cover: {
       path: "docs/assets/orca/cover.png",
       alt:
-        "Unofficial pstack for Orca beside the Bots tab with colored template tiles.",
+        "Unofficial pstack for Orca icon and title beside the Bots tab showing colored bot template tiles.",
     },
     screenshots: [
       {
         name: "bots",
         alt:
-          "The Bots tab shows colored bot tiles, descriptions, and Copy in Orca buttons.",
+          "The Bots tab shows colored bot template tiles, descriptions, and Copy buttons.",
         caption: "Browse bot templates and copy them into Orca.",
       },
       {
         name: "skills",
         alt:
           "The Skills tab shows the Install skills button and the bundled subagents.",
-        caption: "Install the skills and subagents for your coding agent.",
+        caption: "Install skills and Claude Code subagents.",
       },
       {
         name: "sources",
         alt:
           "The Sources tab lists upstream projects, pinned revisions, and lock links.",
-        caption: "See where the skills and bot recipes come from.",
+        caption: "See where the skills and bot templates come from.",
       },
     ].flatMap(({ name, alt, caption }) =>
       (["dark", "light"] as const).map((theme) => ({
