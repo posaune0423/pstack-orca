@@ -1,19 +1,17 @@
 <div align="center">
 
-# pstack-orca
+# pstack for Orca
 
-**Unofficial port of Lauren Tan's pstack with engineering skills and Orca bot templates.**
+**Port of Lauren Tan's pstack with engineering skills and Orca bot templates.**
 
 Not affiliated with or endorsed by Lauren Tan or Cursor.
 
-<img src="docs/assets/hero.svg" width="800" alt="An orca breaching above a stack of sea charts" />
+<img src="docs/assets/hero.svg" width="480" alt="An orca breaching above a stack of sea charts" />
 
 [![CI](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml/badge.svg)](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml)
 [![Package license: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](LICENSE)
 
 [Install](#installation) · [Skills](#skills) · [Bot templates](#bot-templates) · [日本語](docs/README.ja.md)
-
-<img src="docs/assets/orca/cover.png" width="620" alt="Unofficial pstack for Orca and its Bots tab" />
 
 </div>
 
@@ -27,76 +25,39 @@ and follow it step by step to set up pstack-orca for me.
 Ask me which skills and bot templates I want before installing anything.
 ```
 
-## Supported hosts
-
-- **Skills** work in Claude Code, Codex, Gemini CLI, and Antigravity.
-- **Bot templates** are for [Orca](https://github.com/stablyai/orca). Copying a template creates a bot with its instructions and skills.
-
 <a name="install"></a>
 
 ## Installation
 
 ### Orca plugin
 
-1. Open [**Unofficial pstack for Orca**](https://orca.dev/plugins/posaune0423/pstack-orca) in Orca's plugin directory.
-2. Select **Open in Orca**.
-3. Review the requested access in Orca and approve the installation.
-4. Open the **pstack-orca** panel in Orca's right sidebar. You can also run `orca plugin open posaune0423.pstack-orca`.
-5. On the **Skills** tab, select **Install skills**. The plugin installs skills for Claude Code, Codex, and Gemini CLI. It also links Antigravity skills and installs Claude Code subagents when their respective configuration folders exist.
-6. To add a bot template, switch to the **Bots** tab.
-7. Select **Copy** on a bot template.
-8. Approve the copy in Orca.
-
-For steps 1 to 3, you can also run `orca plugin install posaune0423.pstack-orca` and then run the approval command it prints.
-
-With automatic plugin updates enabled, Orca can install an update from its plugin directory 12 hours after it first sees the release. The plugin then refreshes the skills it installed. If you installed from Git with `orca plugin install posaune0423/pstack-orca`, run `orca plugin update posaune0423.pstack-orca` when the panel shows a new release.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/orca/skills.png" />
-  <img src="docs/assets/orca/skills-light.png" width="640" alt="pstack-orca panel Skills tab showing the Install skills button and Subagents list" />
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/orca/bots.png" />
-  <img src="docs/assets/orca/bots-light.png" width="640" alt="Orca Bots tab with Copy buttons on the bot templates" />
-</picture>
+Install [pstack for Orca from the Orca community directory](https://orca.dev/plugins/posaune0423/pstack-orca), then open the plugin panel and select **Install skills**.
 
 ### Skills CLI
-
-Run this command in your project directory, then select your host and the skills you want.
 
 ```sh
 npx skills add posaune0423/pstack-orca
 ```
 
-Add `--agent gemini-cli` for Gemini CLI or `--agent antigravity` for Antigravity.
+Run this in your project directory and choose your agent and skills.
 
 ### Claude Code plugin marketplace
-
-Run these commands inside Claude Code.
 
 ```text
 /plugin marketplace add posaune0423/pstack-orca
 /plugin install pstack-orca@pstack-orca
 ```
 
-### Bot template share links
-
-Select **Copy in Orca** next to a [bot template](#bot-templates) below, then approve the copy in Orca. You can use the share links without installing the plugin.
-
 ## Usage
 
-Run `/poteto-mode` in Claude Code or Antigravity, or `$poteto-mode` in Codex. In Gemini CLI, ask the agent to activate `poteto-mode`. If you installed through the Claude Code plugin marketplace, run `/pstack-orca:poteto-mode`.
-
-Try asking your agent, "Use poteto-mode to review this pull request."
-
-For bot templates, ask your agent to follow the [setup guide](docs/setup.md). The agent checks which bots you already have, sends copy links for the ones you want, and configures each approved copy.
+To review a pull request, run `/poteto-mode` in Claude Code or `$poteto-mode` in Codex (`/pstack-orca:poteto-mode` after the Claude Code plugin marketplace install).
+To add a bot, choose **Copy in Orca** in the [bot templates table](#bot-templates).
 
 ## Features
 
 ### Skills
 
-Use Lauren Tan's [pstack workflows](https://github.com/cursor/plugins/tree/main/pstack) to plan changes, compare implementations, or review pull requests. This package also includes other skill collections and the skills bundled with bot templates.
+Based on Lauren Tan's [pstack workflows](https://github.com/cursor/plugins/tree/main/pstack).
 
 <!-- generated:skills -->
 
@@ -117,7 +78,7 @@ Use Lauren Tan's [pstack workflows](https://github.com/cursor/plugins/tree/main/
 
 ### Bot templates
 
-Copy one of Lauren Tan's published bot templates, or try Benny, which adapts pstack's bug-triage workflows for Orca. The **Needs** column lists any extra skills or services a template requires.
+Includes Lauren Tan's published bot templates and Benny's bug-triage workflows for Orca.
 
 <!-- generated:bots -->
 
@@ -143,8 +104,6 @@ Copy one of Lauren Tan's published bot templates, or try Benny, which adapts pst
 
 ### Automations
 
-Some bot templates include automations. The [setup guide](docs/setup.md) explains how to configure triggers and keep imported automations paused until you enable them.
-
 <!-- generated:automations -->
 
 | Automation | Bot template | Trigger |
@@ -161,14 +120,7 @@ Some bot templates include automations. The [setup guide](docs/setup.md) explain
 
 ## Documentation
 
-- [Setup guide](docs/setup.md)
-- [Skill inventory](docs/INVENTORY.md)
-- [pstack user guide](docs/guide/README.md)
-- [Orca bot template guide](docs/bots.md)
-
-## Development
-
-See the [contributing guide](docs/CONTRIBUTING.md) for the repository layout, build, and release process.
+[Setup](docs/setup.md) · [Skill inventory](docs/INVENTORY.md) · [pstack guide](docs/guide/README.md) · [Bot template guide](docs/bots.md) · [Contributing](docs/CONTRIBUTING.md)
 
 ## Star history
 

@@ -2,6 +2,7 @@
 (() => {
   "use strict";
   const ROOT = "../../"; // the plugin folder, from orca/panel/
+  const NAME = "pstack for Orca";
   const app = document.getElementById("app");
   let state = null;
   let tab = "skills";
@@ -96,13 +97,13 @@
           h(
             "div",
             { class: "title-row" },
-            h("h1", {}, "pstack-orca"),
+            h("h1", {}, NAME),
             h("span", { class: "badge" }, `v${status.version}`),
           ),
           h(
             "p",
             { class: "lede" },
-            "Unofficial port of Lauren Tan's pstack for Orca, with engineering skills and single-purpose bots.",
+            "Port of Lauren Tan's pstack, with engineering skills and single-purpose bots.",
           ),
         ),
       ),
@@ -136,7 +137,7 @@
         h(
           "p",
           {},
-          h("strong", {}, `pstack-orca ${update.latest} is available`),
+          h("strong", {}, `${NAME} ${update.latest} is available`),
           ` (you have ${update.current}).`,
         ),
         h(
@@ -518,7 +519,7 @@
       h(
         "div",
         { class: "card", role: "alert" },
-        h("strong", {}, "pstack-orca could not load"),
+        h("strong", {}, `${NAME} could not load`),
         h("div", { class: "notice error" }, notice.text),
         h(
           "div",
