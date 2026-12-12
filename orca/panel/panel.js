@@ -10,6 +10,15 @@
   let notice = null;
   let botsView = null;
 
+  const tileNames = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      target.classList.toggle(
+        "initial-only",
+        target.scrollWidth > target.clientWidth,
+      );
+    }
+  });
+
   const ICONS = {
     book:
       '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5v-15Z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/>',
@@ -378,6 +387,17 @@
     );
   }
 
+  function botTile(bot) {
+    const name = h("span", { class: "tile-name" }, bot.name);
+    tileNames.observe(name);
+    return h(
+      "div",
+      { class: "tile", "data-color": bot.color, "aria-hidden": "true" },
+      name,
+      h("span", { class: "tile-initial" }, [...bot.name][0]?.toUpperCase()),
+    );
+  }
+
   function buildBots() {
     return h(
       "div",
@@ -394,11 +414,7 @@
           h(
             "article",
             { class: "bot" },
-            h(
-              "div",
-              { class: "tile" },
-              h("img", { src: ROOT + state.logo, alt: "" }),
-            ),
+            botTile(bot),
             h("div", {}, h("h3", {}, bot.name), h("p", {}, bot.summary)),
             bot.needs.length
               ? h(

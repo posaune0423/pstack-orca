@@ -11,6 +11,7 @@ export type Bot = {
   name: string;
   summary: string;
   copy: string | null;
+  color: string | null;
   needs: string[];
   // The original this template follows, and the copy kept in this repository.
   original: { label: string; url: string };
@@ -20,6 +21,7 @@ type Catalog = {
   shareLinks: Record<string, string>;
 };
 type Lock = { name: string; slug?: string; shareId?: string }[];
+type Recipe = { profile?: { avatarColor?: unknown } };
 type Template = {
   name: string;
   purpose: string;
@@ -47,6 +49,11 @@ export function bots(root = ROOT): Bot[] {
       );
       if (template.includePstack) needs.add("pstack");
       if (id === "benny") needs.add("Slack");
+      const recipePath = join(root, "vendor/grok-bots", `${id}.json`);
+      const recipe: Recipe | null = existsSync(recipePath)
+        ? JSON.parse(readFileSync(recipePath, "utf8"))
+        : null;
+      const color = recipe?.profile?.avatarColor;
       const listed = lock.find((entry) => entry.name === id);
       const original = listed?.slug
         ? {
@@ -67,6 +74,7 @@ export function bots(root = ROOT): Bot[] {
         name: template.name,
         summary: catalog.summaries[id]?.en ?? template.purpose,
         copy: catalog.shareLinks[id] ?? null,
+        color: typeof color === "string" ? color : null,
         needs: [...needs],
         original,
       };
