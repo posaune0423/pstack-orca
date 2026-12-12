@@ -4,11 +4,13 @@ import {
   autoUpdate,
   describe,
   install,
+  lock,
   MARKER,
   packagedSkills,
   rewriteLinks,
   status,
   summarize,
+  targets,
   uninstall,
 } from "../orca/skills.ts";
 import { bots, describeBots } from "../orca/bots.ts";
@@ -356,25 +358,53 @@ Deno.test("orca plugin keeps the library a changed subagent links to", () =>
     assert.equal(text(helper).endsWith("My own rule.\n"), true);
   }));
 
+const locks = (home: string) =>
+  [...Deno.readDirSync(join(home, ".pstack-orca"))].map((e) => e.name)
+    .filter((n) => n.startsWith(".pstack-orca-lock-")).sort();
+const holdLock = (home: string, name: string, pid: number) =>
+  Deno.writeTextFileSync(
+    join(home, ".pstack-orca", `.pstack-orca-lock-${name}`),
+    JSON.stringify({ package: "pstack-orca", pid, thread: 0, at: 0 }),
+  );
+
 Deno.test("orca plugin runs one install at a time", () =>
   temp((d) => {
     const { root, home } = fixture(d);
     install({ root, home });
-    const held = join(home, ".pstack-orca/.lock");
     // A running process holds it, however long it has been running.
-    Deno.writeTextFileSync(
-      held,
-      JSON.stringify({ pid: Deno.ppid, token: "theirs", at: 0 }),
-    );
+    holdLock(home, "theirs", Deno.ppid);
     assert.throws(() => install({ root, home }), /Another pstack-orca install/);
-    assert.match(text(held), /theirs/);
-    // A process that has exited does not, however recent its lock.
-    Deno.writeTextFileSync(
-      held,
-      JSON.stringify({ pid: 999999, token: "dead", at: Date.now() }),
-    );
+    assert.deepEqual(locks(home), [".pstack-orca-lock-theirs"]);
+    // A process that has exited does not.
+    Deno.removeSync(join(home, ".pstack-orca/.pstack-orca-lock-theirs"));
+    holdLock(home, "dead", 999999);
     install({ root, home });
-    assert(gone(held), "a dead process's lock is replaced and released");
+    assert.deepEqual(locks(home), [], "the dead lock is gone, ours released");
+  }));
+
+Deno.test("orca plugin lets only one of two runs take over a dead lock", () =>
+  temp((d) => {
+    const { root, home } = fixture(d);
+    install({ root, home });
+    holdLock(home, "dead", 999999);
+    const t = targets(home);
+    // A stops just before removing the dead lock; B, another running process, tries meanwhile.
+    let second: unknown = null;
+    const release = lock(t, undefined, () => {
+      try {
+        lock(t, { pid: Deno.ppid, thread: 0 })();
+      } catch (error) {
+        second = error;
+      }
+    });
+    assert.match(String(second), /Another pstack-orca install/);
+    assert.equal(locks(home).length, 1, "only A's lock is left");
+    release();
+    assert.deepEqual(locks(home), []);
+    // And the other way round: B looked first and holds the lock, so A stops and leaves B's lock alone.
+    holdLock(home, "b", Deno.ppid);
+    assert.throws(() => lock(t), /Another pstack-orca install/);
+    assert.deepEqual(locks(home), [".pstack-orca-lock-b"]);
   }));
 
 Deno.test("orca plugin does not take over a folder it did not create", () =>
@@ -393,7 +423,6 @@ Deno.test("orca plugin does not take over a folder it did not create", () =>
     Deno.removeSync(join(folder, `${MARKER}.tmp`));
     install({ root, home });
     assert.equal(text(secret), "private");
-    assert(gone(join(folder, ".lock")));
   }));
 
 Deno.test("orca plugin keeps the library a linked subagent uses", () =>

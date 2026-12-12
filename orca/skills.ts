@@ -437,8 +437,9 @@ function recover(state: State): Recovery {
   return { interrupted, kept };
 }
 
-const LOCK = ".lock";
-// A lock with no readable owner is one being written; past this age, one whose writer stopped half way.
+// Each run's lock is its own file, named by a random token that no later run reuses.
+const LOCK = ".pstack-orca-lock-";
+// A lock being written has no readable owner yet. Past this age, an unreadable file is not a lock.
 const UNREADABLE_LOCK_MS = 60 * 1000;
 
 function alive(pid: number): boolean {
@@ -484,62 +485,51 @@ function claim(t: Targets) {
   }
 }
 
-// One install at a time: a second worker or command stops while the first runs rather than racing it. The lock
-// names its process, so one left by a process that has exited is taken over at once, and one held by a running
-// process never is. Each run removes only the lock it took.
-function lock(t: Targets): () => void {
+type LockOwner = { pid: number; thread: number };
+type LockFile = LockOwner & { package: string; at: number };
+
+// One install at a time. A run writes its own lock file, then looks at the others: it removes those of processes
+// that have exited and stops, removing its own, if any other remains. Of two runs, the one that looks second always
+// sees the other's file, so at most one goes on. Both may stop; neither then changes anything.
+// Removing a dead process's lock is safe because no other run can ever own that file name; comparing a shared
+// file's contents and then removing it is not, since another run may have replaced it in between.
+// `as` and `beforeRemove` let a test act as a second process at the moment of a takeover.
+export function lock(
+  t: Targets,
+  as: LockOwner = { pid: process.pid, thread: threadId },
+  beforeRemove: (path: string) => void = () => {},
+): () => void {
   claim(t);
-  const path = join(t.root, LOCK);
-  const token = randomBytes(8).toString("hex");
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      writeFileSync(
-        path,
-        JSON.stringify({
-          pid: process.pid,
-          thread: threadId,
-          token,
-          at: Date.now(),
-        }),
-        { flag: "wx" },
-      );
-      return () => {
-        if (readJson<{ token?: string }>(path)?.token === token) {
-          rmSync(path, { force: true });
-        }
-      };
-    } catch (error) {
-      if ((error as { code?: string }).code !== "EEXIST") throw error;
+  const own = join(t.root, `${LOCK}${randomBytes(8).toString("hex")}`);
+  const entry: LockFile = { package: PACKAGE, ...as, at: Date.now() };
+  writeFileSync(own, JSON.stringify(entry), { flag: "wx" });
+  const release = () => rmSync(own, { force: true });
+  for (const name of readdirSync(t.root)) {
+    const path = join(t.root, name);
+    if (!name.startsWith(LOCK) || path === own || kind(path) !== "file") {
+      continue;
     }
-    const raw = kind(path) === "file" ? readFileSync(path, "utf8") : null;
-    if (raw === null) {
-      throw new Error(`${path} is not a lock pstack-orca wrote. Remove it.`);
+    const held = readJson<LockFile>(path);
+    if (held?.package === PACKAGE && typeof held.pid === "number") {
+      // Why: every operation is synchronous, so a lock naming this very thread is a leftover of an earlier process
+      // that had the same id. Another thread of this process may be running.
+      const leftover = held.pid === as.pid && held.thread === as.thread;
+      if (leftover || !alive(held.pid)) {
+        beforeRemove(path);
+        rmSync(path, { force: true });
+        continue;
+      }
+    } else if (Date.now() - statSync(path).mtimeMs >= UNREADABLE_LOCK_MS) {
+      continue;
     }
-    let held: { pid?: unknown; thread?: unknown } | null = null;
-    try {
-      held = JSON.parse(raw);
-    } catch {
-      // Being written, or its writer stopped half way.
-    }
-    const running = typeof held?.pid === "number"
-      // Why: every operation is synchronous, so a lock naming this very thread that this run did not take is a
-      // leftover of an earlier process that had the same id. Another thread of this process may be running.
-      ? !(held.pid === process.pid && held.thread === threadId) &&
-        alive(held.pid)
-      : Date.now() - statSync(path).mtimeMs < UNREADABLE_LOCK_MS;
-    if (running) {
-      throw new Error(
-        `Another pstack-orca install is running (${path}${
-          typeof held?.pid === "number" ? `, process ${held.pid}` : ""
-        }). Try again when it finishes.`,
-      );
-    }
-    // Only the stale lock just read: another run may have replaced it meanwhile.
-    if (kind(path) === "file" && readFileSync(path, "utf8") === raw) {
-      rmSync(path, { force: true });
-    }
+    release();
+    throw new Error(
+      `Another pstack-orca install is running (${path}${
+        held?.pid ? `, process ${held.pid}` : ""
+      }). Try again when it finishes.`,
+    );
   }
-  throw new Error(`Could not take ${path}`);
+  return release;
 }
 
 function ownedCopies(t: Targets) {
