@@ -15,4 +15,4 @@ Load the plugin with `claude --plugin-dir /absolute/pstack-orca`, or install its
 
 Use `model` and `effort` only when accepted by the installed Agent schema. When only the current model is available, inherit it. Native Claude subagents do not become Codex or Gemini by receiving their model IDs; use authorized Orca workers for cross-provider work.
 
-The model configuration is `.pstack/models.json`. An existing `~/.claude/rules/pstack-models.md` may still supply valid local choices. Inspect only this workspace's authorized transcript folder, never all of `~/.claude/projects/`.
+The model configuration is `.pstack/models.json` or `~/.config/pstack-orca/models.json`. Poteto-mode resolves it during slash-command expansion using [dynamic context injection](https://code.claude.com/docs/en/skills#inject-dynamic-context). Inspect only this workspace's authorized transcript folder, never all of `~/.claude/projects/`.
