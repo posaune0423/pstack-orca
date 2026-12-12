@@ -2,6 +2,29 @@
 
 The release workflow writes one section per `vX.Y.Z` tag, newest first, from the commits since the previous tag.
 
+## [0.1.4](https://github.com/posaune0423/pstack-orca/releases/tag/v0.1.4) - 2026-12-13
+
+### What changed
+
+#### Skills
+
+- No changes.
+
+#### Bots
+
+- No changes.
+
+#### Orca plugin
+
+- `orca/` or `orca-plugin.json` changed in these commits:
+  - fix(orca): rename the plugin and simplify the README (#55) (1522d57)
+
+### Commits
+
+#### Fixes
+
+- fix(orca): rename the plugin and simplify the README (#55) (1522d57)
+
 ## [0.1.3](https://github.com/posaune0423/pstack-orca/releases/tag/v0.1.3) - 2026-12-12
 
 ### What changed
