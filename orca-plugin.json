@@ -3,8 +3,8 @@
   "execution": "trusted-worker",
   "id": "pstack-orca",
   "name": "pstack for Orca",
-  "version": "0.1.4",
-  "description": "Port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Includes copy links for bot templates.",
+  "version": "0.1.5",
+  "description": "Install pstack skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Add bots to Orca.",
   "author": {
     "name": "posaune0423",
     "url": "https://github.com/posaune0423"
@@ -15,43 +15,43 @@
   "icon": "docs/assets/plugin-icon.png",
   "cover": {
     "path": "docs/assets/orca/cover.png",
-    "alt": "pstack for Orca icon and title beside the Bots tab showing colored bot template tiles."
+    "alt": "pstack for Orca bot templates"
   },
   "screenshots": [
     {
       "path": "docs/assets/orca/bots.png",
-      "alt": "The Bots tab shows colored bot template tiles, descriptions, and Copy buttons.",
-      "caption": "Browse bot templates and copy them into Orca.",
+      "alt": "Bot templates with Add to Orca buttons and original sources",
+      "caption": "Add a bot to Orca or view its original template.",
       "theme": "dark"
     },
     {
       "path": "docs/assets/orca/bots-light.png",
-      "alt": "The Bots tab shows colored bot template tiles, descriptions, and Copy buttons.",
-      "caption": "Browse bot templates and copy them into Orca.",
+      "alt": "Bot templates with Add to Orca buttons and original sources",
+      "caption": "Add a bot to Orca or view its original template.",
       "theme": "light"
     },
     {
       "path": "docs/assets/orca/skills.png",
-      "alt": "The Skills tab shows the Install skills button and the bundled subagents.",
+      "alt": "Available skills and Claude Code subagents",
       "caption": "Install skills and Claude Code subagents.",
       "theme": "dark"
     },
     {
       "path": "docs/assets/orca/skills-light.png",
-      "alt": "The Skills tab shows the Install skills button and the bundled subagents.",
+      "alt": "Available skills and Claude Code subagents",
       "caption": "Install skills and Claude Code subagents.",
       "theme": "light"
     },
     {
       "path": "docs/assets/orca/sources.png",
-      "alt": "The Sources tab lists upstream projects, pinned revisions, and lock links.",
-      "caption": "See where the skills and bot templates come from.",
+      "alt": "Upstream projects and pinned versions",
+      "caption": "Check the source and version of each collection.",
       "theme": "dark"
     },
     {
       "path": "docs/assets/orca/sources-light.png",
-      "alt": "The Sources tab lists upstream projects, pinned revisions, and lock links.",
-      "caption": "See where the skills and bot templates come from.",
+      "alt": "Upstream projects and pinned versions",
+      "caption": "Check the source and version of each collection.",
       "theme": "light"
     }
   ],
@@ -84,7 +84,7 @@
       },
       {
         "id": "pstack-orca.bots",
-        "title": "pstack-orca: Show bot copy links"
+        "title": "pstack-orca: Show Add to Orca links"
       }
     ],
     "statusBarItems": [

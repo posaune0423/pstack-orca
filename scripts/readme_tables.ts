@@ -101,7 +101,7 @@ const locales = {
     ownerChoice: "Owner's choice of Slack channel",
     total: "Total",
     none: "None",
-    copy: "Copy in Orca",
+    copy: "Add to Orca",
     pending: "Link coming",
   },
   ja: {
@@ -112,7 +112,7 @@ const locales = {
     ownerChoice: "オーナーが Slack チャンネルを指定",
     total: "合計",
     none: "なし",
-    copy: "Orca でコピー",
+    copy: "Add to Orca",
     pending: "公開予定",
   },
 } as const;

@@ -310,7 +310,7 @@ function orcaManifest(version: string) {
     name,
     version,
     description:
-      "Port of Lauren Tan's pstack for Orca. Installs skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Includes copy links for bot templates.",
+      "Install pstack skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Add bots to Orca.",
     author: { name: "posaune0423", url: "https://github.com/posaune0423" },
     repository: "https://github.com/posaune0423/pstack-orca",
     homepage: "https://github.com/posaune0423/pstack-orca",
@@ -318,27 +318,23 @@ function orcaManifest(version: string) {
     icon: "docs/assets/plugin-icon.png",
     cover: {
       path: "docs/assets/orca/cover.png",
-      alt:
-        `${name} icon and title beside the Bots tab showing colored bot template tiles.`,
+      alt: `${name} bot templates`,
     },
     screenshots: [
       {
         name: "bots",
-        alt:
-          "The Bots tab shows colored bot template tiles, descriptions, and Copy buttons.",
-        caption: "Browse bot templates and copy them into Orca.",
+        alt: "Bot templates with Add to Orca buttons and original sources",
+        caption: "Add a bot to Orca or view its original template.",
       },
       {
         name: "skills",
-        alt:
-          "The Skills tab shows the Install skills button and the bundled subagents.",
+        alt: "Available skills and Claude Code subagents",
         caption: "Install skills and Claude Code subagents.",
       },
       {
         name: "sources",
-        alt:
-          "The Sources tab lists upstream projects, pinned revisions, and lock links.",
-        caption: "See where the skills and bot templates come from.",
+        alt: "Upstream projects and pinned versions",
+        caption: "Check the source and version of each collection.",
       },
     ].flatMap(({ name, alt, caption }) =>
       (["dark", "light"] as const).map((theme) => ({
@@ -364,7 +360,7 @@ function orcaManifest(version: string) {
         ["install", "Install or update skills"],
         ["status", "Show installed skills"],
         ["uninstall", "Remove installed skills"],
-        ["bots", "Show bot copy links"],
+        ["bots", "Show Add to Orca links"],
       ].map(([id, title]) => ({
         id: "pstack-orca." + id,
         title: "pstack-orca: " + title,

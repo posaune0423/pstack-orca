@@ -616,7 +616,7 @@ Deno.test("orca plugin installs the real package with every link resolving", () 
     assert(Deno.statSync(models).isFile);
   }));
 
-Deno.test("orca plugin offers a copy link for every published bot", () => {
+Deno.test("orca plugin links to Orca copies and the original bot publications", () => {
   const list = bots();
   const templates = [...Deno.readDirSync(join(ROOT, "bots"))].filter((e) =>
     e.isDirectory
@@ -626,9 +626,16 @@ Deno.test("orca plugin offers a copy link for every published bot", () => {
     assert.match(bot.copy ?? "", /^https:\/\/share\.orca\.dev\//);
   }
   assert.match(describeBots(list), /benny: /);
-  for (const bot of list) {
-    assert.match(bot.original.url, /^https:\/\//, bot.id);
-  }
+  const originals = new Map(list.map((bot) => [bot.id, bot.original.url]));
+  assert.equal(originals.get("bond"), "https://x.ai/bot/iZvo8_lHfF0csZ-YmcZpv");
+  assert.equal(
+    originals.get("dr-eggbot"),
+    "https://grok.com/marketplace/bots/dr-eggbot-v2",
+  );
+  assert.match(
+    originals.get("benny") ?? "",
+    /^https:\/\/github\.com\/cursor\/plugins\/tree\/.+\/pstack\/automations\/benny$/,
+  );
 });
 
 Deno.test("orca plugin manifest matches the package and Orca's content rules", () => {

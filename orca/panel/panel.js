@@ -30,8 +30,7 @@
     github:
       '<path d="M9 19c-4 1.5-4-2-6-2.5m12 4.5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
     download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
-    copy:
-      '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
   };
   const icon = (name) =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
@@ -404,7 +403,7 @@
       h(
         "p",
         { class: "muted", style: { margin: "0 0 12px" } },
-        "Each bot does one job. Copying one adds its instructions and skills to Orca. Nothing runs until you set it up.",
+        "Add a bot to Orca or view the original on Grok or GitHub.",
       ),
       h(
         "div",
@@ -426,35 +425,13 @@
               "div",
               { class: "bot-actions" },
               bot.copy
-                ? h(
-                  "button",
-                  {
-                    class: "btn small primary",
-                    type: "button",
-                    title: "Copy in Orca",
-                    onclick: () => open(bot.copy),
-                  },
-                  h("span", { class: "icon", html: icon("copy") }),
-                  h(
-                    "span",
-                    { class: "label" },
-                    h("span", { class: "long" }, "Copy in Orca"),
-                    h("span", { class: "short" }, "Copy"),
-                  ),
-                )
+                ? linkButton("Add to Orca", bot.copy, "plus", "btn small primary")
                 : h(
                   "button",
                   { class: "btn small", disabled: true },
                   "Coming soon",
                 ),
-              h("button", {
-                class: "btn small ghost square",
-                type: "button",
-                title: `Original: ${bot.original.label}`,
-                "aria-label": `Open original: ${bot.original.label}`,
-                onclick: () => open(bot.original.url),
-                html: icon("external"),
-              }),
+              linkButton(bot.original.label, bot.original.url, "external", "btn small ghost"),
             ),
           )
         ),
@@ -505,8 +482,6 @@
         "p",
         { class: "fineprint" },
         "Based on Lauren Tan's MIT-licensed pstack and her published bot templates.",
-        h("br"),
-        "Not affiliated with or endorsed by Lauren Tan or Cursor.",
       ),
     );
   }

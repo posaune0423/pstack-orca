@@ -1,63 +1,47 @@
 <div align="center">
 
-# pstack for Orca
+# <img src="assets/hero.svg" width="480" alt="pstack for Orca" />
 
-**Lauren Tan の pstack を Orca 向けに移植したものです。開発スキルと Orca 用の bot テンプレートを収録しています。**
-
-このプロジェクトは Lauren Tan、Cursor のいずれとも提携しておらず、どちらからも公認を受けていません。
-
-<img src="assets/hero.svg" width="480" alt="海図の束から飛び出すシャチ" />
+[Lauren Tan](https://github.com/poteto) の [pstack](https://github.com/cursor/plugins/tree/main/pstack) を Orca 向けに移植 · [English](../README.md)
 
 [![CI](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml/badge.svg)](https://github.com/posaune0423/pstack-orca/actions/workflows/validate.yml)
 [![パッケージのライセンス: MIT](https://img.shields.io/badge/license-MIT-1a1b1e.svg?labelColor=141517)](../LICENSE)
 
-[インストール](#インストール) · [スキル](#スキル) · [Bot テンプレート](#bot-テンプレート) · [English](../README.md)
+[スキル](#スキル) · [Bot テンプレート](#bot-テンプレート) · [オートメーション](#オートメーション)
 
 </div>
 
-## クイックスタート
-
-次の文をエージェントに貼り付けてください。
-
-```text
-https://raw.githubusercontent.com/posaune0423/pstack-orca/main/docs/setup.md を読み、
-手順に沿って pstack-orca をセットアップしてください。
-インストールを始める前に、使いたいスキルと bot テンプレートを私に確認してください。
-```
-
 <a name="install"></a>
+<a name="クイックスタート"></a>
 
 ## インストール
 
-### Orca プラグイン
-
-[Orca のコミュニティディレクトリ](https://orca.dev/plugins/posaune0423/pstack-orca)から pstack for Orca をインストールし、プラグインパネルを開いて **Install skills** を選びます。
-
-### Skills CLI
+**Skills CLI** で必要なスキルだけを選べます。Orca は不要です。
 
 ```sh
 npx skills add posaune0423/pstack-orca
 ```
 
-プロジェクトのディレクトリで実行し、使うエージェントとスキルを選びます。
-
-### Claude Code プラグインマーケットプレイス
+**Claude Code マーケットプレイス**からスキルとサブエージェントを導入できます。
 
 ```text
 /plugin marketplace add posaune0423/pstack-orca
 /plugin install pstack-orca@pstack-orca
 ```
 
-## 使い方
+**[Orca プラグイン](https://orca.dev/plugins/posaune0423/pstack-orca)** ではサイドバーからスキルや bot を追加できます。
 
-PR をレビューするには、Claude Code で `/poteto-mode`、Codex で `$poteto-mode` を実行します。Claude Code のプラグインマーケットプレイスから導入した場合は `/pstack-orca:poteto-mode` を実行します。
-bot を追加するには、[Bot テンプレートの表](#bot-テンプレート)から **Orca でコピー** を選びます。
+```sh
+orca plugin install posaune0423.pstack-orca
+```
 
-## 機能
+権限を確認し、承認する場合は表示された `--approve` 付きのコマンドを実行します。
 
-### スキル
+<a name="使い方"></a>
 
-Lauren Tan の [pstack ワークフロー](https://github.com/cursor/plugins/tree/main/pstack)をもとにしています。
+## スキル
+
+Codex は `$poteto-mode`、Claude Code は `/poteto-mode`、マーケットプレイス経由なら `/pstack-orca:poteto-mode` で起動します。
 
 <!-- generated:skills -->
 
@@ -76,33 +60,35 @@ Lauren Tan の [pstack ワークフロー](https://github.com/cursor/plugins/tre
 
 <a name="bot"></a>
 
-### Bot テンプレート
+## Bot テンプレート
 
-Lauren Tan が公開した bot テンプレートと、不具合調査を行う Orca 向けの Benny を収録しています。
+**Add to Orca** を選び、Orca で追加を承認します。プラグインは不要です。
 
 <!-- generated:bots -->
 
 | Bot テンプレート | できること | 必要なもの | 導入 |
 | --- | --- | --- | --- |
-| [benny](../bots/benny/) | Slack の不具合報告を仕分けし、確認できた不具合の修正をドラフト PR として作成する。 | pstack, Slack | [Orca でコピー](https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5) |
-| [bond](../bots/bond/) | 機密性のある仕事を一件こなし、結果の受け渡し先を記録する。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/587ba80cdb9a48f2826cbbfb4cd1d097) |
-| [den](../bots/den/) | 保護者の依頼を家族の bot に取り次ぐ。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/d8e0ebc608894ebe80b559f930efacd7) |
-| [dr eggbot](../bots/dr-eggbot/) | 任せたい仕事を聞き、専用の Orca bot を設計して作成を提案する。 | pstack | [Orca でコピー](https://share.orca.dev/bots/share/51741787032147d38f9a5d030fb1557e) |
-| [Engineering Lead](../bots/engineering-lead/) | 開発作業を分担し、CI やレビューで止まっているタスクを追う。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/38f4ad337b404064a5ea295b9880d841) |
-| [foreman](../bots/foreman/) | 建設業で滞っている業務について、次に何をするか決める。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/8af282e0abe645b8b2173829c54cf282) |
-| [jobs](../bots/jobs/) | 製品に加えたい機能と、削ってよい機能を提案する。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/fa68f9208f5a4210835b985dfe952307) |
-| [koala](../bots/koala/) | kody.codes の公開に向けて、開発者に届ける方法を考える。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/574da44fd4bc41d8baacb3d453f318bf) |
-| [loom](../bots/loom/) | 関連する Gmail スレッドを読み、返信を下書きする。 | Gmail | [Orca でコピー](https://share.orca.dev/bots/share/d71813e8b7534dffbd7ae1dc77c0089d) |
-| [porshe](../bots/porshe/) | Gmail から未払いの請求書や、ほかに回収できる収入を探す。 | Gmail | [Orca でコピー](https://share.orca.dev/bots/share/1178c17b36b643ab99240753c21ac567) |
-| [samwise](../bots/samwise/) | 繰り返すコードの問題を見つけ、再発を検出するチェックを加える。 | pstack | [Orca でコピー](https://share.orca.dev/bots/share/41e4c69494c64ff3a8e024e7388fa2aa) |
-| [stank](../bots/stank/) | シャワーの時間を知らせる短いメッセージを、指定の時刻に送る。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/fec1fe9d7d884e3580d477987efce447) |
-| [tinkabot](../bots/tinkabot/) | API をエージェント用プラグインにまとめ、ローカルで動作を確かめる。 | pstack | [Orca でコピー](https://share.orca.dev/bots/share/c3f195ebb93e4e118d532478d8aa4fd9) |
-| [떡이](../bots/tteoki/) | X アカウントの投稿を見直し、次の投稿を下書きする。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/237e644ac53e4a0fb39923f624d45335) |
-| [wing](../bots/wing/) | 本人の口調に合わせて、マッチングアプリの自己紹介や返信を下書きする。 | なし | [Orca でコピー](https://share.orca.dev/bots/share/ab288dcba6504ab3a7bae3ec337fd2fc) |
+| [benny](../bots/benny/) | Slack の不具合報告を仕分けし、確認できた不具合の修正をドラフト PR として作成する。 | pstack, Slack | [Add to Orca](https://share.orca.dev/bots/share/03b503a21cd344f6930caaca5799adf5) |
+| [bond](../bots/bond/) | 機密性のある仕事を一件こなし、結果の受け渡し先を記録する。 | なし | [Add to Orca](https://share.orca.dev/bots/share/587ba80cdb9a48f2826cbbfb4cd1d097) |
+| [den](../bots/den/) | 保護者の依頼を家族の bot に取り次ぐ。 | なし | [Add to Orca](https://share.orca.dev/bots/share/d8e0ebc608894ebe80b559f930efacd7) |
+| [dr eggbot](../bots/dr-eggbot/) | 任せたい仕事を聞き、専用の Orca bot を設計して作成を提案する。 | pstack | [Add to Orca](https://share.orca.dev/bots/share/51741787032147d38f9a5d030fb1557e) |
+| [Engineering Lead](../bots/engineering-lead/) | 開発作業を分担し、CI やレビューで止まっているタスクを追う。 | なし | [Add to Orca](https://share.orca.dev/bots/share/38f4ad337b404064a5ea295b9880d841) |
+| [foreman](../bots/foreman/) | 建設業で滞っている業務について、次に何をするか決める。 | なし | [Add to Orca](https://share.orca.dev/bots/share/8af282e0abe645b8b2173829c54cf282) |
+| [jobs](../bots/jobs/) | 製品に加えたい機能と、削ってよい機能を提案する。 | なし | [Add to Orca](https://share.orca.dev/bots/share/fa68f9208f5a4210835b985dfe952307) |
+| [koala](../bots/koala/) | kody.codes の公開に向けて、開発者に届ける方法を考える。 | なし | [Add to Orca](https://share.orca.dev/bots/share/574da44fd4bc41d8baacb3d453f318bf) |
+| [loom](../bots/loom/) | 関連する Gmail スレッドを読み、返信を下書きする。 | Gmail | [Add to Orca](https://share.orca.dev/bots/share/d71813e8b7534dffbd7ae1dc77c0089d) |
+| [porshe](../bots/porshe/) | Gmail から未払いの請求書や、ほかに回収できる収入を探す。 | Gmail | [Add to Orca](https://share.orca.dev/bots/share/1178c17b36b643ab99240753c21ac567) |
+| [samwise](../bots/samwise/) | 繰り返すコードの問題を見つけ、再発を検出するチェックを加える。 | pstack | [Add to Orca](https://share.orca.dev/bots/share/41e4c69494c64ff3a8e024e7388fa2aa) |
+| [stank](../bots/stank/) | シャワーの時間を知らせる短いメッセージを、指定の時刻に送る。 | なし | [Add to Orca](https://share.orca.dev/bots/share/fec1fe9d7d884e3580d477987efce447) |
+| [tinkabot](../bots/tinkabot/) | API をエージェント用プラグインにまとめ、ローカルで動作を確かめる。 | pstack | [Add to Orca](https://share.orca.dev/bots/share/c3f195ebb93e4e118d532478d8aa4fd9) |
+| [떡이](../bots/tteoki/) | X アカウントの投稿を見直し、次の投稿を下書きする。 | なし | [Add to Orca](https://share.orca.dev/bots/share/237e644ac53e4a0fb39923f624d45335) |
+| [wing](../bots/wing/) | 本人の口調に合わせて、マッチングアプリの自己紹介や返信を下書きする。 | なし | [Add to Orca](https://share.orca.dev/bots/share/ab288dcba6504ab3a7bae3ec337fd2fc) |
 
 <!-- /generated:bots -->
 
-### オートメーション
+## オートメーション
+
+一部の bot は[実行条件を設定](setup.md#3-reconcile-the-automations)すると、指定時刻や Slack への投稿時に動きます。
 
 <!-- generated:automations -->
 
@@ -122,16 +108,4 @@ Lauren Tan が公開した bot テンプレートと、不具合調査を行う 
 
 [セットアップ](setup.md) · [スキル一覧](INVENTORY.md) · [pstack ガイド](guide/README.md) · [Bot テンプレートガイド](bots.md) · [コントリビューション](CONTRIBUTING.md)
 
-## スター履歴
-
-<a href="https://www.star-history.com/?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;legend=top-left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;theme=dark&amp;legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;legend=top-left" />
-    <img src="https://api.star-history.com/chart?repos=posaune0423%2Fpstack-orca&amp;type=date&amp;legend=top-left" alt="pstack-orca の GitHub スター履歴" />
-  </picture>
-</a>
-
-## ライセンス
-
-このパッケージは [MIT ライセンス](../LICENSE)で配布しています。同梱物については[クレジットと上流のライセンス](NOTICE.md)を参照してください。
+[MIT ライセンス](../LICENSE) · [クレジット](NOTICE.md) · [スター履歴](https://www.star-history.com/?repos=posaune0423%2Fpstack-orca&type=date)

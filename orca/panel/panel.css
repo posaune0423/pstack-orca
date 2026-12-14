@@ -168,10 +168,6 @@ h1 {
   overflow-y: visible;
   text-overflow: ellipsis;
 }
-.btn.square {
-  width: 26px;
-  padding: 0;
-}
 
 /* Provenance strip */
 .follows {
@@ -511,16 +507,21 @@ h1 {
   gap: 6px;
   margin-top: auto;
 }
-/* In a narrow card the primary button says "Copy"; its title keeps the full label. */
-.bot-actions .short {
-  display: none;
+.bot-actions .btn {
+  padding-inline: 5px;
+  gap: 3px;
 }
 @container (max-width: 170px) {
-  .bot-actions .long {
+  .bot-actions .primary .icon {
     display: none;
   }
-  .bot-actions .short {
-    display: inline;
+}
+@container (max-width: 152px) {
+  .bot-actions .ghost .icon {
+    display: none;
+  }
+  .bot-actions .btn {
+    padding-inline: 3px;
   }
 }
 .bot-actions .btn.primary {

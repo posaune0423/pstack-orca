@@ -10,7 +10,7 @@ Show the owner the [bot table](../README.md#bots) with each bot’s purpose and 
 For the selected bots:
 
 1. Run `orca bot list --environment local --json`. Match each requested bot to a local entry by name and keep its ID. If the owner renamed a copy or a name is ambiguous, ask which entry to use. If listing fails, report the error and retry once Orca is available.
-2. Send **one message** with the [Copy in Orca links](../README.md#bots) for the missing bots. Ask the owner to open each link and approve the copy in Orca. Skip this step when all selected bots are present.
+2. Send **one message** with the [Add to Orca links](../README.md#bots) for the missing bots. Ask the owner to open each link and approve the copy in Orca. Skip this step when all selected bots are present.
 3. While copies are pending, recheck the list at intervals or when the owner replies. Continue setup as each bot appears, using its installed ID. From its own chat, read its Soul and first-use skill. Dr. EggBot, Samwise, Tinkabot and Benny reference pstack. Follow the pinned links in the copy for their shared workflows.
 
 ## 2. Set the inputs for this bot
