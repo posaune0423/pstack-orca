@@ -29,13 +29,13 @@ npx skills add posaune0423/pstack-orca
 /plugin install pstack-orca@pstack-orca
 ```
 
-**[Orca プラグイン](https://orca.dev/plugins/posaune0423/pstack-orca)** ではサイドバーからスキルや bot を追加できます。
+**[Orca プラグイン](https://orca.dev/plugins/posaune0423/pstack-orca)** でスキルや bot を追加できます。Linux の外部ターミナルでは `orca` を `orca-ide` に置き換えます。
 
 ```sh
 orca plugin install posaune0423.pstack-orca
 ```
 
-権限を確認し、承認する場合は表示された `--approve` 付きのコマンドを実行します。
+権限を確認し、承認する場合は表示された `--approve` 付きのコマンドを実行します。スキルを使うにはサイドバーで **Install skills** を選びます。
 
 <a name="使い方"></a>
 

@@ -403,7 +403,7 @@
       h(
         "p",
         { class: "muted", style: { margin: "0 0 12px" } },
-        "Add a bot to Orca or view the original on Grok or GitHub.",
+        "Add a bot to Orca or view its original template.",
       ),
       h(
         "div",
