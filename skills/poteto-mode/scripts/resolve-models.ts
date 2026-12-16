@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 
 interface Model {
   agent: string;
-  model: string;
+  model?: string;
   effort?: string;
 }
 
@@ -23,18 +23,20 @@ type Route =
 
 function parseSelection(value: unknown): Selection {
   if (value === "inherit-parent" || value === "auto") return value;
-  if (
-    value && typeof value === "object" && "agent" in value && "model" in value
-  ) {
-    const { agent, model } = value;
+  if (value && typeof value === "object" && "agent" in value) {
+    const { agent } = value;
+    const model = "model" in value ? value.model : undefined;
     const effort = "effort" in value ? value.effort : undefined;
     if (
-      typeof agent === "string" && agent && typeof model === "string" &&
-      model &&
-      (effort === undefined || typeof effort === "string" && effort)
+      typeof agent === "string" && agent &&
+      (model === undefined || typeof model === "string" && model) &&
+      (effort === undefined ||
+        model !== undefined && typeof effort === "string" && effort)
     ) return { agent, model, effort };
   }
-  throw Error("Expected an agent and model, auto, or inherit-parent");
+  throw Error(
+    "Expected an agent (with optional model and effort), auto, or inherit-parent",
+  );
 }
 
 function readConfig(paths: string[]) {

@@ -332,6 +332,86 @@ Deno.test("model configuration validates provider catalog, persists choices thro
       ["codex", "gemini"],
     );
     for (
+      const bad of [
+        [...args, "--agent-default", "--agent", "devin"],
+        [...args, "--role", "swarm workers", "--agent-default"],
+        [
+          ...args,
+          "--role",
+          "swarm workers",
+          "--agent",
+          "devin",
+          "--agent-default",
+          "--model",
+          "swe-2-1",
+        ],
+        [
+          ...args,
+          "--role",
+          "swarm workers",
+          "--agent",
+          "devin",
+          "--agent-default",
+          "--effort",
+          "high",
+        ],
+        [
+          ...args,
+          "--role",
+          "swarm workers",
+          "--agent",
+          "devin",
+          "--agent-default",
+          "--catalog",
+          catalog,
+        ],
+      ]
+    ) {
+      assert.throws(() => cli(bad), /--agent-default/);
+    }
+    assert.throws(
+      () =>
+        cli([
+          ...args,
+          "--role",
+          "swarm workers",
+          "--agent",
+          "devin",
+          "--agent-default",
+          "--inherit",
+        ]),
+      /--inherit/,
+    );
+    assert.deepEqual(
+      cli([
+        ...args,
+        "--role",
+        "swarm workers",
+        "--agent",
+        "devin",
+        "--agent-default",
+      ]).config.roles["swarm workers"],
+      { agent: "devin" },
+    );
+    assert.deepEqual(
+      cli([
+        ...panel,
+        "--agent",
+        "devin",
+        "--agent-default",
+        "--append",
+      ]).config.roles["arena runners"],
+      [
+        { agent: "codex", model: "known" },
+        { agent: "gemini", model: "g" },
+        { agent: "devin" },
+      ],
+    );
+    assert.deepEqual(
+      cli([...args, "--budget", "small"]).config.roles["swarm workers"],
+      { agent: "devin" },
+    );
+    for (
       const f of ["skills/setup-pstack/SKILL.md", "docs/harness/claude-code.md"]
     ) {
       save(

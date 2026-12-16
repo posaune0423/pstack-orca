@@ -13,7 +13,7 @@ Write the pstack model configuration: `.pstack/models.json` in the project, or `
 
 ### 1. Detect available models
 
-In Orca, run `orca agent installed --json`, then `orca agent models --agent <returned-id> --json` for each agent. The model IDs are under `result.models[].id`. Outside Orca, use the `model` and `effort` values the host's subagent tool accepts. If you cannot detect any, ask the user which models they have. Never write a model you have not confirmed is available. The aliases `inherit-parent` and `auto` are always valid.
+In Orca, run `orca agent installed --json`, then `orca agent models --agent <returned-id> --json` for each agent. The model IDs are under `result.models[].id`. If an installed agent returns `capability_unsupported` (for example, `devin` does not accept `--model` at launch), note that it runs on its own default model and can be assigned with `--agent-default`. Outside Orca, use the `model` and `effort` values the host's subagent tool accepts. If you cannot detect any, ask the user which models they have. Never write a model you have not confirmed is available. The aliases `inherit-parent` and `auto` are always valid.
 
 ### 2. Load current state
 
@@ -42,12 +42,13 @@ Initialize the file, then set each role the user chose:
 ```sh
 deno run -A <pstack>/scripts/pstack.ts setup --budget <small|medium|large>
 deno run -A <pstack>/scripts/pstack.ts setup --role '<role>' --agent <agent-id> --model <detected-id> --effort <effort> --catalog <catalog.json>
+deno run -A <pstack>/scripts/pstack.ts setup --role '<role>' --agent <agent-id> --agent-default
 deno run -A <pstack>/scripts/pstack.ts setup --role '<role>' --inherit
 ```
 
 The first command writes the defaults at that budget. Run again with another budget, it moves every role that is still at its default. A role set with `--role` is recorded under `chosen` in the file and is never moved by a budget.
 
-`--catalog` is a JSON file that maps each agent ID to the models detected in step 1, as strings or as `{"id": "...", "efforts": ["..."]}` objects. The script refuses a model or an effort that is not in it. Add `--append` to add another entry to a panel role. Add `--output ~/.config/pstack-orca/models.json` for the user-wide file. The roles are `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `judgment and prose`, `arena runners`, `arena cross-judge pool`, `swarm workers` and `interrogate reviewers`.
+`--catalog` is a JSON file that maps each agent ID to the models detected in step 1, as strings or as `{"id": "...", "efforts": ["..."]}` objects. The script refuses a model or an effort that is not in it. Use `--agent-default` (without `--model`, `--effort`, or `--catalog`) for an Orca agent whose `orca agent models` returned `capability_unsupported` so it launches on its own default model. Add `--append` to add another entry to a panel role. Add `--output ~/.config/pstack-orca/models.json` for the user-wide file. The roles are `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `judgment and prose`, `arena runners`, `arena cross-judge pool`, `swarm workers` and `interrogate reviewers`.
 
 ### 6. Confirm
 

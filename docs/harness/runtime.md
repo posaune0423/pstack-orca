@@ -10,6 +10,7 @@ The skills are worded for Claude Code, with Codex differences in its adapter. Th
 | Claude Code | [claude-code.md](claude-code.md) |
 | Codex CLI, Codex desktop or ChatGPT Work | [codex.md](codex.md) |
 | Gemini CLI | [gemini.md](gemini.md) |
+| Devin CLI | [devin.md](devin.md) |
 
 If the session runs in Orca, also read [orca.md](orca.md). Orca supplies workspaces, bots, scheduling and cross-provider workers; it does not replace the host's native tools. If host detection is uncertain, use the exposed schemas, read files by path, inherit the current model and report capabilities that are unavailable.
 
@@ -20,7 +21,7 @@ If the session runs in Orca, also read [orca.md](orca.md). Orca supplies workspa
 - Use native file, shell, question and task-list tools only with accepted fields. When a question tool is absent, ask in text. Maintain the plan in text when a task-list tool is absent.
 - Give each authorized delegate the absolute `skills/poteto-mode/worker.md` and relevant skill/agent paths. If the host has no named-agent registry, read `agents/poteto-agent.md` or `agents/comment-sicko.md` into its task prompt. Never assume a `subagent_type` exists.
 - Read project `.pstack/models.json`, then `~/.config/pstack-orca/models.json`. An explicitly configured role wins over upstream example model slugs. With no portable setting, use the host's existing per-role configuration when valid; otherwise the role's default in `<pstack>/skills/setup-pstack/model-defaults.json`. A default that names a model this host cannot run, with no Orca worker to run it, means inherit the parent and say so. A model name is valid only for the provider that lists it. `/setup-pstack` writes this configuration.
-- `inherit-parent` and `auto` mean omit model and effort overrides. An object selection has `agent`, `model` and optional `effort`; a panel selection is a list of those objects or aliases. Check the live model catalog before each launch. Do not silently substitute a same-vendor review for a requested independent-vendor review.
+- `inherit-parent` and `auto` mean omit model and effort overrides. An object selection has `agent` with optional `model` (and optional `effort` when `model` is set; omit `model` and `effort` when Orca reports `capability_unsupported` for that agent so it launches on its own default model); a panel selection is a list of those objects or aliases. Check the live model catalog before each launch. Do not silently substitute a same-vendor review for a requested independent-vendor review.
 - A multi-vendor panel needs a runtime that can launch those providers, such as Orca. Without it, report that limitation and run only the supported review with the user's authorization. Sequential work is a fallback, not a claim of equivalent parallel or independent review.
 - `/deslop`, `control-ui`, `control-cli` and a review bot are optional. Use an installed equivalent or ordinary forge tools (`gh`, `glab`) when they cover the same operation. Otherwise report the missing operation once and continue independent work. Do not invent `/deslop`, a browser tool or a successful review.
 - Use only the current workspace's authorized transcripts. Request an explicit scope for a fleet healthcheck. A missing transcript capability is not permission to scan unrelated local chats.
