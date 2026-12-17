@@ -1,10 +1,6 @@
 # Codex
 
-Install skills into the supported `.agents/skills/` discovery path:
-
-```sh
-deno run -A scripts/pstack.ts install --target codex --project /absolute/project
-```
+Use the [shared project install](../../README.md#shared-project-skills) to put selected skills in Codex's `.agents/skills/` discovery path.
 
 Invoke `$poteto-mode` or select the skill in the host's skill picker. If plugin installation adds a namespace, use the name displayed by that host. Resolve symlink targets before relative reads.
 

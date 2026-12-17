@@ -16,13 +16,27 @@
 
 ## Installation
 
-**Skills CLI** lets you choose individual skills without Orca.
+### Shared project skills
+
+From the project root, use [Skills CLI](https://github.com/vercel-labs/skills/blob/v1.11.0/docs/commands.md) with Node.js 22.20 or later. Choose the skill names after `--skill`. Keep `poteto-mode` in the selection if you want to invoke it.
 
 ```sh
-npx skills add posaune0423/pstack-orca
+npx skills@1.11.0 add posaune0423/pstack-orca --project --skill poteto-mode principle-prove-it-works --agent universal claude-code --symlink --yes
 ```
 
-**Claude Code marketplace** installs skills and subagents in Claude Code.
+Run one update from the same project root:
+
+```sh
+npx skills@1.11.0 update --project --source posaune0423/pstack-orca --yes
+```
+
+Codex, Antigravity, OpenCode, and other harnesses that discover project `.agents/skills/` read the same skill folders. Claude Code reads symlinks in `.claude/skills/` to those folders. Skills CLI records the selected skills in `skills-lock.json`. Keep the lock to track revisions and resolve [package resources](docs/harness/runtime.md#skills-cli-installs).
+
+If you already use Skills CLI with these paths, use the update command. Before switching from host-specific copies, inspect `npx skills@1.11.0 list`, `npx skills@1.11.0 list --global`, and any active plugins or links. Back up local edits and move conflicting entries aside through their original installer or out of discovery. Start in a clean project if you want to try the shared layout first. Keep one installer responsible for each skill path.
+
+### Optional plugins
+
+**Claude Code marketplace** bundles skills, named subagents, and package resources under the plugin.
 
 ```text
 /plugin marketplace add posaune0423/pstack-orca
@@ -41,7 +55,7 @@ Review the permissions and run the displayed `--approve` command if you agree. F
 
 ## Skills
 
-Start with `$poteto-mode` in Codex or `/poteto-mode` in Claude Code. For the marketplace plugin, use `/pstack-orca:poteto-mode`.
+Start with `$poteto-mode` in [Codex](https://learn.chatgpt.com/docs/build-skills), `/poteto-mode` in [Claude Code](https://code.claude.com/docs/en/skills) or [Antigravity](https://antigravity.google/docs/skills/), or `@poteto-mode` in [OpenCode v2](https://opencode.ai/docs/skills/). On hosts with a different interface, ask it to read `poteto-mode/SKILL.md` from the shared skills folder. For the Claude Code marketplace plugin, use `/pstack-orca:poteto-mode`.
 
 <!-- generated:skills -->
 

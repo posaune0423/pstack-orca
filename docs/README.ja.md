@@ -16,13 +16,27 @@
 
 ## インストール
 
-**Skills CLI** で必要なスキルだけを選べます。Orca は不要です。
+### プロジェクトでスキルを共有する
+
+Node.js 22.20 以降で、プロジェクトのルートから [Skills CLI](https://github.com/vercel-labs/skills/blob/v1.11.0/docs/commands.md) を実行します。`--skill` の後に必要なスキル名を並べます。poteto-mode を使う場合は選択に含めます。
 
 ```sh
-npx skills add posaune0423/pstack-orca
+npx skills@1.11.0 add posaune0423/pstack-orca --project --skill poteto-mode principle-prove-it-works --agent universal claude-code --symlink --yes
 ```
 
-**Claude Code マーケットプレイス**からスキルとサブエージェントを導入できます。
+更新も同じプロジェクトのルートで一度実行します。
+
+```sh
+npx skills@1.11.0 update --project --source posaune0423/pstack-orca --yes
+```
+
+Codex、Antigravity、OpenCode など、プロジェクトの `.agents/skills/` を探索するホストは同じスキル本体を読み込みます。Claude Code は `.claude/skills/` からその本体へのシンボリックリンクをたどります。`skills-lock.json` には、選んだスキルと参照するコミットが記録されます。[パッケージ内のファイル](harness/runtime.md#skills-cli-installs)もそのコミットで確認できます。
+
+すでにこの配置で Skills CLI を使っている場合は、更新コマンドを実行します。ホストごとの導入から切り替える場合は、先に `npx skills@1.11.0 list` と `npx skills@1.11.0 list --global` を実行し、有効なプラグインやリンクも確認します。編集したファイルはバックアップし、競合する項目は元のインストーラーで整理するか、探索対象外へ移します。試すだけなら、既存スキルのないプロジェクトから始められます。同じパスを管理するインストーラーは一つにします。
+
+### オプションのプラグイン
+
+**Claude Code マーケットプレイス**のプラグインには、スキル、名前付きサブエージェント、パッケージ内の補助ファイルが含まれます。
 
 ```text
 /plugin marketplace add posaune0423/pstack-orca
@@ -41,7 +55,7 @@ orca plugin install posaune0423.pstack-orca
 
 ## スキル
 
-Codex は `$poteto-mode`、Claude Code は `/poteto-mode`、マーケットプレイス経由なら `/pstack-orca:poteto-mode` で起動します。
+[Codex](https://learn.chatgpt.com/docs/build-skills) は `$poteto-mode`、[Claude Code](https://code.claude.com/docs/en/skills) と [Antigravity](https://antigravity.google/docs/skills/) は `/poteto-mode`、[OpenCode v2](https://opencode.ai/docs/skills/) は `@poteto-mode` で起動します。ほかのインターフェースでは、共有フォルダにある `poteto-mode/SKILL.md` を読むよう依頼します。Claude Code マーケットプレイスから導入した場合は `/pstack-orca:poteto-mode` を使います。
 
 <!-- generated:skills -->
 
