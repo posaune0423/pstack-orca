@@ -32,7 +32,7 @@ npx skills@1.11.0 update --project --source posaune0423/pstack-orca --yes
 
 Codex、Antigravity、OpenCode など、プロジェクトの `.agents/skills/` を探索するホストは同じスキル本体を読み込みます。Claude Code は `.claude/skills/` からその本体へのシンボリックリンクをたどります。`skills-lock.json` には、選んだスキルと参照するコミットが記録されます。[パッケージ内のファイル](harness/runtime.md#skills-cli-installs)もそのコミットで確認できます。
 
-スキルフォルダ外のファイルだけが変わった場合、`update` では記録済みのコミットが変わらないことがあります。参照先を更新するには、`npx skills@1.11.0 check --project --source posaune0423/pstack-orca` でローカルの編集を確認し、見つかった編集はバックアップします。上の `add` を同じスキル名で再実行し、`skills-lock.json` の `commit` を確認します。
+スキルフォルダ外のファイルだけが変わった場合、`update` では記録済みのコミットが変わらないことがあります。参照先を更新するには、選んだ `.agents/skills/<name>/` フォルダを丸ごと探索対象外にバックアップします。上の `add` を同じスキル名で再実行すると、そのフォルダが置き換わります。`skills-lock.json` の新しい `commit` を確認します。
 
 すでにこの配置で Skills CLI を使っている場合は、更新コマンドを実行します。ホストごとの導入から切り替える場合は、先に `npx skills@1.11.0 list` と `npx skills@1.11.0 list --global` を実行し、有効なプラグインやリンクも確認します。編集したファイルはバックアップし、競合する項目は元のインストーラーで整理するか、探索対象外へ移します。試すだけなら、既存スキルのないプロジェクトから始められます。同じパスを管理するインストーラーは一つにします。
 

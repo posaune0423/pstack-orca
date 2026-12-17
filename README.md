@@ -32,7 +32,7 @@ npx skills@1.11.0 update --project --source posaune0423/pstack-orca --yes
 
 Codex, Antigravity, OpenCode, and other harnesses that discover project `.agents/skills/` read the same skill folders. Claude Code reads symlinks in `.claude/skills/` to those folders. Skills CLI records the selected skills in `skills-lock.json`. Keep the lock to track revisions and resolve [package resources](docs/harness/runtime.md#skills-cli-installs).
 
-When only package resources outside the installed skill folders change, `update` can leave the recorded revisions unchanged. To refresh them, run `npx skills@1.11.0 check --project --source posaune0423/pstack-orca` and back up any local edits it reports. Rerun the `add` command above with the same skill names, then verify their `commit` values in `skills-lock.json`.
+When only package resources outside the installed skill folders change, `update` can leave the recorded revisions unchanged. To refresh them, back up each selected `.agents/skills/<name>/` folder outside the skill discovery paths. Rerunning the `add` command with the same skill names replaces those folders. Verify the new `commit` values in `skills-lock.json`.
 
 If you already use Skills CLI with these paths, use the update command. Before switching from host-specific copies, inspect `npx skills@1.11.0 list`, `npx skills@1.11.0 list --global`, and any active plugins or links. Back up local edits and move conflicting entries aside through their original installer or out of discovery. Start in a clean project if you want to try the shared layout first. Keep one installer responsible for each skill path.
 
