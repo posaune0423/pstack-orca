@@ -46,6 +46,7 @@ const specs: Record<string, NonNullable<ParseArgsConfig["options"]>> = {
     catalog: string,
     append: boolean,
     inherit: boolean,
+    "agent-default": boolean,
   },
   "offer-bot": { template: string, agent: string, on: string, apply: boolean },
   "install-bot": {
@@ -237,6 +238,7 @@ export function main(argv: string[]) {
         budget: str("budget") &&
           choice("budget", str("budget")!, ["large", "medium", "small"]),
         inherit: flag("inherit"),
+        agentDefault: flag("agent-default"),
         append: flag("append"),
       });
     case "automations":

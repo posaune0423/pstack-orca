@@ -174,3 +174,67 @@ Deno.test("project configuration takes precedence and inherit-parent omits overr
       effort: "xhigh",
     });
   }));
+
+Deno.test("resolves agent-default selections without a model across native, Orca, and panel routes", () =>
+  temp((project) => {
+    const source = join(project, ".pstack/models.json");
+    const devin = { agent: "devin" };
+    const panel = "arena runners";
+    save(
+      source,
+      JSON.stringify({
+        roles: {
+          [role]: devin,
+          [panel]: [devin, "auto"],
+        },
+      }),
+    );
+
+    assert.deepEqual(resolve(project, project, "devin").roles[role], devin);
+    assert.deepEqual(
+      resolve(project, project, "claude", { inOrca: true }).roles[role],
+      {
+        orca: devin,
+        fallback: { agent: "claude", model: "opus" },
+      },
+    );
+    assert.deepEqual(resolve(project, project, "claude").roles[role], {
+      requested: devin,
+      fallback: { agent: "claude", model: "opus" },
+    });
+    assert.deepEqual(
+      resolve(project, project, "claude", { inOrca: true }).roles[panel],
+      [{ orca: devin }, { agent: "claude" }],
+    );
+    assert.deepEqual(resolve(project, project, "claude").roles[panel], [
+      { unavailable: devin },
+      { agent: "claude" },
+    ]);
+
+    for (
+      const invalid of [
+        { agent: "devin", effort: "high" },
+        { agent: "devin", model: "" },
+      ]
+    ) {
+      save(source, JSON.stringify({ roles: { [role]: invalid } }));
+      const bad = command(
+        Deno.execPath(),
+        [
+          "run",
+          "--no-config",
+          "--allow-read",
+          "--allow-env=HOME,USERPROFILE,ORCA_AGENT_SESSION_ID,ORCA_TERMINAL_HANDLE",
+          resolver,
+          "--host",
+          "claude",
+          "--project",
+          project,
+        ],
+        project,
+        { HOME: project, USERPROFILE: project },
+      );
+      assert.notEqual(bad.status, 0);
+      assert.match(bad.err, /Invalid role 'feature, refactoring'/);
+    }
+  }));
