@@ -4,7 +4,7 @@ Show the owner the [bot table](../README.md#bots) with each bot’s purpose and 
 
 ## 1. Install the selected skills and bots
 
-- **Skills.** Follow the [README installation instructions](../README.md#installation) in the owner’s target workspace. With the Skills CLI, pass the chosen names after `--skill` and `--agent <agent>` for their host. For the full Claude Code plugin, use the two marketplace commands. Confirm the selected skills appear in the host. Resolve shared files on GitHub at the revision in `skills-lock.json` when the installed skill refers to them. The plugin includes those files.
+- **Skills.** Follow the [shared project install](../README.md#shared-project-skills) with the chosen names after `--skill`. Confirm the skills appear in the owner's host. For named Claude Code subagents and a local copy of package resources, use the [marketplace plugin](../README.md#optional-plugins).
 - For skills alone, setup is complete. If the owner wants custom models, include `setup-pstack` in their skill selection and invoke it in the host.
 
 For the selected bots:

@@ -420,6 +420,9 @@ export function outputs(used = new Set<string>()) {
       {
         [MODEL_DEFAULTS]: defaults,
         "skills/poteto-mode/model-defaults.json": defaults,
+        "skills/poteto-mode/agents/openai.yaml": encode(
+          "policy:\n  allow_implicit_invocation: false\n",
+        ),
       },
       wrappers(),
       Object.fromEntries(
