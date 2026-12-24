@@ -64,9 +64,11 @@ export function setup(a: Options) {
   if (!budgets.includes(c.budget ?? "large")) {
     throw Error("Invalid budget in " + a.output);
   }
+  const hasModelOptions = a.model !== undefined || a.effort !== undefined ||
+    a.catalog !== undefined;
   if (
     a.inherit &&
-    (!a.role || a.agent || a.model || a.effort || a.agentDefault)
+    (!a.role || a.agent !== undefined || hasModelOptions || a.agentDefault)
   ) {
     throw Error(
       "--inherit goes with --role alone: it runs that role on the parent chat's model",
@@ -74,7 +76,7 @@ export function setup(a: Options) {
   }
   if (
     a.agentDefault &&
-    (!a.role || !a.agent || a.model || a.effort || a.catalog)
+    (!a.role || !a.agent || hasModelOptions)
   ) {
     throw Error(
       "--agent-default goes with --role and --agent alone: it runs that role on the agent's own default model",
