@@ -16,11 +16,17 @@
 
 ## インストール
 
-**Skills CLI** で必要なスキルだけを選べます。Orca は不要です。
+### プロジェクトでスキルを共有する
+
+プロジェクトのルートで実行します。スキルは `--skill` で選べます。
+Claude Code、Codex と `.agents/skills/` に対応する他のホストで、同じスキルフォルダを使えます。
+[Skills CLI のランタイムガイド](harness/runtime.md#skills-cli-installs)も参照できます。
 
 ```sh
-npx skills add posaune0423/pstack-orca
+npx skills@1.11.0 add posaune0423/pstack-orca --project --skill poteto-mode principle-prove-it-works --agent universal claude-code --symlink --yes
 ```
+
+### オプションのプラグイン
 
 **Claude Code マーケットプレイス**からスキルとサブエージェントを導入できます。
 

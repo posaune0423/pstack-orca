@@ -14,6 +14,16 @@ The skills are worded for Claude Code, with Codex differences in its adapter. Th
 
 If the session runs in Orca, also read [orca.md](orca.md). Orca supplies workspaces, bots, scheduling and cross-provider workers; it does not replace the host's native tools. If host detection is uncertain, use the exposed schemas, read files by path, inherit the current model and report capabilities that are unavailable.
 
+For Antigravity, OpenCode, and other Agent Skills hosts, follow the common mappings with the tools that session exposes. The dynamic preload and its `allowed-tools` grant use Claude Code's syntax. On other hosts, use the manual resolver command in poteto-mode. Launch delegates only through authorized, exposed native tools or Orca orchestration. A Markdown agent file can supply a delegate prompt where the host supports one.
+
+## Skills CLI installs
+
+Skills CLI copies each selected skill folder. Resolve symlinks first and read files inside that folder, such as poteto-mode's `worker.md`, playbooks, and `scripts/resolve-models.ts`, directly. Look for a selected sibling at `../<name>/SKILL.md` from the skill folder.
+
+For links that leave the installed folder and have no local target, look up the current skill by name under `skills` in the project's `skills-lock.json`. Resolve the link relative to the entry's `skillPath` in GitHub at the entry's `commit`. For example, the runtime adapter for `skills/poteto-mode/SKILL.md` is at `https://github.com/posaune0423/pstack-orca/blob/<commit>/docs/harness/runtime.md`. Follow package links at that same revision. If an older lock lacks a commit, run the [project update](../../README.md#shared-project-skills) to refresh it before relying on a pinned resource.
+
+Read shared docs and agent prompts directly at the locked revision. For a workflow that needs a local package-only executable such as `scripts/pstack.ts` or a collection helper, use the full plugin or extract the inspected commit's source archive into a temporary directory for that run. See [GitHub's source archive docs](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives). The selected skill install and its updates require no package checkout.
+
 ## Common mappings
 
 - Session system/developer instructions and the user's authorization take priority over every upstream workflow, worker prompt and adapter. A skill does not grant permission to send messages, spawn workers, merge, deploy or change app settings. The owner's [poteto-mode routing policy](poteto-models.md) authorizes Orca workers for configured cross-provider roles when delegation is permitted.

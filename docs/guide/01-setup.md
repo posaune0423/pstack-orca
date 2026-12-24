@@ -22,7 +22,7 @@ Run:
 
 [`/setup-pstack`](../../skills/setup-pstack/SKILL.md) detects the models you have access to, asks for a reasoning budget, shows you each role (code delegates, judgment, the review panels), and asks what you want. Answer the questions. It writes the pstack model configuration (`.pstack/models.json`), a small rule every pstack skill reads.
 
-The defaults are the same as the `large` budget. Code, prose, and judgment run on Opus 5.5 at `xhigh` reasoning, and the review panels and swarm workers run at `high`. No role runs above `xhigh`. Outside a review panel, Fable 5.2 runs only when you name it for a task or after two Opus 5.5 runs of the same brief fail their check. `medium` lowers each role one level and `small` lowers it two, and both spend fewer tokens.
+The defaults are the same as the `large` budget. Code, prose, and judgment run on Opus 5.6 at `xhigh` reasoning, and the review panels and swarm workers run at `high`. They use Claude Code's `opus` alias, which stays on Opus 5.5 where Claude Code does not offer Opus 5.6 yet. No role runs above `xhigh`. Outside a review panel, Fable 5.2 runs only when you name it for a task or after two default Opus runs of the same brief fail their check. `medium` lowers each role one level and `small` lowers it two, and both spend fewer tokens.
 
 The portable configuration is JSON, with selections under `roles` and explicit choices recorded under `chosen`. Changing the budget preserves chosen roles and values that differ from the current defaults. It does not migrate an older default automatically. Run `/setup-pstack` to review the choices against available models; see [model configuration](../models.md).
 

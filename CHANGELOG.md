@@ -2,6 +2,42 @@
 
 The release workflow writes one section per `vX.Y.Z` tag, newest first, from the commits since the previous tag.
 
+## [0.1.6](https://github.com/posaune0423/pstack-orca/releases/tag/v0.1.6) - 2026-12-22
+
+### What changed
+
+#### Skills
+
+- Updated: `make-bot-ui`, `poteto-mode`
+
+#### Bots
+
+- No changes.
+
+#### Orca plugin
+
+- No changes to `orca/` or `orca-plugin.json`.
+
+### Commits
+
+#### Features
+
+- feat(skills): share project installs across harnesses (#59) (e351687)
+
+#### Fixes
+
+- fix(orca): 自動化コマンド例をシングルクォートにそろえる (#61) (f4c7c7a)
+- fix(release): push the CHANGELOG commit with a deploy key (#58) (c43215d)
+
+#### Documentation
+
+- docs(orca): update references for Orca 1.4.314 (#62) (67c4b54)
+- docs(pstack): tighten repository instructions (dcb02ae)
+
+#### Maintenance
+
+- chore: default to Claude Opus 5.6 (#63) (53486f9)
+
 ## [0.1.5](https://github.com/posaune0423/pstack-orca/releases/tag/v0.1.5) - 2026-12-14
 
 ### What changed

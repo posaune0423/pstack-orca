@@ -399,6 +399,24 @@
       "path": "skills/poteto-mode/scripts/watch-pr/github.test.ts",
       "find": "the cursor is exhausted",
       "replace": "there are no more pages"
+    },
+    {
+      "path": "docs/guide/01-setup.md",
+      "find": "run on Opus 5.5 at `xhigh` reasoning, and the review panels and swarm workers run at `high`.",
+      "replace": "run on Opus 5.6 at `xhigh` reasoning, and the review panels and swarm workers run at `high`. They use Claude Code's `opus` alias, which stays on Opus 5.5 where Claude Code does not offer Opus 5.6 yet.",
+      "note": "Upstream's default is Opus 5.5; the `opus` alias runs Opus 5.6."
+    },
+    {
+      "path": "docs/guide/01-setup.md",
+      "find": "after two Opus 5.5 runs",
+      "replace": "after two default Opus runs",
+      "note": "Count the runs on whichever Opus the `opus` alias resolves to."
+    },
+    {
+      "path": "skills/poteto-mode/SKILL.md",
+      "find": "two Opus 5.5 xhigh runs",
+      "replace": "two default Opus xhigh runs",
+      "note": "Count the runs on whichever Opus the `opus` alias resolves to."
     }
   ],
   "dropBlocks": [

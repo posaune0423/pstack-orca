@@ -16,13 +16,19 @@
 
 ## Installation
 
-**Skills CLI** lets you choose individual skills without Orca.
+### Shared project skills
+
+Run from your project root. Choose skills with `--skill`.
+Claude Code, Codex, and other hosts that support `.agents/skills/` share the same skill folders.
+See the [Skills CLI runtime guide](docs/harness/runtime.md#skills-cli-installs).
 
 ```sh
-npx skills add posaune0423/pstack-orca
+npx skills@1.11.0 add posaune0423/pstack-orca --project --skill poteto-mode principle-prove-it-works --agent universal claude-code --symlink --yes
 ```
 
-**Claude Code marketplace** installs skills and subagents in Claude Code.
+### Optional plugins
+
+**Claude Code marketplace** installs skills and subagents.
 
 ```text
 /plugin marketplace add posaune0423/pstack-orca
