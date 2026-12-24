@@ -31,9 +31,8 @@ function parseSelection(value: unknown): Selection {
     const model = "model" in value ? value.model : undefined;
     const effort = "effort" in value ? value.effort : undefined;
     if (
-      typeof agent === "string" && agent &&
+      typeof agent === "string" && SLUG.test(agent) &&
       (model === undefined || typeof model === "string" && model) &&
-      (model !== undefined || SLUG.test(agent)) &&
       (effort === undefined ||
         model !== undefined && typeof effort === "string" && effort)
     ) return { agent, model, effort };
@@ -61,11 +60,16 @@ function readConfig(source: string) {
   return { source, roles: config.roles as Record<string, unknown> };
 }
 
-function readUserAgentDefaults(source: string, panels: string[]) {
+function readUserAgentDefaults(
+  source: string,
+  defaultRoles: Record<string, string[]>,
+  panels: string[],
+) {
   try {
     const config = readConfig(source);
     const agents = new Set<string>();
     for (const [role, value] of Object.entries(config?.roles ?? {})) {
+      if (!Object.hasOwn(defaultRoles, role)) continue;
       const values = panels.includes(role) && Array.isArray(value)
         ? value
         : [value];
@@ -142,6 +146,7 @@ function resolveModels(
         (!projectConfig || selection.model !== undefined ||
           (userAgentDefaults ??= readUserAgentDefaults(
             userPath,
+            defaults.roles,
             defaults.panels,
           ))
             .has(selection.agent))

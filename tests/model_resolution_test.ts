@@ -282,6 +282,7 @@ Deno.test("project agent defaults require a matching user-wide selection for Orc
         { hillclimb: { agent: "opencode2" } },
         { hillclimb: { ...devin, model: "swe" } },
         { hillclimb: { ...devin, effort: "high" } },
+        { disabled: devin },
       ]
     ) {
       save(userConfig, JSON.stringify({ roles: userRoles }));
@@ -299,4 +300,16 @@ Deno.test("project agent defaults require a matching user-wide selection for Orc
       JSON.stringify({ roles: { "interrogate reviewers": ["auto", devin] } }),
     );
     assertRoutes(true);
+  }));
+
+Deno.test("rejects a project agent ID with shell metacharacters even with a model", () =>
+  temp((project) => {
+    save(
+      join(project, ".pstack/models.json"),
+      JSON.stringify({ roles: { [role]: { agent: "x; id", model: "y" } } }),
+    );
+    assert.throws(
+      () => resolve(project, project, "claude", { inOrca: true }),
+      /Invalid role 'feature, refactoring'/,
+    );
   }));

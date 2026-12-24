@@ -17,7 +17,16 @@ A new configuration starts from upstream pstack's default per role, in Claude Co
 | `--append` | Adds the model to a panel role instead of replacing the panel. |
 | `--output <file>` | Where to write. The default is `.pstack/models.json` in the current folder. |
 
-The adapter reads the project's `.pstack/models.json` before the user's `~/.config/pstack-orca/models.json`.
+The project's `.pstack/models.json` replaces the user-wide file for role and budget selection. The resolver uses one file for all roles.
+
+One agent-only entry in a supported role in `~/.config/pstack-orca/models.json` lets any project's configuration route any role to that agent, subject to the [Orca worker dispatch rules](harness/runtime.md#orca-worker-dispatch). To use the agent default in a project with its own file, save the same role and agent there as well.
+
+For example, set `PSTACK_ROOT` to the absolute path to the package and run these commands from the project root. Run the first command for user-wide permission. Run the second if the project has its own file.
+
+```sh
+deno run -A "$PSTACK_ROOT/scripts/pstack.ts" setup --role bug-fix --agent devin --agent-default --output ~/.config/pstack-orca/models.json
+deno run -A "$PSTACK_ROOT/scripts/pstack.ts" setup --role bug-fix --agent devin --agent-default --output .pstack/models.json
+```
 
 In Orca, find agents with `orca agent installed --json` and their models with `orca agent models --agent <returned-id> --json`. A panel that spans providers runs as Orca workers. Native Claude, Codex or Gemini subagents stay limited to what their host can start. A provider that is missing is reported; it is never silently replaced by another vendor's model.
 
