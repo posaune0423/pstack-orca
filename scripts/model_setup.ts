@@ -6,6 +6,7 @@ import {
   readJson,
   ROOT,
   save,
+  SLUG,
   UsageError,
 } from "./package.ts";
 import { isDeepStrictEqual } from "node:util";
@@ -88,7 +89,11 @@ export function setup(a: Options) {
     }
     let selection: Selection = "inherit-parent";
     if (a.agentDefault) {
-      selection = { agent: a.agent! };
+      const agent = a.agent!;
+      if (!SLUG.test(agent)) {
+        throw Error("Invalid agent ID for --agent-default");
+      }
+      selection = { agent };
     } else if (!a.inherit) {
       if (!a.model || !a.agent || !a.catalog) {
         throw Error(

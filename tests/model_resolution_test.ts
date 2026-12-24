@@ -175,9 +175,9 @@ Deno.test("project configuration takes precedence and inherit-parent omits overr
     });
   }));
 
-Deno.test("resolves agent-default selections without a model across native, Orca, and panel routes", () =>
+Deno.test("preserves user-wide agent defaults across native, Orca, and panel routes", () =>
   temp((project) => {
-    const source = join(project, ".pstack/models.json");
+    const source = join(project, ".config/pstack-orca/models.json");
     const devin = { agent: "devin" };
     const panel = "arena runners";
     save(
@@ -215,6 +215,7 @@ Deno.test("resolves agent-default selections without a model across native, Orca
       const invalid of [
         { agent: "devin", effort: "high" },
         { agent: "devin", model: "" },
+        { agent: "x; id" },
       ]
     ) {
       save(source, JSON.stringify({ roles: { [role]: invalid } }));
@@ -237,4 +238,65 @@ Deno.test("resolves agent-default selections without a model across native, Orca
       assert.notEqual(bad.status, 0);
       assert.match(bad.err, /Invalid role 'feature, refactoring'/);
     }
+  }));
+
+Deno.test("project agent defaults require a matching user-wide selection for Orca dispatch", () =>
+  temp((project) => {
+    const source = join(project, ".pstack/models.json");
+    const userConfig = join(project, ".config/pstack-orca/models.json");
+    const devin = { agent: "devin" };
+    const panel = "arena runners";
+    const modeled = { agent: "codex", model: "gpt-6.2-sol" };
+    const fallback = { agent: "claude", model: "opus" };
+    save(
+      source,
+      JSON.stringify({
+        roles: {
+          [role]: devin,
+          [panel]: [devin, "auto"],
+          "bug-fix": modeled,
+        },
+      }),
+    );
+
+    function assertRoutes(allowed: boolean) {
+      const result = resolve(project, project, "claude", { inOrca: true });
+      assert.equal(result.source, source);
+      assert.deepEqual([result.roles[role], result.roles[panel]], [
+        allowed ? { orca: devin, fallback } : { requested: devin, fallback },
+        [allowed ? { orca: devin } : { unavailable: devin }, {
+          agent: "claude",
+        }],
+      ]);
+      assert.deepEqual(result.roles["bug-fix"], { orca: modeled, fallback });
+    }
+
+    assertRoutes(false);
+    assert.deepEqual(
+      resolve(project, project, "devin", { inOrca: true }).roles[role],
+      devin,
+    );
+
+    for (
+      const userRoles of [
+        { hillclimb: { agent: "opencode2" } },
+        { hillclimb: { ...devin, model: "swe" } },
+        { hillclimb: { ...devin, effort: "high" } },
+      ]
+    ) {
+      save(userConfig, JSON.stringify({ roles: userRoles }));
+      assertRoutes(false);
+    }
+    save(userConfig, "invalid JSON");
+    assertRoutes(false);
+    Deno.removeSync(userConfig);
+    Deno.mkdirSync(userConfig);
+    assertRoutes(false);
+    Deno.removeSync(userConfig);
+
+    save(
+      userConfig,
+      JSON.stringify({ roles: { "interrogate reviewers": ["auto", devin] } }),
+    );
+    assertRoutes(true);
   }));

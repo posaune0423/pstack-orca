@@ -42,7 +42,7 @@ Initialize the file, then set each role the user chose:
 ```sh
 deno run -A <pstack>/scripts/pstack.ts setup --budget <small|medium|large>
 deno run -A <pstack>/scripts/pstack.ts setup --role '<role>' --agent <agent-id> --model <detected-id> --effort <effort> --catalog <catalog.json>
-deno run -A <pstack>/scripts/pstack.ts setup --role '<role>' --agent <agent-id> --agent-default
+deno run -A <pstack>/scripts/pstack.ts setup --role '<role>' --agent <agent-id> --agent-default --output ~/.config/pstack-orca/models.json
 deno run -A <pstack>/scripts/pstack.ts setup --role '<role>' --inherit
 ```
 

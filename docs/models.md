@@ -12,7 +12,7 @@ A new configuration starts from upstream pstack's default per role, in Claude Co
 | --- | --- |
 | `--budget medium`, `--budget small` | Lowers every role that is still at its default by one or two effort steps. A role you set stays as you set it. |
 | `--role '<role>' --agent <id> --model <id> [--effort <effort>] --catalog <file>` | Sets one role. The model and effort must be in the catalog: a JSON file that maps each agent ID to the models detected for it, as strings or as objects with `id` and `efforts`. |
-| `--role '<role>' --agent <id> --agent-default` | Saves an agent-only selection. The [Orca worker dispatch rules](harness/runtime.md#orca-worker-dispatch) govern when it can use the agent's default model. |
+| `--role '<role>' --agent <id> --agent-default --output ~/.config/pstack-orca/models.json` | Saves a user-wide agent-only selection. The [Orca worker dispatch rules](harness/runtime.md#orca-worker-dispatch) govern when it can use the agent's default model. |
 | `--role '<role>' --inherit` | Runs that role on the parent chat's model. |
 | `--append` | Adds the model to a panel role instead of replacing the panel. |
 | `--output <file>` | Where to write. The default is `.pstack/models.json` in the current folder. |

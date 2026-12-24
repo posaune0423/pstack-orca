@@ -42,8 +42,10 @@ These mappings override conflicting host-specific names, paths, default models a
 
 ## Orca worker dispatch
 
-Keep an explicit `model` in the selection, including when Orca reports `capability_unsupported`. If Orca cannot validate the configured model and effort, treat the route as unavailable.
+For a selection with a `model`, verify that the agent ID appears in `orca agent installed --json`. Check that `orca agent models --agent <id> --json` lists the model and, if set, the configured effort. Keep the explicit model in the selection even if Orca reports `capability_unsupported`.
+
+A project agent-only selection for an agent other than the current host requires an agent-only selection for the same ID in any role in `~/.config/pstack-orca/models.json`. A missing, unreadable, or malformed user-wide file cannot authorize the route.
 
 Before launching any configured object with only an `agent`, verify that the ID appears in `orca agent installed --json` and that `orca agent models --agent <id> --json` returns `error.code` equal to `capability_unsupported`. When both checks pass, omit `--model` and `--effort` to let the agent choose its default. This also applies to a native route for a configured object. Check the source selection to distinguish that route from `inherit-parent` and `auto`.
 
-If either check fails, the route is unavailable. For an unavailable single role, use its fallback or inherit the parent model if there is no fallback. Report the choice. Report an unavailable panel seat as unavailable. A seat configured without a model does not count as an independent vendor in a multi-vendor panel.
+If any applicable check fails, the route is unavailable. For an unavailable single role, use its fallback or inherit the parent model if there is no fallback. Report the choice. Report an unavailable panel seat as unavailable. A seat configured without a model does not count as an independent vendor in a multi-vendor panel.

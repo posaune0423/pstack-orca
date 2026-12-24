@@ -13,4 +13,4 @@ The skills are worded for Claude Code. On Devin CLI:
 | The question tool | Ask in text when no structured question tool is exposed |
 | A role value such as `opus xhigh` | For an explicit Devin model, confirm its UID with `devin models list`. Follow the runtime adapter when a selection is unavailable. |
 
-Do not enable `dangerous` or `autonomous` permission modes without explicit user approval.
+Do not enable `dangerous` (also called `bypass` or `yolo`) or `autonomous` permission modes without explicit user approval.

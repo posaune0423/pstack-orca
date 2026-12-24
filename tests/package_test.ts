@@ -424,6 +424,20 @@ Deno.test("model configuration validates provider catalog, persists choices thro
     }
     assert.throws(() => modelDefaults(d), /bug-fix.*new-model/);
   }));
+Deno.test("model setup accepts only plain IDs for an agent default", () =>
+  temp((d) => {
+    const out = join(d, "config");
+    const role = "swarm workers";
+    const args = ["setup", "--output", out, "--role", role, "--agent-default"];
+    for (const agent of ["claude-agent-teams", "opencode2"]) {
+      assert.deepEqual(cli([...args, "--agent", agent]).config.roles[role], {
+        agent,
+      });
+    }
+    const original = Deno.readTextFileSync(out);
+    assert.throws(() => cli([...args, "--agent", "x; id"]), /Invalid agent ID/);
+    assert.equal(Deno.readTextFileSync(out), original);
+  }));
 Deno.test("model setup rejects explicitly empty conflicting options", () =>
   temp((d) => {
     const out = join(d, "config");

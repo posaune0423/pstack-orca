@@ -163,8 +163,9 @@
       "replace": "a subagent or an Orca worker"
     },
     {
-      "find": "Project workers included",
-      "replace": "Orca workers included"
+      "path": "skills/poteto-mode/SKILL.md",
+      "find": "an explicit model per role, Project workers included",
+      "replace": "the resolved selection for each role, including Orca workers"
     },
     {
       "find": "**Defaults for every `Task` call.**",
