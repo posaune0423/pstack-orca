@@ -3,7 +3,7 @@
   "execution": "trusted-worker",
   "id": "pstack-orca",
   "name": "pstack for Orca",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Install pstack skills for Claude Code, Codex, Gemini CLI, and Antigravity, plus Claude Code subagents. Add bots to Orca.",
   "author": {
     "name": "posaune0423",
