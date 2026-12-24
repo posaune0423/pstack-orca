@@ -424,6 +424,27 @@ Deno.test("model configuration validates provider catalog, persists choices thro
     }
     assert.throws(() => modelDefaults(d), /bug-fix.*new-model/);
   }));
+Deno.test("model setup rejects explicitly empty conflicting options", () =>
+  temp((d) => {
+    const out = join(d, "config");
+    const setup = ["setup", "--output", out];
+    cli(setup);
+    const original = Deno.readTextFileSync(out);
+    const role = [...setup, "--role", "swarm workers"];
+
+    for (const flag of ["--model=", "--effort=", "--catalog="]) {
+      assert.throws(
+        () => cli([...role, "--agent", "devin", "--agent-default", flag]),
+        /--agent-default/,
+        flag,
+      );
+      assert.equal(Deno.readTextFileSync(out), original);
+    }
+    for (const flag of ["--agent=", "--model=", "--effort=", "--catalog="]) {
+      assert.throws(() => cli([...role, "--inherit", flag]), /--inherit/, flag);
+      assert.equal(Deno.readTextFileSync(out), original);
+    }
+  }));
 Deno.test("bot install preserves reviewed content, memory, archives and skill ownership", () =>
   temp((d) => {
     save(join(d, "bot.json"), "{}");
