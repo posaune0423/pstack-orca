@@ -16,4 +16,4 @@ Keep a finding only if it will still hold in six months, would change what a fut
 
 Present Accepted (problem, proposal, skill), Rejected (reason) and Backlog, and wait for approval before editing any skill.
 
-Never edit a skill under `plugins/cache/`. Before approval, show its destination, `.claude/skills/<skill>/` or `~/.claude/skills/<skill>/`. After approval, copy the skill folder there and edit the copy. Never open a PR or push.
+Never edit a skill under `plugins/cache/`. Before approval, show its destination, the project's `.claude/skills/<skill>/`. Use `~/.claude/skills/<skill>/` only when the user asks for it. After approval, copy the skill folder there unless a copy exists, and edit the copy. Keep the copy's runtime adapter line, and point links that leave the folder at `https://github.com/posaune0423/pstack-orca/blob/v<version>/<path>` for the installed version. Never open a PR or push.

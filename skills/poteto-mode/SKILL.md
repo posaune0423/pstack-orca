@@ -11,7 +11,7 @@ Before following this file, read [the runtime adapter](../../docs/harness/runtim
 
 # Poteto mode
 
-Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
+Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt. List the project's `.claude/skills/` and `~/.claude/skills/` before you read the first one. An edited copy there replaces the bundled skill, as the runtime adapter describes.
 
 ## Non-negotiables
 

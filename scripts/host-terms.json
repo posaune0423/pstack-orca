@@ -240,6 +240,18 @@
       "replace": "`~/.claude/projects/*/` or another host's whole history folder"
     },
     {
+      "path": "skills/poteto-mode/SKILL.md",
+      "find": "Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.",
+      "replace": "Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt. List the project's `.claude/skills/` and `~/.claude/skills/` before you read the first one. An edited copy there replaces the bundled skill, as the runtime adapter describes.",
+      "note": "`/reflect` writes the copies. Agents read the adapter and a bundled skill in one call, so the adapter alone comes too late."
+    },
+    {
+      "path": "skills/reflect/SKILL.md",
+      "find": "Before approval, show its destination, `.cursor/skills/<skill>/` or `~/.cursor/skills/<skill>/`. After approval, copy the skill folder there and edit the copy.",
+      "replace": "Before approval, show its destination, the project's `.claude/skills/<skill>/`. Use `~/.claude/skills/<skill>/` only when the user asks for it. After approval, copy the skill folder there unless a copy exists, and edit the copy. Keep the copy's runtime adapter line, and point links that leave the folder at `https://github.com/posaune0423/pstack-orca/blob/v<version>/<path>` for the installed version.",
+      "note": "Upstream names both folders without a default. The runtime adapter makes agents read the copy."
+    },
+    {
       "find": ".cursor/skills",
       "replace": ".claude/skills",
       "note": "Codex reads `.agents/skills`; docs/harness/codex.md says so once."
