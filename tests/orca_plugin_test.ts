@@ -188,14 +188,15 @@ Deno.test("orca plugin leaves the previous version working when an update fails"
     const { root, home } = fixture(d);
     install({ root, home });
     save(join(root, "orca-plugin.json"), JSON.stringify({ version: "1.1.0" }));
-    const locked = join(root, "docs/locked.md");
-    save(locked, "x");
-    Deno.chmodSync(locked, 0o000);
-    try {
-      assert.throws(() => autoUpdate({ root, home }));
-    } finally {
-      Deno.chmodSync(locked, 0o644);
+    {
+      using _socket = Deno.listen({
+        transport: "unix",
+        path: join(root, "docs/update.sock"),
+      });
+      assert.throws(() => autoUpdate({ root, home }), /update\.sock/);
     }
+    const alpha = join(home, ".agents/skills/alpha/SKILL.md");
+    assert.match(text(alpha), /versions\/1\.0\.0\/docs\/runtime\.md/);
     assert.equal(text(join(lib(home), "docs/runtime.md")), "adapter");
     assert(gone(lib(home, "1.1.0")));
     assert.equal(
@@ -207,7 +208,7 @@ Deno.test("orca plugin leaves the previous version working when an update fails"
     assert.deepEqual(retry?.updated, ["alpha", "beta"]);
     assert(gone(lib(home)), "the unused old version is removed");
     assert.match(
-      text(join(home, ".agents/skills/alpha/SKILL.md")),
+      text(alpha),
       /versions\/1\.1\.0\/docs\/runtime\.md/,
     );
   }));
