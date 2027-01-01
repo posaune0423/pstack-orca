@@ -67,7 +67,6 @@ function overflowing() {
   }
   // An icon sits on the middle of its label's capital letters, the line the eye reads, rather than on the middle
   // of the label's box: where the glyphs sit inside a line box depends on the font's ascent and descent.
-  const ctx = document.createElement("canvas").getContext("2d")!;
   for (const button of document.querySelectorAll("#app .btn")) {
     const icon = button.querySelector("svg"),
       text = button.querySelector(".label");
@@ -87,14 +86,16 @@ function overflowing() {
     const art = (icon as SVGSVGElement).getBBox(),
       scale = a.height / 24;
     const iconMiddle = a.top + (art.y + art.height / 2) * scale;
-    // An empty inline-block's bottom edge sits on the baseline, whatever the label's box and line height are.
+    // An empty inline-block sits on the baseline. Its width measures the CSS cap height used by text-box trim;
+    // the matching negative margin keeps it from taking up space in the label.
     const probe = document.createElement("span");
-    probe.style.cssText = "display:inline-block;width:0;height:0";
+    probe.style.cssText =
+      "display:inline-block;width:1cap;height:0;margin-inline-end:-1cap";
     text.prepend(probe);
-    const baseline = probe.getBoundingClientRect().bottom;
+    const { bottom: baseline, width: capHeight } = probe
+      .getBoundingClientRect();
     probe.remove();
-    ctx.font = getComputedStyle(text).font;
-    const caps = baseline - ctx.measureText("H").actualBoundingBoxAscent / 2;
+    const caps = baseline - capHeight / 2;
     const off = iconMiddle - caps;
     if (Math.abs(off) > 0.25) {
       out.push(
